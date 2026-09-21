@@ -27,6 +27,27 @@ type BookingLite = {
   booking_section?: "men" | "women" | "both" | null;
 };
 
+type AvailabilityLite = {
+  id: string;
+  date: string;
+  status: string;
+  note: string | null;
+  booking_id: string | null;
+};
+
+type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
+
+/** Manual calendar bookings keep their details as JSON in the note field. */
+const parseManualMeta = (note: string | null) => {
+  if (!note) return null;
+  try {
+    const parsed = JSON.parse(note) as { kind?: string; amount?: number; section?: "men" | "women" | "both" };
+    return parsed?.kind === "manual" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 const ACTIVE = ["pending", "confirmed", "completed"];
 
 const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
@@ -37,19 +58,43 @@ const PartnerOverview = () => {
   const [bookings, setBookings] = useState<BookingLite[]>([]);
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
   const [yearOpen, setYearOpen] = useState(false);
+  const [yearFilter, setYearFilter] = useState<YearFilter>("all");
 
   // Every read below is scoped to this partner's own vendor id, and RLS keeps
   // that scoping authoritative on the server.
+  const loadBookings = async (vendorId: string) => {
+    const [bk, av] = await Promise.all([
+      bookingsService.listForVendorOverview(vendorId),
+      availabilityService.listForVendor(vendorId),
+    ]);
+    const platform = (bk.data as BookingLite[] | null) ?? [];
+    // Manual calendar bookings live in vendor_availability, so the full-year
+    // view merges them in to show every booking the partner has.
+    const manual = ((av.data as AvailabilityLite[] | null) ?? [])
+      .filter((r) => !r.booking_id && r.status !== "blocked")
+      .map((r) => {
+        const meta = parseManualMeta(r.note);
+        return {
+          id: `manual-${r.id}`,
+          event_date: r.date,
+          total_price: Number(meta?.amount ?? 0) || null,
+          status: r.status === "pending" ? "pending" : "confirmed",
+          booking_section: meta?.section ?? "both",
+        } satisfies BookingLite;
+      });
+    return [...platform, ...manual].sort((a, b) => a.event_date.localeCompare(b.event_date));
+  };
+
   useEffect(() => {
     if (!vendor) return;
     let alive = true;
     (async () => {
-      const [bk, rv] = await Promise.all([
-        bookingsService.listForVendorOverview(vendor.id),
+      const [merged, rv] = await Promise.all([
+        loadBookings(vendor.id),
         reviewsService.listForVendor(vendor.id),
       ]);
       if (!alive) return;
-      setBookings((bk.data as BookingLite[] | null) ?? []);
+      setBookings(merged);
       const rows = (rv.data as { rating: number }[] | null) ?? [];
       setRating({
         avg: rows.length ? rows.reduce((s, r) => s + Number(r.rating || 0), 0) / rows.length : 0,
@@ -57,13 +102,23 @@ const PartnerOverview = () => {
       });
     })();
     const unsubscribe = bookingsService.subscribeVendorBookings(vendor.id, async () => {
-      const { data } = await bookingsService.listForVendorOverview(vendor.id);
-      if (alive) setBookings((data as BookingLite[] | null) ?? []);
+      const merged = await loadBookings(vendor.id);
+      if (alive) setBookings(merged);
     });
+    const availChannel = availabilityService.subscribeToVendorAvailability(
+      `overview-avail-${vendor.id}`,
+      vendor.id,
+      async () => {
+        const merged = await loadBookings(vendor.id);
+        if (alive) setBookings(merged);
+      },
+    );
     return () => {
       alive = false;
       unsubscribe();
+      availabilityService.unsubscribe(availChannel);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendor]);
 
   // === KPIs ===
