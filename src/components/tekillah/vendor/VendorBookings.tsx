@@ -251,8 +251,19 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                   #{b.id.slice(0, 8).toUpperCase()}
                 </div>
                 <div className="text-[11px] text-foreground/55">{b.package?.name ?? "—"}</div>
+                {b.manual && (
+                  <div className="text-[11px] text-foreground/55">
+                    {b.customer_name || "بدون اسم"}
+                    {b.invoice_number ? ` · فاتورة ${b.invoice_number}` : ""}
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {b.manual && (
+                  <Badge variant="outline" className="rounded-full border-primary/30 text-[10px] text-primary">
+                    حجز يدوي
+                  </Badge>
+                )}
                 {b.booking_section && (
                   <Badge variant="outline" className="rounded-full text-[10px]">
                     {SECTION_LABEL[b.booking_section] ?? b.booking_section}
