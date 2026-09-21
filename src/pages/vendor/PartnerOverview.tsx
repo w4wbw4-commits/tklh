@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
 import {
   TrendingUp,
   Calendar as CalendarIcon,
@@ -22,6 +23,7 @@ type BookingLite = {
   event_date: string;
   total_price: number | null;
   status: string;
+  booking_section?: "men" | "women" | "both" | null;
 };
 
 const ACTIVE = ["pending", "confirmed", "completed"];
