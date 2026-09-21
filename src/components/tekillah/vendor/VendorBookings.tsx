@@ -311,7 +311,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 </Button>
               </div>
             )}
-            {b.status === "confirmed" && (
+            {!b.manual && b.status === "confirmed" && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {b.attendance_confirmed_at ? (
                   <Badge className="bg-primary/15 text-primary border-primary/20">
