@@ -353,12 +353,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const payload: Record<string, unknown> = {
       vendor_id: vendorId,
       date: formatDate(picked),
-      status: form.status,
+      status,
       note: JSON.stringify(meta),
     };
-    if (hasSections && isBooking) {
-      payload.men_status = form.section === "women" ? null : form.status;
-      payload.women_status = form.section === "men" ? null : form.status;
+    // Per-section hold: only when the partner picked one side. "قسم واحد" keeps
+    // the whole day held, exactly as before.
+    if (isBooking && form.section !== "both") {
+      payload.men_status = form.section === "women" ? null : status;
+      payload.women_status = form.section === "men" ? null : status;
     }
     const { error } = await availabilityService.block(payload as never);
     setSubmitting(false);
