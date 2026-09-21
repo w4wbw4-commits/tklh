@@ -48,7 +48,7 @@ interface Props {
 type ManualSection = "both" | "men" | "women";
 
 const SECTION_LABEL: Record<ManualSection, string> = {
-  both: "قسم واحد",
+  both: "رجال & نساء ",
   men: "قسم الرجال",
   women: "قسم النساء",
 };
