@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { availabilityService, paymentsService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
