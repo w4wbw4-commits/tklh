@@ -287,7 +287,19 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               <Stat icon={Users} label={t("vendor.bookings.guests")} value={fmtNumber(Number(b.guest_count ?? 0))} />
               <Stat label={t("vendor.bookings.amount")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} highlight />
             </div>
-            {b.status === "pending" && (
+            {b.manual && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.manual_date}`)}
+                  className="rounded-full border-primary/40 text-primary hover:bg-primary/10"
+                >
+                  <CalendarDays className="me-1 h-4 w-4" /> إدارة اليوم في التقويم
+                </Button>
+              </div>
+            )}
+            {!b.manual && b.status === "pending" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => setStatus(b.id, "confirmed")} disabled={acting === b.id}
                   className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
