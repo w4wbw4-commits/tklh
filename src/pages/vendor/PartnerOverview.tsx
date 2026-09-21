@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
@@ -31,7 +32,7 @@ const ACTIVE = ["pending", "confirmed", "completed"];
 const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
 
 const PartnerOverview = () => {
-  const { vendor, loading } = usePartnerVendor();
+  const { vendor, loading, user } = usePartnerVendor();
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingLite[]>([]);
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
@@ -358,6 +359,29 @@ const PartnerOverview = () => {
             open={yearOpen}
             onOpenChange={setYearOpen}
             rows={bookings as YearBookingRow[]}
+            // Manage the day inside the partner calendar (add / edit a manual booking).
+            onManageDate={(date) => {
+              setYearOpen(false);
+              navigate(`/partner/bookings?date=${date}`);
+            }}
+            // Cancelling keeps history; the DB trigger frees the held sections.
+            onCancelBooking={async (row, reason) => {
+              const { error } = await bookingsService.cancel(
+                row.id,
+                reason,
+                user?.id ?? null,
+                "vendor",
+              );
+              if (error) {
+                toast.error(error.message);
+                return;
+              }
+              toast.success("تم إلغاء الحجز وتحرير التاريخ");
+              if (vendor) {
+                const { data } = await bookingsService.listForVendorOverview(vendor.id);
+                setBookings((data as BookingLite[] | null) ?? []);
+              }
+            }}
           />
         </motion.div>
       )}

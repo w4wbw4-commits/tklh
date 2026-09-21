@@ -40,16 +40,25 @@ export const YearBookingsDialog = ({
   onOpenChange,
   rows,
   initialYear,
+  onManageDate,
+  onCancelBooking,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   rows: YearBookingRow[];
   initialYear?: number;
+  /** Open the day manager (add / edit a booking on this exact date). */
+  onManageDate?: (date: string) => void;
+  /** Cancel an existing booking — a reason is mandatory and collected here. */
+  onCancelBooking?: (row: YearBookingRow, reason: string) => Promise<void> | void;
 }) => {
   const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
   const [filter, setFilter] = useState<Filter>("all");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [cancelFor, setCancelFor] = useState<YearBookingRow | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
 
   // Bookings of this year grouped per day (cancelled/rejected never hold a day).
   const byDate = useMemo(() => {
@@ -293,10 +302,23 @@ export const YearBookingsDialog = ({
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground/60">
                         متاح — لا حجوزات
                       </span>
-                    ) : (
-                      <span className="flex flex-wrap items-center gap-2 text-xs">
-                        {dayRows.map((r) => (
-                          <span key={r.id} className="flex items-center gap-1.5">
+                    ) : null}
+                    {onManageDate && (
+                      <button
+                        type="button"
+                        onClick={() => onManageDate(date)}
+                        className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
+                      >
+                        {dayRows.length === 0 ? "إضافة حجز" : "تعديل اليوم"}
+                      </button>
+                    )}
+                  </div>
+
+                  {dayRows.length > 0 && (
+                    <ul className="mt-2 space-y-2">
+                      {dayRows.map((r) => (
+                        <li key={r.id} className="rounded-lg border border-border/70 bg-card px-2.5 py-2">
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
                             <span
                               className={`rounded-full px-2 py-0.5 font-bold ${
                                 ACTIVE_BOOKED.includes(r.status)
@@ -312,11 +334,72 @@ export const YearBookingsDialog = ({
                             <span className="font-bold text-primary">
                               {fmtMoney(Number(r.total_price ?? 0))} <RiyalSymbol />
                             </span>
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </div>
+                            {onManageDate && (
+                              <button
+                                type="button"
+                                onClick={() => onManageDate(date)}
+                                className="ms-auto rounded-full border border-primary/40 px-2.5 py-0.5 font-bold text-primary hover:bg-primary/10"
+                              >
+                                تعديل
+                              </button>
+                            )}
+                            {onCancelBooking && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCancelFor(cancelFor?.id === r.id ? null : r);
+                                  setCancelReason("");
+                                }}
+                                className="rounded-full border border-destructive/40 px-2.5 py-0.5 font-bold text-destructive hover:bg-destructive/10"
+                              >
+                                إلغاء الحجز
+                              </button>
+                            )}
+                          </div>
+
+                          {onCancelBooking && cancelFor?.id === r.id && (
+                            <div className="mt-2 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2">
+                              <label className="block text-[11px] font-bold text-foreground/80">
+                                سبب الإلغاء (إلزامي)
+                              </label>
+                              <input
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                placeholder="مثال: طلب العميل التأجيل"
+                                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-primary"
+                              />
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  disabled={cancelReason.trim().length < 3 || cancelBusy}
+                                  onClick={async () => {
+                                    setCancelBusy(true);
+                                    try {
+                                      await onCancelBooking(r, cancelReason.trim());
+                                      setCancelFor(null);
+                                      setCancelReason("");
+                                    } finally {
+                                      setCancelBusy(false);
+                                    }
+                                  }}
+                                  className="rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground disabled:opacity-40"
+                                >
+                                  {cancelBusy ? "جارٍ الإلغاء…" : "تأكيد الإلغاء"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setCancelFor(null)}
+                                  className="rounded-full border border-border px-3 py-1 text-xs font-bold"
+                                >
+                                  رجوع
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
