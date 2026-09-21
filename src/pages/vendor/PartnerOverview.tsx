@@ -353,6 +353,12 @@ const PartnerOverview = () => {
               </div>
             </div>
           </div>
+
+          <YearBookingsDialog
+            open={yearOpen}
+            onOpenChange={setYearOpen}
+            rows={bookings as YearBookingRow[]}
+          />
         </motion.div>
       )}
     </PortalLayout>
