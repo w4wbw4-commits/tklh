@@ -5,6 +5,7 @@ import { VendorBookings } from "@/components/tekillah/vendor/VendorBookings";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
 import { VendorPackagesManager } from "@/components/tekillah/vendor/VendorPackagesManager";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSearchParams } from "react-router-dom";
 
 const PartnerBookingsPage = () => {
   const { vendor, loading } = usePartnerVendor();
