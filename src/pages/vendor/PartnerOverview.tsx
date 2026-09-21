@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
 import {
   TrendingUp,
   Calendar as CalendarIcon,
@@ -22,6 +23,7 @@ type BookingLite = {
   event_date: string;
   total_price: number | null;
   status: string;
+  booking_section?: "men" | "women" | "both" | null;
 };
 
 const ACTIVE = ["pending", "confirmed", "completed"];
@@ -33,6 +35,7 @@ const PartnerOverview = () => {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingLite[]>([]);
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
+  const [yearOpen, setYearOpen] = useState(false);
 
   // Every read below is scoped to this partner's own vendor id, and RLS keeps
   // that scoping authoritative on the server.
@@ -252,8 +255,12 @@ const PartnerOverview = () => {
               </div>
             </div>
 
-            {/* Calendar */}
-            <div className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
+            {/* Calendar — click anywhere to open the full-year view */}
+            <button
+              type="button"
+              onClick={() => setYearOpen(true)}
+              className="rounded-2xl border border-border bg-card p-5 text-right transition-colors hover:border-primary lg:col-span-2"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
                   <CalendarIcon className="h-5 w-5" />
@@ -282,12 +289,13 @@ const PartnerOverview = () => {
                   ),
                 )}
               </div>
-              <div className="mt-4 flex flex-wrap gap-3 text-[11px] text-foreground/70">
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-foreground/70">
                 <Legend className="bg-primary" label="محجوز" />
                 <Legend className="bg-secondary" label="معلق" />
                 <Legend className="border border-border bg-background" label="متاح" />
+                <span className="ms-auto font-bold text-primary">اعرض السنة كاملة ←</span>
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Upcoming & pending bookings */}
@@ -345,6 +353,12 @@ const PartnerOverview = () => {
               </div>
             </div>
           </div>
+
+          <YearBookingsDialog
+            open={yearOpen}
+            onOpenChange={setYearOpen}
+            rows={bookings as YearBookingRow[]}
+          />
         </motion.div>
       )}
     </PortalLayout>

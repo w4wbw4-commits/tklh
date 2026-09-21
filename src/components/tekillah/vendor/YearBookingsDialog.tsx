@@ -1,0 +1,328 @@
+import { useMemo, useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
+import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { fmtMoney, fmtHijriLong, fmtDate } from "@/i18n/format";
+
+export type YearBookingRow = {
+  id: string;
+  event_date: string;
+  total_price: number | null;
+  status: string;
+  booking_section: "men" | "women" | "both" | null;
+};
+
+type DayState = "booked" | "pending" | "free";
+type Filter = "all" | "booked" | "pending" | "free" | "men" | "women";
+
+const SECTION_LABEL: Record<string, string> = {
+  both: "رجال & نساء",
+  men: "قسم الرجال",
+  women: "قسم النساء",
+};
+
+const SECTION_SHORT: Record<string, string> = { both: "ر+ن", men: "ر", women: "ن" };
+
+const MONTHS_AR = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+];
+
+const DOW = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+
+const iso = (y: number, m: number, d: number) =>
+  `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+const ACTIVE_BOOKED = ["confirmed", "completed"];
+
+export const YearBookingsDialog = ({
+  open,
+  onOpenChange,
+  rows,
+  initialYear,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  rows: YearBookingRow[];
+  initialYear?: number;
+}) => {
+  const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
+  const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+
+  // Bookings of this year grouped per day (cancelled/rejected never hold a day).
+  const byDate = useMemo(() => {
+    const map = new Map<string, YearBookingRow[]>();
+    rows
+      .filter(
+        (r) =>
+          r.event_date.startsWith(String(year)) &&
+          ["pending", ...ACTIVE_BOOKED].includes(r.status),
+      )
+      .forEach((r) => {
+        const list = map.get(r.event_date) ?? [];
+        list.push(r);
+        map.set(r.event_date, list);
+      });
+    return map;
+  }, [rows, year]);
+
+  const dayState = (date: string): DayState => {
+    const list = byDate.get(date);
+    if (!list?.length) return "free";
+    if (list.some((r) => ACTIVE_BOOKED.includes(r.status))) return "booked";
+    return "pending";
+  };
+
+  const daySections = (date: string) => {
+    const list = byDate.get(date) ?? [];
+    const set = new Set(list.map((r) => r.booking_section ?? "both"));
+    if (set.has("both") || (set.has("men") && set.has("women"))) return "both";
+    if (set.has("men")) return "men";
+    if (set.has("women")) return "women";
+    return null;
+  };
+
+  const matchesFilter = (date: string) => {
+    if (filter === "all") return true;
+    const st = dayState(date);
+    if (filter === "free") return st === "free";
+    if (filter === "booked") return st === "booked";
+    if (filter === "pending") return st === "pending";
+    const sec = daySections(date);
+    if (filter === "men") return sec === "men" || sec === "both";
+    if (filter === "women") return sec === "women" || sec === "both";
+    return true;
+  };
+
+  const months = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, m) => {
+        const days = new Date(year, m + 1, 0).getDate();
+        const firstDow = new Date(year, m, 1).getDay();
+        return { m, days, firstDow };
+      }),
+    [year],
+  );
+
+  // Results list — either the picked day, or every day matching the filter.
+  const results = useMemo(() => {
+    if (pickedDate) {
+      return [{ date: pickedDate, rows: byDate.get(pickedDate) ?? [] }];
+    }
+    if (filter === "free") {
+      const out: { date: string; rows: YearBookingRow[] }[] = [];
+      for (const { m, days } of months) {
+        for (let d = 1; d <= days; d++) {
+          const date = iso(year, m, d);
+          if (!byDate.has(date)) out.push({ date, rows: [] });
+        }
+      }
+      return out.slice(0, 200);
+    }
+    return [...byDate.entries()]
+      .filter(([date]) => matchesFilter(date))
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, r]) => ({ date, rows: r }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [byDate, filter, pickedDate, months, year]);
+
+  const label = (date: string) =>
+    calendar === "hijri" ? fmtHijriLong(date) : fmtDate(date);
+
+  const stateStyle: Record<DayState, string> = {
+    booked: "bg-primary text-primary-foreground border-primary",
+    pending: "bg-[hsl(var(--gold))] text-primary-foreground border-[hsl(var(--gold))]",
+    free: "bg-background text-foreground/60 border-border hover:border-primary",
+  };
+
+  const filters: { key: Filter; label: string }[] = [
+    { key: "all", label: "الكل" },
+    { key: "booked", label: "محجوز" },
+    { key: "pending", label: "معلق" },
+    { key: "free", label: "متاح" },
+    { key: "men", label: "حجوزات رجال" },
+    { key: "women", label: "حجوزات نساء" },
+  ];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        dir="rtl"
+        className="max-h-[92vh] w-[96vw] max-w-5xl overflow-y-auto"
+      >
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-primary">
+            <CalendarDays className="h-5 w-5" />
+            حالة الحجوزات — السنة كاملة
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* Year + calendar system */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setYear((y) => y - 1)}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background hover:border-primary"
+              aria-label="السنة السابقة"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <span className="min-w-[4.5rem] text-center text-lg font-black text-primary">{year}</span>
+            <button
+              type="button"
+              onClick={() => setYear((y) => y + 1)}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background hover:border-primary"
+              aria-label="السنة التالية"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-full border border-border bg-background p-1">
+            {([
+              { k: "greg", l: "ميلادي" },
+              { k: "hijri", l: "هجري" },
+            ] as const).map(({ k, l }) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setCalendar(k)}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                  calendar === k ? "bg-primary text-primary-foreground" : "text-foreground/70"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Filters (clickable legend) */}
+        <div className="flex flex-wrap gap-2">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => {
+                setFilter(f.key);
+                setPickedDate(null);
+              }}
+              className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                filter === f.key && !pickedDate
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground/70 hover:border-primary"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 12-month grid */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {months.map(({ m, days, firstDow }) => (
+            <div key={m} className="rounded-xl border border-border bg-card p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-black text-primary">{MONTHS_AR[m]}</span>
+                {calendar === "hijri" && (
+                  <span className="text-[10px] text-muted-foreground">
+                    {fmtHijriLong(iso(year, m, 15))}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-7 gap-1">
+                {DOW.map((d) => (
+                  <div key={d} className="text-center text-[9px] font-bold text-muted-foreground">
+                    {d.slice(0, 2)}
+                  </div>
+                ))}
+                {Array.from({ length: firstDow }, (_, i) => <div key={`e${i}`} />)}
+                {Array.from({ length: days }, (_, i) => {
+                  const d = i + 1;
+                  const date = iso(year, m, d);
+                  const st = dayState(date);
+                  const sec = daySections(date);
+                  const dimmed = !matchesFilter(date);
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setPickedDate(pickedDate === date ? null : date)}
+                      title={`${label(date)}${sec ? ` · ${SECTION_LABEL[sec]}` : ""}`}
+                      className={`relative flex aspect-square items-center justify-center rounded-md border text-[10px] font-bold transition-all ${stateStyle[st]} ${
+                        dimmed ? "opacity-25" : ""
+                      } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
+                    >
+                      {d}
+                      {sec && (
+                        <span className="absolute -bottom-0.5 text-[7px] font-black opacity-90">
+                          {SECTION_SHORT[sec]}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Results */}
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="font-black text-primary">
+              {pickedDate ? `نتائج ${label(pickedDate)}` : "النتائج"}
+            </h4>
+            <span className="text-xs text-muted-foreground">{results.length} يوم</span>
+          </div>
+          {results.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">لا نتائج مطابقة.</p>
+          ) : (
+            <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+              {results.map(({ date, rows: dayRows }) => (
+                <li
+                  key={date}
+                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold">{label(date)}</span>
+                    {dayRows.length === 0 ? (
+                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground/60">
+                        متاح — لا حجوزات
+                      </span>
+                    ) : (
+                      <span className="flex flex-wrap items-center gap-2 text-xs">
+                        {dayRows.map((r) => (
+                          <span key={r.id} className="flex items-center gap-1.5">
+                            <span
+                              className={`rounded-full px-2 py-0.5 font-bold ${
+                                ACTIVE_BOOKED.includes(r.status)
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-[hsl(var(--gold))] text-primary-foreground"
+                              }`}
+                            >
+                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "معلق"}
+                            </span>
+                            <span className="rounded-full bg-secondary px-2 py-0.5 font-bold text-primary-deep">
+                              {SECTION_LABEL[r.booking_section ?? "both"]}
+                            </span>
+                            <span className="font-bold text-primary">
+                              {fmtMoney(Number(r.total_price ?? 0))} <RiyalSymbol />
+                            </span>
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
