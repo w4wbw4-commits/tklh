@@ -18,8 +18,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { bookingsService, authService } from "@/domain";
+import { bookingsService, authService, availabilityService } from "@/domain";
 import { fmtDate, fmtNumber } from "@/i18n/format";
+import { useNavigate } from "react-router-dom";
 
 interface BookingRow {
   id: string;
@@ -35,7 +36,25 @@ interface BookingRow {
   cancelled_by_role: string | null;
   cancelled_at: string | null;
   package: { name: string } | null;
+  /** Manual entries live in the calendar, not in the platform bookings table. */
+  manual?: boolean;
+  manual_date?: string;
+  customer_name?: string | null;
+  invoice_number?: string | null;
 }
+
+/** Manual calendar entries saved by the partner (JSON stored in `note`). */
+const parseManualMeta = (note: string | null) => {
+  if (!note) return null;
+  try {
+    const parsed = JSON.parse(note) as Record<string, unknown>;
+    return parsed && parsed.kind === "manual" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const SECTION_LABEL: Record<string, string> = {
   men: "قسم الرجال",
