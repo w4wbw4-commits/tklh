@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight, Loader2, MessageSquareWarning } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { partnerService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/tekillah/PasswordInput";
 import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
+import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
 import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
 
 const errorText = (code: string) =>
@@ -117,22 +118,7 @@ const PartnerForgotPassword = () => {
         </>
       ) : (
         <>
-          {notDelivered ? (
-            <div className="flex gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-foreground/80">
-              <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <div>
-                خدمة الرسائل النصية غير مربوطة بعد، لذلك لم تُرسل رسالة فعلية إلى جوالك.
-                {devCode ? (
-                  <>
-                    {" "}الرمز للتجربة الحالية:{" "}
-                    <span dir="ltr" className="font-bold tracking-[0.3em] text-primary-deep">{devCode}</span>
-                  </>
-                ) : (
-                  " تواصل مع فريق تِكله لإكمال استعادة كلمة المرور."
-                )}
-              </div>
-            </div>
-          ) : null}
+          {notDelivered ? <TempOtpNotice code={devCode} /> : null}
 
           <div className="space-y-2">
             <Label htmlFor="pf-code">رمز التحقق</Label>

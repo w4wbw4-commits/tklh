@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { PasswordInput } from "@/components/tekillah/PasswordInput";
 import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
+import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
 import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -129,6 +130,10 @@ const PartnerRegister = () => {
       setDevCode(res.devCode ?? null);
       setCodeSent(true);
       if (res.delivered) toast.success("أرسلنا رمز التحقق إلى جوالك");
+      else if (res.devCode) {
+        setCode(res.devCode);
+        toast.info("رمزك المؤقت معروض في الصفحة");
+      }
     } catch (e) {
       toast.error(errorText((e as Error).message));
     } finally {
@@ -325,22 +330,7 @@ const PartnerRegister = () => {
             </Button>
           ) : (
             <>
-              {notDelivered ? (
-                <div className="flex gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-foreground/80">
-                  <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-                  <div>
-                    خدمة الرسائل النصية غير مربوطة بعد، لذلك لم تُرسل رسالة فعلية إلى جوالك.
-                    {devCode ? (
-                      <>
-                        {" "}الرمز للتجربة الحالية:{" "}
-                        <span dir="ltr" className="font-bold tracking-[0.3em] text-primary-deep">{devCode}</span>
-                      </>
-                    ) : (
-                      " تواصل مع فريق تِكله لإكمال التسجيل."
-                    )}
-                  </div>
-                </div>
-              ) : null}
+              {notDelivered ? <TempOtpNotice code={devCode} /> : null}
 
               <div className="space-y-2">
                 <Label htmlFor="pr-code">رمز التحقق</Label>
