@@ -257,7 +257,7 @@ const PartnerOverview = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
                   <CalendarIcon className="h-5 w-5" />
-                  <h3 className="font-black">حالة الحجوزات اللحظية</h3>
+                  <h3 className="font-black">حالة الحجوزات</h3>
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
