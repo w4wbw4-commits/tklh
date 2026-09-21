@@ -129,7 +129,7 @@ export const listForVendorFinancials = (vendorId: string) =>
 export const listForVendorOverview = (vendorId: string) =>
   db
     .from("bookings")
-    .select("id, event_date, total_price, status")
+    .select("id, event_date, total_price, status, booking_section")
     .eq("vendor_id", vendorId);
 
 export const listForVendorSales = (vendorId: string) =>
