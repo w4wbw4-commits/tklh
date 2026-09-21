@@ -761,7 +761,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   ))}
                 </div>
                 <p className="mt-1.5 text-[11px] text-foreground/55">
-                  حجز قسم واحد يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.
+                  «قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.
                 </p>
               </div>
             )}
