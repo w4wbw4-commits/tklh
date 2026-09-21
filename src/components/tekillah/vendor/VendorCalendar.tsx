@@ -1012,7 +1012,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   variant="outline"
                   onClick={() => save()}
                   disabled={submitting || isPlatformBooking}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="border-primary/40 text-primary hover:bg-primary/10"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
