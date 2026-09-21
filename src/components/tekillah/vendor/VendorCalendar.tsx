@@ -158,6 +158,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const [submitting, setSubmitting] = useState(false);
   const [picked, setPicked] = useState<Date | undefined>();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [deepHandled, setDeepHandled] = useState(false);
 
   // Form state for adding / editing a manual entry
   const [form, setForm] = useState(EMPTY_FORM);
