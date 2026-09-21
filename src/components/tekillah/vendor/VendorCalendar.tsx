@@ -48,7 +48,7 @@ interface Props {
 type ManualSection = "both" | "men" | "women";
 
 const SECTION_LABEL: Record<ManualSection, string> = {
-  both: "القسمان معاً",
+  both: "قسم واحد",
   men: "قسم الرجال",
   women: "قسم النساء",
 };
@@ -246,13 +246,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   // Save (insert or update) a manual entry on a date. A manual booking always
   // produces a tax invoice — the partner then downloads the PDF and sends it.
-  const save = async () => {
+  const save = async (statusOverride?: Row["status"]) => {
     if (!picked) return;
     if (isPlatformBooking) {
       toast.error("هذا اليوم محجوز عبر المنصة — لا يمكن تعديله يدوياً.");
       return;
     }
-    const isBooking = form.status !== "blocked";
+    const status = statusOverride ?? form.status;
+    const isBooking = status !== "blocked";
     const alreadyInvoiced = !!parseMeta(existingForPicked?.note ?? null)?.invoice_number;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
@@ -335,7 +336,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     // 2) Block the day (and the specific section when the vendor serves both).
     const meta: ManualMeta = {
       kind: "manual",
-      label: form.label || (form.status === "blocked" ? "محجوب يدوياً" : "حجز يدوي"),
+      label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
       amount: pricing.gross || undefined,
@@ -352,12 +353,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const payload: Record<string, unknown> = {
       vendor_id: vendorId,
       date: formatDate(picked),
-      status: form.status,
+      status,
       note: JSON.stringify(meta),
     };
-    if (hasSections && isBooking) {
-      payload.men_status = form.section === "women" ? null : form.status;
-      payload.women_status = form.section === "men" ? null : form.status;
+    // Per-section hold: only when the partner picked one side. "قسم واحد" keeps
+    // the whole day held, exactly as before.
+    if (isBooking && form.section !== "both") {
+      payload.men_status = form.section === "women" ? null : status;
+      payload.women_status = form.section === "men" ? null : status;
     }
     const { error } = await availabilityService.block(payload as never);
     setSubmitting(false);
@@ -735,11 +738,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             </div>
 
             {/* Section picker — only for vendors serving men and women separately */}
-            {hasSections && form.status !== "blocked" && (
+            {form.status !== "blocked" && (
               <div>
-                <Label className="mb-2 block text-xs font-semibold text-foreground/70">القسم</Label>
+                <Label className="mb-2 block text-xs font-semibold text-foreground/70">
+                  هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
+                </Label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(["men", "women", "both"] as const).map((s) => (
+                  {(["both", "men", "women"] as const).map((s) => (
                     <button
                       key={s}
                       type="button"
@@ -756,7 +761,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   ))}
                 </div>
                 <p className="mt-1.5 text-[11px] text-foreground/55">
-                  حجز قسم واحد يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.
+                  «قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.
                 </p>
               </div>
             )}
@@ -988,13 +993,26 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
                   </Button>
                 )}
+                {!isPlatformBooking && form.status !== "blocked" && existingForPicked?.status !== "pending" && (
+                  <Button
+                    onClick={() => {
+                      setForm((f) => ({ ...f, status: "booked" }));
+                      void save("booked");
+                    }}
+                    disabled={submitting}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => setSheetOpen(false)}>
                   إلغاء
                 </Button>
                 <Button
-                  onClick={save}
+                  variant="outline"
+                  onClick={() => save()}
                   disabled={submitting || isPlatformBooking}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="border-primary/40 text-primary hover:bg-primary/10"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
