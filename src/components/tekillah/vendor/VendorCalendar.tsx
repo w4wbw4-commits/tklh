@@ -993,11 +993,24 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
                   </Button>
                 )}
+                {!isPlatformBooking && form.status !== "blocked" && existingForPicked?.status !== "pending" && (
+                  <Button
+                    onClick={() => {
+                      setForm((f) => ({ ...f, status: "booked" }));
+                      void save("booked");
+                    }}
+                    disabled={submitting}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => setSheetOpen(false)}>
                   إلغاء
                 </Button>
                 <Button
-                  onClick={save}
+                  variant="outline"
+                  onClick={() => save()}
                   disabled={submitting || isPlatformBooking}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
