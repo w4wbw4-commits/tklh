@@ -56,6 +56,9 @@ export const YearBookingsDialog = ({
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
   const [filter, setFilter] = useState<Filter>("all");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [cancelFor, setCancelFor] = useState<YearBookingRow | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
 
   // Bookings of this year grouped per day (cancelled/rejected never hold a day).
   const byDate = useMemo(() => {
