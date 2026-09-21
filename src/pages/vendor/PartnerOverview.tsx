@@ -355,13 +355,34 @@ const PartnerOverview = () => {
                   ),
                 )}
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-foreground/70">
-                <Legend className="bg-primary" label="محجوز" />
-                <Legend className="bg-secondary" label="معلق" />
-                <Legend className="border border-border bg-background" label="متاح" />
+              {/* Clickable legend — each chip opens the full year on that state */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-foreground/70">
+                {(
+                  [
+                    { key: "booked", label: "محجوز", dot: "bg-primary" },
+                    { key: "pending", label: "حجز محتمل", dot: "bg-secondary" },
+                    { key: "free", label: "متاح", dot: "border border-border bg-background" },
+                    { key: "men", label: "حجز قسم الرجال", dot: "bg-primary/60" },
+                    { key: "women", label: "حجز قسم النساء", dot: "bg-[hsl(var(--gold))]" },
+                  ] as { key: YearFilter; label: string; dot: string }[]
+                ).map(({ key, label, dot }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setYearFilter(key);
+                      setYearOpen(true);
+                    }}
+                    className="flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-bold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <span className={`h-3 w-3 rounded ${dot}`} />
+                    {label}
+                  </button>
+                ))}
                 <span className="ms-auto font-bold text-primary">اعرض السنة كاملة ←</span>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Upcoming & pending bookings */}
