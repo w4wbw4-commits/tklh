@@ -744,7 +744,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
                 </Label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(["men", "women", "both"] as const).map((s) => (
+                  {(["both", "men", "women"] as const).map((s) => (
                     <button
                       key={s}
                       type="button"
