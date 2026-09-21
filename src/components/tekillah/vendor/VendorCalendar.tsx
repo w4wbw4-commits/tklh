@@ -235,6 +235,20 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   };
 
   // Pricing preview for the sheet — gross price, discount, VAT, final total.
+  // Deep link: /partner/bookings?date=YYYY-MM-DD opens that day's manager
+  // straight away (used by the full-year view in the overview page).
+  useEffect(() => {
+    const date = searchParams.get("date");
+    if (loading || deepHandled || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const [y, m, d] = date.split("-").map(Number);
+    openDate(new Date(y, m - 1, d));
+    setDeepHandled(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("date");
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, deepHandled, searchParams]);
+
   const pricing = useMemo(() => {
     const gross = form.amount ? Number(form.amount) : 0;
     const discount = form.discount ? Number(form.discount) : 0;

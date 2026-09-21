@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
@@ -31,7 +32,7 @@ const ACTIVE = ["pending", "confirmed", "completed"];
 const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
 
 const PartnerOverview = () => {
-  const { vendor, loading } = usePartnerVendor();
+  const { vendor, loading, user } = usePartnerVendor();
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingLite[]>([]);
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
