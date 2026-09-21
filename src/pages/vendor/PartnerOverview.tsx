@@ -3,7 +3,7 @@ import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { bookingsService, reviewsService } from "@/domain";
+import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";

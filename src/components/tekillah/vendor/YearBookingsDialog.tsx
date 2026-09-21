@@ -337,7 +337,7 @@ export const YearBookingsDialog = ({
                                   : "bg-[hsl(var(--gold))] text-primary-foreground"
                               }`}
                             >
-                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "معلق"}
+                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "حجز محتمل"}
                             </span>
                             <span className="rounded-full bg-secondary px-2 py-0.5 font-bold text-primary-deep">
                               {SECTION_LABEL[r.booking_section ?? "both"]}
