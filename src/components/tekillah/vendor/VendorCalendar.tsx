@@ -336,7 +336,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     // 2) Block the day (and the specific section when the vendor serves both).
     const meta: ManualMeta = {
       kind: "manual",
-      label: form.label || (form.status === "blocked" ? "محجوب يدوياً" : "حجز يدوي"),
+      label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
       amount: pricing.gross || undefined,
