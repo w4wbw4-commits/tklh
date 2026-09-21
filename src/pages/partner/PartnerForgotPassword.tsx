@@ -49,6 +49,10 @@ const PartnerForgotPassword = () => {
       setDevCode(res.devCode ?? null);
       setStage("code");
       if (res.delivered) toast.success("أرسلنا رمز التحقق إلى جوالك");
+      else if (res.devCode) {
+        setCode(res.devCode);
+        toast.info("رمزك المؤقت معروض في الصفحة");
+      }
     } catch (e) {
       toast.error(errorText((e as Error).message));
     } finally {
