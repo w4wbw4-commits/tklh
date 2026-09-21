@@ -150,7 +150,7 @@ export const YearBookingsDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         dir="rtl"
-        className="max-h-[92vh] w-[96vw] max-w-5xl overflow-y-auto"
+        className="max-h-[96vh] w-[98vw] max-w-[98vw] gap-2 overflow-y-auto p-3"
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary">
@@ -222,21 +222,21 @@ export const YearBookingsDialog = ({
         </div>
 
         {/* 12-month grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-6 gap-1.5">
           {months.map(({ m, days, firstDow }) => (
-            <div key={m} className="rounded-xl border border-border bg-card p-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-black text-primary">{MONTHS_AR[m]}</span>
+            <div key={m} className="rounded-lg border border-border bg-card p-1.5">
+              <div className="mb-1 flex items-center justify-between gap-1">
+                <span className="text-xs font-black text-primary">{MONTHS_AR[m]}</span>
                 {calendar === "hijri" && (
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="truncate text-[8px] text-muted-foreground">
                     {fmtHijriLong(iso(year, m, 15))}
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-0.5">
                 {DOW.map((d) => (
-                  <div key={d} className="text-center text-[9px] font-bold text-muted-foreground">
-                    {d.slice(0, 2)}
+                  <div key={d} className="text-center text-[7px] font-bold text-muted-foreground">
+                    {d.slice(0, 1)}
                   </div>
                 ))}
                 {Array.from({ length: firstDow }, (_, i) => <div key={`e${i}`} />)}
@@ -252,13 +252,13 @@ export const YearBookingsDialog = ({
                       type="button"
                       onClick={() => setPickedDate(pickedDate === date ? null : date)}
                       title={`${label(date)}${sec ? ` · ${SECTION_LABEL[sec]}` : ""}`}
-                      className={`relative flex aspect-square items-center justify-center rounded-md border text-[10px] font-bold transition-all ${stateStyle[st]} ${
+                      className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${stateStyle[st]} ${
                         dimmed ? "opacity-25" : ""
                       } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
                     >
                       {d}
                       {sec && (
-                        <span className="absolute -bottom-0.5 text-[7px] font-black opacity-90">
+                        <span className="absolute -bottom-0.5 text-[5px] font-black opacity-90">
                           {SECTION_SHORT[sec]}
                         </span>
                       )}
