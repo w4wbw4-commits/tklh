@@ -312,10 +312,20 @@ const PartnerOverview = () => {
             </div>
 
             {/* Calendar — click anywhere to open the full-year view */}
-            <button
-              type="button"
-              onClick={() => setYearOpen(true)}
-              className="rounded-2xl border border-border bg-card p-5 text-right transition-colors hover:border-primary lg:col-span-2"
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setYearFilter("all");
+                setYearOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  setYearFilter("all");
+                  setYearOpen(true);
+                }
+              }}
+              className="cursor-pointer rounded-2xl border border-border bg-card p-5 text-right transition-colors hover:border-primary lg:col-span-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
