@@ -5,10 +5,15 @@ import { VendorBookings } from "@/components/tekillah/vendor/VendorBookings";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
 import { VendorPackagesManager } from "@/components/tekillah/vendor/VendorPackagesManager";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSearchParams } from "react-router-dom";
 
 const PartnerBookingsPage = () => {
   const { vendor, loading } = usePartnerVendor();
   const isApproved = vendor?.approval_status === "approved";
+  // ?tab=calendar (with ?date=) deep-links straight into the day manager.
+  const [searchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab");
+  const initialTab = urlTab === "calendar" || urlTab === "packages" ? urlTab : "requests";
 
   return (
     <PortalLayout>
@@ -25,7 +30,7 @@ const PartnerBookingsPage = () => {
           الحجوزات تظهر بعد اعتماد ملفك من الإدارة.
         </div>
       ) : (
-        <Tabs defaultValue="requests" className="w-full">
+        <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card p-1 shadow-card">
             <TabsTrigger value="requests" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               الطلبات
