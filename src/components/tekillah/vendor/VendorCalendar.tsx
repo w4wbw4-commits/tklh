@@ -738,9 +738,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             </div>
 
             {/* Section picker — only for vendors serving men and women separately */}
-            {hasSections && form.status !== "blocked" && (
+            {form.status !== "blocked" && (
               <div>
-                <Label className="mb-2 block text-xs font-semibold text-foreground/70">القسم</Label>
+                <Label className="mb-2 block text-xs font-semibold text-foreground/70">
+                  هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
+                </Label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["men", "women", "both"] as const).map((s) => (
                     <button
