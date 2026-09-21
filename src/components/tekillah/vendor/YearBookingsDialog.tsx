@@ -158,12 +158,12 @@ export const YearBookingsDialog = ({
   };
 
   const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "الكل" },
+    { key: "all", label: "كل الحجوزات" },
     { key: "booked", label: "محجوز" },
-    { key: "pending", label: "معلق" },
+    { key: "pending", label: "حجز محتمل" },
     { key: "free", label: "متاح" },
-    { key: "men", label: "حجوزات رجال" },
-    { key: "women", label: "حجوزات نساء" },
+    { key: "men", label: "حجز قسم الرجال" },
+    { key: "women", label: "حجز قسم النساء" },
   ];
 
   return (
