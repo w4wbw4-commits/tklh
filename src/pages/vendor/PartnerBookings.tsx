@@ -30,7 +30,7 @@ const PartnerBookingsPage = () => {
           الحجوزات تظهر بعد اعتماد ملفك من الإدارة.
         </div>
       ) : (
-        <Tabs defaultValue="requests" className="w-full">
+        <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card p-1 shadow-card">
             <TabsTrigger value="requests" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               الطلبات
