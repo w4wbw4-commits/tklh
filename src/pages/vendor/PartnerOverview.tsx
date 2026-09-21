@@ -444,6 +444,7 @@ const PartnerOverview = () => {
           <YearBookingsDialog
             open={yearOpen}
             onOpenChange={setYearOpen}
+            initialFilter={yearFilter}
             rows={bookings as YearBookingRow[]}
             // Manage the day inside the partner calendar (add / edit a manual booking).
             onManageDate={(date) => {
@@ -452,21 +453,16 @@ const PartnerOverview = () => {
             }}
             // Cancelling keeps history; the DB trigger frees the held sections.
             onCancelBooking={async (row, reason) => {
-              const { error } = await bookingsService.cancel(
-                row.id,
-                reason,
-                user?.id ?? null,
-                "vendor",
-              );
+              const manualId = row.id.startsWith("manual-") ? row.id.slice(7) : null;
+              const { error } = manualId
+                ? await availabilityService.deleteAvailabilityById(manualId)
+                : await bookingsService.cancel(row.id, reason, user?.id ?? null, "vendor");
               if (error) {
                 toast.error(error.message);
                 return;
               }
               toast.success("تم إلغاء الحجز وتحرير التاريخ");
-              if (vendor) {
-                const { data } = await bookingsService.listForVendorOverview(vendor.id);
-                setBookings((data as BookingLite[] | null) ?? []);
-              }
+              if (vendor) setBookings(await loadBookings(vendor.id));
             }}
           />
         </motion.div>
@@ -547,11 +543,5 @@ const BookingList = ({
   </div>
 );
 
-const Legend = ({ className, label }: { className: string; label: string }) => (
-  <div className="flex items-center gap-1.5">
-    <span className={`h-3 w-3 rounded ${className}`} />
-    {label}
-  </div>
-);
 
 export default PartnerOverview;
