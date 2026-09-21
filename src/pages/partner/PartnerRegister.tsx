@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
-import { ArrowRight, Loader2, MessageSquareWarning, Upload, X } from "lucide-react";
+import { ArrowRight, Loader2, Upload, X } from "lucide-react";
 import { partnerService } from "@/domain";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
