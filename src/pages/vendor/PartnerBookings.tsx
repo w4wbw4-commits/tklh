@@ -9,6 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const PartnerBookingsPage = () => {
   const { vendor, loading } = usePartnerVendor();
   const isApproved = vendor?.approval_status === "approved";
+  // ?tab=calendar (with ?date=) deep-links straight into the day manager.
+  const [searchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab");
+  const initialTab = urlTab === "calendar" || urlTab === "packages" ? urlTab : "requests";
 
   return (
     <PortalLayout>
