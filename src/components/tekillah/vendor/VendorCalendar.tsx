@@ -695,7 +695,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
       {/* Day editor sheet */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md" dir="rtl">
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md" dir="rtl">
           <SheetHeader className="text-start">
             <SheetTitle className="flex items-center gap-2 font-arabic text-xl">
               <CalendarDays className="h-5 w-5 text-primary" />
