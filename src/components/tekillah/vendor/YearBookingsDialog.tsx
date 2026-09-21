@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
@@ -40,6 +40,7 @@ export const YearBookingsDialog = ({
   onOpenChange,
   rows,
   initialYear,
+  initialFilter = "all",
   onManageDate,
   onCancelBooking,
 }: {
@@ -47,6 +48,8 @@ export const YearBookingsDialog = ({
   onOpenChange: (v: boolean) => void;
   rows: YearBookingRow[];
   initialYear?: number;
+  /** Preselected filter — the overview legend opens straight into one state. */
+  initialFilter?: Filter;
   /** Open the day manager (add / edit a booking on this exact date). */
   onManageDate?: (date: string) => void;
   /** Cancel an existing booking — a reason is mandatory and collected here. */
@@ -54,7 +57,15 @@ export const YearBookingsDialog = ({
 }) => {
   const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(initialFilter);
+
+  // Opening from a legend chip lands directly on that filter.
+  useEffect(() => {
+    if (open) {
+      setFilter(initialFilter);
+      setPickedDate(null);
+    }
+  }, [open, initialFilter]);
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [cancelFor, setCancelFor] = useState<YearBookingRow | null>(null);
   const [cancelReason, setCancelReason] = useState("");
@@ -147,12 +158,12 @@ export const YearBookingsDialog = ({
   };
 
   const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "الكل" },
+    { key: "all", label: "كل الحجوزات" },
     { key: "booked", label: "محجوز" },
-    { key: "pending", label: "معلق" },
+    { key: "pending", label: "حجز محتمل" },
     { key: "free", label: "متاح" },
-    { key: "men", label: "حجوزات رجال" },
-    { key: "women", label: "حجوزات نساء" },
+    { key: "men", label: "حجز قسم الرجال" },
+    { key: "women", label: "حجز قسم النساء" },
   ];
 
   return (
@@ -326,7 +337,7 @@ export const YearBookingsDialog = ({
                                   : "bg-[hsl(var(--gold))] text-primary-foreground"
                               }`}
                             >
-                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "معلق"}
+                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "حجز محتمل"}
                             </span>
                             <span className="rounded-full bg-secondary px-2 py-0.5 font-bold text-primary-deep">
                               {SECTION_LABEL[r.booking_section ?? "both"]}

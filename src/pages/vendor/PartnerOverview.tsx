@@ -3,7 +3,7 @@ import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { bookingsService, reviewsService } from "@/domain";
+import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
@@ -27,6 +27,27 @@ type BookingLite = {
   booking_section?: "men" | "women" | "both" | null;
 };
 
+type AvailabilityLite = {
+  id: string;
+  date: string;
+  status: string;
+  note: string | null;
+  booking_id: string | null;
+};
+
+type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
+
+/** Manual calendar bookings keep their details as JSON in the note field. */
+const parseManualMeta = (note: string | null) => {
+  if (!note) return null;
+  try {
+    const parsed = JSON.parse(note) as { kind?: string; amount?: number; section?: "men" | "women" | "both" };
+    return parsed?.kind === "manual" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 const ACTIVE = ["pending", "confirmed", "completed"];
 
 const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
@@ -37,19 +58,43 @@ const PartnerOverview = () => {
   const [bookings, setBookings] = useState<BookingLite[]>([]);
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
   const [yearOpen, setYearOpen] = useState(false);
+  const [yearFilter, setYearFilter] = useState<YearFilter>("all");
 
   // Every read below is scoped to this partner's own vendor id, and RLS keeps
   // that scoping authoritative on the server.
+  const loadBookings = async (vendorId: string) => {
+    const [bk, av] = await Promise.all([
+      bookingsService.listForVendorOverview(vendorId),
+      availabilityService.listForVendor(vendorId),
+    ]);
+    const platform = (bk.data as BookingLite[] | null) ?? [];
+    // Manual calendar bookings live in vendor_availability, so the full-year
+    // view merges them in to show every booking the partner has.
+    const manual = ((av.data as AvailabilityLite[] | null) ?? [])
+      .filter((r) => !r.booking_id && r.status !== "blocked")
+      .map((r) => {
+        const meta = parseManualMeta(r.note);
+        return {
+          id: `manual-${r.id}`,
+          event_date: r.date,
+          total_price: Number(meta?.amount ?? 0) || null,
+          status: r.status === "pending" ? "pending" : "confirmed",
+          booking_section: meta?.section ?? "both",
+        } satisfies BookingLite;
+      });
+    return [...platform, ...manual].sort((a, b) => a.event_date.localeCompare(b.event_date));
+  };
+
   useEffect(() => {
     if (!vendor) return;
     let alive = true;
     (async () => {
-      const [bk, rv] = await Promise.all([
-        bookingsService.listForVendorOverview(vendor.id),
+      const [merged, rv] = await Promise.all([
+        loadBookings(vendor.id),
         reviewsService.listForVendor(vendor.id),
       ]);
       if (!alive) return;
-      setBookings((bk.data as BookingLite[] | null) ?? []);
+      setBookings(merged);
       const rows = (rv.data as { rating: number }[] | null) ?? [];
       setRating({
         avg: rows.length ? rows.reduce((s, r) => s + Number(r.rating || 0), 0) / rows.length : 0,
@@ -57,13 +102,23 @@ const PartnerOverview = () => {
       });
     })();
     const unsubscribe = bookingsService.subscribeVendorBookings(vendor.id, async () => {
-      const { data } = await bookingsService.listForVendorOverview(vendor.id);
-      if (alive) setBookings((data as BookingLite[] | null) ?? []);
+      const merged = await loadBookings(vendor.id);
+      if (alive) setBookings(merged);
     });
+    const availChannel = availabilityService.subscribeToVendorAvailability(
+      `overview-avail-${vendor.id}`,
+      vendor.id,
+      async () => {
+        const merged = await loadBookings(vendor.id);
+        if (alive) setBookings(merged);
+      },
+    );
     return () => {
       alive = false;
       unsubscribe();
+      availabilityService.unsubscribe(availChannel);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendor]);
 
   // === KPIs ===
@@ -257,10 +312,20 @@ const PartnerOverview = () => {
             </div>
 
             {/* Calendar — click anywhere to open the full-year view */}
-            <button
-              type="button"
-              onClick={() => setYearOpen(true)}
-              className="rounded-2xl border border-border bg-card p-5 text-right transition-colors hover:border-primary lg:col-span-2"
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setYearFilter("all");
+                setYearOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  setYearFilter("all");
+                  setYearOpen(true);
+                }
+              }}
+              className="cursor-pointer rounded-2xl border border-border bg-card p-5 text-right transition-colors hover:border-primary lg:col-span-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
@@ -290,13 +355,34 @@ const PartnerOverview = () => {
                   ),
                 )}
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-foreground/70">
-                <Legend className="bg-primary" label="محجوز" />
-                <Legend className="bg-secondary" label="معلق" />
-                <Legend className="border border-border bg-background" label="متاح" />
+              {/* Clickable legend — each chip opens the full year on that state */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-foreground/70">
+                {(
+                  [
+                    { key: "booked", label: "محجوز", dot: "bg-primary" },
+                    { key: "pending", label: "حجز محتمل", dot: "bg-secondary" },
+                    { key: "free", label: "متاح", dot: "border border-border bg-background" },
+                    { key: "men", label: "حجز قسم الرجال", dot: "bg-primary/60" },
+                    { key: "women", label: "حجز قسم النساء", dot: "bg-[hsl(var(--gold))]" },
+                  ] as { key: YearFilter; label: string; dot: string }[]
+                ).map(({ key, label, dot }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setYearFilter(key);
+                      setYearOpen(true);
+                    }}
+                    className="flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-bold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <span className={`h-3 w-3 rounded ${dot}`} />
+                    {label}
+                  </button>
+                ))}
                 <span className="ms-auto font-bold text-primary">اعرض السنة كاملة ←</span>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Upcoming & pending bookings */}
@@ -358,6 +444,7 @@ const PartnerOverview = () => {
           <YearBookingsDialog
             open={yearOpen}
             onOpenChange={setYearOpen}
+            initialFilter={yearFilter}
             rows={bookings as YearBookingRow[]}
             // Manage the day inside the partner calendar (add / edit a manual booking).
             onManageDate={(date) => {
@@ -366,21 +453,16 @@ const PartnerOverview = () => {
             }}
             // Cancelling keeps history; the DB trigger frees the held sections.
             onCancelBooking={async (row, reason) => {
-              const { error } = await bookingsService.cancel(
-                row.id,
-                reason,
-                user?.id ?? null,
-                "vendor",
-              );
+              const manualId = row.id.startsWith("manual-") ? row.id.slice(7) : null;
+              const { error } = manualId
+                ? await availabilityService.deleteAvailabilityById(manualId)
+                : await bookingsService.cancel(row.id, reason, user?.id ?? null, "vendor");
               if (error) {
                 toast.error(error.message);
                 return;
               }
               toast.success("تم إلغاء الحجز وتحرير التاريخ");
-              if (vendor) {
-                const { data } = await bookingsService.listForVendorOverview(vendor.id);
-                setBookings((data as BookingLite[] | null) ?? []);
-              }
+              if (vendor) setBookings(await loadBookings(vendor.id));
             }}
           />
         </motion.div>
@@ -461,11 +543,5 @@ const BookingList = ({
   </div>
 );
 
-const Legend = ({ className, label }: { className: string; label: string }) => (
-  <div className="flex items-center gap-1.5">
-    <span className={`h-3 w-3 rounded ${className}`} />
-    {label}
-  </div>
-);
 
 export default PartnerOverview;
