@@ -246,13 +246,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   // Save (insert or update) a manual entry on a date. A manual booking always
   // produces a tax invoice — the partner then downloads the PDF and sends it.
-  const save = async () => {
+  const save = async (statusOverride?: Row["status"]) => {
     if (!picked) return;
     if (isPlatformBooking) {
       toast.error("هذا اليوم محجوز عبر المنصة — لا يمكن تعديله يدوياً.");
       return;
     }
-    const isBooking = form.status !== "blocked";
+    const status = statusOverride ?? form.status;
+    const isBooking = status !== "blocked";
     const alreadyInvoiced = !!parseMeta(existingForPicked?.note ?? null)?.invoice_number;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
