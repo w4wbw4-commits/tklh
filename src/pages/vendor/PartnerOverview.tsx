@@ -358,6 +358,29 @@ const PartnerOverview = () => {
             open={yearOpen}
             onOpenChange={setYearOpen}
             rows={bookings as YearBookingRow[]}
+            // Manage the day inside the partner calendar (add / edit a manual booking).
+            onManageDate={(date) => {
+              setYearOpen(false);
+              navigate(`/partner/bookings?date=${date}`);
+            }}
+            // Cancelling keeps history; the DB trigger frees the held sections.
+            onCancelBooking={async (row, reason) => {
+              const { error } = await bookingsService.cancel(
+                row.id,
+                reason,
+                user?.id ?? null,
+                "vendor",
+              );
+              if (error) {
+                toast.error(error.message);
+                return;
+              }
+              toast.success("تم إلغاء الحجز وتحرير التاريخ");
+              if (vendor) {
+                const { data } = await bookingsService.listForVendorOverview(vendor.id);
+                setBookings((data as BookingLite[] | null) ?? []);
+              }
+            }}
           />
         </motion.div>
       )}
