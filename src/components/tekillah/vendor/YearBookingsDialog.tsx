@@ -40,11 +40,17 @@ export const YearBookingsDialog = ({
   onOpenChange,
   rows,
   initialYear,
+  onManageDate,
+  onCancelBooking,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   rows: YearBookingRow[];
   initialYear?: number;
+  /** Open the day manager (add / edit a booking on this exact date). */
+  onManageDate?: (date: string) => void;
+  /** Cancel an existing booking — a reason is mandatory and collected here. */
+  onCancelBooking?: (row: YearBookingRow, reason: string) => Promise<void> | void;
 }) => {
   const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
