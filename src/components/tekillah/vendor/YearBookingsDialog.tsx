@@ -72,38 +72,15 @@ export const YearBookingsDialog = ({
   const [cancelReason, setCancelReason] = useState("");
   const [cancelBusy, setCancelBusy] = useState(false);
 
-  // Bookings of this year grouped per day (cancelled/rejected never hold a day).
-  const byDate = useMemo(() => {
-    const map = new Map<string, YearBookingRow[]>();
-    rows
-      .filter(
-        (r) =>
-          r.event_date.startsWith(String(year)) &&
-          ["pending", ...ACTIVE_BOOKED].includes(r.status),
-      )
-      .forEach((r) => {
-        const list = map.get(r.event_date) ?? [];
-        list.push(r);
-        map.set(r.event_date, list);
-      });
-    return map;
-  }, [rows, year]);
+  // Bookings of this year grouped per day by the shared index (cancelled and
+  // rejected bookings never hold a day).
+  const byDate = useMemo(
+    () => dayIndex(rows.filter((r) => r.event_date.startsWith(String(year)))),
+    [rows, year],
+  );
 
-  const dayState = (date: string): DayState => {
-    const list = byDate.get(date);
-    if (!list?.length) return "free";
-    if (list.some((r) => ACTIVE_BOOKED.includes(r.status))) return "booked";
-    return "pending";
-  };
-
-  const daySections = (date: string) => {
-    const list = byDate.get(date) ?? [];
-    const set = new Set(list.map((r) => r.booking_section ?? "both"));
-    if (set.has("both") || (set.has("men") && set.has("women"))) return "both";
-    if (set.has("men")) return "men";
-    if (set.has("women")) return "women";
-    return null;
-  };
+  const dayState = (date: string): DayState => sharedDayState(byDate.get(date));
+  const daySections = (date: string) => sharedDaySections(byDate.get(date));
 
   const matchesFilter = (date: string) => {
     if (filter === "all") return true;
