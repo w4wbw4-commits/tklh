@@ -108,6 +108,7 @@
   - [x] The "Function components cannot be given refs" console warning was traced by elimination (toasters, RoleSwitcher, MotionConfig, HelmetProvider, ThemeProvider, TooltipProvider, AuthProvider all removed in turn and it persisted): it originates outside app code in the dev preview layer. Dev-only, no production effect.
 
 ## Remaining blockers
+- [x] Unified booking colours across the partner overview, full-year calendar, and booking lists: men blue, women purple, both green, pending orange, free cream.
 - External integration: no real SMS provider connected (needs an account from the owner). The code path is isolated in `supabase/functions/_shared/sms.ts`.
 - Production setup: domain/DNS wiring still deferred to the very end per user request.
 - Code: 6 pre-existing eslint errors + 36 warnings (unused directives / missing hook deps) — cosmetic, tracked, no functional impact.

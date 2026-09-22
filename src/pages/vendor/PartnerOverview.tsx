@@ -190,27 +190,36 @@ const PartnerOverview = () => {
     const now = new Date();
     const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const firstDow = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
-    type Cell = { day: number | null; status: "free" | "booked" | "hold" | "today" };
+    type Cell = {
+      day: number | null;
+      status: "free" | "booked" | "hold";
+      section: "men" | "women" | "both" | null;
+      today: boolean;
+    };
     const cells: Cell[] = Array(firstDow)
       .fill(null)
-      .map(() => ({ day: null, status: "free" }));
+      .map(() => ({ day: null, status: "free", section: null, today: false }));
     for (let d = 1; d <= days; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const b = bookings.find((bk) => bk.event_date === dateStr);
       let status: Cell["status"] = "free";
-      if (d === now.getDate()) status = "today";
-      else if (b?.status === "confirmed" || b?.status === "completed") status = "booked";
+      if (b?.status === "confirmed" || b?.status === "completed") status = "booked";
       else if (b?.status === "pending") status = "hold";
-      cells.push({ day: d, status });
+      cells.push({ day: d, status, section: b?.booking_section ?? null, today: d === now.getDate() });
     }
     return cells;
   }, [bookings]);
 
-  const statusStyles: Record<"booked" | "hold" | "free" | "today", string> = {
-    booked: "bg-primary text-primary-foreground border-primary",
-    hold: "bg-secondary text-primary-deep border-secondary",
-    free: "bg-background text-foreground/60 border-border",
-    today: "bg-secondary text-primary-deep border-secondary ring-2 ring-primary/40",
+  const statusStyles: Record<"booked" | "hold" | "free", string> = {
+    booked: "bg-booking-both text-booking-both-foreground border-booking-both",
+    hold: "bg-booking-pending text-booking-pending-foreground border-booking-pending",
+    free: "bg-booking-free text-booking-free-foreground border-border",
+  };
+
+  const sectionStyles: Record<"men" | "women" | "both", string> = {
+    men: "bg-booking-men text-booking-men-foreground border-booking-men",
+    women: "bg-booking-women text-booking-women-foreground border-booking-women",
+    both: "bg-booking-both text-booking-both-foreground border-booking-both",
   };
 
   // SVG chart geometry
@@ -348,7 +357,9 @@ const PartnerOverview = () => {
                   ) : (
                     <div
                       key={i}
-                      className={`flex aspect-square items-center justify-center rounded-md border text-[11px] font-bold ${statusStyles[cell.status]}`}
+                      className={`flex aspect-square items-center justify-center rounded-md border text-[11px] font-bold ${
+                        cell.status === "booked" && cell.section ? sectionStyles[cell.section] : statusStyles[cell.status]
+                      } ${cell.today ? "ring-2 ring-primary/50 ring-offset-1 ring-offset-card" : ""}`}
                     >
                       {cell.day}
                     </div>
@@ -359,11 +370,11 @@ const PartnerOverview = () => {
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-foreground/70">
                 {(
                   [
-                    { key: "booked", label: "محجوز", dot: "bg-primary" },
-                    { key: "pending", label: "حجز محتمل", dot: "bg-secondary" },
-                    { key: "free", label: "متاح", dot: "border border-border bg-background" },
-                    { key: "men", label: "حجز قسم الرجال", dot: "bg-primary/60" },
-                    { key: "women", label: "حجز قسم النساء", dot: "bg-[hsl(var(--gold))]" },
+                    { key: "booked", label: "محجوز", dot: "bg-booking-both" },
+                    { key: "pending", label: "حجز محتمل", dot: "bg-booking-pending" },
+                    { key: "free", label: "متاح", dot: "border border-border bg-booking-free" },
+                    { key: "men", label: "حجز قسم الرجال", dot: "bg-booking-men" },
+                    { key: "women", label: "حجز قسم النساء", dot: "bg-booking-women" },
                   ] as { key: YearFilter; label: string; dot: string }[]
                 ).map(({ key, label, dot }) => (
                   <button

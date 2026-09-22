@@ -61,6 +61,18 @@ export default {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
         },
+        booking: {
+          men: "hsl(var(--booking-men))",
+          "men-foreground": "hsl(var(--booking-men-foreground))",
+          women: "hsl(var(--booking-women))",
+          "women-foreground": "hsl(var(--booking-women-foreground))",
+          both: "hsl(var(--booking-both))",
+          "both-foreground": "hsl(var(--booking-both-foreground))",
+          pending: "hsl(var(--booking-pending))",
+          "pending-foreground": "hsl(var(--booking-pending-foreground))",
+          free: "hsl(var(--booking-free))",
+          "free-foreground": "hsl(var(--booking-free-foreground))",
+        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
