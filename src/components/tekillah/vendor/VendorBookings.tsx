@@ -80,8 +80,6 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
 
   const setStatus = async (id: string, status: "confirmed" | "rejected") => {
     setActing(id);
-    // Optimistic update so the card moves between tabs immediately
-    setList((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
     const { error } = await bookingsService.setStatus(id, status);
     setActing(null);
     if (error) {
