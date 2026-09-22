@@ -57,8 +57,8 @@ type TabKey = "new" | "active" | "completed";
 
 export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const { t } = useTranslation();
-  const [list, setList] = useState<BookingRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Same shared feed the overview card and the full-year view use.
+  const { rows: list, loading, reload } = useVendorBookingFeed(vendorId, "bookings");
   const [acting, setActing] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>("new");
   // Cancellation dialog — a reason is mandatory before we release the date.
@@ -68,75 +68,8 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const [reasonText, setReasonText] = useState("");
 
   const navigate = useNavigate();
+  const load = reload;
 
-  const load = async () => {
-    setLoading(true);
-    const [{ data }, { data: avail }] = await Promise.all([
-      bookingsService.listForVendorWithPackageAsc(vendorId),
-      availabilityService.listForVendor(vendorId),
-    ]);
-    const platform = (data ?? []) as unknown as BookingRow[];
-    // Manual bookings added from the calendar have no platform customer, so they
-    // are merged in here as read-only cards instead of being invisible.
-    const today = todayISO();
-    const manual: BookingRow[] = ((avail ?? []) as unknown as Array<{
-      id: string;
-      date: string;
-      status: string;
-      note: string | null;
-      booking_id: string | null;
-    }>)
-      .filter((r) => !r.booking_id && r.status !== "blocked")
-      .map((r) => {
-        const meta = parseManualMeta(r.note) ?? {};
-        const amount = Number((meta as { amount?: number }).amount ?? 0);
-        const section = (meta as { section?: "men" | "women" | "both" }).section ?? "both";
-        const past = r.date < today;
-        return {
-          id: `manual-${r.id}`,
-          event_date: r.date,
-          status: r.status === "pending" ? "pending" : past ? "completed" : "confirmed",
-          total_price: amount || null,
-          paid_amount: 0,
-          guest_count: null,
-          customer_id: "",
-          attendance_confirmed_at: null,
-          booking_section: section,
-          cancellation_reason: null,
-          cancelled_by_role: null,
-          cancelled_at: null,
-          package: {
-            name:
-              (meta as { package_label?: string }).package_label ||
-              (meta as { event_type?: string }).event_type ||
-              "حجز يدوي",
-          },
-          manual: true,
-          manual_date: r.date,
-          customer_name: (meta as { customer_name?: string }).customer_name ?? null,
-          invoice_number: (meta as { invoice_number?: string }).invoice_number ?? null,
-        } as BookingRow;
-      });
-    setList(
-      [...platform, ...manual].sort((a, b) => a.event_date.localeCompare(b.event_date)),
-    );
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load();
-    const unsubscribe = bookingsService.subscribeVendorBookings(vendorId, load);
-    const channel = availabilityService.subscribeToVendorAvailability(
-      `bookings-avail-${vendorId}`,
-      vendorId,
-      load,
-    );
-    return () => {
-      unsubscribe();
-      availabilityService.unsubscribe(channel);
-    };
-    // eslint-disable-next-line
-  }, [vendorId]);
 
   const grouped = useMemo(() => {
     const newOnes = list.filter((b) => b.status === "pending");
