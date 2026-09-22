@@ -170,8 +170,8 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 <div className="font-arabic text-sm font-semibold text-foreground" dir="ltr">
                   #{b.id.slice(0, 8).toUpperCase()}
                 </div>
-                <div className="text-[11px] text-foreground/55">{b.package?.name ?? "—"}</div>
-                {b.manual && (
+                <div className="text-[11px] text-foreground/55">{b.package_label ?? "—"}</div>
+                {b.source === "manual" && (
                   <div className="text-[11px] text-foreground/55">
                     {b.customer_name || "بدون اسم"}
                     {b.invoice_number ? ` · فاتورة ${b.invoice_number}` : ""}
@@ -179,7 +179,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {b.manual && (
+                {b.source === "manual" && (
                   <Badge variant="outline" className="rounded-full border-primary/30 text-[10px] text-primary">
                     حجز يدوي
                   </Badge>
@@ -207,19 +207,19 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               <Stat icon={Users} label={t("vendor.bookings.guests")} value={fmtNumber(Number(b.guest_count ?? 0))} />
               <Stat label={t("vendor.bookings.amount")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} highlight />
             </div>
-            {b.manual && (
+            {b.source === "manual" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.manual_date}`)}
+                  onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.event_date}`)}
                   className="rounded-full border-primary/40 text-primary hover:bg-primary/10"
                 >
                   <CalendarDays className="me-1 h-4 w-4" /> إدارة اليوم في التقويم
                 </Button>
               </div>
             )}
-            {!b.manual && b.status === "pending" && (
+            {b.source !== "manual" && b.status === "pending" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => setStatus(b.id, "confirmed")} disabled={acting === b.id}
                   className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
@@ -231,7 +231,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 </Button>
               </div>
             )}
-            {!b.manual && b.status === "confirmed" && (
+            {b.source !== "manual" && b.status === "confirmed" && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {b.attendance_confirmed_at ? (
                   <Badge className="bg-primary/15 text-primary border-primary/20">
