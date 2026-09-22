@@ -3,16 +3,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { fmtMoney, fmtHijriLong, fmtDate } from "@/i18n/format";
+import {
+  dayIndex,
+  dayState as sharedDayState,
+  daySections as sharedDaySections,
+  type DayState,
+  type UnifiedBooking,
+} from "@/domain/bookings/feed";
 
-export type YearBookingRow = {
-  id: string;
-  event_date: string;
-  total_price: number | null;
-  status: string;
-  booking_section: "men" | "women" | "both" | null;
-};
+/** Rows come from the shared vendor booking feed. */
+export type YearBookingRow = UnifiedBooking;
 
-type DayState = "booked" | "pending" | "free";
 type Filter = "all" | "booked" | "pending" | "free" | "men" | "women";
 
 const SECTION_LABEL: Record<string, string> = {
