@@ -351,15 +351,44 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     }
 
     // 2) Block the day (and the specific section when the vendor serves both).
+    // Anti double-booking: a day already holding one section keeps that hold
+    // when the other section is booked, and a "رجال & نساء" booking is refused
+    // while one side is still held by another booking.
+    const prevMeta = parseMeta(existingForPicked?.note ?? null);
+    const prevSection = prevMeta?.section ?? null;
+    const prevHolds = !!existingForPicked && existingForPicked.status !== "blocked";
+    const isSecondSection =
+      isBooking &&
+      prevHolds &&
+      form.section !== "both" &&
+      !!prevSection &&
+      prevSection !== "both" &&
+      prevSection !== form.section;
+
+    if (isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
+      setSubmitting(false);
+      toast.error(
+        `${SECTION_LABEL[prevSection]} محجوز مسبقاً في هذا التاريخ — لا يمكن حجز القسمين معاً. اختر القسم الآخر.`,
+      );
+      return;
+    }
+
     const meta: ManualMeta = {
       kind: "manual",
       label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
-      amount: pricing.gross || undefined,
+      amount: isSecondSection
+        ? (Number(prevMeta?.amount ?? 0) || 0) + (pricing.gross || 0) || undefined
+        : pricing.gross || undefined,
       discount: pricing.discount || undefined,
-      text: form.text || undefined,
-      section: isBooking ? form.section : undefined,
+      text: isSecondSection
+        ? [prevMeta?.text, `حجز ${SECTION_LABEL[prevSection!]}: ${prevMeta?.customer_name ?? "—"}`, form.text]
+            .filter(Boolean)
+            .join(" · ")
+        : form.text || undefined,
+      // The day now holds both sides, so the whole day reads as "both".
+      section: isBooking ? (isSecondSection ? "both" : form.section) : undefined,
       invoice_number: invoiceNumber,
       event_type: isBooking ? form.event_type : undefined,
       event_time: isBooking ? form.event_time : undefined,
@@ -373,11 +402,15 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       status,
       note: JSON.stringify(meta),
     };
-    // Per-section hold: only when the partner picked one side. "قسم واحد" keeps
-    // the whole day held, exactly as before.
+    // Per-section hold: only when the partner picked one side. "رجال & نساء"
+    // keeps the whole day held, exactly as before.
     if (isBooking && form.section !== "both") {
-      payload.men_status = form.section === "women" ? null : status;
-      payload.women_status = form.section === "men" ? null : status;
+      const prevMen = existingForPicked?.men_status ?? null;
+      const prevWomen = existingForPicked?.women_status ?? null;
+      payload.men_status =
+        form.section === "men" ? status : isSecondSection ? (prevMen ?? status) : null;
+      payload.women_status =
+        form.section === "women" ? status : isSecondSection ? (prevWomen ?? status) : null;
     }
     const { error } = await availabilityService.block(payload as never);
     setSubmitting(false);
