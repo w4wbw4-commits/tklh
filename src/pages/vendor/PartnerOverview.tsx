@@ -134,14 +134,19 @@ const PartnerOverview = () => {
       .map(() => ({ day: null, status: "free", section: null, today: false }));
     for (let d = 1; d <= days; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const b = bookings.find((bk) => bk.event_date === dateStr);
-      let status: Cell["status"] = "free";
-      if (b?.status === "confirmed" || b?.status === "completed") status = "booked";
-      else if (b?.status === "pending") status = "hold";
-      cells.push({ day: d, status, section: b?.booking_section ?? null, today: d === now.getDate() });
+      // A day can hold more than one booking (men + women): the shared index
+      // unions them instead of showing only the first row found.
+      const list = byDate.get(dateStr);
+      const st = dayState(list);
+      cells.push({
+        day: d,
+        status: st === "booked" ? "booked" : st === "pending" ? "hold" : "free",
+        section: daySections(list),
+        today: d === now.getDate(),
+      });
     }
     return cells;
-  }, [bookings]);
+  }, [byDate]);
 
   const statusStyles: Record<"booked" | "hold" | "free", string> = {
     booked: "bg-booking-both text-booking-both-foreground border-booking-both",
