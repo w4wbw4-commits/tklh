@@ -152,9 +152,24 @@ export const YearBookingsDialog = ({
     calendar === "hijri" ? fmtHijriLong(date) : fmtDate(date);
 
   const stateStyle: Record<DayState, string> = {
-    booked: "bg-primary text-primary-foreground border-primary",
-    pending: "bg-[hsl(var(--gold))] text-primary-foreground border-[hsl(var(--gold))]",
-    free: "bg-background text-foreground/60 border-border hover:border-primary",
+    booked: "bg-booking-both text-booking-both-foreground border-booking-both",
+    pending: "bg-booking-pending text-booking-pending-foreground border-booking-pending",
+    free: "bg-booking-free text-booking-free-foreground border-border hover:border-primary",
+  };
+
+  const sectionStyle: Record<"men" | "women" | "both", string> = {
+    men: "bg-booking-men text-booking-men-foreground border-booking-men",
+    women: "bg-booking-women text-booking-women-foreground border-booking-women",
+    both: "bg-booking-both text-booking-both-foreground border-booking-both",
+  };
+
+  const filterStyle: Record<Filter, string> = {
+    all: "border-primary bg-primary text-primary-foreground",
+    booked: "border-booking-both bg-booking-both text-booking-both-foreground",
+    pending: "border-booking-pending bg-booking-pending text-booking-pending-foreground",
+    free: "border-border bg-booking-free text-booking-free-foreground",
+    men: "border-booking-men bg-booking-men text-booking-men-foreground",
+    women: "border-booking-women bg-booking-women text-booking-women-foreground",
   };
 
   const filters: { key: Filter; label: string }[] = [
@@ -232,7 +247,7 @@ export const YearBookingsDialog = ({
               }}
               className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                 filter === f.key && !pickedDate
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? filterStyle[f.key]
                   : "border-border bg-background text-foreground/70 hover:border-primary"
               }`}
             >
@@ -272,7 +287,9 @@ export const YearBookingsDialog = ({
                       type="button"
                       onClick={() => setPickedDate(pickedDate === date ? null : date)}
                       title={`${label(date)}${sec ? ` · ${SECTION_LABEL[sec]}` : ""}`}
-                      className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${stateStyle[st]} ${
+                      className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${
+                        st === "booked" && sec ? sectionStyle[sec] : stateStyle[st]
+                      } ${
                         dimmed ? "opacity-25" : ""
                       } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
                     >
@@ -310,7 +327,7 @@ export const YearBookingsDialog = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold">{label(date)}</span>
                     {dayRows.length === 0 ? (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground/60">
+                      <span className="rounded-full border border-border bg-booking-free px-2 py-0.5 text-xs font-bold text-booking-free-foreground">
                         متاح — لا حجوزات
                       </span>
                     ) : null}
@@ -333,13 +350,13 @@ export const YearBookingsDialog = ({
                             <span
                               className={`rounded-full px-2 py-0.5 font-bold ${
                                 ACTIVE_BOOKED.includes(r.status)
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-[hsl(var(--gold))] text-primary-foreground"
+                                  ? "bg-booking-both text-booking-both-foreground"
+                                  : "bg-booking-pending text-booking-pending-foreground"
                               }`}
                             >
                               {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "حجز محتمل"}
                             </span>
-                            <span className="rounded-full bg-secondary px-2 py-0.5 font-bold text-primary-deep">
+                            <span className={`rounded-full border px-2 py-0.5 font-bold ${sectionStyle[r.booking_section ?? "both"]}`}>
                               {SECTION_LABEL[r.booking_section ?? "both"]}
                             </span>
                             <span className="font-bold text-primary">

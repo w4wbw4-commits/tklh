@@ -62,6 +62,12 @@ const SECTION_LABEL: Record<string, string> = {
   both: "القسمان معاً",
 };
 
+const sectionBadgeFor = (section: BookingRow["booking_section"]) => {
+  if (section === "men") return "border-booking-men bg-booking-men text-booking-men-foreground";
+  if (section === "women") return "border-booking-women bg-booking-women text-booking-women-foreground";
+  return "border-booking-both bg-booking-both text-booking-both-foreground";
+};
+
 const CANCEL_REASONS = [
   "طلب العميل الإلغاء",
   "تعارض في التاريخ",
@@ -244,7 +250,17 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
         {rows.map((b, i) => (
           <motion.div key={b.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
-            className="rounded-2xl border border-border bg-card p-4 shadow-card">
+            className={`rounded-2xl border bg-card p-4 shadow-card ${
+              b.status === "pending"
+                ? "border-booking-pending"
+                : b.booking_section === "men"
+                  ? "border-booking-men"
+                  : b.booking_section === "women"
+                    ? "border-booking-women"
+                    : b.booking_section === "both"
+                      ? "border-booking-both"
+                      : "border-border"
+            }`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="font-arabic text-sm font-semibold text-foreground" dir="ltr">
@@ -265,7 +281,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                   </Badge>
                 )}
                 {b.booking_section && (
-                  <Badge variant="outline" className="rounded-full text-[10px]">
+                  <Badge variant="outline" className={`rounded-full text-[10px] ${sectionBadgeFor(b.booking_section)}`}>
                     {SECTION_LABEL[b.booking_section] ?? b.booking_section}
                   </Badge>
                 )}
@@ -470,9 +486,8 @@ const Stat = ({ icon: Icon, label, value, highlight }: { icon?: typeof CalendarD
 );
 
 const badgeFor = (s: string) => {
-  // Olive Green (primary) for accepted/confirmed per brand
-  if (s === "confirmed") return "bg-primary/15 text-primary border-primary/20";
-  if (s === "pending") return "bg-amber-500/15 text-amber-700 border-amber-500/20";
-  if (s === "completed") return "bg-primary/20 text-primary border-primary/30";
+  if (s === "confirmed") return "border-booking-both bg-booking-both text-booking-both-foreground";
+  if (s === "pending") return "border-booking-pending bg-booking-pending text-booking-pending-foreground";
+  if (s === "completed") return "border-booking-both bg-booking-both text-booking-both-foreground";
   return "bg-destructive/15 text-destructive border-destructive/20";
 };

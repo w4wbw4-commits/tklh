@@ -174,6 +174,18 @@
 
     --health-emerald: 151 43% 15%;
     --health-emerald-light: 151 43% 15%;
+
+    /* Booking calendar roles — consistent across overview, year and lists. */
+    --booking-men: 210 65% 45%;
+    --booking-men-foreground: 42 42% 96%;
+    --booking-women: 275 45% 48%;
+    --booking-women-foreground: 42 42% 96%;
+    --booking-both: 151 43% 28%;
+    --booking-both-foreground: 42 42% 96%;
+    --booking-pending: 28 80% 52%;
+    --booking-pending-foreground: 27 23% 12%;
+    --booking-free: 42 42% 91%;
+    --booking-free-foreground: 151 43% 15%;
   }
 
 
@@ -241,6 +253,17 @@
     --sidebar-accent-foreground: 40 40% 95%;
     --sidebar-border: 100 35% 24%;
     --sidebar-ring: 38 70% 72%;
+
+    --booking-men: 210 70% 62%;
+    --booking-men-foreground: 100 45% 8%;
+    --booking-women: 275 58% 68%;
+    --booking-women-foreground: 100 45% 8%;
+    --booking-both: 140 42% 54%;
+    --booking-both-foreground: 100 45% 8%;
+    --booking-pending: 28 85% 62%;
+    --booking-pending-foreground: 100 45% 8%;
+    --booking-free: 40 30% 88%;
+    --booking-free-foreground: 151 43% 15%;
   }
 
   /* === Dark-mode legibility booster ===========================================
