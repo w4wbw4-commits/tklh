@@ -461,7 +461,7 @@ const BookingList = ({
 }: {
   title: string;
   hint: string;
-  rows: BookingLite[];
+  rows: UnifiedBooking[];
   emptyText: string;
   onOpen: () => void;
 }) => (
