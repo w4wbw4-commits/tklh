@@ -18,43 +18,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { bookingsService, authService, availabilityService } from "@/domain";
+import { bookingsService, authService } from "@/domain";
 import { fmtDate, fmtNumber } from "@/i18n/format";
 import { useNavigate } from "react-router-dom";
+import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
+import type { UnifiedBooking } from "@/domain/bookings/feed";
 
-interface BookingRow {
-  id: string;
-  event_date: string;
-  status: string;
-  total_price: number | null;
-  paid_amount: number;
-  guest_count: number | null;
-  customer_id: string;
-  attendance_confirmed_at: string | null;
-  booking_section: "men" | "women" | "both" | null;
-  cancellation_reason: string | null;
-  cancelled_by_role: string | null;
-  cancelled_at: string | null;
-  package: { name: string } | null;
-  /** Manual entries live in the calendar, not in the platform bookings table. */
-  manual?: boolean;
-  manual_date?: string;
-  customer_name?: string | null;
-  invoice_number?: string | null;
-}
-
-/** Manual calendar entries saved by the partner (JSON stored in `note`). */
-const parseManualMeta = (note: string | null) => {
-  if (!note) return null;
-  try {
-    const parsed = JSON.parse(note) as Record<string, unknown>;
-    return parsed && parsed.kind === "manual" ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
-const todayISO = () => new Date().toISOString().slice(0, 10);
+/** Rows come from the shared vendor booking feed (platform + manual merged). */
+type BookingRow = UnifiedBooking;
 
 const SECTION_LABEL: Record<string, string> = {
   men: "قسم الرجال",
@@ -86,8 +57,8 @@ type TabKey = "new" | "active" | "completed";
 
 export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const { t } = useTranslation();
-  const [list, setList] = useState<BookingRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Same shared feed the overview card and the full-year view use.
+  const { rows: list, loading, reload } = useVendorBookingFeed(vendorId, "bookings");
   const [acting, setActing] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>("new");
   // Cancellation dialog — a reason is mandatory before we release the date.
@@ -97,75 +68,8 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const [reasonText, setReasonText] = useState("");
 
   const navigate = useNavigate();
+  const load = reload;
 
-  const load = async () => {
-    setLoading(true);
-    const [{ data }, { data: avail }] = await Promise.all([
-      bookingsService.listForVendorWithPackageAsc(vendorId),
-      availabilityService.listForVendor(vendorId),
-    ]);
-    const platform = (data ?? []) as unknown as BookingRow[];
-    // Manual bookings added from the calendar have no platform customer, so they
-    // are merged in here as read-only cards instead of being invisible.
-    const today = todayISO();
-    const manual: BookingRow[] = ((avail ?? []) as unknown as Array<{
-      id: string;
-      date: string;
-      status: string;
-      note: string | null;
-      booking_id: string | null;
-    }>)
-      .filter((r) => !r.booking_id && r.status !== "blocked")
-      .map((r) => {
-        const meta = parseManualMeta(r.note) ?? {};
-        const amount = Number((meta as { amount?: number }).amount ?? 0);
-        const section = (meta as { section?: "men" | "women" | "both" }).section ?? "both";
-        const past = r.date < today;
-        return {
-          id: `manual-${r.id}`,
-          event_date: r.date,
-          status: r.status === "pending" ? "pending" : past ? "completed" : "confirmed",
-          total_price: amount || null,
-          paid_amount: 0,
-          guest_count: null,
-          customer_id: "",
-          attendance_confirmed_at: null,
-          booking_section: section,
-          cancellation_reason: null,
-          cancelled_by_role: null,
-          cancelled_at: null,
-          package: {
-            name:
-              (meta as { package_label?: string }).package_label ||
-              (meta as { event_type?: string }).event_type ||
-              "حجز يدوي",
-          },
-          manual: true,
-          manual_date: r.date,
-          customer_name: (meta as { customer_name?: string }).customer_name ?? null,
-          invoice_number: (meta as { invoice_number?: string }).invoice_number ?? null,
-        } as BookingRow;
-      });
-    setList(
-      [...platform, ...manual].sort((a, b) => a.event_date.localeCompare(b.event_date)),
-    );
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load();
-    const unsubscribe = bookingsService.subscribeVendorBookings(vendorId, load);
-    const channel = availabilityService.subscribeToVendorAvailability(
-      `bookings-avail-${vendorId}`,
-      vendorId,
-      load,
-    );
-    return () => {
-      unsubscribe();
-      availabilityService.unsubscribe(channel);
-    };
-    // eslint-disable-next-line
-  }, [vendorId]);
 
   const grouped = useMemo(() => {
     const newOnes = list.filter((b) => b.status === "pending");
@@ -176,8 +80,6 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
 
   const setStatus = async (id: string, status: "confirmed" | "rejected") => {
     setActing(id);
-    // Optimistic update so the card moves between tabs immediately
-    setList((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
     const { error } = await bookingsService.setStatus(id, status);
     setActing(null);
     if (error) {
@@ -266,8 +168,8 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 <div className="font-arabic text-sm font-semibold text-foreground" dir="ltr">
                   #{b.id.slice(0, 8).toUpperCase()}
                 </div>
-                <div className="text-[11px] text-foreground/55">{b.package?.name ?? "—"}</div>
-                {b.manual && (
+                <div className="text-[11px] text-foreground/55">{b.package_label ?? "—"}</div>
+                {b.source === "manual" && (
                   <div className="text-[11px] text-foreground/55">
                     {b.customer_name || "بدون اسم"}
                     {b.invoice_number ? ` · فاتورة ${b.invoice_number}` : ""}
@@ -275,7 +177,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {b.manual && (
+                {b.source === "manual" && (
                   <Badge variant="outline" className="rounded-full border-primary/30 text-[10px] text-primary">
                     حجز يدوي
                   </Badge>
@@ -303,19 +205,19 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               <Stat icon={Users} label={t("vendor.bookings.guests")} value={fmtNumber(Number(b.guest_count ?? 0))} />
               <Stat label={t("vendor.bookings.amount")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} highlight />
             </div>
-            {b.manual && (
+            {b.source === "manual" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.manual_date}`)}
+                  onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.event_date}`)}
                   className="rounded-full border-primary/40 text-primary hover:bg-primary/10"
                 >
                   <CalendarDays className="me-1 h-4 w-4" /> إدارة اليوم في التقويم
                 </Button>
               </div>
             )}
-            {!b.manual && b.status === "pending" && (
+            {b.source !== "manual" && b.status === "pending" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => setStatus(b.id, "confirmed")} disabled={acting === b.id}
                   className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
@@ -327,7 +229,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 </Button>
               </div>
             )}
-            {!b.manual && b.status === "confirmed" && (
+            {b.source !== "manual" && b.status === "confirmed" && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {b.attendance_confirmed_at ? (
                   <Badge className="bg-primary/15 text-primary border-primary/20">

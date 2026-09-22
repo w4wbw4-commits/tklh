@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
+import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
 import {
   TrendingUp,
@@ -19,34 +21,7 @@ import {
 
 const fmtMoney = (n: number) => Math.round(n).toLocaleString("en-US");
 
-type BookingLite = {
-  id: string;
-  event_date: string;
-  total_price: number | null;
-  status: string;
-  booking_section?: "men" | "women" | "both" | null;
-};
-
-type AvailabilityLite = {
-  id: string;
-  date: string;
-  status: string;
-  note: string | null;
-  booking_id: string | null;
-};
-
 type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
-
-/** Manual calendar bookings keep their details as JSON in the note field. */
-const parseManualMeta = (note: string | null) => {
-  if (!note) return null;
-  try {
-    const parsed = JSON.parse(note) as { kind?: string; amount?: number; section?: "men" | "women" | "both" };
-    return parsed?.kind === "manual" ? parsed : null;
-  } catch {
-    return null;
-  }
-};
 
 const ACTIVE = ["pending", "confirmed", "completed"];
 
@@ -55,70 +30,28 @@ const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" }
 const PartnerOverview = () => {
   const { vendor, loading, user } = usePartnerVendor();
   const navigate = useNavigate();
-  const [bookings, setBookings] = useState<BookingLite[]>([]);
+  // One shared feed (platform + manual bookings) — same data the bookings list
+  // and the full-year view read, so every screen shows identical results.
+  const { rows: bookings, byDate, reload } = useVendorBookingFeed(vendor?.id, "overview");
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
   const [yearOpen, setYearOpen] = useState(false);
   const [yearFilter, setYearFilter] = useState<YearFilter>("all");
-
-  // Every read below is scoped to this partner's own vendor id, and RLS keeps
-  // that scoping authoritative on the server.
-  const loadBookings = async (vendorId: string) => {
-    const [bk, av] = await Promise.all([
-      bookingsService.listForVendorOverview(vendorId),
-      availabilityService.listForVendor(vendorId),
-    ]);
-    const platform = (bk.data as BookingLite[] | null) ?? [];
-    // Manual calendar bookings live in vendor_availability, so the full-year
-    // view merges them in to show every booking the partner has.
-    const manual = ((av.data as AvailabilityLite[] | null) ?? [])
-      .filter((r) => !r.booking_id && r.status !== "blocked")
-      .map((r) => {
-        const meta = parseManualMeta(r.note);
-        return {
-          id: `manual-${r.id}`,
-          event_date: r.date,
-          total_price: Number(meta?.amount ?? 0) || null,
-          status: r.status === "pending" ? "pending" : "confirmed",
-          booking_section: meta?.section ?? "both",
-        } satisfies BookingLite;
-      });
-    return [...platform, ...manual].sort((a, b) => a.event_date.localeCompare(b.event_date));
-  };
 
   useEffect(() => {
     if (!vendor) return;
     let alive = true;
     (async () => {
-      const [merged, rv] = await Promise.all([
-        loadBookings(vendor.id),
-        reviewsService.listForVendor(vendor.id),
-      ]);
+      const rv = await reviewsService.listForVendor(vendor.id);
       if (!alive) return;
-      setBookings(merged);
       const rows = (rv.data as { rating: number }[] | null) ?? [];
       setRating({
         avg: rows.length ? rows.reduce((s, r) => s + Number(r.rating || 0), 0) / rows.length : 0,
         count: rows.length,
       });
     })();
-    const unsubscribe = bookingsService.subscribeVendorBookings(vendor.id, async () => {
-      const merged = await loadBookings(vendor.id);
-      if (alive) setBookings(merged);
-    });
-    const availChannel = availabilityService.subscribeToVendorAvailability(
-      `overview-avail-${vendor.id}`,
-      vendor.id,
-      async () => {
-        const merged = await loadBookings(vendor.id);
-        if (alive) setBookings(merged);
-      },
-    );
     return () => {
       alive = false;
-      unsubscribe();
-      availabilityService.unsubscribe(availChannel);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendor]);
 
   // === KPIs ===
@@ -201,14 +134,19 @@ const PartnerOverview = () => {
       .map(() => ({ day: null, status: "free", section: null, today: false }));
     for (let d = 1; d <= days; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const b = bookings.find((bk) => bk.event_date === dateStr);
-      let status: Cell["status"] = "free";
-      if (b?.status === "confirmed" || b?.status === "completed") status = "booked";
-      else if (b?.status === "pending") status = "hold";
-      cells.push({ day: d, status, section: b?.booking_section ?? null, today: d === now.getDate() });
+      // A day can hold more than one booking (men + women): the shared index
+      // unions them instead of showing only the first row found.
+      const list = byDate.get(dateStr);
+      const st = dayState(list);
+      cells.push({
+        day: d,
+        status: st === "booked" ? "booked" : st === "pending" ? "hold" : "free",
+        section: daySections(list),
+        today: d === now.getDate(),
+      });
     }
     return cells;
-  }, [bookings]);
+  }, [byDate]);
 
   const statusStyles: Record<"booked" | "hold" | "free", string> = {
     booked: "bg-booking-both text-booking-both-foreground border-booking-both",
@@ -485,7 +423,7 @@ const PartnerOverview = () => {
                 return;
               }
               toast.success("تم إلغاء الحجز وتحرير التاريخ");
-              if (vendor) setBookings(await loadBookings(vendor.id));
+              await reload();
             }}
           />
         </motion.div>
@@ -523,7 +461,7 @@ const BookingList = ({
 }: {
   title: string;
   hint: string;
-  rows: BookingLite[];
+  rows: UnifiedBooking[];
   emptyText: string;
   onOpen: () => void;
 }) => (
