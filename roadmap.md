@@ -109,6 +109,7 @@
 
 ## Remaining blockers
 - [x] Unified booking colours across the partner overview, full-year calendar, and booking lists: men blue, women purple, both green, pending orange, free cream.
+- [x] Single-section dates render as split squares (booked section colour + cream available half) in both the overview month and full-year calendar; both sections remain solid green.
 - External integration: no real SMS provider connected (needs an account from the owner). The code path is isolated in `supabase/functions/_shared/sms.ts`.
 - Production setup: domain/DNS wiring still deferred to the very end per user request.
 - Code: 6 pre-existing eslint errors + 36 warnings (unused directives / missing hook deps) — cosmetic, tracked, no functional impact.

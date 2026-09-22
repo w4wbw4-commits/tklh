@@ -357,11 +357,23 @@ const PartnerOverview = () => {
                   ) : (
                     <div
                       key={i}
-                      className={`flex aspect-square items-center justify-center rounded-md border text-[11px] font-bold ${
-                        cell.status === "booked" && cell.section ? sectionStyles[cell.section] : statusStyles[cell.status]
+                      className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-[11px] font-bold ${
+                        cell.status === "booked" && cell.section === "both"
+                          ? sectionStyles.both
+                          : cell.status === "booked" && cell.section
+                            ? "border-border bg-booking-free text-booking-free-foreground"
+                            : statusStyles[cell.status]
                       } ${cell.today ? "ring-2 ring-primary/50 ring-offset-1 ring-offset-card" : ""}`}
                     >
-                      {cell.day}
+                      {cell.status === "booked" && cell.section && cell.section !== "both" && (
+                        <span
+                          className={`absolute inset-y-0 end-0 w-1/2 ${
+                            cell.section === "men" ? sectionStyles.men : sectionStyles.women
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{cell.day}</span>
                     </div>
                   ),
                 )}

@@ -287,15 +287,25 @@ export const YearBookingsDialog = ({
                       type="button"
                       onClick={() => setPickedDate(pickedDate === date ? null : date)}
                       title={`${label(date)}${sec ? ` · ${SECTION_LABEL[sec]}` : ""}`}
-                      className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${
-                        st === "booked" && sec ? sectionStyle[sec] : stateStyle[st]
+                      className={`relative flex h-4 min-w-0 items-center justify-center overflow-hidden rounded-sm border text-[8px] font-bold transition-all ${
+                        st === "booked" && sec === "both"
+                          ? sectionStyle.both
+                          : st === "booked" && sec
+                            ? "border-border bg-booking-free text-booking-free-foreground"
+                            : stateStyle[st]
                       } ${
                         dimmed ? "opacity-25" : ""
                       } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
                     >
-                      {d}
+                      {st === "booked" && sec && sec !== "both" && (
+                        <span
+                          className={`absolute inset-y-0 end-0 w-1/2 ${sectionStyle[sec]}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{d}</span>
                       {sec && (
-                        <span className="absolute -bottom-0.5 text-[5px] font-black opacity-90">
+                        <span className="absolute -bottom-0.5 z-10 text-[5px] font-black opacity-90">
                           {SECTION_SHORT[sec]}
                         </span>
                       )}
