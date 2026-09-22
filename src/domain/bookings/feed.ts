@@ -1,0 +1,212 @@
+// ---------------------------------------------------------------------------
+// Unified vendor booking feed — the ONLY place that merges platform bookings
+// (table `bookings`) with manual calendar bookings (rows in
+// `vendor_availability` whose note carries the manual JSON meta).
+//
+// Every partner screen (overview card, full-year view, bookings list, calendar)
+// reads this one normaliser, so a day can never look booked on one screen and
+// free on another, and the double-booking guard below is shared too.
+// ---------------------------------------------------------------------------
+
+export type SectionKey = "men" | "women" | "both";
+export type FeedStatus = "pending" | "confirmed" | "completed" | "cancelled" | "rejected";
+
+export interface UnifiedBooking {
+  /** Stable id: platform uuid, or `manual-<availability row id>`. */
+  id: string;
+  source: "platform" | "manual";
+  /** Availability row id for manual entries (needed to edit / delete them). */
+  availability_id: string | null;
+  event_date: string;
+  status: FeedStatus;
+  booking_section: SectionKey | null;
+  total_price: number | null;
+  paid_amount: number;
+  guest_count: number | null;
+  customer_id: string;
+  customer_name: string | null;
+  invoice_number: string | null;
+  package_label: string | null;
+  attendance_confirmed_at: string | null;
+  cancellation_reason: string | null;
+  cancelled_by_role: string | null;
+  cancelled_at: string | null;
+}
+
+export interface PlatformBookingRecord {
+  id: string;
+  event_date: string;
+  status: string;
+  total_price: number | null;
+  paid_amount?: number | null;
+  guest_count?: number | null;
+  customer_id?: string | null;
+  attendance_confirmed_at?: string | null;
+  booking_section?: SectionKey | null;
+  cancellation_reason?: string | null;
+  cancelled_by_role?: string | null;
+  cancelled_at?: string | null;
+  package?: { name: string } | null;
+}
+
+export interface AvailabilityRecord {
+  id: string;
+  date: string;
+  status: string;
+  note: string | null;
+  booking_id: string | null;
+  men_status?: string | null;
+  women_status?: string | null;
+}
+
+export type ManualMetaLite = {
+  kind?: string;
+  amount?: number;
+  section?: SectionKey;
+  customer_name?: string;
+  invoice_number?: string;
+  package_label?: string;
+  event_type?: string;
+  label?: string;
+};
+
+/** Manual calendar bookings store their details as JSON inside `note`. */
+export const parseManualMeta = (note: string | null): ManualMetaLite | null => {
+  if (!note) return null;
+  try {
+    const parsed = JSON.parse(note) as ManualMetaLite;
+    return parsed && parsed.kind === "manual" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+export const todayISO = () => new Date().toISOString().slice(0, 10);
+
+/** Statuses that actually hold the date (a held date can't be booked again). */
+const HOLDING: FeedStatus[] = ["pending", "confirmed", "completed"];
+export const holdsDate = (status: string) => HOLDING.includes(status as FeedStatus);
+
+const normaliseStatus = (status: string): FeedStatus =>
+  (["pending", "confirmed", "completed", "cancelled", "rejected"].includes(status)
+    ? status
+    : "pending") as FeedStatus;
+
+const fromPlatform = (r: PlatformBookingRecord): UnifiedBooking => ({
+  id: r.id,
+  source: "platform",
+  availability_id: null,
+  event_date: r.event_date,
+  status: normaliseStatus(r.status),
+  booking_section: r.booking_section ?? "both",
+  total_price: r.total_price ?? null,
+  paid_amount: Number(r.paid_amount ?? 0),
+  guest_count: r.guest_count ?? null,
+  customer_id: r.customer_id ?? "",
+  customer_name: null,
+  invoice_number: null,
+  package_label: r.package?.name ?? null,
+  attendance_confirmed_at: r.attendance_confirmed_at ?? null,
+  cancellation_reason: r.cancellation_reason ?? null,
+  cancelled_by_role: r.cancelled_by_role ?? null,
+  cancelled_at: r.cancelled_at ?? null,
+});
+
+/**
+ * One single status rule for manual entries: still pending → pending, past
+ * date → completed, otherwise confirmed. Both screens used to disagree here.
+ */
+const fromManual = (r: AvailabilityRecord, today: string): UnifiedBooking => {
+  const meta = parseManualMeta(r.note) ?? {};
+  const amount = Number(meta.amount ?? 0);
+  return {
+    id: `manual-${r.id}`,
+    source: "manual",
+    availability_id: r.id,
+    event_date: r.date,
+    status: r.status === "pending" ? "pending" : r.date < today ? "completed" : "confirmed",
+    booking_section: meta.section ?? "both",
+    total_price: amount || null,
+    paid_amount: 0,
+    guest_count: null,
+    customer_id: "",
+    customer_name: meta.customer_name ?? null,
+    invoice_number: meta.invoice_number ?? null,
+    package_label: meta.package_label || meta.event_type || meta.label || "حجز يدوي",
+    attendance_confirmed_at: null,
+    cancellation_reason: null,
+    cancelled_by_role: null,
+    cancelled_at: null,
+  };
+};
+
+/**
+ * Merge both sources into one ordered list. Availability rows that mirror a
+ * platform booking (`booking_id` set) or are just the partner's own block
+ * (`blocked`) are skipped, so nothing is ever counted twice.
+ */
+export const mergeBookingFeed = (
+  platform: PlatformBookingRecord[],
+  availability: AvailabilityRecord[],
+  today = todayISO(),
+): UnifiedBooking[] => {
+  const rows = [
+    ...platform.map(fromPlatform),
+    ...availability.filter((r) => !r.booking_id && r.status !== "blocked").map((r) => fromManual(r, today)),
+  ];
+  return rows.sort(
+    (a, b) => a.event_date.localeCompare(b.event_date) || a.id.localeCompare(b.id),
+  );
+};
+
+/** Date → bookings that still hold that date (cancelled/rejected excluded). */
+export const dayIndex = (rows: UnifiedBooking[]) => {
+  const map = new Map<string, UnifiedBooking[]>();
+  rows
+    .filter((r) => holdsDate(r.status))
+    .forEach((r) => {
+      const list = map.get(r.event_date) ?? [];
+      list.push(r);
+      map.set(r.event_date, list);
+    });
+  return map;
+};
+
+export type DayState = "booked" | "pending" | "free";
+
+export const dayState = (list: UnifiedBooking[] | undefined): DayState => {
+  if (!list?.length) return "free";
+  if (list.some((r) => r.status === "confirmed" || r.status === "completed")) return "booked";
+  return "pending";
+};
+
+/** Which sections a day holds: men, women, or both (union of its bookings). */
+export const daySections = (list: UnifiedBooking[] | undefined): SectionKey | null => {
+  if (!list?.length) return null;
+  const set = new Set(list.map((r) => r.booking_section ?? "both"));
+  if (set.has("both") || (set.has("men") && set.has("women"))) return "both";
+  if (set.has("men")) return "men";
+  if (set.has("women")) return "women";
+  return null;
+};
+
+/**
+ * Double-booking guard, shared by the calendar before it saves a manual entry.
+ * `ignoreId` is the row being edited (a day can always edit itself).
+ */
+export const sectionConflict = (
+  rows: UnifiedBooking[],
+  date: string,
+  section: SectionKey,
+  ignoreId?: string | null,
+): UnifiedBooking | null =>
+  rows.find(
+    (r) =>
+      r.event_date === date &&
+      holdsDate(r.status) &&
+      r.id !== ignoreId &&
+      (section === "both" ||
+        r.booking_section === "both" ||
+        r.booking_section === null ||
+        r.booking_section === section),
+  ) ?? null;
