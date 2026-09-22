@@ -423,7 +423,7 @@ const PartnerOverview = () => {
                 return;
               }
               toast.success("تم إلغاء الحجز وتحرير التاريخ");
-              if (vendor) setBookings(await loadBookings(vendor.id));
+              await reload();
             }}
           />
         </motion.div>
