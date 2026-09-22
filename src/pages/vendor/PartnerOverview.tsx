@@ -7,7 +7,7 @@ import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
-import { dayState, daySections } from "@/domain/bookings/feed";
+import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
 import {
   TrendingUp,
