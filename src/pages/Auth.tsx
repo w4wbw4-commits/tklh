@@ -11,7 +11,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { ArrowRight, CheckCircle2, Loader2, Phone, MessageSquareLock, Pencil, UserRound, Mail } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Loader2, Phone, MessageSquareLock, Pencil, UserRound, Mail } from "lucide-react";
 import { Logo } from "@/components/tekillah/Logo";
 import { SEO } from "@/components/SEO";
 import { authService, usersService } from "@/domain";
@@ -27,7 +27,7 @@ import {
 import { upsertCustomerLead } from "@/lib/leads";
 import { isPendingPlanReady, loadPendingPlan } from "@/lib/pendingPlan";
 
-type Stage = "phone" | "otp" | "profile";
+type Stage = "choice" | "phone" | "otp" | "profile";
 
 const Auth = () => {
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ const Auth = () => {
   };
 
   const { user, loading: authLoading } = useAuth();
-  const [stage, setStage] = useState<Stage>("phone");
+  const [stage, setStage] = useState<Stage>("choice");
   const [localInput, setLocalInput] = useState("");
   const [phoneE164, setPhoneE164] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
@@ -302,7 +302,9 @@ const Auth = () => {
         >
           <div className="mb-8 text-center">
             <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              {stage === "phone" ? (
+              {stage === "choice" ? (
+                <UserRound className="h-6 w-6" />
+              ) : stage === "phone" ? (
                 <Phone className="h-6 w-6" />
               ) : stage === "otp" ? (
                 <MessageSquareLock className="h-6 w-6" />
@@ -311,14 +313,18 @@ const Auth = () => {
               )}
             </div>
             <h1 className="font-arabic text-2xl font-semibold text-foreground sm:text-3xl">
-              {stage === "phone"
+              {stage === "choice"
+                ? t("auth.choice.title")
+                : stage === "phone"
                 ? t("auth.phone.title")
                 : stage === "otp"
                   ? t("auth.phone.otpTitle")
                   : t("auth.phone.profileTitle")}
             </h1>
             <p className="mt-2 text-sm text-foreground/65">
-              {stage === "phone"
+              {stage === "choice"
+                ? t("auth.choice.subtitle")
+                : stage === "phone"
                 ? t("auth.phone.subtitle")
                 : stage === "otp"
                   ? t("auth.phone.otpSubtitle", { phone: phoneE164 })
@@ -328,7 +334,47 @@ const Auth = () => {
 
           <div className="rounded-3xl border border-border bg-card p-6 shadow-luxury sm:p-8">
             <AnimatePresence mode="wait">
-              {stage === "phone" ? (
+              {stage === "choice" ? (
+                <motion.div
+                  key="account-choice"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="grid gap-3 sm:grid-cols-2"
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setStage("phone")}
+                    className="h-auto min-h-36 flex-col gap-3 rounded-2xl border-primary/25 bg-background p-5 text-foreground hover:border-primary hover:bg-primary/5 hover:text-foreground"
+                  >
+                    <span className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <UserRound className="h-5 w-5" />
+                    </span>
+                    <span className="font-arabic text-base font-bold">{t("auth.choice.customer")}</span>
+                    <span className="whitespace-normal text-center text-xs font-normal leading-relaxed text-foreground/60">
+                      {t("auth.choice.customerHint")}
+                    </span>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    asChild
+                    className="h-auto min-h-36 flex-col gap-3 rounded-2xl border-gold/40 bg-gold/5 p-5 text-foreground hover:border-gold hover:bg-gold/10 hover:text-foreground"
+                  >
+                    <Link to="/partner/login">
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-gold text-primary-foreground">
+                        <Building2 className="h-5 w-5" />
+                      </span>
+                      <span className="font-arabic text-base font-bold">{t("auth.choice.partner")}</span>
+                      <span className="whitespace-normal text-center text-xs font-normal leading-relaxed text-foreground/60">
+                        {t("auth.choice.partnerHint")}
+                      </span>
+                    </Link>
+                  </Button>
+                </motion.div>
+              ) : stage === "phone" ? (
                 <motion.form
                   key="phone-form"
                   initial={{ opacity: 0, y: 8 }}
@@ -338,6 +384,16 @@ const Auth = () => {
                   onSubmit={handleSendCode}
                   className="space-y-5"
                 >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setStage("choice")}
+                    className="h-auto px-0 text-xs text-foreground/60 hover:bg-transparent hover:text-primary"
+                  >
+                    <ArrowRight className="me-1.5 h-3.5 w-3.5" />
+                    {t("auth.choice.back")}
+                  </Button>
                   <div className="space-y-2">
                     <Label htmlFor="phone-input">{t("auth.phone.label")}</Label>
                     <div className="flex items-stretch gap-2">
