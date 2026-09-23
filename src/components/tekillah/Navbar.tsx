@@ -93,11 +93,6 @@ export const Navbar = () => {
     i18n.changeLanguage(isAr ? "en" : "ar");
   };
 
-  // One product, one journey — the old "Packages" entry is gone for good.
-  const navItems = [
-    { key: "home", href: "/", type: "route" as const },
-    { key: "about", href: "/about", type: "route" as const, labelOverride: t("nav.aboutFull") },
-  ];
 
 
 
@@ -131,32 +126,8 @@ export const Navbar = () => {
           </div>
 
 
-          <nav className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => {
-              const label = ("labelOverride" in item && item.labelOverride) || t(`nav.${item.key}`);
-              const cls =
-                "relative rounded-full px-4 py-1 text-sm font-medium transition-all after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-0 after:-translate-x-1/2 after:transition-all hover:after:w-1/2";
-
-              const linkStyle = {
-                color: navbarTheme === "cream" ? "hsl(var(--green))" : "hsl(var(--cream) / 0.86)",
-              } as const;
-              void 0;
-
-              if (item.type === "route") {
-                return (
-                  <Link key={item.href} to={item.href} className={cls} style={linkStyle}>
-                    {label}
-                  </Link>
-                );
-              }
-              return (
-                <a key={item.href} href={item.href} className={cls} style={linkStyle}>
-                  {label}
-                </a>
-              );
-            })}
-
-          </nav>
+          {/* Home / About live only inside the hamburger menu now — the bar
+              stays clean on every breakpoint. */}
           <div className="flex items-center gap-1 sm:gap-2 rtl:flex-row-reverse">
 
 
