@@ -121,7 +121,7 @@ export const Navbar = () => {
           <div className="flex shrink-0 items-center gap-2">
             <Logo
               variant={navbarTheme === "cream" ? "dark" : "light"}
-              className="[&_img]:!h-6 sm:[&_img]:!h-9"
+              className="[&_.logo-mark]:!h-6 sm:[&_.logo-mark]:!h-9"
             />
           </div>
 
