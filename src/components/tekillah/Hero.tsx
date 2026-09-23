@@ -2,7 +2,7 @@ import { motion, type Variants } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import wordmarkAsset from "/tklh-logo.png";
+import { Logo } from "./Logo";
 
 
 
@@ -65,13 +65,10 @@ export const Hero = () => {
         animate="show"
         className="relative z-10 mx-auto flex min-h-[76svh] max-w-4xl flex-col items-center justify-center px-5 pb-14 pt-24 text-center sm:min-h-[78vh] sm:px-8 sm:pb-16 sm:pt-24"
       >
-        {/* Wordmark */}
-        <motion.img
-          variants={rise}
-          src={wordmarkAsset}
-          alt={isAr ? "TKLH تِكله" : "TKLH Tklh"}
-          className="mt-6 h-20 w-auto select-none sm:h-24 md:h-24 lg:h-28"
-          draggable={false}
+        {/* Wordmark — same olive lockup as every light surface. */}
+        <Logo
+          tone="olive"
+          className="mt-6 [&_.logo-mark]:!h-20 sm:[&_.logo-mark]:!h-24 lg:[&_.logo-mark]:!h-28"
         />
 
 

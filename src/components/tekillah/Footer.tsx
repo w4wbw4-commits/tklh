@@ -57,7 +57,7 @@ export const Footer = () => {
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 md:grid-cols-5 md:gap-0">
           <div className="col-span-2 md:col-span-2 md:pe-10">
-            <Logo />
+            <Logo tone="sage" />
             <p className="mt-4 max-w-sm text-[14px] leading-[1.9] sm:text-[15px]" style={{ color: creamSoft }}>
               {t("footer.about")}
             </p>

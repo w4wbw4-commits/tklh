@@ -158,7 +158,7 @@ export const SiteMenuSheet = ({ isPrimaryAdmin, triggerTheme = "green" }: Props)
       >
         <SheetHeader className="border-b border-[rgba(255,247,174,0.2)] bg-[#163726] px-5 py-4 text-start">
           <SheetTitle className="flex items-center justify-between gap-2">
-            <Logo />
+            <Logo tone="sage" />
           </SheetTitle>
         </SheetHeader>
 
