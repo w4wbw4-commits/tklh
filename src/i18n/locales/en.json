@@ -578,6 +578,15 @@
     }
   },
   "auth": {
+    "choice": {
+      "title": "Sign in",
+      "subtitle": "Choose your account type to continue",
+      "customer": "Sign in as a customer",
+      "customerHint": "Manage your plan and event bookings",
+      "partner": "Sign in as a service provider",
+      "partnerHint": "Manage requests, calendar, and invoices",
+      "back": "Back to account type"
+    },
     "vendorTitle": "Partner sign in",
     "customerTitle": "Your TKLH account",
     "subtitle": "Sign in to access your dashboard and events",
