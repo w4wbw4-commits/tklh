@@ -2,7 +2,7 @@ import { motion, type Variants } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import wordmarkAsset from "/tklh-logo.png";
+import { Logo } from "./Logo";
 
 
 
