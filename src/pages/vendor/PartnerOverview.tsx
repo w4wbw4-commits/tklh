@@ -430,6 +430,28 @@ const PartnerOverview = () => {
               await reload();
             }}
           />
+
+          {/* Full manual-booking manager for the date picked in the year view —
+              same 3-step wizard as the calendar page, opened inline. */}
+          <Dialog open={!!manageDate} onOpenChange={(v) => !v && setManageDate(null)}>
+            <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-black text-primary">
+                  {manageDate ? `إدارة حجز يوم ${manageDate}` : "إدارة الحجز"}
+                </DialogTitle>
+              </DialogHeader>
+              {vendor && manageDate && (
+                <VendorCalendar
+                  key={manageDate}
+                  vendorId={vendor.id}
+                  vendorName={vendor.business_name}
+                  vendorVatNumber={vendor.vat_number ?? null}
+                  vendorCrUrl={vendor.commercial_register_url ?? null}
+                  initialDate={manageDate}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
         </motion.div>
       )}
     </PortalLayout>
