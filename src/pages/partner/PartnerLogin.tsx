@@ -57,7 +57,7 @@ const PartnerLogin = () => {
         <>
           ليس لديك حساب؟{" "}
           <Link to="/partner/register" className="font-semibold text-primary underline-offset-4 hover:underline">
-            انضم كمزود خدمة جديد
+            سجل كمزود خدمة جديد
           </Link>
         </>
       }
