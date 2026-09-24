@@ -161,6 +161,9 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [deepHandled, setDeepHandled] = useState(false);
+  // Quick 3-step flow for a brand-new manual booking:
+  // 1) date & section · 2) customer & amount · 3) review & save.
+  const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Form state for adding / editing a manual entry
   const [form, setForm] = useState(EMPTY_FORM);
@@ -215,6 +218,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Open the side sheet for a specific date.
   const openDate = (d: Date) => {
     setPicked(d);
+    setStep(1);
     const row = byDate.get(formatDate(d));
     const meta = parseMeta(row?.note ?? null);
     setForm({
@@ -263,6 +267,18 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   // Save (insert or update) a manual entry on a date. A manual booking always
   // produces a tax invoice — the partner then downloads the PDF and sends it.
+  const wizard = !existingForPicked && !isPlatformBooking && form.status !== "blocked";
+  const showStep = (n: 1 | 2 | 3) => !wizard || step === n;
+  const nextStep = () => {
+    if (step === 2) {
+      if (!form.customer_name.trim()) return void toast.error("اسم العميل مطلوب");
+      if (!form.customer_phone.trim()) return void toast.error("جوال العميل مطلوب");
+      if (!pricing.gross || pricing.gross <= 0) return void toast.error("المبلغ مطلوب");
+      if (pricing.discount < 0 || pricing.discount >= pricing.gross) return void toast.error("الخصم يجب أن يكون أقل من المبلغ");
+    }
+    setStep((s) => (s + 1) as 2 | 3);
+  };
+
   const save = async (statusOverride?: Row["status"]) => {
     if (!picked) return;
     if (isPlatformBooking) {
@@ -759,6 +775,25 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           </SheetHeader>
 
           <div className="mt-6 space-y-5">
+            {wizard && (
+              <ol className="grid grid-cols-3 gap-1.5">
+                {["الموعد والقسم", "العميل والمبلغ", "المراجعة والحفظ"].map((l, i) => (
+                  <li
+                    key={l}
+                    className={`rounded-xl border px-2 py-1.5 text-center text-[11px] font-bold ${
+                      step === i + 1
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : step > i + 1
+                          ? "border-primary/40 bg-primary/10 text-primary"
+                          : "border-border bg-card text-foreground/60"
+                    }`}
+                  >
+                    {i + 1}. {l}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {showStep(1) && (<>
             {/* Status picker */}
             <div>
               <Label className="mb-2 block text-xs font-semibold text-foreground/70">نوع اليوم</Label>
@@ -816,8 +851,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               </div>
             )}
 
+            </>)}
+
             {/* Customer details — hidden when blocked */}
-            {form.status !== "blocked" && (
+            {showStep(2) && form.status !== "blocked" && (
               <>
                 <div>
                   <Label htmlFor="cust-name" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
@@ -973,6 +1010,18 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               </>
             )}
 
+            {wizard && step === 3 && (
+              <div className="rounded-2xl border border-border bg-muted/40 p-3 text-xs font-semibold text-foreground/80">
+                <div className="flex justify-between"><span>التاريخ</span><span>{picked ? fmtAr(formatDate(picked)) : "—"}</span></div>
+                <div className="flex justify-between"><span>القسم</span><span>{SECTION_LABEL[form.section]}</span></div>
+                <div className="flex justify-between"><span>الحالة</span><span>{STATUS_META[form.status].label}</span></div>
+                <div className="flex justify-between"><span>العميل</span><span>{form.customer_name} · {form.customer_phone}</span></div>
+                <div className="flex justify-between"><span>المناسبة</span><span>{form.event_type} · {form.event_time}</span></div>
+                <div className="mt-1 flex justify-between border-t border-border pt-1 font-black text-primary"><span>الإجمالي</span><span>{pricing.net.toLocaleString("en-US")}</span></div>
+              </div>
+            )}
+
+            {showStep(3) && (<>
             <div>
               <Label htmlFor="label" className="mb-1.5 block text-xs font-semibold text-foreground/70">
                 عنوان مختصر (اختياري)
@@ -1000,6 +1049,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               />
             </div>
 
+            </>)}
+
             {/* Mandatory invoice for manual bookings — download only, no sending */}
             {lastInvoice && (
               <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4">
@@ -1015,8 +1066,23 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               </div>
             )}
 
+            {wizard && step < 3 && (
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
+                {step > 1 ? (
+                  <Button variant="outline" onClick={() => setStep((s) => (s - 1) as 1 | 2)}>السابق</Button>
+                ) : (
+                  <Button variant="outline" onClick={() => setSheetOpen(false)}>إلغاء</Button>
+                )}
+                <Button onClick={nextStep} className="bg-primary text-primary-foreground hover:bg-primary/90">التالي</Button>
+              </div>
+            )}
+
             {/* Footer actions */}
+            {(!wizard || step === 3) && (
             <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
+              {wizard && (
+                <Button variant="ghost" onClick={() => setStep(2)}>السابق</Button>
+              )}
               {existingForPicked && !isPlatformBooking ? (
                 <Button
                   variant="ghost"
@@ -1082,6 +1148,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 </Button>
               </div>
             </div>
+            )}
           </div>
         </SheetContent>
       </Sheet>
