@@ -92,6 +92,13 @@
       "when": 1789862820779,
       "tag": "0012_phase11_final_audit_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1790293089779,
+      "tag": "0013_partner_activity_log",
+      "breakpoints": true
     }
   ]
 }
