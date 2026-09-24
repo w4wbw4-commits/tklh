@@ -210,3 +210,41 @@ export const sectionConflict = (
         r.booking_section === null ||
         r.booking_section === section),
   ) ?? null;
+
+export type HalfState = "free" | "pending" | "booked";
+
+/**
+ * Split-matrix view of one day: the state of each section independently.
+ * `whole` = one booking covers both sections (paint the full square green).
+ */
+export const dayHalves = (list: UnifiedBooking[] | undefined) => {
+  const rank = { free: 0, pending: 1, booked: 2 } as const;
+  let men: HalfState = "free";
+  let women: HalfState = "free";
+  let whole = false;
+  (list ?? []).forEach((r) => {
+    const st: HalfState = r.status === "pending" ? "pending" : "booked";
+    const sec = r.booking_section ?? "both";
+    if (sec === "both" && st === "booked") whole = true;
+    if (sec !== "women" && rank[st] > rank[men]) men = st;
+    if (sec !== "men" && rank[st] > rank[women]) women = st;
+  });
+  return { men, women, whole };
+};
+
+/** Lifecycle counters for one year (all screens share the same maths). */
+export const yearStats = (rows: UnifiedBooking[], year: number, today = todayISO()) => {
+  const inYear = rows.filter((r) => r.event_date.startsWith(String(year)));
+  const booked = inYear.filter((r) => r.status === "confirmed" || r.status === "completed");
+  const days = new Set(booked.map((r) => r.event_date)).size;
+  const total = new Date(year, 1, 29).getDate() === 29 ? 366 : 365;
+  return {
+    total: booked.length,
+    completed: inYear.filter((r) => r.status === "completed" || (r.status === "confirmed" && r.event_date < today)).length,
+    upcoming: inYear.filter((r) => r.status === "confirmed" && r.event_date >= today).length,
+    pending: inYear.filter((r) => r.status === "pending").length,
+    cancelled: inYear.filter((r) => r.status === "cancelled" || r.status === "rejected").length,
+    revenue: booked.reduce((s, r) => s + Number(r.total_price ?? 0), 0),
+    occupancy: Math.round((days / total) * 100),
+  };
+};
