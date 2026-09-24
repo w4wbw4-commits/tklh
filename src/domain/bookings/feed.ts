@@ -229,7 +229,7 @@ export const dayHalves = (list: UnifiedBooking[] | undefined) => {
     if (sec !== "women" && rank[st] > rank[men]) men = st;
     if (sec !== "men" && rank[st] > rank[women]) women = st;
   });
-  return { men, women, whole };
+  return { men: men as HalfState, women: women as HalfState, whole };
 };
 
 /** Lifecycle counters for one year (all screens share the same maths). */
