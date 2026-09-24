@@ -258,6 +258,15 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, deepHandled, searchParams]);
 
+  // Embedded mode: a parent (e.g. the overview's year view) hands us a date
+  // and we open its full add/edit manager straight away.
+  useEffect(() => {
+    if (loading || !initialDate || !/^\d{4}-\d{2}-\d{2}$/.test(initialDate)) return;
+    const [y, m, d] = initialDate.split("-").map(Number);
+    openDate(new Date(y, m - 1, d));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, initialDate]);
+
   const pricing = useMemo(() => {
     const gross = form.amount ? Number(form.amount) : 0;
     const discount = form.discount ? Number(form.discount) : 0;
