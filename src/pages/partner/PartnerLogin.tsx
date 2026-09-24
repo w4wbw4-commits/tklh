@@ -96,8 +96,6 @@ const PartnerLogin = () => {
           نسيت كلمة المرور؟
         </Link>
       </p>
-      </>
-      )}
     </PartnerAuthShell>
   );
 };
