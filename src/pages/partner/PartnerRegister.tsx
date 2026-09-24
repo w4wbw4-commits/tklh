@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -298,14 +298,14 @@ const PartnerRegister = () => {
       description="سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات — مع مراجعة من فريق التحقق."
       canonical="/partner/register"
       eyebrow="لوحة تحكم الشريك"
-      heading={step === 1 ? "إنشاء حساب شريك" : "طلب الانضمام كمزود خدمة"}
+      heading={step === 2 ? "تأكيد رقم الجوال" : "طلب الانضمام كمزود خدمة"}
       sub={
-        step === 1
-          ? "أنشئ حسابك برقم الجوال وكلمة مرور، ثم أكمل بيانات منشأتك."
+        step === 2
+          ? "أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك."
           : "أكمل بيانات منشأتك ومستنداتها. يبدأ الوصول إلى لوحة التحكم بعد موافقة فريق تِكله."
       }
       footer={
-        step === 1 ? (
+        step === 1 && !user ? (
           <>
             لديك حساب شريك؟{" "}
             <Link to="/partner/login" className="font-semibold text-primary underline-offset-4 hover:underline">
@@ -315,8 +315,11 @@ const PartnerRegister = () => {
         ) : null
       }
     >
-      {step === 1 ? (
+      {step === 2 ? (
         <>
+          <button type="button" onClick={() => setStep(1)} className="text-sm text-primary underline-offset-4 hover:underline">
+            ← الرجوع لتعديل البيانات
+          </button>
           <div className="space-y-2">
             <Label htmlFor="pr-phone">رقم الجوال</Label>
             <PhoneField
@@ -375,7 +378,7 @@ const PartnerRegister = () => {
                 className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
               >
                 {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-                إنشاء الحساب ومتابعة الطلب
+                تأكيد الرمز وإرسال الطلب
               </Button>
             </>
           )}
@@ -390,10 +393,6 @@ const PartnerRegister = () => {
             <div className="space-y-2">
               <Label htmlFor="ap-biz">اسم المنشأة *</Label>
               <Input id="ap-biz" value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ap-phone">رقم الجوال *</Label>
-              <PhoneField id="ap-phone" value={formatSaudiLocal(phoneLocal)} onChange={setPhoneLocal} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="ap-email">البريد الإلكتروني *</Label>
@@ -551,12 +550,12 @@ const PartnerRegister = () => {
           </div>
 
           <Button
-            onClick={submitApplication}
+            onClick={continueFromForm}
             disabled={busy}
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-            إرسال الطلب للمراجعة
+            {user ? "إرسال الطلب للمراجعة" : "متابعة"}
             <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
           </Button>
         </>
