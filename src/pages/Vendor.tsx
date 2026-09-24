@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
-import { LogOut, User, Calendar, Bell, Loader2, ListChecks, Star, TrendingUp, Clock, XCircle, ShieldCheck, LayoutDashboard, Home } from "lucide-react";
+import { LogOut, User, Calendar, Bell, Loader2, ListChecks, Star, TrendingUp, Clock, XCircle, ShieldCheck, Home } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { vendorsService } from "@/domain";
 import { VendorProfileForm } from "@/components/tekillah/vendor/VendorProfileForm";
@@ -119,33 +119,6 @@ const VendorPage = () => {
               </Link>
             </Button>
 
-            {/* Partner Dashboard entry — context-aware:
-                - signed-in vendor → straight to /partner
-                - signed-in but no profile yet → scroll to profile form below
-                - guest → auth flow then back to /vendor to complete profile */}
-            <Button
-              size="sm"
-              onClick={() => {
-                if (!isAuthed) {
-                  navigate("/partner/register");
-                  return;
-                }
-                if (vendor) {
-                  navigate("/partner");
-                  return;
-                }
-                setTab("profile");
-                dashboardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="rounded-full border border-gold/50 bg-primary-deep text-primary-foreground shadow-[0_4px_14px_-4px_hsl(var(--green)/0.45)] transition-all hover:scale-[1.03] hover:bg-primary-deep"
-            >
-              <LayoutDashboard className="me-1.5 h-4 w-4" />
-              {isAuthed && vendor
-                ? t("vendor.partnerDashboard", { defaultValue: "واجهة الشريك" })
-                : isAuthed
-                  ? t("vendor.completeProfile", { defaultValue: "أكمل بياناتك" })
-                  : t("vendor.partnerDashboard", { defaultValue: "واجهة الشريك" })}
-            </Button>
 
             {isAuthed ? (
               <>
