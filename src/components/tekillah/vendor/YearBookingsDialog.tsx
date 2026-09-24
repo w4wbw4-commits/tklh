@@ -311,7 +311,7 @@ export const YearBookingsDialog = ({
                     ? "text-booking-both-foreground"
                     : free
                       ? "text-booking-free-foreground"
-                      : "text-white";
+                      : "text-booking-men-foreground";
                   return (
                     <button
                       key={d}
