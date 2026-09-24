@@ -71,7 +71,7 @@ const VendorPage = () => {
 
   const handleCtaClick = () => {
     if (!user) {
-      navigate("/join-vendor");
+      navigate("/partner/register");
       return;
     }
     dashboardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -127,7 +127,7 @@ const VendorPage = () => {
               size="sm"
               onClick={() => {
                 if (!isAuthed) {
-                  navigate("/join-vendor");
+                  navigate("/partner/register");
                   return;
                 }
                 if (vendor) {
@@ -178,7 +178,7 @@ const VendorPage = () => {
                 variant="outline"
                 className="rounded-full border-gold/60 text-primary-deep hover:bg-gold/10"
               >
-                <Link to="/auth?redirect=/partner&role=vendor">
+                <Link to="/partner/login">
                   {t("vendor.signIn", { defaultValue: "دخول الشركاء" })}
                 </Link>
               </Button>

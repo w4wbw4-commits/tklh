@@ -363,7 +363,7 @@ const Auth = () => {
                     asChild
                     className="h-auto min-h-36 flex-col gap-3 rounded-2xl border-gold/40 bg-gold/5 p-5 text-foreground hover:border-gold hover:bg-gold/10 hover:text-foreground"
                   >
-                    <Link to="/partner/login">
+                    <Link to="/vendor">
                       <span className="grid h-11 w-11 place-items-center rounded-full bg-gold text-primary-foreground">
                         <Building2 className="h-5 w-5" />
                       </span>
