@@ -9,6 +9,8 @@ import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
+import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   TrendingUp,
   Calendar as CalendarIcon,
@@ -36,6 +38,8 @@ const PartnerOverview = () => {
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
   const [yearOpen, setYearOpen] = useState(false);
   const [yearFilter, setYearFilter] = useState<YearFilter>("all");
+  // Date picked in the year view — opens the full add/edit booking manager inline.
+  const [manageDate, setManageDate] = useState<string | null>(null);
 
   useEffect(() => {
     if (!vendor) return;
