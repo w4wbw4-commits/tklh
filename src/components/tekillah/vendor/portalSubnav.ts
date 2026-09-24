@@ -12,6 +12,7 @@ export const REPORTS_SUBNAV = [
   { to: "/partner/sales", label: "المبيعات" },
   { to: "/partner/analytics", label: "التحليلات" },
   { to: "/partner/reviews", label: "التقييمات" },
+  { to: "/partner/activity", label: "سجل العمليات" },
 ];
 
 export const SERVICES_SUBNAV = [
@@ -24,6 +25,6 @@ export const SERVICES_SUBNAV = [
 export const PILLAR_ROUTES: Record<string, string[]> = {
   "/partner": ["/partner"],
   "/partner/bookings": ["/partner/bookings", "/partner/calendar", "/partner/checklists"],
-  "/partner/reports": ["/partner/reports", "/partner/invoices", "/partner/sales", "/partner/analytics", "/partner/reviews"],
+  "/partner/reports": ["/partner/reports", "/partner/invoices", "/partner/sales", "/partner/analytics", "/partner/reviews", "/partner/activity"],
   "/partner/pricing": ["/partner/pricing", "/partner/profile"],
 };
