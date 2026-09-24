@@ -44,6 +44,8 @@ interface Props {
   vendorVatNumber?: string | null;
   /** CR / freelance certificate reference — printed on the invoice. */
   vendorCrUrl?: string | null;
+  /** When embedded (e.g. inside a dialog), open this date's manager directly. */
+  initialDate?: string | null;
 }
 
 type ManualSection = "both" | "men" | "women";
@@ -153,7 +155,7 @@ const EMPTY_FORM = {
   payment_status: "unpaid" as PaymentStatus,
 };
 
-export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl }: Props) => {
+export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate }: Props) => {
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
