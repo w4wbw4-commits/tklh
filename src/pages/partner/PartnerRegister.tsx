@@ -70,7 +70,7 @@ const PartnerRegister = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
 
-  // Step 1 = account (phone + code + password). Step 2 = full application.
+  // Step 1 = full application. Step 2 = account (phone + password + code).
   const [step, setStep] = useState<1 | 2>(1);
   const [phoneLocal, setPhoneLocal] = useState("");
   const [code, setCode] = useState("");
@@ -106,11 +106,7 @@ const PartnerRegister = () => {
   const [crFile, setCrFile] = useState<File | null>(null);
   const [idFile, setIdFile] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
-
-  // A signed-in user without a partner account continues straight to the form.
-  useEffect(() => {
-    if (!authLoading && user) setStep(2);
-  }, [authLoading, user]);
+  void authLoading;
 
   const showSections = useMemo(
     () => (service ? SECTION_CATEGORIES.includes(service as ServiceType) : false),
@@ -151,11 +147,15 @@ const PartnerRegister = () => {
     }
     setBusy(true);
     try {
-      await partnerService.registerPartnerAccount(phone, code.trim(), password);
+      const res = await partnerService.registerPartnerAccount(phone, code.trim(), password);
       const { error } = await partnerService.signInWithPhonePassword(phone, password);
       if (error) throw new Error("unexpected_error");
-      toast.success("تم إنشاء الحساب — أكمل بيانات طلب الانضمام");
-      setStep(2);
+      try {
+        await doSubmit(res.userId, phone);
+      } catch {
+        toast.error("تم إنشاء الحساب لكن تعذر إرسال الطلب، حاول مرة أخرى");
+        setStep(1);
+      }
     } catch (e) {
       toast.error(errorText((e as Error).message));
     } finally {
@@ -163,92 +163,101 @@ const PartnerRegister = () => {
     }
   };
 
-  const submitApplication = async () => {
-    if (!user) {
-      toast.error("انتهت الجلسة، سجّل الدخول ثم أكمل الطلب");
-      navigate("/partner/login", { replace: true });
-      return;
-    }
+  const validateForm = () => {
     if (!service) {
       toast.error("اختر نوع النشاط");
-      return;
+      return null;
     }
     const parsed = applicationSchema.safeParse({
       full_name: fullName, business_name: businessName, email, city, address, description, vat_number: vat,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "راجع الحقول المطلوبة");
-      return;
+      return null;
     }
     if (vat && !/^\d{15}$/.test(vat)) {
       toast.error("الرقم الضريبي يجب أن يكون 15 رقمًا");
-      return;
+      return null;
     }
     if (!crFile) {
       toast.error(entity === "company" ? "أرفق السجل التجاري" : "أرفق وثيقة العمل الحر");
-      return;
+      return null;
     }
     if (!idFile) {
       toast.error("أرفق صورة الهوية الوطنية أو الإقامة");
-      return;
+      return null;
     }
     if (showSections && !supportsMen && !supportsWomen) {
       toast.error("حدّد الأقسام التي تخدمها (رجال / نساء)");
+      return null;
+    }
+    return parsed.data;
+  };
+
+  const doSubmit = async (userId: string, phone: string) => {
+    const data = validateForm();
+    if (!data || !service || !crFile || !idFile) return false;
+    const [crPath, idPath] = await Promise.all([
+      partnerService.uploadPrivateDoc(userId, entity === "company" ? "cr" : "freelance", crFile),
+      partnerService.uploadPrivateDoc(userId, "identity", idFile),
+    ]);
+    const galleryUrls = await Promise.all(
+      gallery.slice(0, 10).map((f) => partnerService.uploadPortfolioMedia(userId, f)),
+    );
+    const { error } = await partnerService.submitApplication({
+      user_id: userId,
+      full_name: data.full_name,
+      business_name: data.business_name,
+      phone,
+      email: data.email,
+      entity_type: entity,
+      service_type: service,
+      city: data.city,
+      region: region.trim() || null,
+      address: data.address || null,
+      description: data.description,
+      commercial_register_url: crPath,
+      identity_document_url: idPath,
+      vat_number: vat.trim() || null,
+      contact_whatsapp: whatsapp.trim() || null,
+      social_links: {
+        instagram: instagram.trim() || null,
+        x: xAccount.trim() || null,
+        tiktok: tiktok.trim() || null,
+        website: website.trim() || null,
+      },
+      gallery_urls: galleryUrls,
+      portfolio_urls: galleryUrls,
+      services: splitList(services),
+      service_areas: splitList(areas),
+      starting_price: startingPrice ? Number(startingPrice) : null,
+      supports_men: showSections ? supportsMen : false,
+      supports_women: showSections ? supportsWomen : false,
+      sections_independent: showSections ? independent : false,
+      status: "new",
+    });
+    if (error) throw error;
+    toast.success("تم إرسال طلبك للمراجعة");
+    navigate("/partner/status", { replace: true });
+    return true;
+  };
+
+  /** Step 1 → validate the form; signed-in users submit directly, others verify their phone. */
+  const continueFromForm = async () => {
+    if (!validateForm()) return;
+    if (!user) {
+      setStep(2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-
-    const phone = normalizeSaudiPhone(phoneLocal) ??
-      (user.email ? `+${user.email.split("@")[0]}` : null);
+    const phone = user.email ? `+${user.email.split("@")[0]}` : null;
     if (!phone) {
       toast.error("تعذر تحديد رقم الجوال");
       return;
     }
-
     setBusy(true);
     try {
-      const [crPath, idPath] = await Promise.all([
-        partnerService.uploadPrivateDoc(user.id, entity === "company" ? "cr" : "freelance", crFile),
-        partnerService.uploadPrivateDoc(user.id, "identity", idFile),
-      ]);
-      const galleryUrls = await Promise.all(
-        gallery.slice(0, 10).map((f) => partnerService.uploadPortfolioMedia(user.id, f)),
-      );
-
-      const { error } = await partnerService.submitApplication({
-        user_id: user.id,
-        full_name: parsed.data.full_name,
-        business_name: parsed.data.business_name,
-        phone,
-        email: parsed.data.email,
-        entity_type: entity,
-        service_type: service,
-        city: parsed.data.city,
-        region: region.trim() || null,
-        address: parsed.data.address || null,
-        description: parsed.data.description,
-        commercial_register_url: crPath,
-        identity_document_url: idPath,
-        vat_number: vat.trim() || null,
-        contact_whatsapp: whatsapp.trim() || null,
-        social_links: {
-          instagram: instagram.trim() || null,
-          x: xAccount.trim() || null,
-          tiktok: tiktok.trim() || null,
-          website: website.trim() || null,
-        },
-        gallery_urls: galleryUrls,
-        portfolio_urls: galleryUrls,
-        services: splitList(services),
-        service_areas: splitList(areas),
-        starting_price: startingPrice ? Number(startingPrice) : null,
-        supports_men: showSections ? supportsMen : false,
-        supports_women: showSections ? supportsWomen : false,
-        sections_independent: showSections ? independent : false,
-        status: "new",
-      });
-      if (error) throw error;
-      toast.success("تم إرسال طلبك للمراجعة");
-      navigate("/partner/status", { replace: true });
+      await doSubmit(user.id, phone);
     } catch {
       toast.error("تعذر إرسال الطلب، حاول مرة أخرى");
     } finally {
