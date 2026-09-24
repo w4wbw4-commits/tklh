@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
+import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
+import { SERVICES_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorProfileForm } from "@/components/tekillah/vendor/VendorProfileForm";
 import { WelcomeDialog } from "@/components/tekillah/vendor/WelcomeDialog";
@@ -34,6 +35,7 @@ const PartnerProfilePage = () => {
   return (
     <PortalLayout>
       <PortalHeader title="بياناتي" subtitle="معلومات الشركة، السجل التجاري، والباقات" />
+      <PortalSubnav items={SERVICES_SUBNAV} />
       {loading || !user ? (
         <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
       ) : (
