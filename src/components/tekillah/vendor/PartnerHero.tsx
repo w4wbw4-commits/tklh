@@ -113,18 +113,6 @@ export const PartnerHero = ({ onCtaClick, isAuthenticated }: PartnerHeroProps) =
                 <UserPlus className="me-2 h-5 w-5" />
                 {isRtl ? "تسجيل جديد" : "Create account"}
               </Button>
-              {/* Secondary: Existing partner sign-in */}
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-14 flex-1 rounded-full border-2 border-primary-deep bg-transparent px-8 text-base font-bold text-primary-deep transition-all hover:bg-primary-deep hover:text-primary-foreground sm:flex-none sm:px-10"
-              >
-                <Link to="/partner/login">
-                  <LogIn className="me-2 h-5 w-5" />
-                  {isRtl ? "مستخدم حالي" : "Existing user"}
-                </Link>
-              </Button>
             </div>
           )}
           <p className="text-xs text-muted-foreground">
