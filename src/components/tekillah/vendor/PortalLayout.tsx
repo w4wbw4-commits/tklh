@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
-import { notificationsService } from "@/domain";
+import { activityService, notificationsService } from "@/domain";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { PartnerRequestAlert } from "@/components/tekillah/vendor/PartnerRequestAlert";
 import chairMark from "@/assets/tklh-chair.png";
@@ -73,6 +73,15 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
   const statusLabel = isApproved
     ? t("portal.status.active", { defaultValue: "حسابك مفعل ويظهر للعملاء" })
     : t("portal.status.inactive", { defaultValue: "حسابك غير مفعل" });
+
+  // One sign-in entry per browser session for the activity log.
+  useEffect(() => {
+    if (!vendor?.id || !user?.id) return;
+    const key = `tklh_login_logged_${user.id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    void activityService.logLogin(vendor.id, user.id);
+  }, [vendor?.id, user?.id]);
 
   const [unread, setUnread] = useState(0);
   useEffect(() => {

@@ -14,6 +14,7 @@ const PartnerReviewsPage = lazyWithRetry(() => import("@/pages/vendor/PartnerRev
 const PartnerNotificationsPage = lazyWithRetry(() => import("@/pages/vendor/PartnerNotificationsPage.tsx"));
 const PartnerProfilePage = lazyWithRetry(() => import("@/pages/vendor/PartnerProfilePage.tsx"));
 const PartnerReportsPage = lazyWithRetry(() => import("@/pages/vendor/PartnerReportsPage.tsx"));
+const PartnerActivityPage = lazyWithRetry(() => import("@/pages/vendor/PartnerActivityPage.tsx"));
 
 const PartnerLogin = lazyWithRetry(() => import("@/pages/partner/PartnerLogin.tsx"));
 const PartnerRegister = lazyWithRetry(() => import("@/pages/partner/PartnerRegister.tsx"));
@@ -48,4 +49,5 @@ export const partnerRoutes = [
   <Route key="/partner/notifications" path="/partner/notifications" element={gated(<PartnerNotificationsPage />)} />,
   <Route key="/partner/profile" path="/partner/profile" element={gated(<PartnerProfilePage />)} />,
   <Route key="/partner/reports" path="/partner/reports" element={gated(<PartnerReportsPage />)} />,
+  <Route key="/partner/activity" path="/partner/activity" element={gated(<PartnerActivityPage />)} />,
 ];
