@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Target, LayoutDashboard, ShieldCheck, TrendingUp, Sparkles, LogIn, UserPlus, Crown } from "lucide-react";
+import { Target, LayoutDashboard, ShieldCheck, TrendingUp, Sparkles, UserPlus, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
