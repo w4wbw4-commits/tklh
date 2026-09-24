@@ -9,6 +9,8 @@ import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
+import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   TrendingUp,
   Calendar as CalendarIcon,
@@ -36,6 +38,8 @@ const PartnerOverview = () => {
   const [rating, setRating] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 });
   const [yearOpen, setYearOpen] = useState(false);
   const [yearFilter, setYearFilter] = useState<YearFilter>("all");
+  // Date picked in the year view — opens the full add/edit booking manager inline.
+  const [manageDate, setManageDate] = useState<string | null>(null);
 
   useEffect(() => {
     if (!vendor) return;
@@ -407,10 +411,10 @@ const PartnerOverview = () => {
             onOpenChange={setYearOpen}
             initialFilter={yearFilter}
             rows={bookings as YearBookingRow[]}
-            // Manage the day inside the partner calendar (add / edit a manual booking).
+            // Open the full add/edit booking manager inline on this exact date.
             onManageDate={(date) => {
               setYearOpen(false);
-              navigate(`/partner/bookings?date=${date}`);
+              setManageDate(date);
             }}
             // Cancelling keeps history; the DB trigger frees the held sections.
             onCancelBooking={async (row, reason) => {
@@ -426,6 +430,28 @@ const PartnerOverview = () => {
               await reload();
             }}
           />
+
+          {/* Full manual-booking manager for the date picked in the year view —
+              same 3-step wizard as the calendar page, opened inline. */}
+          <Dialog open={!!manageDate} onOpenChange={(v) => !v && setManageDate(null)}>
+            <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-black text-primary">
+                  {manageDate ? `إدارة حجز يوم ${manageDate}` : "إدارة الحجز"}
+                </DialogTitle>
+              </DialogHeader>
+              {vendor && manageDate && (
+                <VendorCalendar
+                  key={manageDate}
+                  vendorId={vendor.id}
+                  vendorName={vendor.business_name}
+                  vendorVatNumber={vendor.vat_number ?? null}
+                  vendorCrUrl={vendor.commercial_register_url ?? null}
+                  initialDate={manageDate}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
         </motion.div>
       )}
     </PortalLayout>

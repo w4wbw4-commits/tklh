@@ -44,6 +44,8 @@ interface Props {
   vendorVatNumber?: string | null;
   /** CR / freelance certificate reference — printed on the invoice. */
   vendorCrUrl?: string | null;
+  /** When embedded (e.g. inside a dialog), open this date's manager directly. */
+  initialDate?: string | null;
 }
 
 type ManualSection = "both" | "men" | "women";
@@ -153,7 +155,7 @@ const EMPTY_FORM = {
   payment_status: "unpaid" as PaymentStatus,
 };
 
-export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl }: Props) => {
+export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate }: Props) => {
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -255,6 +257,15 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, deepHandled, searchParams]);
+
+  // Embedded mode: a parent (e.g. the overview's year view) hands us a date
+  // and we open its full add/edit manager straight away.
+  useEffect(() => {
+    if (loading || !initialDate || !/^\d{4}-\d{2}-\d{2}$/.test(initialDate)) return;
+    const [y, m, d] = initialDate.split("-").map(Number);
+    openDate(new Date(y, m - 1, d));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, initialDate]);
 
   const pricing = useMemo(() => {
     const gross = form.amount ? Number(form.amount) : 0;
