@@ -7,6 +7,8 @@ import {
   dayIndex,
   dayState as sharedDayState,
   daySections as sharedDaySections,
+  dayHalves,
+  yearStats,
   type DayState,
   type UnifiedBooking,
 } from "@/domain/bookings/feed";
@@ -81,6 +83,7 @@ export const YearBookingsDialog = ({
 
   const dayState = (date: string): DayState => sharedDayState(byDate.get(date));
   const daySections = (date: string) => sharedDaySections(byDate.get(date));
+  const stats = useMemo(() => yearStats(rows, year), [rows, year]);
 
   const matchesFilter = (date: string) => {
     if (filter === "all") return true;
@@ -234,6 +237,44 @@ export const YearBookingsDialog = ({
           ))}
         </div>
 
+        {/* Lifecycle counters */}
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+          {[
+            { l: "إجمالي المحجوز", v: stats.total },
+            { l: "قادمة", v: stats.upcoming },
+            { l: "مكتملة", v: stats.completed },
+            { l: "محتملة", v: stats.pending },
+            { l: "ملغاة", v: stats.cancelled },
+            { l: "نسبة الإشغال", v: `${stats.occupancy}%` },
+          ].map((s) => (
+            <div key={s.l} className="rounded-lg border border-border bg-card px-2 py-1.5 text-center">
+              <div className="text-base font-black text-primary">{s.v}</div>
+              <div className="text-[10px] font-bold text-muted-foreground">{s.l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Color key */}
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-foreground/80">
+          {[
+            { c: "bg-booking-men", l: "رجال" },
+            { c: "bg-booking-women", l: "نساء" },
+            { c: "bg-booking-both", l: "القسمان" },
+            { c: "bg-booking-pending", l: "محتمل" },
+            { c: "bg-booking-free border border-border", l: "متاح" },
+          ].map((k) => (
+            <span key={k.l} className="flex items-center gap-1">
+              <span className={`h-3 w-3 rounded-sm ${k.c}`} /> {k.l}
+            </span>
+          ))}
+          <span className="flex items-center gap-1">
+            <span className="flex h-3 w-3 overflow-hidden rounded-sm">
+              <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
+            </span>
+            نصف المربع = قسم واحد
+          </span>
+        </div>
+
         {/* 12-month grid */}
         <div className="grid grid-cols-6 gap-1.5">
           {months.map(({ m, days, firstDow }) => (
@@ -256,9 +297,21 @@ export const YearBookingsDialog = ({
                 {Array.from({ length: days }, (_, i) => {
                   const d = i + 1;
                   const date = iso(year, m, d);
-                  const st = dayState(date);
                   const sec = daySections(date);
+                  const h = dayHalves(byDate.get(date));
                   const dimmed = !matchesFilter(date);
+                  const free = h.men === "free" && h.women === "free";
+                  const halfCls = (side: "men" | "women") =>
+                    h[side] === "pending"
+                      ? "bg-booking-pending"
+                      : h[side] === "booked"
+                        ? side === "men" ? "bg-booking-men" : "bg-booking-women"
+                        : "bg-booking-free";
+                  const textCls = h.whole
+                    ? "text-booking-both-foreground"
+                    : free
+                      ? "text-booking-free-foreground"
+                      : "text-white";
                   return (
                     <button
                       key={d}
@@ -266,27 +319,16 @@ export const YearBookingsDialog = ({
                       onClick={() => setPickedDate(pickedDate === date ? null : date)}
                       title={`${label(date)}${sec ? ` · ${SECTION_LABEL[sec]}` : ""}`}
                       className={`relative flex h-4 min-w-0 items-center justify-center overflow-hidden rounded-sm border text-[8px] font-bold transition-all ${
-                        st === "booked" && sec === "both"
-                          ? sectionStyle.both
-                          : st === "booked" && sec
-                            ? "border-border bg-booking-free text-booking-free-foreground"
-                            : stateStyle[st]
-                      } ${
-                        dimmed ? "opacity-25" : ""
-                      } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
+                        h.whole ? "border-booking-both bg-booking-both" : free ? "border-border bg-booking-free hover:border-primary" : "border-border/60"
+                      } ${textCls} ${dimmed ? "opacity-25" : ""} ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
                     >
-                      {st === "booked" && sec && sec !== "both" && (
-                        <span
-                          className={`absolute inset-y-0 end-0 w-1/2 ${sectionStyle[sec]}`}
-                          aria-hidden="true"
-                        />
+                      {!h.whole && !free && (
+                        <>
+                          <span className={`absolute inset-y-0 start-0 w-1/2 ${halfCls("men")}`} aria-hidden="true" />
+                          <span className={`absolute inset-y-0 end-0 w-1/2 ${halfCls("women")}`} aria-hidden="true" />
+                        </>
                       )}
-                      <span className="relative z-10">{d}</span>
-                      {sec && (
-                        <span className="absolute -bottom-0.5 z-10 text-[5px] font-black opacity-90">
-                          {SECTION_SHORT[sec]}
-                        </span>
-                      )}
+                      <span className="relative z-10 [text-shadow:0_0_2px_rgba(0,0,0,.35)]">{d}</span>
                     </button>
                   );
                 })}
