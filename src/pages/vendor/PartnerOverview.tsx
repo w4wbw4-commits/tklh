@@ -411,10 +411,10 @@ const PartnerOverview = () => {
             onOpenChange={setYearOpen}
             initialFilter={yearFilter}
             rows={bookings as YearBookingRow[]}
-            // Manage the day inside the partner calendar (add / edit a manual booking).
+            // Open the full add/edit booking manager inline on this exact date.
             onManageDate={(date) => {
               setYearOpen(false);
-              navigate(`/partner/bookings?date=${date}`);
+              setManageDate(date);
             }}
             // Cancelling keeps history; the DB trigger frees the held sections.
             onCancelBooking={async (row, reason) => {
