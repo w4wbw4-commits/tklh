@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight, Loader2, LogIn, UserPlus } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { partnerService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,6 @@ const PartnerLogin = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get("redirect") || "/partner";
-  const [mode, setMode] = useState<"choice" | "login">(params.get("mode") === "login" ? "login" : "choice");
 
   const [phoneLocal, setPhoneLocal] = useState("");
   const [password, setPassword] = useState("");
