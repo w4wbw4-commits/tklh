@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, LogIn, UserPlus } from "lucide-react";
 import { partnerService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,7 @@ const PartnerLogin = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get("redirect") || "/partner";
+  const [mode, setMode] = useState<"choice" | "login">(params.get("mode") === "login" ? "login" : "choice");
 
   const [phoneLocal, setPhoneLocal] = useState("");
   const [password, setPassword] = useState("");
@@ -62,6 +63,33 @@ const PartnerLogin = () => {
         </>
       }
     >
+      {mode === "choice" ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setMode("login")}
+            className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-5 text-center hover:border-primary hover:bg-primary/10"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground">
+              <LogIn className="h-5 w-5" />
+            </span>
+            <span className="font-arabic text-base font-bold">مستخدم حالي<br />سجل دخول</span>
+          </button>
+          <Link
+            to="/partner/register"
+            className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-gold/40 bg-gold/5 p-5 text-center hover:border-gold hover:bg-gold/10"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-gold text-primary-foreground">
+              <UserPlus className="h-5 w-5" />
+            </span>
+            <span className="font-arabic text-base font-bold">مزود خدمة جديد<br />سجل الآن</span>
+          </Link>
+        </div>
+      ) : (
+      <>
+      <button type="button" onClick={() => setMode("choice")} className="text-sm text-primary underline-offset-4 hover:underline">
+        ← الرجوع للخيارات
+      </button>
       <div className="space-y-2">
         <Label htmlFor="pl-phone">رقم الجوال</Label>
         <PhoneField id="pl-phone" value={formatSaudiLocal(phoneLocal)} onChange={setPhoneLocal} />
@@ -96,6 +124,8 @@ const PartnerLogin = () => {
           نسيت كلمة المرور؟
         </Link>
       </p>
+      </>
+      )}
     </PartnerAuthShell>
   );
 };
