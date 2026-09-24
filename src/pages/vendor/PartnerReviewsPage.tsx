@@ -1,4 +1,5 @@
-import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
+import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
+import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorReviews } from "@/components/tekillah/vendor/VendorReviews";
 
@@ -7,6 +8,7 @@ const PartnerReviewsPage = () => {
   return (
     <PortalLayout>
       <PortalHeader title="التقييمات" subtitle="ردود العملاء والتقييمات الواردة" />
+      <PortalSubnav items={REPORTS_SUBNAV} />
       {loading ? (
         <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
       ) : vendor && user && vendor.approval_status === "approved" ? (

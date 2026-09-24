@@ -275,7 +275,6 @@
     "login": "Sign in",
     "logout": "Sign out"
   },
-
   "hero": {
     "tag": "A luxury Saudi platform for planning your events",
     "titleA": "TKLH",
@@ -2094,6 +2093,13 @@
     "providers": {
       "label": "Service providers",
       "desc": "Planners · Photographers · Bands · Catering · Hospitality"
+    }
+  },
+  "portal": {
+    "nav": {
+      "bookingsCalendar": "Bookings & calendar",
+      "finance": "Finance & reports",
+      "services": "Services & pricing"
     }
   }
 }

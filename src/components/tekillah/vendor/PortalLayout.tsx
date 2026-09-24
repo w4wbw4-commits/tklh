@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { PILLAR_ROUTES } from "@/components/tekillah/vendor/portalSubnav";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { Languages } from "lucide-react";
@@ -12,7 +13,8 @@ import {
   PanelRightOpen,
   FileSpreadsheet,
   Bell,
-  Star,
+  Tags,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
@@ -31,15 +33,16 @@ interface NavItem {
   fallback: string;
 }
 
-// Five entries only. Calendar, manual booking and packages live inside the
-// bookings experience; invoices and sales live inside the reports experience.
+// Four pillars only (Foodics-style). Each pillar owns a sub-navigation for
+// its tools, so the sidebar stays short and calm.
 const partnerNav: NavItem[] = [
   { to: "/partner", labelKey: "portal.nav.overview", fallback: "النظرة العامة", Icon: LayoutDashboard },
-  { to: "/partner/bookings", labelKey: "portal.nav.bookings", fallback: "الحجوزات", Icon: ListChecks },
-  { to: "/partner/reviews", labelKey: "portal.nav.reviews", fallback: "التقييمات", Icon: Star },
-  { to: "/partner/reports", labelKey: "portal.nav.reports", fallback: "التقارير", Icon: FileSpreadsheet },
-  { to: "/partner/profile", labelKey: "portal.nav.profile", fallback: "بياناتي", Icon: Building2 },
+  { to: "/partner/bookings", labelKey: "portal.nav.bookingsCalendar", fallback: "الحجوزات والتقويم", Icon: ListChecks },
+  { to: "/partner/reports", labelKey: "portal.nav.finance", fallback: "المالية والتقارير", Icon: FileSpreadsheet },
+  { to: "/partner/pricing", labelKey: "portal.nav.services", fallback: "الخدمات والأسعار", Icon: Tags },
 ];
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const SIDEBAR_COLLAPSE_KEY = "tklh_partner_sidebar_collapsed";
 
@@ -60,6 +63,9 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
   }, [collapsed]);
 
   const toggleSidebar = () => setCollapsed((v) => !v);
+  const { pathname } = useLocation();
+  const pillarActive = (to: string) => (PILLAR_ROUTES[to] ?? [to]).includes(pathname);
+  const quickBookingHref = `/partner/bookings?tab=calendar&date=${todayISO()}`;
 
   // Account status light: green when the profile is approved, red otherwise.
   const { vendor } = usePartnerVendor();
@@ -147,6 +153,17 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           </button>
         )}
 
+        <Link
+          to={quickBookingHref}
+          title="حجز يدوي سريع"
+          className={`mb-4 flex items-center justify-center rounded-xl bg-gold font-black text-primary-deep shadow-card transition-opacity hover:opacity-90 ${
+            collapsed ? "h-10 w-10 self-center" : "gap-2 px-3 py-2.5 text-sm"
+          }`}
+        >
+          <Plus className="h-4 w-4" />
+          {!collapsed && "حجز يدوي سريع"}
+        </Link>
+
         <nav className="flex-1 space-y-1 overflow-y-auto">
           {partnerNav.map(({ to, labelKey, fallback, Icon }) => (
             <NavLink
@@ -154,13 +171,13 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
               to={to}
               end
               title={t(labelKey, { defaultValue: fallback })}
-              className={({ isActive }) =>
+              className={() =>
                 `flex items-center rounded-xl transition-colors ${
                   collapsed
                     ? "justify-center px-2 py-2.5"
                     : "gap-3 px-3 py-2.5 text-sm font-bold"
                 } ${
-                  isActive
+                  pillarActive(to)
                     ? "bg-primary-foreground text-primary"
                     : "text-primary-foreground/80 hover:bg-primary-foreground/10"
                 }`
@@ -299,9 +316,9 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
               key={to}
               to={to}
               end
-              className={({ isActive }) =>
+              className={() =>
                 `flex min-w-[68px] flex-1 flex-col items-center gap-1 py-2 text-[10px] font-bold ${
-                  isActive ? "text-primary" : "text-foreground/60"
+                  pillarActive(to) ? "text-primary" : "text-foreground/60"
                 }`
               }
             >
@@ -310,6 +327,15 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             </NavLink>
           ))}
         </nav>
+
+        {/* Mobile quick manual booking */}
+        <Link
+          to={quickBookingHref}
+          aria-label="حجز يدوي سريع"
+          className="fixed bottom-20 start-4 z-30 flex items-center gap-1.5 rounded-full bg-gold px-4 py-3 text-sm font-black text-primary-deep shadow-card md:hidden"
+        >
+          <Plus className="h-4 w-4" /> حجز يدوي
+        </Link>
 
         <main className="flex-1 p-5 pb-24 md:p-8 md:pb-8">
           {vendor?.id && <PartnerRequestAlert vendorId={vendor.id} />}
