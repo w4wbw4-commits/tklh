@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { availabilityService, paymentsService, packagesService } from "@/domain";
+import { availabilityService, paymentsService, packagesService, vendorsService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
 
 import jsPDF from "jspdf";
@@ -141,6 +141,63 @@ const parseMeta = (note: string | null): ManualMeta | null => {
     /* not JSON — legacy plain text */
   }
   return null;
+};
+
+const PAYMENT_METHOD_EN: Record<string, string> = {
+  bank_transfer: "Bank transfer", mada: "mada", visa_mastercard: "Visa / Mastercard",
+  apple_pay: "Apple Pay", stc_pay: "STC Pay", sadad: "SADAD", cash: "Cash",
+};
+
+/** Load a remote image as a PNG data URL (null if CORS/network fails). */
+const loadImageData = (url: string) =>
+  new Promise<{ data: string; w: number; h: number } | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext("2d")!.drawImage(img, 0, 0);
+        resolve({ data: c.toDataURL("image/png"), w: c.width, h: c.height });
+      } catch { resolve(null); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+
+/**
+ * Render right-to-left Arabic text into an image — jsPDF's built-in fonts
+ * can't shape Arabic, the browser canvas can. First line is bold when `bold`
+ * or when the text has a title line.
+ */
+const arabicTextImage = (text: string, width: number, size: number, bold = false) => {
+  const scale = 2;
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const font = (b: boolean) => `${b ? "bold " : ""}${size * scale}px Tahoma, Arial, sans-serif`;
+  const maxW = width * scale;
+  const lines: Array<{ t: string; b: boolean }> = [];
+  text.split("\n").forEach((para, i) => {
+    const b = bold || (i === 0 && text.includes("\n"));
+    ctx.font = font(b);
+    let cur = "";
+    for (const word of para.split(/\s+/)) {
+      const test = cur ? `${cur} ${word}` : word;
+      if (ctx.measureText(test).width > maxW && cur) { lines.push({ t: cur, b }); cur = word; }
+      else cur = test;
+    }
+    lines.push({ t: cur, b });
+  });
+  const lh = size * scale * 1.7;
+  c.width = maxW;
+  c.height = Math.ceil(lines.length * lh + size * scale * 0.6);
+  ctx.direction = "rtl";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "#1f2a24";
+  lines.forEach((l, i) => { ctx.font = font(l.b); ctx.fillText(l.t, maxW, i * lh); });
+  return { data: c.toDataURL("image/png"), w: c.width, h: c.height };
 };
 
 const EMPTY_FORM = {
@@ -517,14 +574,23 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
 
   // Download the invoice PDF (no automatic sending anywhere).
-  const downloadInvoicePDF = () => {
+  const downloadInvoicePDF = async () => {
     if (!lastInvoice) return;
     const money = (n: number) => Math.round(n).toLocaleString("en-US");
+    const profile = await vendorsService.getVendorInvoiceProfile(vendorId).catch(() => null);
     const doc = new jsPDF();
-    // Provider name always in the invoice corner.
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
-    doc.text(vendorName ?? "", 196, 12, { align: "right" });
+    // Partner logo in the corner (skipped silently if it can't be loaded).
+    if (profile?.logo_url) {
+      const logo = await loadImageData(profile.logo_url);
+      if (logo) {
+        const h = 16;
+        const w = Math.min(40, (logo.w / logo.h) * h);
+        doc.addImage(logo.data, "PNG", 14, 6, w, h);
+      }
+    }
+    // Provider name always in the invoice corner (drawn as image so Arabic renders).
+    const nameImg = vendorName ? arabicTextImage(vendorName, 480, 14, true) : null;
+    if (nameImg) doc.addImage(nameImg.data, "PNG", 196 - 60, 7, 60, (nameImg.h / nameImg.w) * 60);
     doc.setFontSize(20);
     doc.text("TAX INVOICE", 105, 22, { align: "center" });
     doc.setFontSize(10);
@@ -572,9 +638,41 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       styles: { fontSize: 9 },
       headStyles: { fillColor: [22, 55, 38] },
     });
-    const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
+    let y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
     doc.setFont("helvetica", "bold");
-    doc.text(`TOTAL: ${money(lastInvoice.total)} SAR`, 196, finalY, { align: "right" });
+    doc.text(`TOTAL: ${money(lastInvoice.total)} SAR`, 196, y, { align: "right" });
+    if (lastInvoice.payment_status === "deposit") {
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.text(`Paid (deposit): ${money(lastInvoice.deposit_amount)} SAR`, 196, y, { align: "right" });
+      y += 6;
+      doc.text(`Remaining: ${money(Math.max(0, lastInvoice.total - lastInvoice.deposit_amount))} SAR`, 196, y, { align: "right" });
+    }
+
+    // Payment details: IBAN + accepted methods.
+    y += 12;
+    doc.setFont("helvetica", "bold");
+    doc.text("Payment details", 14, y);
+    doc.setFont("helvetica", "normal");
+    y += 6;
+    doc.text(`IBAN: ${profile?.iban || "-"}`, 14, y);
+    const methods = (profile?.payment_methods ?? []).map((m) => PAYMENT_METHOD_EN[m] ?? m).join(", ");
+    y += 6;
+    doc.text(`Accepted methods: ${methods || "-"}`, 14, y);
+
+    // Approved cancellation / refund / penalty policy.
+    if (profile?.policy) {
+      y += 10;
+      const img = arabicTextImage(`سياسة الإلغاء والاسترجاع والغرامات\n${profile.policy}`, 900, 13);
+      if (img) {
+        const w = 182;
+        let h = (img.h / img.w) * w;
+        if (y + h > 278) { doc.addPage(); y = 14; }
+        h = Math.min(h, 264);
+        doc.addImage(img.data, "PNG", 14, y, w, h);
+      }
+    }
+    doc.setPage(1);
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text(vendorName ?? "", 14, 285);
