@@ -48,6 +48,7 @@ const PartnerBookingsPage = () => {
                 vendorName={vendor.business_name}
                 vendorVatNumber={vendor.vat_number ?? null}
                 vendorCrUrl={vendor.commercial_register_url ?? null}
+                category={vendor.category}
               />
             </TabsContent>
           </div>
