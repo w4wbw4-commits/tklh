@@ -32,6 +32,17 @@ import { VendorPortfolioManager } from "./VendorPortfolioManager";
 // IBAN: Saudi format SA + 22 digits, but accept generic 15-34 alphanumeric for flexibility
 const ibanRegex = /^[A-Z]{2}[0-9A-Z]{13,32}$/;
 
+/** Payment methods a partner can accept; printed on the invoice. */
+const PAYMENT_METHODS: Array<{ key: string; label: string }> = [
+  { key: "bank_transfer", label: "تحويل بنكي" },
+  { key: "mada", label: "مدى" },
+  { key: "visa_mastercard", label: "فيزا / ماستركارد" },
+  { key: "apple_pay", label: "Apple Pay" },
+  { key: "stc_pay", label: "STC Pay" },
+  { key: "sadad", label: "سداد" },
+  { key: "cash", label: "نقداً" },
+];
+
 const vendorSchema = z.object({
   business_name: z.string().trim().min(2).max(120),
   category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars"]),
@@ -669,6 +680,105 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
             </Badge>
           )}
         </div>
+      </div>
+
+      {/* Brand logo + accepted payment methods (printed on every invoice) */}
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
+        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Sparkles className="h-4 w-4 text-primary" /> شعار المنشأة وطرق الدفع
+          <Badge variant="outline" className="ms-1 text-[10px]">يظهر في الفواتير</Badge>
+        </div>
+        <p className="mb-5 text-xs text-foreground/60">
+          الشعار وطرق الدفع تظهر تلقائياً في كل فاتورة تصدرها مع رقم الآيبان.
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-secondary/40">
+            {logoUrl ? (
+              <img src={logoUrl} alt="شعار المنشأة" className="h-full w-full object-contain" />
+            ) : (
+              <Building2 className="h-7 w-7 text-foreground/40" />
+            )}
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary/40 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+            <FileText className="h-4 w-4" />
+            {logoUrl ? "استبدال الشعار" : "رفع الشعار (PNG/JPG)"}
+            <input type="file" accept="image/*" className="hidden"
+              onChange={(e) => e.target.files?.[0] && handleUploadLogo(e.target.files[0])} />
+          </label>
+          {logoUrl && (
+            <Button variant="ghost" size="sm" onClick={() => setLogoUrl(null)} className="text-destructive">
+              إزالة الشعار
+            </Button>
+          )}
+        </div>
+
+        <div className="mt-6 space-y-2">
+          <Label>طرق الدفع المقبولة</Label>
+          <div className="flex flex-wrap gap-2">
+            {PAYMENT_METHODS.map((m) => {
+              const on = paymentMethods.includes(m.key);
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => togglePaymentMethod(m.key)}
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                    on
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-secondary/40 text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Refund / penalty policy — reviewed by the admin before it reaches invoices */}
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+          <ShieldCheck className="h-4 w-4 text-primary" /> سياسة الإرجاع والإلغاء والغرامات
+          <Badge variant="outline" className="ms-1 text-[10px]">تُراجع من الإدارة</Badge>
+          {vendor?.cancellation_policy_status && (
+            <Badge
+              variant="secondary"
+              className={`gap-1 text-[10px] ${
+                vendor.cancellation_policy_status === "approved"
+                  ? "text-emerald-700"
+                  : vendor.cancellation_policy_status === "rejected"
+                    ? "text-destructive"
+                    : "text-amber-700"
+              }`}
+            >
+              {vendor.cancellation_policy_status === "approved" ? (
+                <><CheckCircle2 className="h-3 w-3" /> معتمدة وتُطبع في الفواتير</>
+              ) : vendor.cancellation_policy_status === "rejected" ? (
+                <><XCircle className="h-3 w-3" /> مرفوضة — عدّل البنود</>
+              ) : (
+                <><Clock className="h-3 w-3" /> بانتظار مراجعة الإدارة</>
+              )}
+            </Badge>
+          )}
+        </div>
+        <p className="mb-4 text-xs text-foreground/60">
+          اكتب بنودك بوضوح (مثال: استرجاع العربون كاملاً قبل 30 يوماً، خصم 50% قبل 14 يوماً، لا استرجاع قبل 7 أيام).
+          أي تعديل يُعاد إرساله للإدارة، وتُطبع البنود المعتمدة في نهاية كل فاتورة.
+        </p>
+        {vendor?.cancellation_policy_status === "rejected" && vendor.cancellation_policy_notes && (
+          <div className="mb-4 flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-xs">
+            <AlertTriangle className="mt-0.5 h-4 w-4 text-destructive" />
+            <span>ملاحظات الإدارة: {vendor.cancellation_policy_notes}</span>
+          </div>
+        )}
+        <Textarea
+          value={cancellationPolicy}
+          onChange={(e) => setCancellationPolicy(e.target.value.slice(0, 2000))}
+          rows={7}
+          placeholder={"- الإلغاء قبل 30 يوماً: استرجاع العربون كاملاً.\n- الإلغاء قبل 14 يوماً: استرجاع 50% من العربون.\n- الإلغاء قبل 7 أيام: العربون غير مسترجع.\n- التأخير عن الموعد أكثر من ساعة: غرامة 500 ريال."}
+        />
+        <p className="mt-2 text-[11px] text-foreground/55">{cancellationPolicy.length} / 2000 حرف</p>
       </div>
 
       {/* Optional location */}
