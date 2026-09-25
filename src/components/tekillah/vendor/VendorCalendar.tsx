@@ -68,7 +68,7 @@ type PaymentStatus = "unpaid" | "deposit" | "paid";
 
 const PAYMENT_LABEL: Record<PaymentStatus, string> = {
   unpaid: "غير مدفوع",
-  deposit: "عربون مدفوع",
+  deposit: "مدفوع عربون",
   paid: "مدفوع بالكامل",
 };
 
@@ -96,6 +96,8 @@ type ManualMeta = {
   discount?: number;
   vat_applicable?: boolean;
   payment_status?: PaymentStatus;
+  deposit_amount?: number;
+  final_payment_due_date?: string;
 };
 
 type SectionStatus = "blocked" | "booked" | "pending" | null;
@@ -153,6 +155,8 @@ const EMPTY_FORM = {
   package_label: "",
   vat_applicable: true,
   payment_status: "unpaid" as PaymentStatus,
+  deposit_amount: "",
+  final_payment_due_date: "",
 };
 
 export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate }: Props) => {
@@ -187,6 +191,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     event_type: string;
     package_label: string;
     payment_status: PaymentStatus;
+    deposit_amount: number;
+    final_payment_due_date: string;
     section: ManualSection;
   } | null>(null);
 
@@ -238,6 +244,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       package_label: meta?.package_label ?? "",
       vat_applicable: meta?.vat_applicable ?? true,
       payment_status: meta?.payment_status ?? "unpaid",
+      deposit_amount: meta?.deposit_amount ? String(meta.deposit_amount) : "",
+      final_payment_due_date: meta?.final_payment_due_date ?? "",
     });
     setLastInvoice(null);
     setSheetOpen(true);
@@ -286,6 +294,16 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       if (!form.customer_phone.trim()) return void toast.error("جوال العميل مطلوب");
       if (!pricing.gross || pricing.gross <= 0) return void toast.error("المبلغ مطلوب");
       if (pricing.discount < 0 || pricing.discount >= pricing.gross) return void toast.error("الخصم يجب أن يكون أقل من المبلغ");
+      const depositAmount = Number(form.deposit_amount);
+      if (form.payment_status === "deposit" && (!depositAmount || depositAmount <= 0)) {
+        return void toast.error("مبلغ العربون مطلوب");
+      }
+      if (form.payment_status === "deposit" && depositAmount > pricing.net) {
+        return void toast.error("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز");
+      }
+      if (form.payment_status === "deposit" && !form.final_payment_due_date) {
+        return void toast.error("موعد تسليم الدفعة الأخيرة مطلوب");
+      }
     }
     setStep((s) => (s + 1) as 2 | 3);
   };
@@ -320,6 +338,19 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         toast.error("الخصم يجب أن يكون أقل من المبلغ");
         return;
       }
+      const depositAmount = Number(form.deposit_amount);
+      if (form.payment_status === "deposit" && (!depositAmount || depositAmount <= 0)) {
+        toast.error("مبلغ العربون مطلوب");
+        return;
+      }
+      if (form.payment_status === "deposit" && depositAmount > pricing.net) {
+        toast.error("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز");
+        return;
+      }
+      if (form.payment_status === "deposit" && !form.final_payment_due_date) {
+        toast.error("موعد تسليم الدفعة الأخيرة مطلوب");
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -345,6 +376,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           form.package_label ? `الباقة/الخدمة: ${form.package_label}` : null,
           pricing.discount ? `خصم: ${pricing.discount}` : null,
           `حالة الدفع: ${PAYMENT_LABEL[form.payment_status]}`,
+          form.payment_status === "deposit" ? `مبلغ العربون: ${Number(form.deposit_amount)}` : null,
+          form.payment_status === "deposit" ? `موعد الدفعة الأخيرة: ${form.final_payment_due_date}` : null,
           form.text || null,
         ]
           .filter(Boolean)
@@ -373,6 +406,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         event_type: form.event_type,
         package_label: form.package_label,
         payment_status: form.payment_status,
+        deposit_amount: form.payment_status === "deposit" ? Number(form.deposit_amount) : 0,
+        final_payment_due_date: form.payment_status === "deposit" ? form.final_payment_due_date : "",
         section: form.section,
       };
     }
@@ -422,6 +457,9 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       package_label: form.package_label || undefined,
       vat_applicable: isBooking ? form.vat_applicable : undefined,
       payment_status: isBooking ? form.payment_status : undefined,
+      deposit_amount: isBooking && form.payment_status === "deposit" ? Number(form.deposit_amount) : undefined,
+      final_payment_due_date:
+        isBooking && form.payment_status === "deposit" ? form.final_payment_due_date : undefined,
     };
     const payload: Record<string, unknown> = {
       vendor_id: vendorId,
@@ -492,9 +530,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     doc.text(`Date / Time: ${lastInvoice.event_date} ${lastInvoice.event_time}`, 14, 70);
     doc.text(`Section: ${SECTION_EN[lastInvoice.section]}`, 14, 76);
     doc.text(`Payment status: ${PAYMENT_EN[lastInvoice.payment_status]}`, 110, 70);
+    if (lastInvoice.payment_status === "deposit") {
+      doc.text(`Deposit paid: ${money(lastInvoice.deposit_amount)} SAR`, 110, 76);
+      doc.text(`Final payment due: ${lastInvoice.final_payment_due_date}`, 110, 82);
+    }
 
     autoTable(doc, {
-      startY: 86,
+      startY: lastInvoice.payment_status === "deposit" ? 92 : 86,
       head: [["Description", "Price", "Discount", "Subtotal", "VAT 15%", "Total (SAR)"]],
       body: [[
         lastInvoice.package_label || `Manual booking (${SECTION_EN[lastInvoice.section]})`,
@@ -996,6 +1038,39 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </div>
                 </div>
 
+                {form.payment_status === "deposit" && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor="deposit-amount" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
+                        <Banknote className="h-3.5 w-3.5" /> مبلغ العربون
+                      </Label>
+                      <Input
+                        id="deposit-amount"
+                        type="number"
+                        min="0"
+                        inputMode="numeric"
+                        value={form.deposit_amount}
+                        onChange={(e) => setForm((f) => ({ ...f, deposit_amount: e.target.value }))}
+                        placeholder="مثال: 3000"
+                        disabled={isPlatformBooking}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="final-payment-date" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
+                        <CalendarDays className="h-3.5 w-3.5" /> موعد تسليم الدفعة الأخيرة
+                      </Label>
+                      <Input
+                        id="final-payment-date"
+                        type="date"
+                        dir="ltr"
+                        value={form.final_payment_due_date}
+                        onChange={(e) => setForm((f) => ({ ...f, final_payment_due_date: e.target.value }))}
+                        disabled={isPlatformBooking}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <label className="flex items-center gap-2 text-xs font-semibold text-foreground/70">
                   <input
                     type="checkbox"
@@ -1028,6 +1103,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 <div className="flex justify-between"><span>الحالة</span><span>{STATUS_META[form.status].label}</span></div>
                 <div className="flex justify-between"><span>العميل</span><span>{form.customer_name} · {form.customer_phone}</span></div>
                 <div className="flex justify-between"><span>المناسبة</span><span>{form.event_type} · {form.event_time}</span></div>
+                {form.payment_status === "deposit" && (
+                  <>
+                    <div className="flex justify-between"><span>مبلغ العربون</span><span>{Number(form.deposit_amount).toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>موعد الدفعة الأخيرة</span><span>{form.final_payment_due_date}</span></div>
+                  </>
+                )}
                 <div className="mt-1 flex justify-between border-t border-border pt-1 font-black text-primary"><span>الإجمالي</span><span>{pricing.net.toLocaleString("en-US")}</span></div>
               </div>
             )}

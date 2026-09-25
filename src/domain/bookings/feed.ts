@@ -68,6 +68,8 @@ export type ManualMetaLite = {
   package_label?: string;
   event_type?: string;
   label?: string;
+  deposit_amount?: number;
+  final_payment_due_date?: string;
 };
 
 /** Manual calendar bookings store their details as JSON inside `note`. */
@@ -127,7 +129,7 @@ const fromManual = (r: AvailabilityRecord, today: string): UnifiedBooking => {
     status: r.status === "pending" ? "pending" : r.date < today ? "completed" : "confirmed",
     booking_section: meta.section ?? "both",
     total_price: amount || null,
-    paid_amount: 0,
+    paid_amount: Number(meta.deposit_amount ?? 0),
     guest_count: null,
     customer_id: "",
     customer_name: meta.customer_name ?? null,
