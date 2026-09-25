@@ -238,3 +238,15 @@ export const listApprovedPublicVendorsByIds = (ids: string[]) =>
     .in("id", ids)
     .eq("approval_status", "approved")
     .eq("active", true);
+
+/** Admin: vendors with a submitted cancellation policy, pending first. */
+export const listVendorPolicies = () =>
+  db
+    .from("vendors")
+    .select("id, business_name, category, city, cancellation_policy, cancellation_policy_status, cancellation_policy_notes, cancellation_policy_submitted_at, cancellation_policy_reviewed_at")
+    .not("cancellation_policy_status", "is", null)
+    .order("cancellation_policy_submitted_at", { ascending: false });
+
+/** Admin: approve or reject a vendor's cancellation policy (DB trigger stamps reviewer). */
+export const reviewVendorPolicy = (id: string, status: "approved" | "rejected", notes: string | null) =>
+  db.from("vendors").update({ cancellation_policy_status: status, cancellation_policy_notes: notes }).eq("id", id);
