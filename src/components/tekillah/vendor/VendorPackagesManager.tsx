@@ -347,7 +347,7 @@ export const VendorPackagesManager = ({
 
   const offerFields = (f: OfferForm, set: (v: OfferForm) => void) => (
     <>
-      <div><Label>اسم العرض</Label><Input value={f.label} onChange={(e) => set({ ...f, label: e.target.value })} className="mt-1.5" placeholder="عرض رمضان" /></div>
+      <div><Label>اسم العرض</Label><Input value={f.label} onChange={(e) => set({ ...f, label: e.target.value })} className="mt-1.5" placeholder="عرض العيد" /></div>
       <div className="grid grid-cols-2 gap-2">
         <div><Label>السعر قبل العرض</Label><Input type="number" dir="ltr" value={f.old_price} onChange={(e) => set({ ...f, old_price: e.target.value })} className="mt-1.5" /></div>
         <div><Label>سعر العرض</Label><Input type="number" dir="ltr" value={f.offer_price} onChange={(e) => set({ ...f, offer_price: e.target.value })} className="mt-1.5" /></div>
