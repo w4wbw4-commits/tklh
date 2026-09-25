@@ -8,7 +8,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Download, Plus, Receipt, TrendingUp, Calendar } from "lucide-react";
+import { Download, Plus, Receipt, TrendingUp, Calendar, Wallet, CheckCircle2, MessageCircle } from "lucide-react";
+import { buildWhatsappLink } from "@/lib/whatsapp";
+
+type PayState = "paid" | "deposit" | "unpaid";
+const payState = (inv: Invoice): PayState =>
+  inv.status === "paid" || inv.status === "fully_paid" ? "paid" : inv.status === "deposit" ? "deposit" : "unpaid";
+const PAY_LABEL: Record<PayState, string> = { paid: "مدفوعة بالكامل", deposit: "مدفوع عربون", unpaid: "غير مدفوعة" };
+const PAY_CLASS: Record<PayState, string> = {
+  paid: "bg-primary/10 text-primary",
+  deposit: "bg-booking-pending/15 text-booking-pending",
+  unpaid: "bg-destructive/10 text-destructive",
+};
+const remainingOf = (inv: Invoice) => payState(inv) === "paid" ? 0 : Math.max(0, Number(inv.total) - Number(inv.paid_amount ?? 0));
+const toWaNumber = (phone: string | null) => {
+  const d = (phone ?? "").replace(/\D+/g, "");
+  if (!d) return undefined;
+  if (d.startsWith("966")) return d;
+  if (d.startsWith("05")) return "966" + d.slice(1);
+  if (d.startsWith("5") && d.length === 9) return "966" + d;
+  return d;
+};
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -19,12 +39,14 @@ type Invoice = {
   id: string; invoice_number: string; customer_name: string | null; customer_phone: string | null;
   issue_date: string; subtotal: number; vat_amount: number; total: number; status: string; source: string; notes: string | null;
   vendor_vat_number?: string | null;
+  paid_amount?: number | null; final_payment_due_date?: string | null;
 };
 
 const PartnerInvoicesPage = () => {
   const { vendor } = usePartnerVendor();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<"all" | PayState>("all");
   const [form, setForm] = useState({ customer_name: "", customer_phone: "", amount: "", notes: "" });
 
   const load = async () => {
@@ -38,6 +60,31 @@ const PartnerInvoicesPage = () => {
     count: acc.count + 1, total: acc.total + Number(inv.total), vat: acc.vat + Number(inv.vat_amount),
   }), { count: 0, total: 0, vat: 0 });
 
+  const receivable = invoices.reduce((a, inv) => a + remainingOf(inv), 0);
+  const receivableCount = invoices.filter((inv) => remainingOf(inv) > 0).length;
+  const counts = invoices.reduce((a, inv) => { a[payState(inv)]++; return a; }, { paid: 0, deposit: 0, unpaid: 0 } as Record<PayState, number>);
+  const shown = filter === "all" ? invoices : invoices.filter((inv) => payState(inv) === filter);
+
+  const markPaid = async (inv: Invoice) => {
+    const { error } = await paymentsService.markInvoicePaidInFull(inv.id, Number(inv.total));
+    if (error) { toast.error(error.message); return; }
+    toast.success("تم تسجيل سداد المتبقي");
+    load();
+  };
+
+  const waLink = (inv: Invoice) => {
+    const rem = remainingOf(inv);
+    const lines = [
+      `مرحباً ${inv.customer_name ?? ""}،`,
+      `فاتورتكم رقم ${inv.invoice_number} من ${vendor?.business_name ?? ""}`,
+      `الإجمالي: ${fmt(inv.total)} ريال`,
+      `الحالة: ${PAY_LABEL[payState(inv)]}`,
+      rem > 0 ? `المتبقي: ${fmt(rem)} ريال${inv.final_payment_due_date ? ` · موعد السداد: ${inv.final_payment_due_date}` : ""}` : null,
+      "شكراً لاختياركم لنا.",
+    ].filter(Boolean).join("\n");
+    return buildWhatsappLink({ message: lines, number: toWaNumber(inv.customer_phone) ?? "" });
+  };
+
   const create = async () => {
     if (!vendor) return;
     const amt = parseFloat(form.amount);
@@ -48,7 +95,7 @@ const PartnerInvoicesPage = () => {
     const { error } = await paymentsService.createVendorInvoice({
       vendor_id: vendor.id, invoice_number: numData as unknown as string,
       customer_name: form.customer_name || null, customer_phone: form.customer_phone || null,
-      subtotal, vat_amount: vat, total: amt, notes: form.notes || null, source: "manual",
+      subtotal, vat_amount: vat, total: amt, status: "paid", paid_amount: amt, notes: form.notes || null, source: "manual",
       // Snapshot the vendor's tax number so every invoice carries it automatically
       vendor_vat_number: vendor.vat_number ?? null,
     } as never);
@@ -135,20 +182,55 @@ const PartnerInvoicesPage = () => {
         <Card className="border-primary bg-primary p-5 text-primary-foreground"><TrendingUp className="h-5 w-5 text-secondary" /><div className="mt-3 text-2xl font-black">{fmt(stats.total)} </div><div className="mt-1 text-xs font-bold text-primary-foreground/70">إجمالي القيمة</div></Card>
         <Card className="p-5"><Calendar className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.vat)} </div><div className="mt-1 text-xs font-bold text-muted-foreground">ضريبة محصلة</div></Card>
       </div>
+      {receivable > 0 && (
+        <Card className="mb-4 flex items-center gap-3 border-booking-pending/40 bg-booking-pending/10 p-4">
+          <Wallet className="h-5 w-5 text-booking-pending" />
+          <div className="text-sm font-bold">
+            لديك {fmt(receivableCount)} فواتير بمتبقي <span className="font-black">{fmt(receivable)} ريال</span> لم يُحصَّل بعد
+          </div>
+        </Card>
+      )}
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(["all", "paid", "deposit", "unpaid"] as const).map((k) => (
+          <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
+            {k === "all" ? `الكل (${invoices.length})` : `${PAY_LABEL[k]} (${counts[k]})`}
+          </Button>
+        ))}
+      </div>
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-sm">
-            <thead className="border-b border-border bg-muted/60"><tr className="text-right text-xs font-black text-foreground/70"><th className="p-4">رقم الفاتورة</th><th className="p-4">التاريخ</th><th className="p-4">العميل</th><th className="p-4">المبلغ</th><th className="p-4">المصدر</th><th className="p-4"></th></tr></thead>
+            <thead className="border-b border-border bg-muted/60"><tr className="text-right text-xs font-black text-foreground/70"><th className="p-4">رقم الفاتورة</th><th className="p-4">التاريخ</th><th className="p-4">العميل</th><th className="p-4">المبلغ</th><th className="p-4">حالة السداد</th><th className="p-4">المصدر</th><th className="p-4"></th></tr></thead>
             <tbody>
-              {invoices.length === 0 && <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">لا توجد فواتير بعد. أصدر أول فاتورة 👆</td></tr>}
-              {invoices.map((inv) => (
+              {invoices.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-muted-foreground">لا توجد فواتير بعد. أصدر أول فاتورة 👆</td></tr>}
+              {shown.map((inv) => (
                 <tr key={inv.id} className="border-b border-border last:border-0 hover:bg-muted/40">
                   <td data-label="رقم الفاتورة" className="p-4 font-mono font-bold text-primary">{inv.invoice_number}</td>
                   <td data-label="التاريخ" className="p-4 text-muted-foreground">{new Date(inv.issue_date).toLocaleDateString("ar-SA")}</td>
                   <td data-label="العميل" className="p-4">{inv.customer_name || "-"}</td>
                   <td data-label="المبلغ" className="p-4 font-black">{fmt(inv.total)} </td>
+                  <td data-label="حالة السداد" className="p-4">
+                    <span className={`rounded-full px-2 py-1 text-[10px] font-black ${PAY_CLASS[payState(inv)]}`}>{PAY_LABEL[payState(inv)]}</span>
+                    {remainingOf(inv) > 0 && (
+                      <div className="mt-1 text-[11px] text-muted-foreground">
+                        المتبقي {fmt(remainingOf(inv))}{inv.final_payment_due_date ? ` · حتى ${inv.final_payment_due_date}` : ""}
+                      </div>
+                    )}
+                  </td>
                   <td data-label="المصدر" className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? "تلقائي" : "يدوي"}</span></td>
-                  <td data-label="" className="p-4"><Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button></td>
+                  <td data-label="" className="p-4">
+                    <div className="flex flex-wrap gap-1">
+                      <Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button>
+                      {inv.customer_phone && (
+                        <Button size="sm" variant="ghost" asChild className="text-primary">
+                          <a href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle className="ml-1 h-4 w-4" /> واتساب</a>
+                        </Button>
+                      )}
+                      {remainingOf(inv) > 0 && (
+                        <Button size="sm" variant="outline" onClick={() => markPaid(inv)}><CheckCircle2 className="ml-1 h-4 w-4" /> تسجيل سداد المتبقي</Button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
