@@ -391,14 +391,14 @@ export const PortalSubnav = ({
 }: {
   items: { to: string; label: string }[];
 }) => (
-  <div className="-mt-3 mb-6 flex flex-wrap gap-2">
+  <div className="-mx-4 -mt-3 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
     {items.map(({ to, label }) => (
       <NavLink
         key={to}
         to={to}
         end
         className={({ isActive }) =>
-          `rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+          `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
             isActive
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-foreground/70 hover:border-primary hover:text-primary"
