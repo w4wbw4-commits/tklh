@@ -267,6 +267,9 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       iban_certificate_url: ibanCertUrl,
       vat_number: vat || null,
       google_maps_url: mapsUrl || null,
+      logo_url: logoUrl,
+      payment_methods: paymentMethods,
+      cancellation_policy: cancellationPolicy.trim() || null,
     };
 
     // Avoid `.select()` (which expands to *) because sensitive PII columns
