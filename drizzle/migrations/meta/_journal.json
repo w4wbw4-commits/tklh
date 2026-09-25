@@ -134,6 +134,13 @@
       "when": 1790332958042,
       "tag": "0018_grant_select_vendor_logo_policy_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1790333822975,
+      "tag": "0019_booking_finance_security_and_auto_invoices",
+      "breakpoints": true
     }
   ]
 }
