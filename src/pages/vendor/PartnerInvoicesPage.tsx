@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Download, Plus, Receipt, TrendingUp, Calendar, Wallet, CheckCircle2, MessageCircle } from "lucide-react";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import { renderInvoicePdf } from "@/components/tekillah/vendor/invoicePdf";
 
 type PayState = "paid" | "deposit" | "unpaid" | "cancelled";
 const payState = (inv: Invoice): PayState =>
@@ -167,6 +168,19 @@ const PartnerInvoicesPage = () => {
                     </p>
                   )}
                 </div>
+                <div>
+                  <Label>مبلغ العربون المستلم — اتركه فارغاً إذا سُدّد كامل المبلغ</Label>
+                  <Input type="number" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+                </div>
+                {!!parseFloat(form.deposit || "0") && parseFloat(form.deposit) < parseFloat(form.amount || "0") && (
+                  <div>
+                    <Label>موعد تسليم الدفعة الأخيرة</Label>
+                    <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      المتبقي: {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} ريال
+                    </p>
+                  </div>
+                )}
                 <div><Label>ملاحظات</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
                 <Button onClick={create} className="w-full">إصدار</Button>
               </div>
