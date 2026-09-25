@@ -33,7 +33,6 @@ interface Props {
   icon?: LucideIcon;
   /** Values used to derive a practical slider range for this category. */
   presets?: number[];
-  max?: number;
 }
 
 export const SmartPriceField = ({
@@ -44,7 +43,6 @@ export const SmartPriceField = ({
   hint,
   icon: Icon = Wallet,
   presets = [],
-  max = 10_000_000,
 }: Props) => {
   // Smart step size: keep arrow steppers useful at all magnitudes.
   const step =
@@ -53,8 +51,11 @@ export const SmartPriceField = ({
     value >= 1_000  ? 500   :
     value >= 100    ? 50    : 10;
 
-  const set = (n: number) => onChange(Math.max(0, Math.min(max, Math.round(n))));
-  const sliderMax = presets.length > 0 ? Math.max(...presets) : max;
+  const set = (n: number) => {
+    if (!Number.isFinite(n)) return;
+    onChange(Math.max(0, Math.round(n)));
+  };
+  const sliderMax = presets.length > 0 ? Math.max(...presets) : 100_000;
   const sliderStep =
     sliderMax <= 5_000 ? 100 :
     sliderMax <= 25_000 ? 500 : 1_000;
