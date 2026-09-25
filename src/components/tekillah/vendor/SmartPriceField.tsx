@@ -2,12 +2,13 @@
 // SmartPriceField — flexible price input with:
 //   • Numeric input with SAR suffix
 //   • +/- steppers (smart step size based on value magnitude)
-//   • One-tap preset chips (e.g. 5K, 10K, 25K …)
+//   • Drag slider tuned to the vendor category's realistic price range
 // Replaces the bare number input so vendors can fill realistic prices fast.
 // ---------------------------------------------------------------------------
 
 import { Minus, Plus, Wallet, type LucideIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 
 const sanitizeDigits = (raw: string) =>
   raw
@@ -30,7 +31,7 @@ interface Props {
   onChange: (n: number) => void;
   hint?: string;
   icon?: LucideIcon;
-  /** Quick-pick presets shown as chips below the input. */
+  /** Values used to derive a practical slider range for this category. */
   presets?: number[];
   max?: number;
 }
@@ -53,6 +54,10 @@ export const SmartPriceField = ({
     value >= 100    ? 50    : 10;
 
   const set = (n: number) => onChange(Math.max(0, Math.min(max, Math.round(n))));
+  const sliderMax = presets.length > 0 ? Math.max(...presets) : max;
+  const sliderStep =
+    sliderMax <= 5_000 ? 100 :
+    sliderMax <= 25_000 ? 500 : 1_000;
 
   return (
     <div className="space-y-2">
@@ -101,25 +106,20 @@ export const SmartPriceField = ({
       </div>
 
       {presets.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {presets.map((p) => {
-            const active = value === p;
-            return (
-              <button
-                key={p}
-                type="button"
-                onClick={() => set(p)}
-                className={
-                  "rounded-full border px-2.5 py-0.5 text-[11px] tabular-nums transition " +
-                  (active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-foreground/70 hover:border-primary/50 hover:text-primary")
-                }
-              >
-                {formatCompact(p)}
-              </button>
-            );
-          })}
+        <div className="space-y-1" dir="rtl">
+          <Slider
+            aria-label={`${label} — اسحب لتغيير السعر`}
+            min={0}
+            max={sliderMax}
+            step={sliderStep}
+            value={[Math.min(value, sliderMax)]}
+            onValueChange={(next) => set(next[0] ?? 0)}
+            className="[&_[data-orientation=horizontal]]:bg-primary"
+          />
+          <div className="flex items-center justify-between text-[10px] tabular-nums text-foreground/55" dir="ltr">
+            <span>0</span>
+            <span>{formatCompact(sliderMax)} SAR</span>
+          </div>
         </div>
       )}
 
