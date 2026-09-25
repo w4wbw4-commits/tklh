@@ -173,7 +173,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           {!collapsed && "حجز يدوي سريع"}
         </Link>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto">
+        <nav className="flex-1 space-y-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {partnerNav.map(({ to, labelKey, fallback, Icon }) => (
             <NavLink
               key={to}
