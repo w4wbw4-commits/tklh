@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { availabilityService, paymentsService, packagesService, vendorsService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
+import { isHourlyCategory } from "./serviceWording";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
