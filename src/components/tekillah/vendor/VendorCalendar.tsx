@@ -46,6 +46,11 @@ interface Props {
   vendorCrUrl?: string | null;
   /** When embedded (e.g. inside a dialog), open this date's manager directly. */
   initialDate?: string | null;
+  /**
+   * Line of business. Photographers, DJs and car rentals are booked by the
+   * hour (several bookings a day) instead of men/women sections.
+   */
+  category?: string | null;
 }
 
 type ManualSection = "both" | "men" | "women";
@@ -216,6 +221,7 @@ const EMPTY_FORM = {
   section: "both" as ManualSection,
   event_type: EVENT_TYPES[0] as string,
   event_time: "20:00",
+  end_time: "23:00",
   package_label: "",
   package_id: "",
   vat_applicable: true,
@@ -224,7 +230,10 @@ const EMPTY_FORM = {
   final_payment_due_date: "",
 };
 
-export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate }: Props) => {
+export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate, category }: Props) => {
+  // Hourly trades (photography, cars, sound) don't split a day into men's and
+  // women's sections: they take several time slots in the same day.
+  const hourly = isHourlyCategory(category);
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
