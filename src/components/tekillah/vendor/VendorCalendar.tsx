@@ -1084,7 +1084,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             </div>
 
             {/* Section picker — only for vendors serving men and women separately */}
-            {form.status !== "blocked" && (
+            {form.status !== "blocked" && !hourly && (
               <div>
                 <Label className="mb-2 block text-xs font-semibold text-foreground/70">
                   هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
@@ -1159,6 +1159,25 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     />
                   </div>
                 </div>
+
+                {hourly && (
+                  <div>
+                    <Label htmlFor="end-time" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
+                      <Clock className="h-3.5 w-3.5" /> وقت الانتهاء
+                    </Label>
+                    <Input
+                      id="end-time"
+                      type="time"
+                      dir="ltr"
+                      value={form.end_time}
+                      onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))}
+                      disabled={isPlatformBooking}
+                    />
+                    <p className="mt-1.5 text-[11px] text-foreground/55">
+                      يمكنك إضافة أكثر من حجز في نفس اليوم بأوقات مختلفة — النظام يمنع تعارض الأوقات.
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <Label className="mb-2 block text-xs font-semibold text-foreground/70">نوع المناسبة</Label>
