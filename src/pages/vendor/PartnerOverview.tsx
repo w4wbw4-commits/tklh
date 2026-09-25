@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
