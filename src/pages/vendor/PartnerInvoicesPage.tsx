@@ -47,8 +47,6 @@ const toWaNumber = (phone: string | null) => {
   return d;
 };
 import { toast } from "sonner";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -213,7 +211,7 @@ const PartnerInvoicesPage = () => {
         </Card>
       )}
       <div className="mb-3 flex flex-wrap gap-2">
-        {(["all", "paid", "deposit", "unpaid"] as const).map((k) => (
+        {(["all", "paid", "deposit", "unpaid", "cancelled"] as const).map((k) => (
           <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
             {k === "all" ? `الكل (${invoices.length})` : `${PAY_LABEL[k]} (${counts[k]})`}
           </Button>
