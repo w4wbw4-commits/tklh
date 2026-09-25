@@ -583,6 +583,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       toast.error(error.message);
       return;
     }
+    // Tie the invoice to the calendar day, so removing the hold cancels it.
+    if (invoiceNumber) {
+      const { data: rows } = await availabilityService.listForVendor(vendorId);
+      const row = (rows as Row[] | null)?.find((r) => r.date === formatDate(picked));
+      if (row) await paymentsService.linkInvoiceToAvailability(invoiceNumber, row.id);
+    }
     if (issued) {
       setLastInvoice(issued);
       toast.success(`تم الحجز وإصدار الفاتورة ${issued.invoice_number} — حمّل ملف PDF وأرسله للعميل`);
