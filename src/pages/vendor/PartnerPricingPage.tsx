@@ -108,7 +108,7 @@ const PartnerPricingPage = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>اسم العرض (اختياري)</Label><Input value={newRule.label} onChange={(e) => setNewRule({ ...newRule, label: e.target.value })} placeholder="عرض رمضان" className="mt-1.5" /></div>
+            <div><Label>اسم العرض (اختياري)</Label><Input value={newRule.label} onChange={(e) => setNewRule({ ...newRule, label: e.target.value })} placeholder="عرض العيد" className="mt-1.5" /></div>
             <div>
               <Label>نسبة التعديل (%)</Label>
               <Input type="number" value={newRule.adjustment_percent} onChange={(e) => setNewRule({ ...newRule, adjustment_percent: e.target.value })} className="mt-1.5" />
