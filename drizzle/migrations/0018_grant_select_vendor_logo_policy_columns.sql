@@ -1,0 +1,1 @@
+GRANT SELECT (logo_url, payment_methods, cancellation_policy, cancellation_policy_status, cancellation_policy_notes) ON public.vendors TO authenticated, anon;
