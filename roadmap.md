@@ -135,3 +135,15 @@
 - Keep `tklh.sa` as the Primary domain; `www.tklh.sa` already redirects to it.
 - After the subdomains go live, confirm password-reset links from those hosts are accepted by the auth redirect allowlist.
 - Connect a real SMS provider (still the only external-integration blocker).
+
+## Invoices, accounting & batches 1–4
+- [x] Batch 1 — money safety: only the owning partner or an admin can change a booking's status, paid amount or price; a payment can never exceed the remaining balance; payments accumulate into the booking; confirming a booking issues its tax invoice automatically; cancelling a booking (or deleting a manual hold) cancels its invoice (migration 0019).
+- [x] Batch 1 — every manual invoice is tied to its calendar day, so removing the hold cancels the invoice.
+- [x] Batch 2 — service switcher for partners owning several services; wording follows the trade (hall / catering / photography / cars / DJ / decor).
+- [x] Batch 2 — standalone invoice from the invoices page now supports deposit + final-payment date and prints the full invoice (logo, tax number, IBAN, accepted methods, cancellation policy); "تسجيل سداد المتبقي" settles the invoice and its booking together; cancelled invoices are labelled and excluded from receivables.
+- [x] Batch 2 — pending-request alert turns red and shows the waiting hours once a request passes 12 hours.
+- [x] Batch 3 — public service page `/v/:vendorId`; the partner's WhatsApp share link points at it.
+- [x] Batch 3 — every customer booking is attached to an event automatically, so the customer's events page is never empty.
+- [x] Batch 4 — hourly trades (photography, cars, DJ) book by time slot: start + end time, several bookings a day, overlapping slots refused, no men/women split.
+- [ ] Batch 4 — joint bookings across linked providers: shared platform packages with automatic revenue split per provider and one event-day schedule. Not built: needs its own schema pass (multi-vendor booking rows + split rules).
+- [ ] Final-payment reminders to customers (blocked: no SMS/WhatsApp provider connected).
