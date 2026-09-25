@@ -110,7 +110,7 @@ export const setChecklistDone = (id: string, done: boolean) =>
 // ---------------------------------------------------------------------------
 
 export const BOOKING_WITH_PACKAGE_FULL =
-  "id, event_date, status, total_price, paid_amount, guest_count, customer_id, attendance_confirmed_at, booking_section, cancellation_reason, cancelled_by_role, cancelled_at, package:packages(name)";
+  "id, event_id, event_date, status, total_price, paid_amount, guest_count, customer_id, attendance_confirmed_at, booking_section, cancellation_reason, cancelled_by_role, cancelled_at, package:packages(name)";
 
 export const listForVendorWithPackageAsc = (vendorId: string) =>
   db
@@ -165,7 +165,7 @@ export const listPendingWithDetails = () =>
       platform_package:platform_packages(name),
       event:events(title, city, guest_count)
     `)
-    .eq("status", "pending")
+    .or(`status.eq.pending,and(status.eq.rejected,replaced_by_booking_id.is.null,event_id.not.is.null,event_date.gte.${new Date().toISOString().slice(0, 10)})`)
     .order("created_at", { ascending: false });
 
 /**
@@ -392,3 +392,7 @@ export const listOutstandingForVendor = (vendorId: string) =>
     .eq("vendor_id", vendorId)
     .eq("status", "confirmed")
     .not("total_price", "is", null);
+
+/** Admin: swap a rejected provider in a joint booking for another of the same trade. */
+export const adminReplaceVendor = (bookingId: string, newVendorId: string) =>
+  db.rpc("admin_replace_booking_vendor", { _booking_id: bookingId, _new_vendor_id: newVendorId });
