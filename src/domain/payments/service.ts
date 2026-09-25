@@ -43,6 +43,13 @@ export const nextInvoiceNumber = () => db.rpc("generate_vendor_invoice_number");
 export const createVendorInvoice = (payload: Insert<"vendor_invoices">) =>
   db.from("vendor_invoices").insert(payload).select("*").single();
 
+/** Records the remaining balance as received — invoice becomes fully paid. */
+export const markInvoicePaidInFull = (id: string, total: number) =>
+  db
+    .from("vendor_invoices")
+    .update({ status: "paid", paid_amount: total, paid_in_full_at: new Date().toISOString() })
+    .eq("id", id);
+
 export const listPayoutRequests = (vendorId?: string) => {
   const q = db.from("payout_requests").select("*").order("created_at", { ascending: false });
   return vendorId ? q.eq("vendor_id", vendorId) : q;
