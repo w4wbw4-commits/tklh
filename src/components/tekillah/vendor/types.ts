@@ -30,6 +30,14 @@ export interface VendorRow {
   phone: string | null;
   portfolio_urls: string[];
   commercial_register_url: string | null;
+  /** Brand logo printed on the partner's invoices. */
+  logo_url?: string | null;
+  /** Accepted payment methods shown on invoices. */
+  payment_methods?: string[];
+  /** Refund / penalty policy, reviewed by the admin before it reaches invoices. */
+  cancellation_policy?: string | null;
+  cancellation_policy_status?: ApprovalStatus | null;
+  cancellation_policy_notes?: string | null;
   iban: string | null;
   iban_certificate_url: string | null;
   vat_number: string | null;
