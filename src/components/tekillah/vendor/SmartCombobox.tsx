@@ -18,6 +18,8 @@ export interface SmartOption {
   value: string;        // primary value (Arabic)
   label: string;        // displayed label
   secondary?: string;   // secondary label, e.g. English transliteration
+  disabled?: boolean;
+  badge?: string;
 }
 
 interface Props {
@@ -63,6 +65,7 @@ export const SmartCombobox = ({
   );
 
   const handlePick = (opt: SmartOption) => {
+    if (opt.disabled) return;
     onChange(opt.value);
     if (opt.secondary && onSecondaryChange) onSecondaryChange(opt.secondary);
     setOpen(false);
@@ -122,12 +125,15 @@ export const SmartCombobox = ({
                 <button
                   key={opt.value}
                   type="button"
+                  disabled={opt.disabled}
+                  aria-disabled={opt.disabled}
                   onClick={() => handlePick(opt)}
                   className={cn(
                     "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-start text-sm transition-colors",
+                    opt.disabled && "cursor-not-allowed bg-muted/30 text-muted-foreground",
                     selected
                       ? "bg-gold/15 text-foreground"
-                      : "text-foreground hover:bg-secondary/70 hover:text-foreground",
+                      : !opt.disabled && "text-foreground hover:bg-secondary/70 hover:text-foreground",
                   )}
                 >
                   <span className="flex flex-col">
@@ -138,7 +144,14 @@ export const SmartCombobox = ({
                       </span>
                     )}
                   </span>
-                  {selected && <Check className="h-4 w-4 text-primary shrink-0" />}
+                  <span className="flex shrink-0 items-center gap-2">
+                    {opt.badge && (
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                        {opt.badge}
+                      </span>
+                    )}
+                    {selected && <Check className="h-4 w-4 text-primary" />}
+                  </span>
                 </button>
               );
             })}

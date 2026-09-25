@@ -47,8 +47,8 @@ const vendorSchema = z.object({
   business_name: z.string().trim().min(2).max(120),
   category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars"]),
   bio: z.string().trim().max(800).optional(),
-  city: z.string().trim().max(80).optional(),
-  region: z.string().trim().min(2, "أدخل اسم المنطقة").max(80),
+  city: z.string().trim().max(80).refine((value) => !value || value === "الرياض", "الخدمة متاحة في الرياض فقط حاليًا").optional(),
+  region: z.string().trim().refine((value) => value === "منطقة الرياض", "الخدمة متاحة في منطقة الرياض فقط حاليًا"),
   district: z.string().trim().min(2, "أدخل اسم الحي").max(80),
   phone: z.string().trim().max(20).optional(),
   daily_capacity: z.number().int().min(1).max(50),
@@ -392,17 +392,22 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
                 setCity(v);
                 // Auto-fill region from known city → region map.
                 const reg = cityToRegion[v];
-                if (reg && !region) {
+                if (reg) {
                   setRegion(reg);
                   const regOpt = SAUDI_REGIONS.find((r) => r.ar === reg);
-                  if (regOpt && !regionEn) setRegionEn(regOpt.en);
+                  if (regOpt) setRegionEn(regOpt.en);
                 }
               }}
               options={SAUDI_CITIES.map<SmartOption>((c) => ({
-                value: c.ar, label: c.ar, secondary: c.en,
+                value: c.ar,
+                label: c.ar,
+                secondary: c.en,
+                disabled: c.ar !== "الرياض",
+                badge: c.ar !== "الرياض" ? "قريبًا" : undefined,
               }))}
               placeholder="اختر المدينة أو اكتبها"
               searchPlaceholder="ابحث عن مدينتك…"
+              allowCustom={false}
             />
           </div>
           <div className="space-y-2">
@@ -413,10 +418,15 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
               secondaryValue={regionEn}
               onSecondaryChange={setRegionEn}
               options={SAUDI_REGIONS.map<SmartOption>((r) => ({
-                value: r.ar, label: r.ar, secondary: r.en,
+                value: r.ar,
+                label: r.ar,
+                secondary: r.en,
+                disabled: r.ar !== "منطقة الرياض",
+                badge: r.ar !== "منطقة الرياض" ? "قريبًا" : undefined,
               }))}
               placeholder="اختر المنطقة"
               searchPlaceholder="ابحث عن المنطقة…"
+              allowCustom={false}
             />
           </div>
           <div className="space-y-2">
