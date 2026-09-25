@@ -120,6 +120,20 @@
       "when": 1790298233205,
       "tag": "0016_invoice_payment_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1790332845985,
+      "tag": "0017_grant_vendor_role_on_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1790332958042,
+      "tag": "0018_grant_select_vendor_logo_policy_columns",
+      "breakpoints": true
     }
   ]
 }
