@@ -250,3 +250,20 @@ export const listVendorPolicies = () =>
 /** Admin: approve or reject a vendor's cancellation policy (DB trigger stamps reviewer). */
 export const reviewVendorPolicy = (id: string, status: "approved" | "rejected", notes: string | null) =>
   db.from("vendors").update({ cancellation_policy_status: status, cancellation_policy_notes: notes }).eq("id", id);
+
+/** Branding + payment details printed on a partner's invoices. */
+export const getVendorInvoiceProfile = async (vendorId: string) => {
+  const { data } = await db
+    .from("vendors")
+    .select("logo_url, payment_methods, cancellation_policy, cancellation_policy_status")
+    .eq("id", vendorId)
+    .maybeSingle();
+  const priv = await getVendorPrivate(vendorId);
+  return {
+    logo_url: (data?.logo_url as string | null) ?? null,
+    payment_methods: (data?.payment_methods as string[] | null) ?? [],
+    // Only an admin-approved policy reaches the invoice.
+    policy: data?.cancellation_policy_status === "approved" ? (data?.cancellation_policy as string | null) : null,
+    iban: (priv?.iban as string | null) ?? null,
+  };
+};
