@@ -577,7 +577,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
-      amount: isSecondSection
+      amount: isSecondSection || (hourly && prevHolds && isBooking)
         ? (Number(prevMeta?.amount ?? 0) || 0) + (pricing.gross || 0) || undefined
         : pricing.gross || undefined,
       discount: pricing.discount || undefined,
@@ -593,6 +593,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       invoice_number: invoiceNumber,
       event_type: isBooking ? form.event_type : undefined,
       event_time: isBooking ? form.event_time : undefined,
+      end_time: isBooking && hourly ? form.end_time : undefined,
+      slots: hourly && isBooking ? slots : undefined,
       package_label: form.package_label || undefined,
       vat_applicable: isBooking ? form.vat_applicable : undefined,
       payment_status: isBooking ? form.payment_status : undefined,
