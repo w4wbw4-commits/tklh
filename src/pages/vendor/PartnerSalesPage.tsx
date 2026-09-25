@@ -113,7 +113,7 @@ const PartnerSalesPage = ({ embedded = false }: { embedded?: boolean }) => {
                   <td data-label="التاريخ" className="p-4 text-muted-foreground">{new Date(b.event_date).toLocaleDateString("ar-SA")}</td>
                   <td data-label="الضيوف" className="p-4 text-muted-foreground">{b.guest_count || 0}</td>
                   <td data-label="المبلغ" className="p-4 font-black">{fmt(Number(b.total_price ?? 0))} </td>
-                  <td data-label="الحالة" className="p-4"><span className="rounded-full bg-muted px-2 py-1 text-[10px] font-black text-foreground/70">{b.status}</span></td>
+                  <td data-label="الحالة" className="p-4"><span className="rounded-full bg-muted px-2 py-1 text-[10px] font-black text-foreground/70">{({ pending: "بانتظار", confirmed: "مؤكد", completed: "مكتمل", cancelled: "ملغي", rejected: "مرفوض" } as Record<string, string>)[b.status] ?? b.status}</span></td>
                 </tr>
               ))}
             </tbody>
