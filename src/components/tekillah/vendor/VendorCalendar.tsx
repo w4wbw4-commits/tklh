@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { availabilityService, paymentsService } from "@/domain";
+import { availabilityService, paymentsService, packagesService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
 
 import jsPDF from "jspdf";
@@ -94,6 +94,8 @@ type ManualMeta = {
   event_time?: string;
   package_label?: string;
   discount?: number;
+  discount_percent?: number;
+  package_id?: string;
   vat_applicable?: boolean;
   payment_status?: PaymentStatus;
   deposit_amount?: number;
@@ -153,6 +155,7 @@ const EMPTY_FORM = {
   event_type: EVENT_TYPES[0] as string,
   event_time: "20:00",
   package_label: "",
+  package_id: "",
   vat_applicable: true,
   payment_status: "unpaid" as PaymentStatus,
   deposit_amount: "",
@@ -173,6 +176,16 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   // Form state for adding / editing a manual entry
   const [form, setForm] = useState(EMPTY_FORM);
+
+  // Ready-made packages of this partner (any category) for quick selection.
+  const [pkgs, setPkgs] = useState<Array<{ id: string; name: string; tier: string; price: number; description: string | null; includes: string[] }>>([]);
+  useEffect(() => {
+    packagesService.listVendorPackages(vendorId).then(({ data }) => {
+      setPkgs(
+        ((data ?? []) as any[]).filter((p) => p.active && !p.archived && p.approval_status === "approved"),
+      );
+    });
+  }, [vendorId]);
 
   // Last invoice issued from this sheet — enables the PDF download button.
   // No WhatsApp/API sending: the partner downloads the file and sends it.
@@ -235,13 +248,19 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       customer_name: meta?.customer_name ?? "",
       customer_phone: meta?.customer_phone ?? "",
       amount: meta?.amount ? String(meta.amount) : "",
-      discount: meta?.discount ? String(meta.discount) : "",
+      // `discount` in the form is a percentage; older rows stored an amount.
+      discount: meta?.discount_percent
+        ? String(meta.discount_percent)
+        : meta?.discount && meta?.amount
+          ? String(+((meta.discount / meta.amount) * 100).toFixed(2))
+          : "",
       label: meta?.label ?? "",
       text: meta?.text ?? (!meta && row?.note ? row.note : ""),
       section: meta?.section ?? "both",
       event_type: meta?.event_type ?? EMPTY_FORM.event_type,
       event_time: meta?.event_time ?? EMPTY_FORM.event_time,
       package_label: meta?.package_label ?? "",
+      package_id: meta?.package_id ?? "",
       vat_applicable: meta?.vat_applicable ?? true,
       payment_status: meta?.payment_status ?? "unpaid",
       deposit_amount: meta?.deposit_amount ? String(meta.deposit_amount) : "",
@@ -277,11 +296,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   const pricing = useMemo(() => {
     const gross = form.amount ? Number(form.amount) : 0;
-    const discount = form.discount ? Number(form.discount) : 0;
+    const pct = form.discount ? Math.min(100, Math.max(0, Number(form.discount))) : 0;
+    const discount = +((gross * pct) / 100).toFixed(2);
     const net = Math.max(0, gross - discount);
     const subtotal = form.vat_applicable ? +(net / 1.15).toFixed(2) : net;
     const vat = +(net - subtotal).toFixed(2);
-    return { gross, discount, net, subtotal, vat };
+    return { gross, discount, pct, net, subtotal, vat };
   }, [form.amount, form.discount, form.vat_applicable]);
 
   // Save (insert or update) a manual entry on a date. A manual booking always
@@ -374,7 +394,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           `حجز يدوي · ${formatDate(picked)} ${form.event_time}`,
           `${form.event_type} · ${SECTION_LABEL[form.section]}`,
           form.package_label ? `الباقة/الخدمة: ${form.package_label}` : null,
-          pricing.discount ? `خصم: ${pricing.discount}` : null,
+          pricing.discount ? `خصم ${pricing.pct}%: ${pricing.discount}` : null,
           `حالة الدفع: ${PAYMENT_LABEL[form.payment_status]}`,
           form.payment_status === "deposit" ? `مبلغ العربون: ${Number(form.deposit_amount)}` : null,
           form.payment_status === "deposit" ? `موعد الدفعة الأخيرة: ${form.final_payment_due_date}` : null,
@@ -444,6 +464,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         ? (Number(prevMeta?.amount ?? 0) || 0) + (pricing.gross || 0) || undefined
         : pricing.gross || undefined,
       discount: pricing.discount || undefined,
+      discount_percent: pricing.pct || undefined,
+      package_id: isBooking ? form.package_id || undefined : undefined,
       text: isSecondSection
         ? [prevMeta?.text, `حجز ${SECTION_LABEL[prevSection!]}: ${prevMeta?.customer_name ?? "—"}`, form.text]
             .filter(Boolean)
@@ -973,6 +995,51 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </div>
                 </div>
 
+                {pkgs.length > 0 && (
+                  <div>
+                    <Label className="mb-2 block text-xs font-semibold text-foreground/70">اختر باقة جاهزة</Label>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {pkgs.map((p) => {
+                        const on = form.package_id === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            disabled={isPlatformBooking}
+                            onClick={() =>
+                              setForm((f) =>
+                                on
+                                  ? { ...f, package_id: "", package_label: "" }
+                                  : { ...f, package_id: p.id, package_label: p.name, amount: String(p.price) },
+                              )
+                            }
+                            className={`rounded-2xl border p-3 text-start transition-all ${
+                              on ? "border-primary bg-primary/5 ring-2 ring-primary" : "border-border bg-background hover:border-primary/50"
+                            } disabled:opacity-60`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-sm font-bold text-foreground">{p.name}</span>
+                              {on && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+                            </div>
+                            <div className="mt-1 text-base font-black text-primary">
+                              {Number(p.price).toLocaleString("en-US")} ر.س
+                            </div>
+                            <div className="text-[10px] font-semibold text-muted-foreground">
+                              {form.vat_applicable ? "شامل الضريبة 15%" : "غير شامل الضريبة"}
+                            </div>
+                            {p.description && <p className="mt-1 line-clamp-2 text-[11px] text-foreground/60">{p.description}</p>}
+                            {p.includes?.length > 0 && (
+                              <ul className="mt-1 space-y-0.5 text-[11px] text-foreground/70">
+                                {p.includes.slice(0, 4).map((i) => <li key={i}>• {i}</li>)}
+                              </ul>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <Label htmlFor="pkg" className="mb-1.5 block text-xs font-semibold text-foreground/70">
                     الباقة / الخدمة
@@ -1003,12 +1070,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </div>
                   <div>
                     <Label htmlFor="discount" className="mb-1.5 block text-xs font-semibold text-foreground/70">
-                      الخصم
+                      الخصم (%)
                     </Label>
                     <Input
                       id="discount"
                       type="number"
                       inputMode="numeric"
+                      min="0"
+                      max="99"
                       value={form.discount}
                       onChange={(e) => setForm((f) => ({ ...f, discount: e.target.value }))}
                       placeholder="0"
@@ -1085,7 +1154,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 {pricing.gross > 0 && (
                   <div className="rounded-2xl border border-border bg-muted/40 p-3 text-[11px] font-semibold text-foreground/70">
                     <div className="flex justify-between"><span>السعر</span><span>{pricing.gross.toLocaleString("en-US")}</span></div>
-                    <div className="flex justify-between"><span>الخصم</span><span>-{pricing.discount.toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>الخصم ({pricing.pct}%)</span><span>-{pricing.discount.toLocaleString("en-US")}</span></div>
                     <div className="flex justify-between"><span>الصافي قبل الضريبة</span><span>{pricing.subtotal.toLocaleString("en-US")}</span></div>
                     <div className="flex justify-between"><span>ضريبة 15%</span><span>{pricing.vat.toLocaleString("en-US")}</span></div>
                     <div className="mt-1 flex justify-between border-t border-border pt-1 text-xs font-black text-primary">
