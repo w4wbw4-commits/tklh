@@ -24,6 +24,7 @@ const ConferencesPage = lazyWithRetry(() => import("@/pages/seo/ConferencesPage.
 const Packages = lazyWithRetry(() => import("@/pages/Packages.tsx"));
 const Planner = lazyWithRetry(() => import("@/pages/Planner.tsx"));
 const About = lazyWithRetry(() => import("@/pages/About.tsx"));
+const VendorPublicPage = lazyWithRetry(() => import("@/pages/VendorPublicPage.tsx"));
 
 /** Customer web app (tklh.sa) — marketing, planner, dashboard, checkout, legal. */
 export const customerRoutes = [
@@ -48,4 +49,5 @@ export const customerRoutes = [
   <Route key="/packages" path="/packages" element={<Packages />} />,
   <Route key="/planner" path="/planner" element={<Planner />} />,
   <Route key="/about" path="/about" element={<About />} />,
+  <Route key="/v" path="/v/:vendorId" element={<VendorPublicPage />} />,
 ];
