@@ -213,6 +213,21 @@ export const listPublicVendorsForWizard = (categories: VendorCategory[] | string
     .eq("approval_status", "approved")
     .in("category", categories as VendorCategory[]);
 
+/**
+ * A single partner's own public page — the link the partner shares over
+ * WhatsApp. Reads only approved, active, non-hidden profiles.
+ */
+export const getPublicVendorPage = (vendorId: string) =>
+  db
+    .from("vendors_public")
+    .select(
+      "id, business_name, bio, category, city, region, district, starting_price, weekday_price, weekend_price, min_deposit, men_capacity, women_capacity, extra_services, verified, portfolio_urls, google_maps_url, packages(id, name, tier, price, description, includes, active, approval_status, image_url)",
+    )
+    .eq("id", vendorId)
+    .eq("active", true)
+    .eq("approval_status", "approved")
+    .maybeSingle();
+
 // ---------------------------------------------------------------------------
 // Realtime helpers
 // ---------------------------------------------------------------------------
