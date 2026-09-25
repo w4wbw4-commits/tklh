@@ -31,10 +31,13 @@ export interface UnifiedBooking {
   cancellation_reason: string | null;
   cancelled_by_role: string | null;
   cancelled_at: string | null;
+  /** Shared event for multi-provider bookings (platform only). */
+  event_id?: string | null;
 }
 
 export interface PlatformBookingRecord {
   id: string;
+  event_id?: string | null;
   event_date: string;
   status: string;
   total_price: number | null;
@@ -112,6 +115,7 @@ const fromPlatform = (r: PlatformBookingRecord): UnifiedBooking => ({
   cancellation_reason: r.cancellation_reason ?? null,
   cancelled_by_role: r.cancelled_by_role ?? null,
   cancelled_at: r.cancelled_at ?? null,
+  event_id: r.event_id ?? null,
 });
 
 /**

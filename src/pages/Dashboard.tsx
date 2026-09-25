@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { eventsService, usersService } from "@/domain";
 import { OverviewSummary } from "@/components/tekillah/customer/OverviewSummary";
 import { EventTimeline } from "@/components/tekillah/customer/EventTimeline";
+import { EventSchedule } from "@/components/tekillah/EventSchedule";
 import { BookingsTimeline } from "@/components/tekillah/customer/BookingsTimeline";
 import { GuestManager } from "@/components/tekillah/customer/GuestManager";
 import { EventDayMode } from "@/components/tekillah/customer/EventDayMode";
@@ -205,7 +206,7 @@ const Dashboard = () => {
                 </TabsContent>
 
                 <TabsContent value="timeline" className="mt-0"><EventTimeline event={activeEvent} /></TabsContent>
-                <TabsContent value="bookings" className="mt-0"><BookingsTimeline event={activeEvent} /></TabsContent>
+                <TabsContent value="bookings" className="mt-0 space-y-4"><BookingsTimeline event={activeEvent} /><EventSchedule eventId={activeEvent.id} /></TabsContent>
                 <TabsContent value="guests" className="mt-0"><GuestManager event={activeEvent} /></TabsContent>
                 <TabsContent value="payments" className="mt-0"><PaymentsPanel event={activeEvent} /></TabsContent>
                 <TabsContent value="day" className="mt-0"><EventDayMode event={activeEvent} /></TabsContent>

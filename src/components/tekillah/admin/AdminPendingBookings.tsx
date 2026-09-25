@@ -15,7 +15,10 @@ import {
   Loader2, Inbox, Phone, MessageCircle, Package, Sparkles,
   Calendar, Users, ClipboardList, Bell,
 } from "lucide-react";
-import { bookingsService, notificationsService, usersService } from "@/domain";
+import { bookingsService, notificationsService, usersService, vendorsService } from "@/domain";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -439,6 +442,9 @@ const DetailsBody = ({
                     </a>
                   </Button>
                 )}
+                {b.status === "rejected" && b.vendor?.category && (
+                  <ReplaceVendor bookingId={b.id} category={b.vendor.category} excludeId={b.vendor_id} />
+                )}
                 {b.vendor?.user_id && b.status === "pending" && (
                   <Button
                     size="sm" variant="outline"
@@ -463,4 +469,40 @@ const vendorStatusBadge = (s: string) => {
   if (s === "rejected" || s === "cancelled") return "bg-destructive/15 text-destructive";
   if (s === "completed") return "bg-primary/15 text-primary";
   return "bg-amber-500/15 text-amber-700";
+};
+
+/** Admin picks a same-trade provider to take over a rejected part of the event. */
+const ReplaceVendor = ({ bookingId, category, excludeId }: { bookingId: string; category: string; excludeId: string }) => {
+  const [options, setOptions] = useState<Array<{ id: string; business_name: string | null }>>([]);
+  const [picked, setPicked] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    vendorsService.listApprovedByCategory(category).then(({ data }) =>
+      setOptions(((data ?? []) as Array<{ id: string; business_name: string | null }>).filter((v) => v.id !== excludeId)),
+    );
+  }, [category, excludeId]);
+  const submit = async () => {
+    if (!picked) return;
+    setBusy(true);
+    const { error } = await bookingsService.adminReplaceVendor(bookingId, picked);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("أُرسل الطلب للمزود البديل وأُبلغ العميل");
+  };
+  return (
+    <div className="flex items-center gap-1">
+      <Select value={picked} onValueChange={setPicked}>
+        <SelectTrigger className="h-7 w-40 text-[11px] font-arabic"><SelectValue placeholder="مزود بديل" /></SelectTrigger>
+        <SelectContent>
+          {options.length === 0 && <div className="p-2 text-xs text-foreground/60">لا يوجد مزود متاح</div>}
+          {options.map((o) => (
+            <SelectItem key={o.id} value={o.id} className="font-arabic text-xs">{o.business_name ?? "—"}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button size="sm" onClick={submit} disabled={!picked || busy} className="h-7 rounded-full text-[11px]">
+        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : "استبدال"}
+      </Button>
+    </div>
+  );
 };

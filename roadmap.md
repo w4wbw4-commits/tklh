@@ -145,5 +145,5 @@
 - [x] Batch 3 — public service page `/v/:vendorId`; the partner's WhatsApp share link points at it.
 - [x] Batch 3 — every customer booking is attached to an event automatically, so the customer's events page is never empty.
 - [x] Batch 4 — hourly trades (photography, cars, DJ) book by time slot: start + end time, several bookings a day, overlapping slots refused, no men/women split.
-- [ ] Batch 4 — joint bookings across linked providers: shared platform packages with automatic revenue split per provider and one event-day schedule. Not built: needs its own schema pass (multi-vendor booking rows + split rules).
+- [x] Batch 4 — joint bookings: per-provider slot prices in admin packages, customer multi-pick kept, admin alerted + same-trade replacement on rejection, shared event-day schedule (each provider edits own slots) — migration 0020.
 - [ ] Final-payment reminders to customers (blocked: no SMS/WhatsApp provider connected).

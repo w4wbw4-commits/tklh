@@ -77,7 +77,7 @@ export const finalisePlan = async ({
   if (plan.packageSelection?.kind === "admin" && pickList.length === 0) {
     const { data: pkgRow } = await packagesService.getPlatformPackageSlots(plan.packageSelection.key);
 
-    const slots = ((pkgRow?.slots as unknown as Array<{ category: string; count: number }>) ?? []);
+    const slots = ((pkgRow?.slots as unknown as Array<{ category: string; count: number; price?: number | null }>) ?? []);
     const eligibleIds = (pkgRow?.eligible_vendor_ids as string[] | null) ?? [];
 
     if (slots.length > 0 && eligibleIds.length > 0) {
@@ -98,7 +98,7 @@ export const finalisePlan = async ({
             event_id: ev.id,
             event_date: plan.date,
             guest_count: guests,
-            total_price: Math.round(slotPrice),
+            total_price: Math.round(slot.price && slot.price > 0 ? Number(slot.price) : slotPrice),
             status: "pending" as const,
           });
         }

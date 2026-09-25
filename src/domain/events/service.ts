@@ -73,3 +73,32 @@ export const updateGuest = (id: string, patch: Update<"guests">) =>
   db.from("guests").update(patch).eq("id", id);
 
 export const removeGuest = (id: string) => db.from("guests").delete().eq("id", id);
+
+// ---------------------------------------------------------------------------
+// Event-day schedule shared by every provider booked on the same event.
+// Each provider edits only its own rows (RLS); everyone on the event reads all.
+// ---------------------------------------------------------------------------
+export interface ScheduleItem {
+  id: string;
+  event_id: string;
+  booking_id: string | null;
+  vendor_id: string | null;
+  title: string;
+  start_time: string;
+  end_time: string | null;
+  notes: string | null;
+  vendor?: { business_name: string; category: string } | null;
+}
+
+export const listSchedule = (eventId: string) =>
+  db
+    .from("event_schedule_items")
+    .select("*, vendor:vendors_public(business_name, category)")
+    .eq("event_id", eventId)
+    .order("start_time", { ascending: true });
+
+export const addScheduleItem = (payload: Insert<"event_schedule_items">) =>
+  db.from("event_schedule_items").insert([payload]);
+
+export const deleteScheduleItem = (id: string) =>
+  db.from("event_schedule_items").delete().eq("id", id);

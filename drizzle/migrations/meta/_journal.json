@@ -141,6 +141,13 @@
       "when": 1790333822975,
       "tag": "0019_booking_finance_security_and_auto_invoices",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1790334831879,
+      "tag": "0020_joint_bookings_schedule_and_replacement",
+      "breakpoints": true
     }
   ]
 }

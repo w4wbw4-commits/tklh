@@ -294,3 +294,13 @@ export const getVendorInvoiceProfile = async (vendorId: string) => {
     iban: (priv?.iban as string | null) ?? null,
   };
 };
+
+/** Approved, visible providers of one trade — replacement candidates for the admin. */
+export const listApprovedByCategory = (category: string) =>
+  db
+    .from("vendors_public")
+    .select("id, business_name, city")
+    .eq("category", category as never)
+    .eq("approval_status", "approved")
+    .eq("active", true)
+    .order("business_name");

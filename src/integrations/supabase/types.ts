@@ -69,6 +69,7 @@ export type Database = {
           package_id: string | null
           paid_amount: number
           platform_package_id: string | null
+          replaced_by_booking_id: string | null
           status: Database["public"]["Enums"]["booking_status"]
           total_price: number | null
           updated_at: string
@@ -94,6 +95,7 @@ export type Database = {
           package_id?: string | null
           paid_amount?: number
           platform_package_id?: string | null
+          replaced_by_booking_id?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_price?: number | null
           updated_at?: string
@@ -119,6 +121,7 @@ export type Database = {
           package_id?: string | null
           paid_amount?: number
           platform_package_id?: string | null
+          replaced_by_booking_id?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_price?: number | null
           updated_at?: string
@@ -144,6 +147,13 @@ export type Database = {
             columns: ["platform_package_id"]
             isOneToOne: false
             referencedRelation: "platform_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_replaced_by_booking_id_fkey"
+            columns: ["replaced_by_booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
           {
@@ -324,6 +334,84 @@ export type Database = {
           vendor_id?: string
         }
         Relationships: []
+      }
+      event_schedule_items: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          created_by: string | null
+          end_time: string | null
+          event_id: string
+          id: string
+          notes: string | null
+          start_time: string
+          title: string
+          updated_at: string
+          vendor_id: string | null
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_time?: string | null
+          event_id: string
+          id?: string
+          notes?: string | null
+          start_time: string
+          title: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_time?: string | null
+          event_id?: string
+          id?: string
+          notes?: string | null
+          start_time?: string
+          title?: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_schedule_items_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_schedule_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_schedule_items_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_ratings_summary"
+            referencedColumns: ["vendor_id"]
+          },
+          {
+            foreignKeyName: "event_schedule_items_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_schedule_items_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       events: {
         Row: {
@@ -1877,6 +1965,10 @@ export type Database = {
           starting_price: number
         }[]
       }
+      admin_replace_booking_vendor: {
+        Args: { _booking_id: string; _new_vendor_id: string }
+        Returns: string
+      }
       approve_vendor_application: {
         Args: { _application_id: string }
         Returns: string
@@ -1891,6 +1983,11 @@ export type Database = {
           women_status: Database["public"]["Enums"]["availability_status"]
         }[]
       }
+      can_edit_schedule_for_vendor: {
+        Args: { _event_id: string; _vendor_id: string }
+        Returns: boolean
+      }
+      can_view_event_schedule: { Args: { _event_id: string }; Returns: boolean }
       compute_payment_split: {
         Args: { _amount: number }
         Returns: {
