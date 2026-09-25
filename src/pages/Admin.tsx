@@ -19,6 +19,7 @@ import {
 import { AdminReviewsPanel } from "@/components/tekillah/admin/AdminReviewsPanel";
 import { AdminModerationQueue } from "@/components/tekillah/admin/AdminModerationQueue";
 import { AdminVerificationQueue } from "@/components/tekillah/admin/AdminVerificationQueue";
+import { AdminPolicyReview } from "@/components/tekillah/admin/AdminPolicyReview";
 import { AdminGrandControl } from "@/components/tekillah/admin/AdminGrandControl";
 import { AdminSignups } from "@/components/tekillah/admin/AdminSignups";
 import { AdminLateAlerts } from "@/components/tekillah/admin/AdminLateAlerts";
@@ -160,6 +161,7 @@ const Admin = () => {
   const renderSection = () => {
     switch (activeTab) {
       case "verification": return <AdminVerificationQueue />;
+      case "policies":     return <AdminPolicyReview />;
       case "applications": return <AdminVendorApplications />;
       case "pending":      return <AdminPendingBookings />;
       case "vendors":      return <AdminVendorsPanel />;

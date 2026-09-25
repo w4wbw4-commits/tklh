@@ -18,6 +18,7 @@ import {
   Building2,
   Home,
   UserPlus,
+  ScrollText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +50,7 @@ export const adminNav: AdminNavItem[] = [
   // المزودون
   { key: "applications", labelKey: "admin.tabApplications", fallback: "طلبات الانضمام", Icon: UserPlus, tone: "warning", section: "vendors" },
   { key: "verification", labelKey: "admin.tabVerification", fallback: "التحقق", Icon: ShieldCheck, section: "vendors" },
+  { key: "policies", labelKey: "admin.tabPolicies", fallback: "سياسات الإلغاء", Icon: ScrollText, tone: "warning", section: "vendors" },
   { key: "vendors", labelKey: "admin.tabVendors", fallback: "المزودون", Icon: Briefcase, section: "vendors" },
   // التشغيل
   { key: "late", labelKey: "admin.tabLate", fallback: "تنبيهات التأخر", Icon: AlertTriangle, tone: "danger", section: "ops" },
