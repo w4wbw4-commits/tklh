@@ -9,6 +9,7 @@ import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
+import { PartnerPulse } from "@/components/tekillah/vendor/PartnerPulse";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -212,6 +213,15 @@ const PartnerOverview = () => {
               soft
             />
           </div>
+
+          {vendor && (
+            <PartnerPulse
+              vendorId={vendor.id}
+              businessName={vendor.business_name}
+              bookings={bookings}
+              onManageDate={setManageDate}
+            />
+          )}
 
           <div className="grid gap-5 lg:grid-cols-5">
             {/* Revenue chart */}
