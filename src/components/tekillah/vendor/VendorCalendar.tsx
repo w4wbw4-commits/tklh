@@ -539,12 +539,37 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       prevSection !== "both" &&
       prevSection !== form.section;
 
-    if (isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
+    if (!hourly && isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
       setSubmitting(false);
       toast.error(
         `${SECTION_LABEL[prevSection]} محجوز مسبقاً في هذا التاريخ — لا يمكن حجز القسمين معاً. اختر القسم الآخر.`,
       );
       return;
+    }
+
+    // Hourly trades: several bookings share one day, each with its own slot.
+    // A new slot may not overlap a slot already taken.
+    const prevSlots = prevMeta?.slots ?? [];
+    let slots = prevSlots;
+    if (hourly && isBooking) {
+      const overlaps = prevSlots.some(
+        (s) => form.event_time < (s.to ?? "23:59") && (form.end_time || "23:59") > s.from,
+      );
+      if (overlaps && !existingForPicked?.booking_id) {
+        setSubmitting(false);
+        toast.error("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر");
+        return;
+      }
+      slots = [
+        ...prevSlots,
+        {
+          from: form.event_time,
+          to: form.end_time || undefined,
+          customer_name: form.customer_name || undefined,
+          amount: pricing.gross || undefined,
+          invoice_number: invoiceNumber,
+        },
+      ].sort((a, b) => a.from.localeCompare(b.from));
     }
 
     const meta: ManualMeta = {
