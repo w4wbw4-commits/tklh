@@ -1,3 +1,4 @@
+import { EventSchedule } from "@/components/tekillah/EventSchedule";
 import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
 import { motion } from "framer-motion";
@@ -205,6 +206,12 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               <Stat icon={Users} label={t("vendor.bookings.guests")} value={fmtNumber(Number(b.guest_count ?? 0))} />
               <Stat label={t("vendor.bookings.amount")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} highlight />
             </div>
+            {b.source !== "manual" && b.event_id && (b.status === "pending" || b.status === "confirmed") && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-xs font-semibold text-primary">جدول يوم المناسبة مع باقي المزودين</summary>
+                <div className="mt-2"><EventSchedule eventId={b.event_id} vendorId={vendorId} bookingId={b.id} compact /></div>
+              </details>
+            )}
             {b.source === "manual" && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button

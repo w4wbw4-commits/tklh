@@ -41,6 +41,8 @@ export const SLOT_CATEGORIES: SlotCategory[] = ["hall", "catering", "photography
 export interface PackageSlot {
   category: SlotCategory;
   count: number;
+  /** Price paid to each provider in this slot (SAR). Empty = equal split. */
+  price?: number | null;
 }
 
 export interface PlatformPackageMedia {
@@ -232,7 +234,7 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
     // Normalize slots: drop empty/zero rows
     const cleanSlots = slots
       .filter((s) => s.category && s.count > 0)
-      .map((s) => ({ category: s.category, count: Math.max(1, Math.floor(s.count)) }));
+      .map((s) => ({ category: s.category, count: Math.max(1, Math.floor(s.count)), price: s.price && s.price > 0 ? Number(s.price) : null }));
 
     const payload = {
       name: name.trim(),
@@ -529,6 +531,18 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
                     className="w-20 tabular-nums"
                     dir="ltr"
                   />
+                  <Input
+                    type="number"
+                    min={0}
+                    placeholder="سعر المزود"
+                    value={s.price ?? ""}
+                    onChange={(e) =>
+                      setSlots((arr) => arr.map((x, i) => (i === idx ? { ...x, price: e.target.value === "" ? null : Number(e.target.value) } : x)))
+                    }
+                    className="w-28 tabular-nums"
+                    dir="ltr"
+                    aria-label="سعر كل مزود في هذه الخانة"
+                  />
                   <Button
                     type="button"
                     variant="ghost"
@@ -540,6 +554,11 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
                   </Button>
                 </div>
               ))}
+              {slots.some((x) => x.price) && (
+                <p className="text-[11px] font-arabic text-foreground/65">
+                  مجموع أسعار المزودين: {slots.reduce((sum, x) => sum + Number(x.price ?? 0) * x.count, 0).toLocaleString("en")} — والباقي من سعر الباقة هامش المنصة.
+                </p>
+              )}
               <Button
                 type="button"
                 variant="secondary"
