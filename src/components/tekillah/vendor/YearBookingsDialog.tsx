@@ -36,6 +36,11 @@ const DOW = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس",
 const iso = (y: number, m: number, d: number) =>
   `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
+const todayIso = () => {
+  const today = new Date();
+  return iso(today.getFullYear(), today.getMonth(), today.getDate());
+};
+
 const ACTIVE_BOOKED = ["confirmed", "completed"];
 
 export const YearBookingsDialog = ({
@@ -349,11 +354,10 @@ export const YearBookingsDialog = ({
             <p className="mt-4 text-sm text-muted-foreground">لا نتائج مطابقة.</p>
           ) : (
             <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-              {results.map(({ date, rows: dayRows }) => (
-                <li
-                  key={date}
-                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                >
+              {results.map(({ date, rows: dayRows }) => {
+                const isPast = date < todayIso();
+                return (
+                <li key={date} className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold">{label(date)}</span>
                     {dayRows.length === 0 ? (
@@ -361,7 +365,11 @@ export const YearBookingsDialog = ({
                         متاح — لا حجوزات
                       </span>
                     ) : null}
-                    {onManageDate && (
+                    {isPast ? (
+                      <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
+                        للعرض فقط
+                      </span>
+                    ) : onManageDate ? (
                       <button
                         type="button"
                         onClick={() => onManageDate(date)}
@@ -369,7 +377,7 @@ export const YearBookingsDialog = ({
                       >
                         {dayRows.length === 0 ? "إضافة حجز" : "تعديل اليوم"}
                       </button>
-                    )}
+                    ) : null}
                   </div>
 
                   {dayRows.length > 0 && (
@@ -392,7 +400,7 @@ export const YearBookingsDialog = ({
                             <span className="font-bold text-primary">
                               {fmtMoney(Number(r.total_price ?? 0))} <RiyalSymbol />
                             </span>
-                            {onManageDate && (
+                            {!isPast && onManageDate && (
                               <button
                                 type="button"
                                 onClick={() => onManageDate(date)}
@@ -401,7 +409,7 @@ export const YearBookingsDialog = ({
                                 تعديل
                               </button>
                             )}
-                            {onCancelBooking && (
+                            {!isPast && onCancelBooking && (
                               <button
                                 type="button"
                                 onClick={() => {
@@ -415,7 +423,7 @@ export const YearBookingsDialog = ({
                             )}
                           </div>
 
-                          {onCancelBooking && cancelFor?.id === r.id && (
+                          {!isPast && onCancelBooking && cancelFor?.id === r.id && (
                             <div className="mt-2 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2">
                               <label className="block text-[11px] font-bold text-foreground/80">
                                 سبب الإلغاء (إلزامي)
@@ -459,7 +467,8 @@ export const YearBookingsDialog = ({
                     </ul>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>
