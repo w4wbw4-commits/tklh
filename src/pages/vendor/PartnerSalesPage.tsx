@@ -15,7 +15,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 type Booking = { id: string; event_date: string; total_price: number | null; status: string; guest_count: number | null };
 
-const PartnerSalesPage = () => {
+const PartnerSalesPage = ({ embedded = false }: { embedded?: boolean }) => {
   const { vendor } = usePartnerVendor();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -73,10 +73,8 @@ const PartnerSalesPage = () => {
     XLSX.writeFile(wb, "tklh-import-template.xlsx");
   };
 
-  return (
-    <PortalLayout>
-      <PortalHeader title="استيراد وتصدير المبيعات" subtitle="اربط مبيعاتك السابقة وصدر تقاريرك بضغطة" badge="ربط شغلك الحالي" />
-      <PortalSubnav items={REPORTS_SUBNAV} />
+  const body = (
+    <>
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Card className="p-5"><div className="text-xs font-bold text-muted-foreground">إجمالي الحجوزات</div><div className="mt-2 text-3xl font-black">{fmt(totals.count)}</div></Card>
         <Card className="border-primary bg-primary p-5 text-primary-foreground"><div className="text-xs font-bold text-primary-foreground/70">إجمالي الإيرادات</div><div className="mt-2 text-3xl font-black">{fmt(totals.revenue)} </div></Card>
@@ -122,6 +120,14 @@ const PartnerSalesPage = () => {
           </table>
         </div>
       </Card>
+    </>
+  );
+  if (embedded) return <div className="mt-8"><h2 className="mb-4 text-lg font-black">المبيعات — استيراد وتصدير</h2>{body}</div>;
+  return (
+    <PortalLayout>
+      <PortalHeader title="استيراد وتصدير المبيعات" subtitle="اربط مبيعاتك السابقة وصدر تقاريرك بضغطة" badge="ربط شغلك الحالي" />
+      <PortalSubnav items={REPORTS_SUBNAV} />
+      {body}
     </PortalLayout>
   );
 };

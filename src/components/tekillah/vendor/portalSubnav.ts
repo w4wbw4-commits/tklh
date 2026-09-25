@@ -9,15 +9,14 @@ export const BOOKINGS_SUBNAV = [
 export const REPORTS_SUBNAV = [
   { to: "/partner/reports", label: "التقارير الشهرية" },
   { to: "/partner/invoices", label: "الفواتير الضريبية" },
-  { to: "/partner/sales", label: "المبيعات" },
-  { to: "/partner/analytics", label: "التحليلات" },
+  { to: "/partner/analytics", label: "التحليلات والمبيعات" },
   { to: "/partner/reviews", label: "التقييمات" },
   { to: "/partner/activity", label: "سجل العمليات" },
 ];
 
 export const SERVICES_SUBNAV = [
   { to: "/partner/pricing", label: "التسعير والعروض" },
-  { to: "/partner/bookings?tab=packages", label: "الباقات" },
+  { to: "/partner/packages", label: "الباقات" },
   { to: "/partner/profile", label: "بياناتي" },
 ];
 
@@ -26,5 +25,5 @@ export const PILLAR_ROUTES: Record<string, string[]> = {
   "/partner": ["/partner"],
   "/partner/bookings": ["/partner/bookings", "/partner/calendar", "/partner/checklists"],
   "/partner/reports": ["/partner/reports", "/partner/invoices", "/partner/sales", "/partner/analytics", "/partner/reviews", "/partner/activity"],
-  "/partner/pricing": ["/partner/pricing", "/partner/profile"],
+  "/partner/pricing": ["/partner/pricing", "/partner/packages", "/partner/profile"],
 };
