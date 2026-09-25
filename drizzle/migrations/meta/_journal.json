@@ -106,6 +106,13 @@
       "when": 1790295520118,
       "tag": "0014_vendor_logo_and_cancellation_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1790297428962,
+      "tag": "0015_require_complete_vendor_week_prices",
+      "breakpoints": true
     }
   ]
 }
