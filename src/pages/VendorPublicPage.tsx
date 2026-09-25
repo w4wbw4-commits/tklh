@@ -171,7 +171,7 @@ const VendorPublicPage = () => {
 
             <Card className="flex flex-wrap items-center justify-between gap-4 border-primary bg-primary p-6 text-primary-foreground">
               <div>
-                <div className="text-lg font-black">جاهز للحجز؟ {wording.bookingNoun}</div>
+                <div className="text-lg font-black">جاهز لـ{wording.bookingNoun} معنا؟</div>
                 <div className="mt-1 text-xs opacity-80">أكمل خطوات التخطيط واختر تاريخك — التأكيد من المزود.</div>
               </div>
               <Button asChild variant="secondary" className="font-black">
