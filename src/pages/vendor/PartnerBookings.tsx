@@ -3,9 +3,8 @@ import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorBookings } from "@/components/tekillah/vendor/VendorBookings";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
-import { VendorPackagesManager } from "@/components/tekillah/vendor/VendorPackagesManager";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 const PartnerBookingsPage = () => {
   const { vendor, loading } = usePartnerVendor();
@@ -13,11 +12,13 @@ const PartnerBookingsPage = () => {
   // ?tab=calendar (with ?date=) deep-links straight into the day manager.
   const [searchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
-  const initialTab = urlTab === "calendar" || urlTab === "packages" ? urlTab : "requests";
+  const initialTab = urlTab === "calendar" ? urlTab : "requests";
+
+  if (urlTab === "packages") return <Navigate to="/partner/packages" replace />;
 
   return (
     <PortalLayout>
-      <PortalHeader title="الحجوزات" subtitle="الطلبات الواردة، التقويم والحجز اليدوي، والباقات والعروض" />
+      <PortalHeader title="الحجوزات" subtitle="الطلبات الواردة، التقويم والحجز اليدوي" />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
         <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
@@ -31,15 +32,12 @@ const PartnerBookingsPage = () => {
         </div>
       ) : (
         <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card p-1 shadow-card">
+          <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-card p-1 shadow-card">
             <TabsTrigger value="requests" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               الطلبات
             </TabsTrigger>
             <TabsTrigger value="calendar" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               التقويم والحجز اليدوي
-            </TabsTrigger>
-            <TabsTrigger value="packages" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              الباقات والعروض
             </TabsTrigger>
           </TabsList>
           <div className="mt-6">
@@ -50,13 +48,6 @@ const PartnerBookingsPage = () => {
                 vendorName={vendor.business_name}
                 vendorVatNumber={vendor.vat_number ?? null}
                 vendorCrUrl={vendor.commercial_register_url ?? null}
-              />
-            </TabsContent>
-            <TabsContent value="packages">
-              <VendorPackagesManager
-                vendorId={vendor.id}
-                basePrice={Number(vendor.starting_price || 0)}
-                userId={vendor.user_id}
               />
             </TabsContent>
           </div>

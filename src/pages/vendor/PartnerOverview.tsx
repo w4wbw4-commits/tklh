@@ -180,7 +180,7 @@ const PartnerOverview = () => {
 
   const quickActions = [
     { Icon: Plus, label: "حجز يدوي وتقويم", to: "/partner/bookings" },
-    { Icon: CreditCard, label: "الباقات والعروض", to: "/partner/bookings" },
+    { Icon: CreditCard, label: "الباقات والعروض", to: "/partner/packages" },
     { Icon: FileText, label: "التقارير والفواتير", to: "/partner/reports" },
   ];
 

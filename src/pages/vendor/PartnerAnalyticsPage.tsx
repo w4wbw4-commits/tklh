@@ -3,6 +3,7 @@ import { bookingsService } from "@/domain";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import PartnerSalesPage from "./PartnerSalesPage";
 import { Card } from "@/components/ui/card";
 import { Wallet, Clock, TrendingUp } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Line, LineChart } from "recharts";
@@ -49,7 +50,7 @@ const PartnerAnalyticsPage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="التحليلات والإيرادات" subtitle="نظرة شاملة على أداء قاعتك المالي" />
+      <PortalHeader title="التحليلات والمبيعات" subtitle="الإيرادات والنمو، مع استيراد وتصدير مبيعاتك في مكان واحد" />
       <PortalSubnav items={REPORTS_SUBNAV} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="border-primary bg-primary p-5 text-primary-foreground"><Wallet className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.totalEarnings)}</div><div className="mt-1 text-xs font-bold text-primary-foreground/70">إجمالي الإيرادات ()</div></Card>
@@ -92,6 +93,7 @@ const PartnerAnalyticsPage = () => {
           </div>
         </Card>
       </div>
+      <PartnerSalesPage embedded />
     </PortalLayout>
   );
 };
