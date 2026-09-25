@@ -52,9 +52,9 @@ const vendorSchema = z.object({
   district: z.string().trim().min(2, "أدخل اسم الحي").max(80),
   phone: z.string().trim().max(20).optional(),
   daily_capacity: z.number().int().min(1).max(50),
-  weekday_price: z.number().min(1, "أدخل سعر أيام الأسبوع").max(10000000),
-  weekend_price: z.number().min(1, "أدخل سعر عطلة نهاية الأسبوع").max(10000000),
-  min_deposit: z.number().min(1, "أدخل الحد الأدنى للعربون").max(10000000),
+  weekday_price: z.number().finite().min(1, "أدخل سعر أيام الأسبوع"),
+  weekend_price: z.number().finite().min(1, "أدخل سعر عطلة نهاية الأسبوع"),
+  min_deposit: z.number().finite().min(1, "أدخل الحد الأدنى للعربون"),
   men_capacity: z.number().int().min(0).max(100000).optional().nullable(),
   women_capacity: z.number().int().min(0).max(100000).optional().nullable(),
   iban: z.string().trim().toUpperCase().regex(ibanRegex, "IBAN غير صحيح"),
@@ -200,6 +200,23 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
   };
 
   const handleSave = async () => {
+    const requiredPrices = [
+      { value: weekdayPrice, label: "سعر وسط الأسبوع للقسمين معًا" },
+      { value: weekendPrice, label: "سعر نهاية الأسبوع للقسمين معًا" },
+      ...(isVenue
+        ? [
+            { value: menWeekdayPrice, label: "سعر وسط الأسبوع لقسم الرجال" },
+            { value: menWeekendPrice, label: "سعر نهاية الأسبوع لقسم الرجال" },
+            { value: womenWeekdayPrice, label: "سعر وسط الأسبوع لقسم النساء" },
+            { value: womenWeekendPrice, label: "سعر نهاية الأسبوع لقسم النساء" },
+          ]
+        : []),
+    ];
+    const missingPrice = requiredPrices.find(({ value }) => !Number.isFinite(Number(value)) || Number(value) <= 0);
+    if (missingPrice) {
+      toast.error(`أدخل ${missingPrice.label} قبل حفظ المعلومات`);
+      return;
+    }
     if (!docUrl) {
       toast.error("لا يمكن إكمال التسجيل بدون رفع وثيقة العمل الحر/السجل التجاري");
       return;
