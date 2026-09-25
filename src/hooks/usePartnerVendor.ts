@@ -48,13 +48,21 @@ export const usePartnerVendor = () => {
     refresh();
   }, [refresh]);
 
+  // Every screen of the portal reads this hook, so a switch made in one place
+  // has to reach all of them.
+  useEffect(() => {
+    const onSwitch = (e: Event) => setActiveId((e as CustomEvent<string>).detail);
+    window.addEventListener("tklh-vendor-switch", onSwitch as EventListener);
+    return () => window.removeEventListener("tklh-vendor-switch", onSwitch as EventListener);
+  }, []);
+
   const switchVendor = useCallback((id: string) => {
     try {
       localStorage.setItem(STORAGE_KEY, id);
     } catch {
       /* private mode — selection just won't persist */
     }
-    setActiveId(id);
+    window.dispatchEvent(new CustomEvent("tklh-vendor-switch", { detail: id }));
   }, []);
 
   return { vendor, vendors, switchVendor, loading: authLoading || loading, refresh, user };
