@@ -122,6 +122,11 @@ const formatDate = (d: Date) => {
   return `${y}-${m}-${day}`;
 };
 
+const isPastDate = (date: string | Date) => {
+  const value = typeof date === "string" ? date : formatDate(date);
+  return value < formatDate(new Date());
+};
+
 const fmtAr = (s: string) =>
   new Date(s).toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
@@ -295,6 +300,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   // Open the side sheet for a specific date.
   const openDate = (d: Date) => {
+    if (isPastDate(d)) {
+      toast.info("الحجوزات الماضية متاحة للعرض فقط ولا يمكن تعديلها");
+      return;
+    }
     setPicked(d);
     setStep(1);
     const row = byDate.get(formatDate(d));
@@ -387,6 +396,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
   const save = async (statusOverride?: Row["status"]) => {
     if (!picked) return;
+    if (isPastDate(picked)) {
+      toast.error("لا يمكن إضافة أو تعديل حجز في تاريخ ماضٍ");
+      return;
+    }
     if (isPlatformBooking) {
       toast.error("هذا اليوم محجوز عبر المنصة — لا يمكن تعديله يدوياً.");
       return;
@@ -683,6 +696,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Delete an entry — only allowed for non-platform rows.
   const remove = async () => {
     if (!existingForPicked) return;
+    if (isPastDate(existingForPicked.date)) {
+      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      return;
+    }
     if (isPlatformBooking) {
       toast.error("لا يمكن حذف حجز قادم من المنصة.");
       return;
@@ -702,6 +719,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Quick-block from list view
   const removeById = async (id: string) => {
     const row = items.find((r) => r.id === id);
+    if (row && isPastDate(row.date)) {
+      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      return;
+    }
     if (row?.booking_id) {
       toast.error("لا يمكن حذف حجز قادم من المنصة.");
       return;
@@ -720,6 +741,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const confirmById = async (id: string) => {
     const row = items.find((r) => r.id === id);
     if (!row) return;
+    if (isPastDate(row.date)) {
+      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      return;
+    }
     if (row.booking_id) {
       toast.error("حجوزات المنصة تُؤكد من قائمة الطلبات.");
       return;
@@ -866,6 +891,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   const Icon = meta.icon;
                   const detail = parseMeta(it.note);
                   const fromPlatform = !!it.booking_id;
+                  const isPast = isPastDate(it.date);
                   return (
                     <motion.li
                       key={it.id}
@@ -877,8 +903,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     >
                       <button
                         type="button"
-                        onClick={() => openDate(new Date(it.date))}
-                        className="flex flex-1 items-center gap-3 rounded-xl px-2 py-1 text-start transition-colors hover:bg-muted/40"
+                        onClick={() => {
+                          if (!isPast) {
+                            const [y, m, d] = it.date.split("-").map(Number);
+                            openDate(new Date(y, m - 1, d));
+                          }
+                        }}
+                        disabled={isPast}
+                        className="flex flex-1 items-center gap-3 rounded-xl px-2 py-1 text-start transition-colors hover:bg-muted/40 disabled:cursor-default disabled:hover:bg-transparent"
                       >
                         <span className={`grid h-10 w-10 place-items-center rounded-xl ${meta.color}`}>
                           <Icon className="h-4 w-4" />
@@ -901,7 +933,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       </button>
                       <div className="flex items-center gap-1.5">
                         <Badge className={`rounded-full font-normal ${meta.color}`}>{meta.label}</Badge>
-                        {!fromPlatform && it.status === "pending" && (
+                        {isPast && <Badge variant="outline" className="rounded-full text-muted-foreground">للعرض فقط</Badge>}
+                        {!isPast && !fromPlatform && it.status === "pending" && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -911,7 +944,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             <CheckCircle2 className="me-1 h-3.5 w-3.5" /> تأكيد الحجز
                           </Button>
                         )}
-                        {!fromPlatform && (
+                        {!isPast && !fromPlatform && (
                           <Button
                             variant="ghost"
                             size="icon"
