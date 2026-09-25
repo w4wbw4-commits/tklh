@@ -40,6 +40,7 @@ type Invoice = {
   issue_date: string; subtotal: number; vat_amount: number; total: number; status: string; source: string; notes: string | null;
   vendor_vat_number?: string | null;
   paid_amount?: number | null; final_payment_due_date?: string | null;
+  booking_id?: string | null;
 };
 
 const PartnerInvoicesPage = () => {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, CalendarX, Share2, Wallet } from "lucide-react";
-import { paymentsService } from "@/domain";
+import { bookingsService, paymentsService } from "@/domain";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import type { UnifiedBooking } from "@/domain/bookings/feed";
 
