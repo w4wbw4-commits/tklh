@@ -188,7 +188,7 @@ const PartnerOverview = () => {
     <PortalLayout>
       <PortalHeader
         title={vendor ? `أهلاً ${vendor.business_name}` : "النظرة العامة"}
-        subtitle="نظرة لحظية على أداء قاعتك — العوائد، الحجوزات، والتقويم"
+        subtitle={serviceWording(vendor?.category).overviewSubtitle}
         badge="لوحة الشريك"
       />
 
