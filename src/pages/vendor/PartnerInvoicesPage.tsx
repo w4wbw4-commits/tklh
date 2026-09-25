@@ -11,16 +11,32 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Download, Plus, Receipt, TrendingUp, Calendar, Wallet, CheckCircle2, MessageCircle } from "lucide-react";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 
-type PayState = "paid" | "deposit" | "unpaid";
+type PayState = "paid" | "deposit" | "unpaid" | "cancelled";
 const payState = (inv: Invoice): PayState =>
-  inv.status === "paid" || inv.status === "fully_paid" ? "paid" : inv.status === "deposit" ? "deposit" : "unpaid";
-const PAY_LABEL: Record<PayState, string> = { paid: "مدفوعة بالكامل", deposit: "مدفوع عربون", unpaid: "غير مدفوعة" };
+  inv.status === "cancelled"
+    ? "cancelled"
+    : inv.status === "paid" || inv.status === "fully_paid"
+      ? "paid"
+      : inv.status === "deposit"
+        ? "deposit"
+        : "unpaid";
+const PAY_LABEL: Record<PayState, string> = {
+  paid: "مدفوعة بالكامل",
+  deposit: "مدفوع عربون",
+  unpaid: "غير مدفوعة",
+  cancelled: "ملغاة",
+};
 const PAY_CLASS: Record<PayState, string> = {
   paid: "bg-primary/10 text-primary",
   deposit: "bg-booking-pending/15 text-booking-pending",
   unpaid: "bg-destructive/10 text-destructive",
+  cancelled: "bg-muted text-muted-foreground line-through",
 };
-const remainingOf = (inv: Invoice) => payState(inv) === "paid" ? 0 : Math.max(0, Number(inv.total) - Number(inv.paid_amount ?? 0));
+const remainingOf = (inv: Invoice) => {
+  const st = payState(inv);
+  if (st === "paid" || st === "cancelled") return 0;
+  return Math.max(0, Number(inv.total) - Number(inv.paid_amount ?? 0));
+};
 const toWaNumber = (phone: string | null) => {
   const d = (phone ?? "").replace(/\D+/g, "");
   if (!d) return undefined;
