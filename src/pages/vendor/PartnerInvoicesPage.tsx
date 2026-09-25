@@ -10,17 +10,34 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Download, Plus, Receipt, TrendingUp, Calendar, Wallet, CheckCircle2, MessageCircle } from "lucide-react";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import { renderInvoicePdf } from "@/components/tekillah/vendor/invoicePdf";
 
-type PayState = "paid" | "deposit" | "unpaid";
+type PayState = "paid" | "deposit" | "unpaid" | "cancelled";
 const payState = (inv: Invoice): PayState =>
-  inv.status === "paid" || inv.status === "fully_paid" ? "paid" : inv.status === "deposit" ? "deposit" : "unpaid";
-const PAY_LABEL: Record<PayState, string> = { paid: "مدفوعة بالكامل", deposit: "مدفوع عربون", unpaid: "غير مدفوعة" };
+  inv.status === "cancelled"
+    ? "cancelled"
+    : inv.status === "paid" || inv.status === "fully_paid"
+      ? "paid"
+      : inv.status === "deposit"
+        ? "deposit"
+        : "unpaid";
+const PAY_LABEL: Record<PayState, string> = {
+  paid: "مدفوعة بالكامل",
+  deposit: "مدفوع عربون",
+  unpaid: "غير مدفوعة",
+  cancelled: "ملغاة",
+};
 const PAY_CLASS: Record<PayState, string> = {
   paid: "bg-primary/10 text-primary",
   deposit: "bg-booking-pending/15 text-booking-pending",
   unpaid: "bg-destructive/10 text-destructive",
+  cancelled: "bg-muted text-muted-foreground line-through",
 };
-const remainingOf = (inv: Invoice) => payState(inv) === "paid" ? 0 : Math.max(0, Number(inv.total) - Number(inv.paid_amount ?? 0));
+const remainingOf = (inv: Invoice) => {
+  const st = payState(inv);
+  if (st === "paid" || st === "cancelled") return 0;
+  return Math.max(0, Number(inv.total) - Number(inv.paid_amount ?? 0));
+};
 const toWaNumber = (phone: string | null) => {
   const d = (phone ?? "").replace(/\D+/g, "");
   if (!d) return undefined;
@@ -30,8 +47,6 @@ const toWaNumber = (phone: string | null) => {
   return d;
 };
 import { toast } from "sonner";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -40,6 +55,7 @@ type Invoice = {
   issue_date: string; subtotal: number; vat_amount: number; total: number; status: string; source: string; notes: string | null;
   vendor_vat_number?: string | null;
   paid_amount?: number | null; final_payment_due_date?: string | null;
+  booking_id?: string | null;
 };
 
 const PartnerInvoicesPage = () => {
@@ -47,7 +63,7 @@ const PartnerInvoicesPage = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | PayState>("all");
-  const [form, setForm] = useState({ customer_name: "", customer_phone: "", amount: "", notes: "" });
+  const [form, setForm] = useState({ customer_name: "", customer_phone: "", amount: "", deposit: "", due_date: "", notes: "" });
 
   const load = async () => {
     if (!vendor) return;
@@ -66,7 +82,13 @@ const PartnerInvoicesPage = () => {
   const shown = filter === "all" ? invoices : invoices.filter((inv) => payState(inv) === filter);
 
   const markPaid = async (inv: Invoice) => {
-    const { error } = await paymentsService.markInvoicePaidInFull(inv.id, Number(inv.total));
+    // Settles the invoice *and* the booking behind it, so the calendar stops
+    // showing the day as "مدفوع عربون".
+    const { error } = await paymentsService.settleInvoiceAndBooking(
+      inv.id,
+      Number(inv.total),
+      inv.booking_id ?? null,
+    );
     if (error) { toast.error(error.message); return; }
     toast.success("تم تسجيل سداد المتبقي");
     load();
@@ -89,52 +111,37 @@ const PartnerInvoicesPage = () => {
     if (!vendor) return;
     const amt = parseFloat(form.amount);
     if (!amt || amt <= 0) { toast.error("أدخل مبلغاً صحيحاً"); return; }
+    const deposit = parseFloat(form.deposit || "0") || 0;
+    if (deposit < 0 || deposit > amt) { toast.error("مبلغ العربون لا يمكن أن يتجاوز الإجمالي"); return; }
+    if (deposit > 0 && deposit < amt && !form.due_date) { toast.error("موعد تسليم الدفعة الأخيرة مطلوب"); return; }
     const subtotal = +(amt / 1.15).toFixed(2);
     const vat = +(amt - subtotal).toFixed(2);
     const { data: numData } = await paymentsService.nextInvoiceNumber();
+    const paid = deposit > 0 ? deposit : amt;
     const { error } = await paymentsService.createVendorInvoice({
       vendor_id: vendor.id, invoice_number: numData as unknown as string,
       customer_name: form.customer_name || null, customer_phone: form.customer_phone || null,
-      subtotal, vat_amount: vat, total: amt, status: "paid", paid_amount: amt, notes: form.notes || null, source: "manual",
+      subtotal, vat_amount: vat, total: amt,
+      status: paid >= amt ? "paid" : "deposit",
+      paid_amount: paid,
+      final_payment_due_date: paid < amt ? form.due_date || null : null,
+      notes: form.notes || null, source: "manual",
       // Snapshot the vendor's tax number so every invoice carries it automatically
       vendor_vat_number: vendor.vat_number ?? null,
     } as never);
     if (error) { toast.error(error.message); return; }
     toast.success("تم إصدار الفاتورة");
-    setForm({ customer_name: "", customer_phone: "", amount: "", notes: "" });
+    setForm({ customer_name: "", customer_phone: "", amount: "", deposit: "", due_date: "", notes: "" });
     setOpen(false); load();
   };
 
-  const downloadPDF = (inv: Invoice) => {
-    const doc = new jsPDF();
-    doc.setFont("helvetica", "bold"); doc.setFontSize(20);
-    doc.text("TAX INVOICE", 105, 20, { align: "center" });
-    doc.setFontSize(11); doc.setFont("helvetica", "normal");
-    doc.text(`Invoice #: ${inv.invoice_number}`, 14, 35);
-    doc.text(`Date: ${inv.issue_date}`, 14, 42);
-    doc.text(`Vendor: ${vendor?.business_name ?? ""}`, 14, 49);
-    doc.text(`VAT No: ${inv.vendor_vat_number || vendor?.vat_number || "-"}`, 14, 56);
-    doc.text(`CR / Freelance Doc: ${vendor?.commercial_register_url ? "On file" : "-"}`, 14, 63);
-    doc.text(`Customer: ${inv.customer_name ?? "-"}`, 14, 70);
-    doc.text(`Customer Phone: ${inv.customer_phone ?? "-"}`, 14, 77);
-    doc.text(`Payment status: ${inv.status || "-"}`, 140, 35);
-    // Provider name in the invoice corner
-    doc.setFontSize(9);
-    doc.text(`${vendor?.business_name ?? ""}`, 196, 12, { align: "right" });
-    doc.setFontSize(11);
-    autoTable(doc, {
-      startY: 88,
-      head: [["Description", "Subtotal (SAR)", "VAT 15%", "Total (SAR)"]],
-      body: [["Venue booking service", fmt(inv.subtotal), fmt(inv.vat_amount), fmt(inv.total)]],
-      theme: "grid", headStyles: { fillColor: [82, 92, 50] },
-    });
-    const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
-    doc.setFont("helvetica", "bold");
-    doc.text(`TOTAL: ${fmt(inv.total)} SAR`, 196, finalY, { align: "right" });
-    doc.setFontSize(9); doc.setFont("helvetica", "normal");
-    doc.text("Generated by TKLH — tklh.sa", 105, 285, { align: "center" });
-    doc.save(`${inv.invoice_number}.pdf`);
-  };
+  const downloadPDF = (inv: Invoice) =>
+    void renderInvoicePdf(inv, {
+      id: vendor!.id,
+      business_name: vendor?.business_name ?? "",
+      category: vendor?.category,
+      vat_number: vendor?.vat_number ?? null,
+    }).catch(() => toast.error("تعذّر إنشاء ملف الفاتورة"));
 
   return (
     <PortalLayout>
@@ -159,6 +166,19 @@ const PartnerInvoicesPage = () => {
                     </p>
                   )}
                 </div>
+                <div>
+                  <Label>مبلغ العربون المستلم — اتركه فارغاً إذا سُدّد كامل المبلغ</Label>
+                  <Input type="number" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+                </div>
+                {!!parseFloat(form.deposit || "0") && parseFloat(form.deposit) < parseFloat(form.amount || "0") && (
+                  <div>
+                    <Label>موعد تسليم الدفعة الأخيرة</Label>
+                    <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      المتبقي: {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} ريال
+                    </p>
+                  </div>
+                )}
                 <div><Label>ملاحظات</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
                 <Button onClick={create} className="w-full">إصدار</Button>
               </div>
@@ -191,7 +211,7 @@ const PartnerInvoicesPage = () => {
         </Card>
       )}
       <div className="mb-3 flex flex-wrap gap-2">
-        {(["all", "paid", "deposit", "unpaid"] as const).map((k) => (
+        {(["all", "paid", "deposit", "unpaid", "cancelled"] as const).map((k) => (
           <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
             {k === "all" ? `الكل (${invoices.length})` : `${PAY_LABEL[k]} (${counts[k]})`}
           </Button>

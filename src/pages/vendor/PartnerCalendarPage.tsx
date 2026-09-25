@@ -21,6 +21,7 @@ const PartnerCalendarPage = () => {
           vendorName={vendor.business_name}
           vendorVatNumber={vendor.vat_number ?? null}
           vendorCrUrl={vendor.commercial_register_url ?? null}
+          category={vendor.category}
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">

@@ -50,6 +50,38 @@ export const markInvoicePaidInFull = (id: string, total: number) =>
     .update({ status: "paid", paid_amount: total, paid_in_full_at: new Date().toISOString() })
     .eq("id", id);
 
+/**
+ * Settling an invoice must also settle the booking behind it, otherwise the
+ * calendar keeps showing "مدفوع عربون" after the money arrived.
+ */
+export const settleInvoiceAndBooking = async (
+  id: string,
+  total: number,
+  bookingId: string | null,
+) => {
+  const { error } = await markInvoicePaidInFull(id, total);
+  if (error) return { error };
+  if (bookingId) {
+    const { error: bErr } = await db
+      .from("bookings")
+      .update({ paid_amount: total })
+      .eq("id", bookingId);
+    if (bErr) return { error: bErr };
+  }
+  return { error: null };
+};
+
+/** Marks an invoice as cancelled (used when its manual hold is removed). */
+export const cancelInvoice = (id: string) =>
+  db.from("vendor_invoices").update({ status: "cancelled" }).eq("id", id);
+
+/** Ties a manual invoice to the calendar day that produced it. */
+export const linkInvoiceToAvailability = (invoiceNumber: string, availabilityId: string) =>
+  db
+    .from("vendor_invoices")
+    .update({ availability_id: availabilityId })
+    .eq("invoice_number", invoiceNumber);
+
 export const listPayoutRequests = (vendorId?: string) => {
   const q = db.from("payout_requests").select("*").order("created_at", { ascending: false });
   return vendorId ? q.eq("vendor_id", vendorId) : q;

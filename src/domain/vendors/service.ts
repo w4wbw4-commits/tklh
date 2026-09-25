@@ -18,17 +18,29 @@ export const getVendorPrivate = async (vendorId: string) => {
   return Array.isArray(data) ? data[0] : data;
 };
 
-/** The signed-in user's own vendor profile, with private fields merged in. */
-export const getMyVendor = async (userId: string): Promise<VendorRow | null> => {
-  // An account normally owns a single vendor profile, but never fail closed if
-  // it owns more than one: take the oldest profile deterministically.
+/** Every vendor profile owned by this account (one account can run several). */
+export const listMyVendors = async (userId: string) => {
+  const { data } = await db
+    .from("vendors")
+    .select("id, business_name, category, approval_status")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  return (data ?? []) as { id: string; business_name: string; category: string; approval_status: string }[];
+};
+
+/**
+ * The signed-in user's own vendor profile, with private fields merged in.
+ * When the account owns several services, `preferredId` selects which one the
+ * portal is currently showing.
+ */
+export const getMyVendor = async (userId: string, preferredId?: string | null): Promise<VendorRow | null> => {
   const { data: rows } = await db
     .from("vendors")
     .select(VENDOR_PUBLIC_COLUMNS)
     .eq("user_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(1);
-  const data = rows?.[0] ?? null;
+    .order("created_at", { ascending: true });
+  const list = (rows ?? []) as unknown as VendorRow[];
+  const data = (preferredId ? list.find((v) => v.id === preferredId) : null) ?? list[0] ?? null;
 
 
 
@@ -200,6 +212,21 @@ export const listPublicVendorsForWizard = (categories: VendorCategory[] | string
     .eq("active", true)
     .eq("approval_status", "approved")
     .in("category", categories as VendorCategory[]);
+
+/**
+ * A single partner's own public page — the link the partner shares over
+ * WhatsApp. Reads only approved, active, non-hidden profiles.
+ */
+export const getPublicVendorPage = (vendorId: string) =>
+  db
+    .from("vendors_public")
+    .select(
+      "id, business_name, bio, category, city, region, district, starting_price, weekday_price, weekend_price, min_deposit, men_capacity, women_capacity, extra_services, verified, portfolio_urls, google_maps_url, packages(id, name, tier, price, description, includes, active, approval_status, image_url)",
+    )
+    .eq("id", vendorId)
+    .eq("active", true)
+    .eq("approval_status", "approved")
+    .maybeSingle();
 
 // ---------------------------------------------------------------------------
 // Realtime helpers

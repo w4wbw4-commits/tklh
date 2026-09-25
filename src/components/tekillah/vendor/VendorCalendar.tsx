@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { availabilityService, paymentsService, packagesService, vendorsService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
+import { isHourlyCategory } from "./serviceWording";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -46,6 +47,11 @@ interface Props {
   vendorCrUrl?: string | null;
   /** When embedded (e.g. inside a dialog), open this date's manager directly. */
   initialDate?: string | null;
+  /**
+   * Line of business. Photographers, DJs and car rentals are booked by the
+   * hour (several bookings a day) instead of men/women sections.
+   */
+  category?: string | null;
 }
 
 type ManualSection = "both" | "men" | "women";
@@ -92,6 +98,10 @@ type ManualMeta = {
   invoice_number?: string;
   event_type?: string;
   event_time?: string;
+  /** Hourly trades: when the slot ends. */
+  end_time?: string;
+  /** Hourly trades: every slot already taken on that day. */
+  slots?: Array<{ from: string; to?: string; customer_name?: string; amount?: number; invoice_number?: string }>;
   package_label?: string;
   discount?: number;
   discount_percent?: number;
@@ -216,6 +226,7 @@ const EMPTY_FORM = {
   section: "both" as ManualSection,
   event_type: EVENT_TYPES[0] as string,
   event_time: "20:00",
+  end_time: "23:00",
   package_label: "",
   package_id: "",
   vat_applicable: true,
@@ -224,7 +235,10 @@ const EMPTY_FORM = {
   final_payment_due_date: "",
 };
 
-export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate }: Props) => {
+export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCrUrl, initialDate, category }: Props) => {
+  // Hourly trades (photography, cars, sound) don't split a day into men's and
+  // women's sections: they take several time slots in the same day.
+  const hourly = isHourlyCategory(category);
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -525,7 +539,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       prevSection !== "both" &&
       prevSection !== form.section;
 
-    if (isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
+    if (!hourly && isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
       setSubmitting(false);
       toast.error(
         `${SECTION_LABEL[prevSection]} محجوز مسبقاً في هذا التاريخ — لا يمكن حجز القسمين معاً. اختر القسم الآخر.`,
@@ -533,12 +547,37 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       return;
     }
 
+    // Hourly trades: several bookings share one day, each with its own slot.
+    // A new slot may not overlap a slot already taken.
+    const prevSlots = prevMeta?.slots ?? [];
+    let slots = prevSlots;
+    if (hourly && isBooking) {
+      const overlaps = prevSlots.some(
+        (s) => form.event_time < (s.to ?? "23:59") && (form.end_time || "23:59") > s.from,
+      );
+      if (overlaps && !existingForPicked?.booking_id) {
+        setSubmitting(false);
+        toast.error("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر");
+        return;
+      }
+      slots = [
+        ...prevSlots,
+        {
+          from: form.event_time,
+          to: form.end_time || undefined,
+          customer_name: form.customer_name || undefined,
+          amount: pricing.gross || undefined,
+          invoice_number: invoiceNumber,
+        },
+      ].sort((a, b) => a.from.localeCompare(b.from));
+    }
+
     const meta: ManualMeta = {
       kind: "manual",
       label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
-      amount: isSecondSection
+      amount: isSecondSection || (hourly && prevHolds && isBooking)
         ? (Number(prevMeta?.amount ?? 0) || 0) + (pricing.gross || 0) || undefined
         : pricing.gross || undefined,
       discount: pricing.discount || undefined,
@@ -554,6 +593,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       invoice_number: invoiceNumber,
       event_type: isBooking ? form.event_type : undefined,
       event_time: isBooking ? form.event_time : undefined,
+      end_time: isBooking && hourly ? form.end_time : undefined,
+      slots: hourly && isBooking ? slots : undefined,
       package_label: form.package_label || undefined,
       vat_applicable: isBooking ? form.vat_applicable : undefined,
       payment_status: isBooking ? form.payment_status : undefined,
@@ -582,6 +623,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     if (error) {
       toast.error(error.message);
       return;
+    }
+    // Tie the invoice to the calendar day, so removing the hold cancels it.
+    if (invoiceNumber) {
+      const { data: rows } = await availabilityService.listForVendor(vendorId);
+      const row = (rows as Row[] | null)?.find((r) => r.date === formatDate(picked));
+      if (row) await paymentsService.linkInvoiceToAvailability(invoiceNumber, row.id);
     }
     if (issued) {
       setLastInvoice(issued);
@@ -1037,7 +1084,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             </div>
 
             {/* Section picker — only for vendors serving men and women separately */}
-            {form.status !== "blocked" && (
+            {form.status !== "blocked" && !hourly && (
               <div>
                 <Label className="mb-2 block text-xs font-semibold text-foreground/70">
                   هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
@@ -1112,6 +1159,25 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     />
                   </div>
                 </div>
+
+                {hourly && (
+                  <div>
+                    <Label htmlFor="end-time" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
+                      <Clock className="h-3.5 w-3.5" /> وقت الانتهاء
+                    </Label>
+                    <Input
+                      id="end-time"
+                      type="time"
+                      dir="ltr"
+                      value={form.end_time}
+                      onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))}
+                      disabled={isPlatformBooking}
+                    />
+                    <p className="mt-1.5 text-[11px] text-foreground/55">
+                      يمكنك إضافة أكثر من حجز في نفس اليوم بأوقات مختلفة — النظام يمنع تعارض الأوقات.
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <Label className="mb-2 block text-xs font-semibold text-foreground/70">نوع المناسبة</Label>

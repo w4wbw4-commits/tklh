@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
 import { activityService, notificationsService } from "@/domain";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { VendorServiceSwitcher } from "./VendorServiceSwitcher";
 import { PartnerRequestAlert } from "@/components/tekillah/vendor/PartnerRequestAlert";
 import chairMark from "@/assets/tklh-chair.png";
 
@@ -347,6 +348,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
         </Link>
 
         <main className="flex-1 p-5 pb-24 md:p-8 md:pb-8">
+          <VendorServiceSwitcher />
           {vendor?.id && <PartnerRequestAlert vendorId={vendor.id} />}
           {children}
         </main>

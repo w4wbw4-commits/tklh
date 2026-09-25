@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
@@ -188,7 +189,7 @@ const PartnerOverview = () => {
     <PortalLayout>
       <PortalHeader
         title={vendor ? `أهلاً ${vendor.business_name}` : "النظرة العامة"}
-        subtitle="نظرة لحظية على أداء قاعتك — العوائد، الحجوزات، والتقويم"
+        subtitle={serviceWording(vendor?.category).overviewSubtitle}
         badge="لوحة الشريك"
       />
 
@@ -457,6 +458,7 @@ const PartnerOverview = () => {
                   vendorName={vendor.business_name}
                   vendorVatNumber={vendor.vat_number ?? null}
                   vendorCrUrl={vendor.commercial_register_url ?? null}
+                  category={vendor.category}
                   initialDate={manageDate}
                 />
               )}

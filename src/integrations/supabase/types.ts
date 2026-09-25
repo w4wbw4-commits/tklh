@@ -1377,6 +1377,7 @@ export type Database = {
       }
       vendor_invoices: {
         Row: {
+          availability_id: string | null
           booking_id: string | null
           created_at: string
           customer_name: string | null
@@ -1399,6 +1400,7 @@ export type Database = {
           vendor_vat_number: string | null
         }
         Insert: {
+          availability_id?: string | null
           booking_id?: string | null
           created_at?: string
           customer_name?: string | null
@@ -1421,6 +1423,7 @@ export type Database = {
           vendor_vat_number?: string | null
         }
         Update: {
+          availability_id?: string | null
           booking_id?: string | null
           created_at?: string
           customer_name?: string | null

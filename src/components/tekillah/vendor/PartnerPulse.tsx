@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, CalendarX, Share2, Wallet } from "lucide-react";
-import { paymentsService } from "@/domain";
+import { bookingsService, paymentsService } from "@/domain";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import type { UnifiedBooking } from "@/domain/bookings/feed";
 
@@ -50,9 +50,25 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
 
   const pendingCount = bookings.filter((b) => b.status === "pending" && b.event_date >= today).length;
 
+  // How long the oldest request has been waiting — anything past 12 hours is
+  // flagged as late instead of a plain reminder.
+  const [oldestPendingAt, setOldestPendingAt] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    bookingsService.firstPendingForVendor(vendorId).then(({ data }) => {
+      if (alive) setOldestPendingAt((data as { created_at?: string } | null)?.created_at ?? null);
+    });
+    return () => { alive = false; };
+  }, [vendorId, pendingCount]);
+
+  const waitingHours = oldestPendingAt
+    ? Math.floor((Date.now() - new Date(oldestPendingAt).getTime()) / 36e5)
+    : 0;
+  const isLate = waitingHours >= 12;
+
   const shareLink = buildWhatsappLink({
     number: "",
-    message: `احجز مناسبتك القادمة مع ${businessName} عبر منصة تِكله 🌿\nhttps://tklh.sa`,
+    message: `احجز مناسبتك القادمة مع ${businessName} عبر منصة تِكله 🌿\n${window.location.origin}/v/${vendorId}`,
   });
 
   return (
@@ -60,11 +76,17 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
       {pendingCount > 0 && (
         <button
           onClick={() => navigate("/partner/bookings?tab=requests")}
-          className="flex w-full items-center gap-3 rounded-2xl border border-booking-pending/40 bg-booking-pending/10 p-4 text-start"
+          className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-start ${
+            isLate
+              ? "border-destructive/40 bg-destructive/10"
+              : "border-booking-pending/40 bg-booking-pending/10"
+          }`}
         >
-          <AlertTriangle className="h-5 w-5 shrink-0 text-booking-pending" />
+          <AlertTriangle className={`h-5 w-5 shrink-0 ${isLate ? "text-destructive" : "text-booking-pending"}`} />
           <span className="text-sm font-bold">
-            لديك {pendingCount} طلب حجز بانتظار ردّك — الرد السريع يحفظ لك العميل
+            {isLate
+              ? `طلب حجز متأخر: بانتظار ردّك منذ ${waitingHours} ساعة (${pendingCount} طلب) — بادر بالرد الآن`
+              : `لديك ${pendingCount} طلب حجز بانتظار ردّك — الرد السريع يحفظ لك العميل`}
           </span>
         </button>
       )}
