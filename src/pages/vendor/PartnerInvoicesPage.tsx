@@ -64,7 +64,7 @@ const PartnerInvoicesPage = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | PayState>("all");
-  const [form, setForm] = useState({ customer_name: "", customer_phone: "", amount: "", notes: "" });
+  const [form, setForm] = useState({ customer_name: "", customer_phone: "", amount: "", deposit: "", due_date: "", notes: "" });
 
   const load = async () => {
     if (!vendor) return;
