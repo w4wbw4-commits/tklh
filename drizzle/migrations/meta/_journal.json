@@ -113,6 +113,13 @@
       "when": 1790297428962,
       "tag": "0015_require_complete_vendor_week_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1790298233205,
+      "tag": "0016_invoice_payment_tracking",
+      "breakpoints": true
     }
   ]
 }

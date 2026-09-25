@@ -1382,10 +1382,13 @@ export type Database = {
           customer_name: string | null
           customer_phone: string | null
           customer_vat_number: string | null
+          final_payment_due_date: string | null
           id: string
           invoice_number: string
           issue_date: string
           notes: string | null
+          paid_amount: number
+          paid_in_full_at: string | null
           source: string
           status: string
           subtotal: number
@@ -1401,10 +1404,13 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           customer_vat_number?: string | null
+          final_payment_due_date?: string | null
           id?: string
           invoice_number: string
           issue_date?: string
           notes?: string | null
+          paid_amount?: number
+          paid_in_full_at?: string | null
           source?: string
           status?: string
           subtotal?: number
@@ -1420,10 +1426,13 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           customer_vat_number?: string | null
+          final_payment_due_date?: string | null
           id?: string
           invoice_number?: string
           issue_date?: string
           notes?: string | null
+          paid_amount?: number
+          paid_in_full_at?: string | null
           source?: string
           status?: string
           subtotal?: number
