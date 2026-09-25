@@ -98,6 +98,10 @@ type ManualMeta = {
   invoice_number?: string;
   event_type?: string;
   event_time?: string;
+  /** Hourly trades: when the slot ends. */
+  end_time?: string;
+  /** Hourly trades: every slot already taken on that day. */
+  slots?: Array<{ from: string; to?: string; customer_name?: string; amount?: number; invoice_number?: string }>;
   package_label?: string;
   discount?: number;
   discount_percent?: number;
