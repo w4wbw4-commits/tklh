@@ -157,6 +157,22 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
     toast.success("تم رفع الوثيقة");
   };
 
+  /** Brand logo — stored in the public portfolio bucket so invoices can embed it. */
+  const handleUploadLogo = async (file: File) => {
+    if (!file.type.startsWith("image/")) { toast.error("الرجاء رفع صورة فقط (PNG أو JPG)"); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error("الحد الأقصى 2 ميجا"); return; }
+    setUploading(true);
+    const path = `${userId}/logo-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+    const { error } = await storageService.upload(storageService.BUCKETS.vendorPortfolios, path, file, false);
+    setUploading(false);
+    if (error) { toast.error("فشل الرفع: " + error.message); return; }
+    setLogoUrl(storageService.publicUrl(storageService.BUCKETS.vendorPortfolios, path));
+    toast.success("تم رفع الشعار");
+  };
+
+  const togglePaymentMethod = (key: string) =>
+    setPaymentMethods((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+
   const handleUploadIbanCert = async (file: File) => {
     if (file.size > 10 * 1024 * 1024) { toast.error("الحد الأقصى 10 ميجا"); return; }
     setUploading(true);
