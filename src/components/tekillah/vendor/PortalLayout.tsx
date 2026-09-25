@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
 import { activityService, notificationsService } from "@/domain";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { VendorServiceSwitcher } from "./VendorServiceSwitcher";
 import { PartnerRequestAlert } from "@/components/tekillah/vendor/PartnerRequestAlert";
 import chairMark from "@/assets/tklh-chair.png";
 
