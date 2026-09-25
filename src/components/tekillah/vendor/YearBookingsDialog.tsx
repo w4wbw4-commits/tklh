@@ -281,7 +281,7 @@ export const YearBookingsDialog = ({
         </div>
 
         {/* 12-month grid */}
-        <div className="grid grid-cols-6 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
           {months.map(({ m, days, firstDow }) => (
             <div key={m} className="rounded-lg border border-border bg-card p-1.5">
               <div className="mb-1 flex items-center justify-between gap-1">
