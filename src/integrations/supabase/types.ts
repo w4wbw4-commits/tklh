@@ -1535,6 +1535,14 @@ export type Database = {
           bio: string | null
           bio_en: string | null
           business_name: string
+          cancellation_policy: string | null
+          cancellation_policy_notes: string | null
+          cancellation_policy_reviewed_at: string | null
+          cancellation_policy_reviewed_by: string | null
+          cancellation_policy_status:
+            | Database["public"]["Enums"]["approval_status"]
+            | null
+          cancellation_policy_submitted_at: string | null
           category: Database["public"]["Enums"]["vendor_category"]
           city: string | null
           commercial_register_url: string | null
@@ -1550,10 +1558,12 @@ export type Database = {
           iban: string | null
           iban_certificate_url: string | null
           id: string
+          logo_url: string | null
           men_capacity: number | null
           men_weekday_price: number | null
           men_weekend_price: number | null
           min_deposit: number
+          payment_methods: string[]
           phone: string | null
           portfolio_urls: string[]
           region: string | null
@@ -1578,6 +1588,14 @@ export type Database = {
           bio?: string | null
           bio_en?: string | null
           business_name: string
+          cancellation_policy?: string | null
+          cancellation_policy_notes?: string | null
+          cancellation_policy_reviewed_at?: string | null
+          cancellation_policy_reviewed_by?: string | null
+          cancellation_policy_status?:
+            | Database["public"]["Enums"]["approval_status"]
+            | null
+          cancellation_policy_submitted_at?: string | null
           category: Database["public"]["Enums"]["vendor_category"]
           city?: string | null
           commercial_register_url?: string | null
@@ -1593,10 +1611,12 @@ export type Database = {
           iban?: string | null
           iban_certificate_url?: string | null
           id?: string
+          logo_url?: string | null
           men_capacity?: number | null
           men_weekday_price?: number | null
           men_weekend_price?: number | null
           min_deposit?: number
+          payment_methods?: string[]
           phone?: string | null
           portfolio_urls?: string[]
           region?: string | null
@@ -1621,6 +1641,14 @@ export type Database = {
           bio?: string | null
           bio_en?: string | null
           business_name?: string
+          cancellation_policy?: string | null
+          cancellation_policy_notes?: string | null
+          cancellation_policy_reviewed_at?: string | null
+          cancellation_policy_reviewed_by?: string | null
+          cancellation_policy_status?:
+            | Database["public"]["Enums"]["approval_status"]
+            | null
+          cancellation_policy_submitted_at?: string | null
           category?: Database["public"]["Enums"]["vendor_category"]
           city?: string | null
           commercial_register_url?: string | null
@@ -1636,10 +1664,12 @@ export type Database = {
           iban?: string | null
           iban_certificate_url?: string | null
           id?: string
+          logo_url?: string | null
           men_capacity?: number | null
           men_weekday_price?: number | null
           men_weekend_price?: number | null
           min_deposit?: number
+          payment_methods?: string[]
           phone?: string | null
           portfolio_urls?: string[]
           region?: string | null
