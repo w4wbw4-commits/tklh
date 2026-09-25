@@ -460,6 +460,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         vat_amount: pricing.vat,
         total: pricing.net,
         status: form.payment_status,
+        paid_amount:
+          form.payment_status === "paid"
+            ? pricing.net
+            : form.payment_status === "deposit"
+              ? Number(form.deposit_amount) || 0
+              : 0,
+        final_payment_due_date:
+          form.payment_status === "deposit" && form.final_payment_due_date ? form.final_payment_due_date : null,
         notes: [
           `حجز يدوي · ${formatDate(picked)} ${form.event_time}`,
           `${form.event_type} · ${SECTION_LABEL[form.section]}`,
