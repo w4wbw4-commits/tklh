@@ -87,6 +87,9 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
   const [ibanCertUrl, setIbanCertUrl] = useState<string | null>(null);
   const [vatNumber, setVatNumber] = useState("");
   const [mapsUrl, setMapsUrl] = useState("");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
+  const [cancellationPolicy, setCancellationPolicy] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [acceptedTos, setAcceptedTos] = useState(false);
@@ -124,6 +127,9 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       setIbanCertUrl(vendor.iban_certificate_url);
       setVatNumber(vendor.vat_number ?? "");
       setMapsUrl(vendor.google_maps_url ?? "");
+      setLogoUrl(vendor.logo_url ?? null);
+      setPaymentMethods(vendor.payment_methods ?? []);
+      setCancellationPolicy(vendor.cancellation_policy ?? "");
     }
   }, [vendor]);
 
