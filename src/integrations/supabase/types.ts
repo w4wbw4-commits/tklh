@@ -61,6 +61,7 @@ export type Database = {
           cancelled_by_role: string | null
           created_at: string
           customer_id: string
+          end_time: string | null
           event_date: string
           event_id: string | null
           guest_count: number | null
@@ -70,6 +71,7 @@ export type Database = {
           paid_amount: number
           platform_package_id: string | null
           replaced_by_booking_id: string | null
+          start_time: string | null
           status: Database["public"]["Enums"]["booking_status"]
           total_price: number | null
           updated_at: string
@@ -87,6 +89,7 @@ export type Database = {
           cancelled_by_role?: string | null
           created_at?: string
           customer_id: string
+          end_time?: string | null
           event_date: string
           event_id?: string | null
           guest_count?: number | null
@@ -96,6 +99,7 @@ export type Database = {
           paid_amount?: number
           platform_package_id?: string | null
           replaced_by_booking_id?: string | null
+          start_time?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_price?: number | null
           updated_at?: string
@@ -113,6 +117,7 @@ export type Database = {
           cancelled_by_role?: string | null
           created_at?: string
           customer_id?: string
+          end_time?: string | null
           event_date?: string
           event_id?: string | null
           guest_count?: number | null
@@ -122,6 +127,7 @@ export type Database = {
           paid_amount?: number
           platform_package_id?: string | null
           replaced_by_booking_id?: string | null
+          start_time?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_price?: number | null
           updated_at?: string

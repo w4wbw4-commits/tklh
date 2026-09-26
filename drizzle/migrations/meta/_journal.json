@@ -155,6 +155,13 @@
       "when": 1790423322817,
       "tag": "0021_hourly_availability_and_release_notice",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1790424487328,
+      "tag": "0022_hourly_booking_time_overlap_guard",
+      "breakpoints": true
     }
   ]
 }
