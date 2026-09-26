@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
-import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
+import { serviceWording, isHourlyCategory } from "@/components/tekillah/vendor/serviceWording";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
 import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/feed";
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
@@ -341,7 +341,7 @@ const PartnerOverview = () => {
                     { key: "men", label: "حجز قسم الرجال", dot: "bg-booking-men" },
                     { key: "women", label: "حجز قسم النساء", dot: "bg-booking-women" },
                   ] as { key: YearFilter; label: string; dot: string }[]
-                ).map(({ key, label, dot }) => (
+                ).filter((c) => !isHourlyCategory(vendor?.category) || (c.key !== "men" && c.key !== "women")).map(({ key, label, dot }) => (
                   <button
                     key={key}
                     type="button"

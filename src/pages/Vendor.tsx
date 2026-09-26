@@ -280,7 +280,7 @@ const VendorPage = () => {
                   {vendor && isApproved && <VendorBookings vendorId={vendor.id} />}
                 </TabsContent>
                 <TabsContent value="calendar">
-                  {vendor && isApproved && <VendorCalendar vendorId={vendor.id} />}
+                  {vendor && isApproved && <VendorCalendar vendorId={vendor.id} vendorName={vendor.business_name} category={vendor.category} />}
                 </TabsContent>
                 <TabsContent value="financials">
                   {vendor && isApproved && <VendorFinancials vendorId={vendor.id} />}

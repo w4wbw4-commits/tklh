@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { CATEGORY_LABELS } from "@/components/tekillah/vendor/types";
+import { isHourlyCategory } from "@/components/tekillah/vendor/serviceWording";
 import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
 import { BadgeCheck, MapPin, Users } from "lucide-react";
 
@@ -119,7 +120,7 @@ const VendorPublicPage = () => {
                 ))}
             </div>
 
-            {(vendor.men_capacity || vendor.women_capacity) && (
+            {!isHourlyCategory(vendor.category) && (vendor.men_capacity || vendor.women_capacity) && (
               <Card className="mb-8 flex flex-wrap items-center gap-5 p-5 text-sm font-bold">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <Users className="h-4 w-4" /> السعة

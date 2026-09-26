@@ -33,6 +33,9 @@ export interface UnifiedBooking {
   cancelled_at: string | null;
   /** Shared event for multi-provider bookings (platform only). */
   event_id?: string | null;
+  /** Hourly trades (photography / cars / DJ): booked time window. */
+  start_time?: string | null;
+  end_time?: string | null;
 }
 
 export interface PlatformBookingRecord {
@@ -73,6 +76,9 @@ export type ManualMetaLite = {
   label?: string;
   deposit_amount?: number;
   final_payment_due_date?: string;
+  event_time?: string;
+  end_time?: string;
+  slots?: Array<{ from: string; to?: string; customer_name?: string; amount?: number; invoice_number?: string }>;
 };
 
 /** Manual calendar bookings store their details as JSON inside `note`. */
@@ -143,7 +149,27 @@ const fromManual = (r: AvailabilityRecord, today: string): UnifiedBooking => {
     cancellation_reason: null,
     cancelled_by_role: null,
     cancelled_at: null,
+    start_time: meta.event_time ?? null,
+    end_time: meta.end_time ?? null,
   };
+};
+
+/** Hourly trades store several slots in one day row — expand each slot. */
+const fromManualRows = (r: AvailabilityRecord, today: string): UnifiedBooking[] => {
+  const base = fromManual(r, today);
+  const slots = parseManualMeta(r.note)?.slots ?? [];
+  if (slots.length < 2) return [base];
+  return slots.map((sl, i) => ({
+    ...base,
+    id: `${base.id}-${i}`,
+    booking_section: null,
+    customer_name: sl.customer_name ?? null,
+    invoice_number: sl.invoice_number ?? null,
+    total_price: sl.amount ?? null,
+    paid_amount: i === 0 ? base.paid_amount : 0,
+    start_time: sl.from,
+    end_time: sl.to ?? null,
+  }));
 };
 
 /**
@@ -158,10 +184,10 @@ export const mergeBookingFeed = (
 ): UnifiedBooking[] => {
   const rows = [
     ...platform.map(fromPlatform),
-    ...availability.filter((r) => !r.booking_id && r.status !== "blocked").map((r) => fromManual(r, today)),
+    ...availability.filter((r) => !r.booking_id && r.status !== "blocked").flatMap((r) => fromManualRows(r, today)),
   ];
   return rows.sort(
-    (a, b) => a.event_date.localeCompare(b.event_date) || a.id.localeCompare(b.id),
+    (a, b) => a.event_date.localeCompare(b.event_date) || (a.start_time ?? "").localeCompare(b.start_time ?? "") || a.id.localeCompare(b.id),
   );
 };
 
