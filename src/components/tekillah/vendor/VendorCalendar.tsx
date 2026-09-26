@@ -920,6 +920,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
             </div>
+            {hourly && (
+              <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
+                اليوم المحجوز يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة وإضافة موعد جديد.
+              </p>
+            )}
           </div>
         </div>
 
