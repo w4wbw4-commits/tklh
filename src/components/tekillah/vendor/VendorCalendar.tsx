@@ -841,9 +841,36 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // photographers), so the split view follows the data, never a UI guess.
   const hasSections = useMemo(() => vendorHasSections(items), [items]);
 
-  // Day colouring is derived only from vendor_availability, through the shared
-  // availability rules the customer catalog uses — no duplicated logic here.
-  const dayModifiers = useMemo(() => dayBuckets(items, formatDate(new Date())), [items]);
+  // Day colouring. Section-based trades keep the shared availability rules;
+  // hourly trades are coloured from the booking feed, because one two-hour
+  // session must never paint the whole day as closed.
+  const dayModifiers = useMemo(() => {
+    const base = dayBuckets(items, formatDate(new Date()));
+    if (!hourly) return base;
+    const toDate = (key: string) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    };
+    const blocked = items.filter((i) => i.status === "blocked" && !i.booking_id).map((i) => toDate(i.date));
+    const blockedKeys = new Set(items.filter((i) => i.status === "blocked" && !i.booking_id).map((i) => i.date));
+    const booked: Date[] = [];
+    const pending: Date[] = [];
+    const partial: Date[] = [];
+    feedByDate.forEach((list, key) => {
+      if (blockedKeys.has(key)) return;
+      const free = dayFreeWindows(list);
+      const anyConfirmed = list.some((r) => r.status !== "pending");
+      if (free.length > 0) partial.push(toDate(key));
+      else if (anyConfirmed) booked.push(toDate(key));
+      else pending.push(toDate(key));
+    });
+    return { ...base, blocked, booked, pending, partial, menBooked: [], womenBooked: [], menPending: [], womenPending: [] };
+  }, [items, hourly, feedByDate]);
+
+  // Sessions and free windows of the selected day (hourly trades only).
+  const pickedKey = picked ? formatDate(picked) : null;
+  const pickedSlots = pickedKey ? daySlots(feedByDate.get(pickedKey)) : [];
+  const pickedFree = pickedKey ? dayFreeWindows(feedByDate.get(pickedKey)) : [];
 
 
   return (
