@@ -108,10 +108,8 @@ const Checkout = () => {
       status: "held",
       reference: `MOCK-${Date.now()}`,
     });
-    if (!error) {
-      // mark booking as paid_amount = amount (mock)
-      await bookingsService.update(booking.id, { paid_amount: split.amount });
-    }
+    // The booking's paid amount and its invoice are updated server-side by the
+    // payment trigger — the customer never writes to the booking directly.
     setSubmitting(false);
     if (error) {
       toast.error(t("checkout.payFailed"));

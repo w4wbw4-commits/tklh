@@ -27,6 +27,12 @@ import {
 } from "./wizard/journeyData";
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
+import { useSearchParams } from "react-router-dom";
+
+const VENDOR_CATEGORY_TO_SERVICE: Record<string, string> = {
+  hall: "hall", catering: "hospitality", photography: "photography",
+  decor: "decor", cars: "cars", dj: "audio",
+};
 
 /**
  * Tklh planning journey — 4 steps, one single destination.
@@ -55,8 +61,14 @@ export const PlanningWizard = () => {
 
   
 
-  // Step 2
-  const [selected, setSelected] = useState<string[]>([]);
+  // Step 2 — a visit from a provider's public page (?vendorId=&category=)
+  // pre-selects that provider's service and carries the provider through.
+  const [searchParams] = useSearchParams();
+  const preferredVendorId = searchParams.get("vendorId") ?? "";
+  const [selected, setSelected] = useState<string[]>(() => {
+    const k = VENDOR_CATEGORY_TO_SERVICE[searchParams.get("category") ?? ""];
+    return k ? [k] : [];
+  });
   const toggleService = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -159,8 +171,9 @@ export const PlanningWizard = () => {
       services: selected, visionPath, vision, visionBlocks: blocks,
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
+      preferredVendorId: preferredVendorId || null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId],
   );
 
 

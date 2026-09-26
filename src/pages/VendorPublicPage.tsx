@@ -176,7 +176,7 @@ const VendorPublicPage = () => {
                 <div className="mt-1 text-xs opacity-80">أكمل خطوات التخطيط واختر تاريخك — التأكيد من المزود.</div>
               </div>
               <Button asChild variant="secondary" className="font-black">
-                <Link to="/planner">ابدأ الحجز</Link>
+                <Link to={`/planner?vendorId=${vendor.id}&category=${vendor.category}`}>ابدأ الحجز</Link>
               </Button>
             </Card>
           </>
