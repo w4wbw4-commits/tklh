@@ -148,6 +148,13 @@
       "when": 1790334831879,
       "tag": "0020_joint_bookings_schedule_and_replacement",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1790423322817,
+      "tag": "0021_hourly_availability_and_release_notice",
+      "breakpoints": true
     }
   ]
 }
