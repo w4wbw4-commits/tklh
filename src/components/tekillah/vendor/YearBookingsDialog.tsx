@@ -8,15 +8,18 @@ import {
   dayState as sharedDayState,
   daySections as sharedDaySections,
   dayHalves,
+  daySlots,
+  dayFreeWindows,
   yearStats,
   type DayState,
   type UnifiedBooking,
 } from "@/domain/bookings/feed";
+import { isHourlyCategory } from "./serviceWording";
 
 /** Rows come from the shared vendor booking feed. */
 export type YearBookingRow = UnifiedBooking;
 
-type Filter = "all" | "booked" | "pending" | "free" | "men" | "women";
+type Filter = "all" | "booked" | "pending" | "free" | "men" | "women" | "partial";
 
 const SECTION_LABEL: Record<string, string> = {
   both: "رجال & نساء",
