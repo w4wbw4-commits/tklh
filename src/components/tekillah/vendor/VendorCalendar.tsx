@@ -1123,6 +1123,50 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 ))}
               </ol>
             )}
+            {/* Hourly trades: what is already booked this day and what is still free */}
+            {hourly && showStep(1) && (pickedSlots.length > 0 || pickedFree.length > 0) && (
+              <div className="rounded-2xl border border-border bg-background/60 p-3">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <Clock className="h-3.5 w-3.5 text-primary" /> مواعيد هذا اليوم
+                </div>
+                {pickedSlots.length === 0 ? (
+                  <p className="text-[11px] text-foreground/60">لا توجد مواعيد — اليوم متاح بالكامل.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {pickedSlots.map((s, i) => (
+                      <li key={i} className="flex items-center justify-between gap-2 text-[11px] text-foreground/75">
+                        <span dir="ltr" className="font-bold text-foreground">
+                          {s.from}
+                          {s.to ? ` – ${s.to}` : ""}
+                        </span>
+                        <span className="truncate">{s.label ?? "موعد"}</span>
+                        <Badge
+                          variant="outline"
+                          className={
+                            s.status === "pending"
+                              ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
+                              : "border-primary/30 bg-primary/10 text-primary"
+                          }
+                        >
+                          {s.status === "pending" ? "بانتظار التأكيد" : "مؤكد"}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {pickedFree.length > 0 && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-foreground/60">
+                    الفترات المتاحة:{" "}
+                    {pickedFree.map((w, i) => (
+                      <span key={i} dir="ltr" className="font-bold text-primary">
+                        {i > 0 ? " · " : ""}
+                        {w.from} – {w.to}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            )}
             {showStep(1) && (<>
             {/* Status picker */}
             <div>
