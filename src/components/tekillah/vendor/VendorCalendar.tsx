@@ -877,11 +877,22 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-arabic text-2xl font-semibold text-foreground">تقويم الحجوزات</h2>
+          <h2 className="font-arabic text-2xl font-semibold text-foreground">
+            {hourly ? `تقويم ${wording.bookingNoun === "جلسة تصوير" ? "الجلسات والمواعيد" : "المواعيد"}` : "تقويم الحجوزات"}
+          </h2>
           <p className="mt-1 text-sm text-foreground/65">
-            اضغط على أي يوم لإضافة <span className="font-bold text-primary">حجز محتمل</span>،{" "}
-            <span className="font-bold text-primary">حجز مؤكد</span>، أو حجبه. الحجوزات القادمة من المنصة تُضاف تلقائياً
-            ويمكن التعرف عليها بختم خاص.
+            {hourly ? (
+              <>
+                اضغط على أي يوم لإضافة <span className="font-bold text-primary">موعد جديد</span> بوقت بداية ونهاية. اليوم
+                يتحمل أكثر من موعد، والنظام يمنع تعارض الأوقات فقط.
+              </>
+            ) : (
+              <>
+                اضغط على أي يوم لإضافة <span className="font-bold text-primary">حجز محتمل</span>،{" "}
+                <span className="font-bold text-primary">حجز مؤكد</span>، أو حجبه. الحجوزات القادمة من المنصة تُضاف
+                تلقائياً ويمكن التعرف عليها بختم خاص.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
