@@ -147,3 +147,10 @@
 - [x] Batch 4 — hourly trades (photography, cars, DJ) book by time slot: start + end time, several bookings a day, overlapping slots refused, no men/women split.
 - [x] Batch 4 — joint bookings: per-provider slot prices in admin packages, customer multi-pick kept, admin alerted + same-trade replacement on rejection, shared event-day schedule (each provider edits own slots) — migration 0020.
 - [ ] Final-payment reminders to customers (blocked: no SMS/WhatsApp provider connected).
+
+## Linkage fixes (5 phases)
+- [x] 1 Checkout no longer writes the booking's paid amount; the server trigger does it.
+- [x] 2 "ابدأ الحجز" on a provider page carries the provider + pre-selects its service in the planner.
+- [x] 3 Customer bookings update live with a toast when the provider confirms/declines.
+- [x] 4 Hourly trades (photography, cars, DJ) no longer lock the whole day; halls/catering/decor keep sections (migration 0021).
+- [x] 5 Partner gets a notification when admin releases a payment.
