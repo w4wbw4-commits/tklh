@@ -49,11 +49,14 @@ export const listEmergenciesForEvent = (eventId: string) =>
   db.from("emergency_requests").select("id, booking_id, status").eq("event_id", eventId);
 
 /** Subscribe to bookings + emergency_requests changes for one event (timeline tab). */
-export const subscribeEventTimeline = (eventId: string, onChange: () => void) => {
+export const subscribeEventTimeline = (
+  eventId: string,
+  onChange: (payload?: { old?: unknown; new?: unknown }) => void,
+) => {
   const channel = db
     .channel(`bookings-timeline-${eventId}`)
-    .on("postgres_changes", { event: "*", schema: "public", table: "bookings", filter: `event_id=eq.${eventId}` }, onChange)
-    .on("postgres_changes", { event: "*", schema: "public", table: "emergency_requests", filter: `event_id=eq.${eventId}` }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "bookings", filter: `event_id=eq.${eventId}` }, (p) => onChange(p))
+    .on("postgres_changes", { event: "*", schema: "public", table: "emergency_requests", filter: `event_id=eq.${eventId}` }, (p) => onChange(p))
     .subscribe();
   return () => {
     db.removeChannel(channel);

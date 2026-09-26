@@ -98,8 +98,8 @@ export const BookingsTimeline = ({ event }: { event: EventRow }) => {
   const [reasonText, setReasonText] = useState("");
   const [cancelling, setCancelling] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     const [{ data: bookings }, { data: ers }] = await Promise.all([
       bookingsService.listTimelineForEvent(event.id),
       incidentsService.listEmergenciesForEvent(event.id),
@@ -111,7 +111,15 @@ export const BookingsTimeline = ({ event }: { event: EventRow }) => {
 
   useEffect(() => {
     load();
-    return incidentsService.subscribeEventTimeline(event.id, load);
+    return incidentsService.subscribeEventTimeline(event.id, (payload) => {
+      const oldS = (payload?.old as { status?: string } | undefined)?.status;
+      const newS = (payload?.new as { status?: string } | undefined)?.status;
+      if (newS && newS !== oldS) {
+        if (newS === "confirmed") toast.success("✅ أكّد المزوّد حجزك");
+        else if (newS === "rejected") toast.error("اعتذر المزوّد عن الحجز");
+      }
+      load(true);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event.id]);
 
