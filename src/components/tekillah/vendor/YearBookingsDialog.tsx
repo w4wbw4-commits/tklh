@@ -197,7 +197,7 @@ export const YearBookingsDialog = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary">
             <CalendarDays className="h-5 w-5" />
-            حالة الحجوزات — السنة كاملة
+            {hourly ? "حالة المواعيد — السنة كاملة" : "حالة الحجوزات — السنة كاملة"}
           </DialogTitle>
         </DialogHeader>
 
