@@ -940,35 +940,54 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             onClick={() => openDate(new Date())}
             className="mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="me-2 h-4 w-4" /> أضف حدثاً اليوم
+            <Plus className="me-2 h-4 w-4" /> {hourly ? "أضف موعداً اليوم" : "أضف حدثاً اليوم"}
           </Button>
           <div className="mt-4 space-y-1.5 text-xs text-foreground/70">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> متاح
+              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> يوم متاح بالكامل
             </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-primary" /> {hourly ? "موعد مؤكد" : "القسمان محجوزان"}
-            </div>
-            {hasSections && (
+            {hourly ? (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم الرجال محجوز
+                  <span className="h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> يوجد موعد + فترات
+                  متاحة
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم النساء محجوز
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> اليوم ممتلئ بالمواعيد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب بانتظار التأكيد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> اليوم محجوب يدوياً
+                </div>
+                <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
+                  اليوم الذي فيه موعد يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة والمتاحة وإضافة
+                  موعد جديد.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> القسمان محجوزان
+                </div>
+                {hasSections && (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم الرجال محجوز
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم النساء محجوز
+                    </div>
+                  </>
+                )}
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب غير مؤكد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
                 </div>
               </>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب غير مؤكد
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
-            </div>
-            {hourly && (
-              <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
-                اليوم المحجوز يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة وإضافة موعد جديد.
-              </p>
             )}
           </div>
         </div>
