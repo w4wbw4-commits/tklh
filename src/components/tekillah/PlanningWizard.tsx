@@ -65,13 +65,26 @@ export const PlanningWizard = () => {
   // Step 2 — a visit from a provider's public page (?vendorId=&category=)
   // pre-selects that provider's service and carries the provider through.
   const [searchParams] = useSearchParams();
-  const preferredVendorId = searchParams.get("vendorId") ?? "";
+  const [pinnedVendorId, setPinnedVendorId] = useState(searchParams.get("vendorId") ?? "");
+  const [pinnedVendorName, setPinnedVendorName] = useState("");
+  const preferredVendorId = pinnedVendorId;
   const [selected, setSelected] = useState<string[]>(() => {
     const k = VENDOR_CATEGORY_TO_SERVICE[searchParams.get("category") ?? ""];
     return k ? [k] : [];
   });
   const toggleService = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  // Name of the provider the visitor arrived with, shown as a pinned badge.
+  useEffect(() => {
+    if (!pinnedVendorId) { setPinnedVendorName(""); return; }
+    let alive = true;
+    (async () => {
+      const { data } = await vendorsService.getPublicVendorPage(pinnedVendorId);
+      if (alive) setPinnedVendorName((data as { business_name?: string } | null)?.business_name ?? "");
+    })();
+    return () => { alive = false; };
+  }, [pinnedVendorId]);
 
   // Step 3
   const [visionPath, setVisionPath] = useState<VisionPath>("team");
