@@ -101,7 +101,12 @@ export const YearBookingsDialog = ({
     if (filter === "all") return true;
     const st = dayState(date);
     if (filter === "free") return st === "free";
-    if (filter === "booked") return st === "booked";
+    if (filter === "partial")
+      return st !== "free" && dayFreeWindows(byDate.get(date)).length > 0;
+    if (filter === "booked")
+      return hourly
+        ? st === "booked" && dayFreeWindows(byDate.get(date)).length === 0
+        : st === "booked";
     if (filter === "pending") return st === "pending";
     const sec = daySections(date);
     if (filter === "men") return sec === "men" || sec === "both";
