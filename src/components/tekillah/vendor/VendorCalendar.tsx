@@ -241,6 +241,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Hourly trades (photography, cars, sound) don't split a day into men's and
   // women's sections: they take several time slots in the same day.
   const hourly = isHourlyCategory(category);
+  const wording = serviceWording(category);
+  // Unified booking feed (platform + manual) — the same source the bookings
+  // list and the overview read, so no screen disagrees with another.
+  const { byDate: feedByDate } = useVendorBookingFeed(vendorId, "calendar");
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
