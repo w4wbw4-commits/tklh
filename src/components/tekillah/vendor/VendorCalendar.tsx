@@ -4,7 +4,9 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { availabilityService, paymentsService, packagesService, vendorsService } from "@/domain";
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
-import { isHourlyCategory } from "./serviceWording";
+import { isHourlyCategory, serviceWording } from "./serviceWording";
+import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
+import { daySlots, dayFreeWindows } from "@/domain/bookings/feed";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -239,6 +241,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Hourly trades (photography, cars, sound) don't split a day into men's and
   // women's sections: they take several time slots in the same day.
   const hourly = isHourlyCategory(category);
+  const wording = serviceWording(category);
+  // Unified booking feed (platform + manual) — the same source the bookings
+  // list and the overview read, so no screen disagrees with another.
+  const { byDate: feedByDate } = useVendorBookingFeed(vendorId, "calendar");
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -835,20 +841,58 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // photographers), so the split view follows the data, never a UI guess.
   const hasSections = useMemo(() => vendorHasSections(items), [items]);
 
-  // Day colouring is derived only from vendor_availability, through the shared
-  // availability rules the customer catalog uses — no duplicated logic here.
-  const dayModifiers = useMemo(() => dayBuckets(items, formatDate(new Date())), [items]);
+  // Day colouring. Section-based trades keep the shared availability rules;
+  // hourly trades are coloured from the booking feed, because one two-hour
+  // session must never paint the whole day as closed.
+  const dayModifiers = useMemo(() => {
+    const base = dayBuckets(items, formatDate(new Date()));
+    if (!hourly) return base;
+    const toDate = (key: string) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    };
+    const blocked = items.filter((i) => i.status === "blocked" && !i.booking_id).map((i) => toDate(i.date));
+    const blockedKeys = new Set(items.filter((i) => i.status === "blocked" && !i.booking_id).map((i) => i.date));
+    const booked: Date[] = [];
+    const pending: Date[] = [];
+    const partial: Date[] = [];
+    feedByDate.forEach((list, key) => {
+      if (blockedKeys.has(key)) return;
+      const free = dayFreeWindows(list);
+      const anyConfirmed = list.some((r) => r.status !== "pending");
+      if (free.length > 0) partial.push(toDate(key));
+      else if (anyConfirmed) booked.push(toDate(key));
+      else pending.push(toDate(key));
+    });
+    return { ...base, blocked, booked, pending, partial, menBooked: [], womenBooked: [], menPending: [], womenPending: [] };
+  }, [items, hourly, feedByDate]);
+
+  // Sessions and free windows of the selected day (hourly trades only).
+  const pickedKey = picked ? formatDate(picked) : null;
+  const pickedSlots = pickedKey ? daySlots(feedByDate.get(pickedKey)) : [];
+  const pickedFree = pickedKey ? dayFreeWindows(feedByDate.get(pickedKey)) : [];
 
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-arabic text-2xl font-semibold text-foreground">تقويم الحجوزات</h2>
+          <h2 className="font-arabic text-2xl font-semibold text-foreground">
+            {hourly ? `تقويم ${wording.bookingNoun === "جلسة تصوير" ? "الجلسات والمواعيد" : "المواعيد"}` : "تقويم الحجوزات"}
+          </h2>
           <p className="mt-1 text-sm text-foreground/65">
-            اضغط على أي يوم لإضافة <span className="font-bold text-primary">حجز محتمل</span>،{" "}
-            <span className="font-bold text-primary">حجز مؤكد</span>، أو حجبه. الحجوزات القادمة من المنصة تُضاف تلقائياً
-            ويمكن التعرف عليها بختم خاص.
+            {hourly ? (
+              <>
+                اضغط على أي يوم لإضافة <span className="font-bold text-primary">موعد جديد</span> بوقت بداية ونهاية. اليوم
+                يتحمل أكثر من موعد، والنظام يمنع تعارض الأوقات فقط.
+              </>
+            ) : (
+              <>
+                اضغط على أي يوم لإضافة <span className="font-bold text-primary">حجز محتمل</span>،{" "}
+                <span className="font-bold text-primary">حجز مؤكد</span>، أو حجبه. الحجوزات القادمة من المنصة تُضاف
+                تلقائياً ويمكن التعرف عليها بختم خاص.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -881,6 +925,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               blocked: "!bg-foreground/15 !text-foreground line-through",
               booked: "!bg-primary !text-primary-foreground font-bold",
               pending: "!bg-amber-500/80 !text-white font-bold",
+              partial: "!bg-primary/25 !text-foreground ring-1 ring-inset ring-primary font-bold",
               menBooked: "!bg-gradient-to-l !from-blue-500 !from-50% !to-transparent !to-50% font-bold",
               womenBooked: "!bg-gradient-to-r !from-purple-500 !from-50% !to-transparent !to-50% font-bold",
               menPending: "!bg-gradient-to-l !from-amber-500 !from-50% !to-transparent !to-50% font-bold",
@@ -895,35 +940,54 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             onClick={() => openDate(new Date())}
             className="mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="me-2 h-4 w-4" /> أضف حدثاً اليوم
+            <Plus className="me-2 h-4 w-4" /> {hourly ? "أضف موعداً اليوم" : "أضف حدثاً اليوم"}
           </Button>
           <div className="mt-4 space-y-1.5 text-xs text-foreground/70">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> متاح
+              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> يوم متاح بالكامل
             </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-primary" /> {hourly ? "موعد مؤكد" : "القسمان محجوزان"}
-            </div>
-            {hasSections && (
+            {hourly ? (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم الرجال محجوز
+                  <span className="h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> يوجد موعد + فترات
+                  متاحة
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم النساء محجوز
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> اليوم ممتلئ بالمواعيد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب بانتظار التأكيد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> اليوم محجوب يدوياً
+                </div>
+                <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
+                  اليوم الذي فيه موعد يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة والمتاحة وإضافة
+                  موعد جديد.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> القسمان محجوزان
+                </div>
+                {hasSections && (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم الرجال محجوز
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم النساء محجوز
+                    </div>
+                  </>
+                )}
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب غير مؤكد
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
                 </div>
               </>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب غير مؤكد
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
-            </div>
-            {hourly && (
-              <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
-                اليوم المحجوز يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة وإضافة موعد جديد.
-              </p>
             )}
           </div>
         </div>
@@ -1058,6 +1122,50 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </li>
                 ))}
               </ol>
+            )}
+            {/* Hourly trades: what is already booked this day and what is still free */}
+            {hourly && showStep(1) && (pickedSlots.length > 0 || pickedFree.length > 0) && (
+              <div className="rounded-2xl border border-border bg-background/60 p-3">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <Clock className="h-3.5 w-3.5 text-primary" /> مواعيد هذا اليوم
+                </div>
+                {pickedSlots.length === 0 ? (
+                  <p className="text-[11px] text-foreground/60">لا توجد مواعيد — اليوم متاح بالكامل.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {pickedSlots.map((s, i) => (
+                      <li key={i} className="flex items-center justify-between gap-2 text-[11px] text-foreground/75">
+                        <span dir="ltr" className="font-bold text-foreground">
+                          {s.from}
+                          {s.to ? ` – ${s.to}` : ""}
+                        </span>
+                        <span className="truncate">{s.label ?? "موعد"}</span>
+                        <Badge
+                          variant="outline"
+                          className={
+                            s.status === "pending"
+                              ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
+                              : "border-primary/30 bg-primary/10 text-primary"
+                          }
+                        >
+                          {s.status === "pending" ? "بانتظار التأكيد" : "مؤكد"}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {pickedFree.length > 0 && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-foreground/60">
+                    الفترات المتاحة:{" "}
+                    {pickedFree.map((w, i) => (
+                      <span key={i} dir="ltr" className="font-bold text-primary">
+                        {i > 0 ? " · " : ""}
+                        {w.from} – {w.to}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
             )}
             {showStep(1) && (<>
             {/* Status picker */}

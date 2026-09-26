@@ -8,15 +8,18 @@ import {
   dayState as sharedDayState,
   daySections as sharedDaySections,
   dayHalves,
+  daySlots,
+  dayFreeWindows,
   yearStats,
   type DayState,
   type UnifiedBooking,
 } from "@/domain/bookings/feed";
+import { isHourlyCategory } from "./serviceWording";
 
 /** Rows come from the shared vendor booking feed. */
 export type YearBookingRow = UnifiedBooking;
 
-type Filter = "all" | "booked" | "pending" | "free" | "men" | "women";
+type Filter = "all" | "booked" | "pending" | "free" | "men" | "women" | "partial";
 
 const SECTION_LABEL: Record<string, string> = {
   both: "رجال & نساء",
@@ -51,6 +54,7 @@ export const YearBookingsDialog = ({
   initialFilter = "all",
   onManageDate,
   onCancelBooking,
+  category,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -62,7 +66,10 @@ export const YearBookingsDialog = ({
   onManageDate?: (date: string) => void;
   /** Cancel an existing booking — a reason is mandatory and collected here. */
   onCancelBooking?: (row: YearBookingRow, reason: string) => Promise<void> | void;
+  /** Line of business — hourly trades get time windows instead of sections. */
+  category?: string | null;
 }) => {
+  const hourly = isHourlyCategory(category);
   const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -94,7 +101,12 @@ export const YearBookingsDialog = ({
     if (filter === "all") return true;
     const st = dayState(date);
     if (filter === "free") return st === "free";
-    if (filter === "booked") return st === "booked";
+    if (filter === "partial")
+      return st !== "free" && dayFreeWindows(byDate.get(date)).length > 0;
+    if (filter === "booked")
+      return hourly
+        ? st === "booked" && dayFreeWindows(byDate.get(date)).length === 0
+        : st === "booked";
     if (filter === "pending") return st === "pending";
     const sec = daySections(date);
     if (filter === "men") return sec === "men" || sec === "both";
@@ -154,18 +166,27 @@ export const YearBookingsDialog = ({
     booked: "border-booking-both bg-booking-both text-booking-both-foreground",
     pending: "border-booking-pending bg-booking-pending text-booking-pending-foreground",
     free: "border-border bg-booking-free text-booking-free-foreground",
+    partial: "border-primary bg-primary/25 text-foreground",
     men: "border-booking-men bg-booking-men text-booking-men-foreground",
     women: "border-booking-women bg-booking-women text-booking-women-foreground",
   };
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "كل الحجوزات" },
-    { key: "booked", label: "محجوز" },
-    { key: "pending", label: "حجز محتمل" },
-    { key: "free", label: "متاح" },
-    { key: "men", label: "حجز قسم الرجال" },
-    { key: "women", label: "حجز قسم النساء" },
-  ];
+  const filters: { key: Filter; label: string }[] = hourly
+    ? [
+        { key: "all", label: "كل المواعيد" },
+        { key: "booked", label: "أيام ممتلئة" },
+        { key: "partial", label: "أيام بها فترات متاحة" },
+        { key: "pending", label: "بانتظار التأكيد" },
+        { key: "free", label: "أيام شاغرة" },
+      ]
+    : [
+        { key: "all", label: "كل الحجوزات" },
+        { key: "booked", label: "محجوز" },
+        { key: "pending", label: "حجز محتمل" },
+        { key: "free", label: "متاح" },
+        { key: "men", label: "حجز قسم الرجال" },
+        { key: "women", label: "حجز قسم النساء" },
+      ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -176,7 +197,7 @@ export const YearBookingsDialog = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary">
             <CalendarDays className="h-5 w-5" />
-            حالة الحجوزات — السنة كاملة
+            {hourly ? "حالة المواعيد — السنة كاملة" : "حالة الحجوزات — السنة كاملة"}
           </DialogTitle>
         </DialogHeader>
 
@@ -261,23 +282,35 @@ export const YearBookingsDialog = ({
 
         {/* Color key */}
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-foreground/80">
-          {[
-            { c: "bg-booking-men", l: "رجال" },
-            { c: "bg-booking-women", l: "نساء" },
-            { c: "bg-booking-both", l: "القسمان" },
-            { c: "bg-booking-pending", l: "محتمل" },
-            { c: "bg-booking-free border border-border", l: "متاح" },
-          ].map((k) => (
+          {(hourly
+            ? [
+                { c: "bg-booking-both", l: "يوم ممتلئ" },
+                { c: "bg-primary/25 ring-1 ring-inset ring-primary", l: "يوجد موعد + فترات متاحة" },
+                { c: "bg-booking-pending", l: "بانتظار التأكيد" },
+                { c: "bg-booking-free border border-border", l: "يوم شاغر" },
+              ]
+            : [
+                { c: "bg-booking-men", l: "رجال" },
+                { c: "bg-booking-women", l: "نساء" },
+                { c: "bg-booking-both", l: "القسمان" },
+                { c: "bg-booking-pending", l: "محتمل" },
+                { c: "bg-booking-free border border-border", l: "متاح" },
+              ]
+          ).map((k) => (
             <span key={k.l} className="flex items-center gap-1">
               <span className={`h-3 w-3 rounded-sm ${k.c}`} /> {k.l}
             </span>
           ))}
-          <span className="flex items-center gap-1">
-            <span className="flex h-3 w-3 overflow-hidden rounded-sm">
-              <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
+          {hourly ? (
+            <span className="text-foreground/60">اضغط أي يوم لعرض مواعيده والفترات المتاحة فيه.</span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <span className="flex h-3 w-3 overflow-hidden rounded-sm">
+                <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
+              </span>
+              نصف المربع = قسم واحد
             </span>
-            نصف المربع = قسم واحد
-          </span>
+          )}
         </div>
 
         {/* 12-month grid */}
@@ -306,6 +339,39 @@ export const YearBookingsDialog = ({
                   const h = dayHalves(byDate.get(date));
                   const dimmed = !matchesFilter(date);
                   const free = h.men === "free" && h.women === "free";
+
+                  if (hourly) {
+                    // Hourly trades: a day is free, partly booked, or full —
+                    // never split into men/women halves.
+                    const slots = daySlots(byDate.get(date));
+                    const freeWins = dayFreeWindows(byDate.get(date));
+                    const st = dayState(date);
+                    const cls =
+                      slots.length === 0 && st === "free"
+                        ? "border-border bg-booking-free text-booking-free-foreground hover:border-primary"
+                        : st === "pending"
+                          ? "border-booking-pending bg-booking-pending text-booking-pending-foreground"
+                          : freeWins.length > 0
+                            ? "border-primary bg-primary/25 text-foreground"
+                            : "border-booking-both bg-booking-both text-booking-both-foreground";
+                    const times = slots
+                      .map((s) => `${s.from}${s.to ? `–${s.to}` : ""}`)
+                      .join(" · ");
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setPickedDate(pickedDate === date ? null : date)}
+                        title={`${label(date)}${times ? ` · ${times}` : " · شاغر"}`}
+                        className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${cls} ${
+                          dimmed ? "opacity-25" : ""
+                        } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
+                      >
+                        <span className="relative z-10">{d}</span>
+                      </button>
+                    );
+                  }
+
                   const halfCls = (side: "men" | "women") =>
                     h[side] === "pending"
                       ? "bg-booking-pending"
@@ -362,7 +428,16 @@ export const YearBookingsDialog = ({
                     <span className="font-bold">{label(date)}</span>
                     {dayRows.length === 0 ? (
                       <span className="rounded-full border border-border bg-booking-free px-2 py-0.5 text-xs font-bold text-booking-free-foreground">
-                        متاح — لا حجوزات
+                        {hourly ? "شاغر — لا مواعيد" : "متاح — لا حجوزات"}
+                      </span>
+                    ) : hourly && dayFreeWindows(dayRows).length > 0 ? (
+                      <span
+                        dir="ltr"
+                        className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary"
+                      >
+                        {dayFreeWindows(dayRows)
+                          .map((w) => `${w.from}–${w.to}`)
+                          .join(" · ")}
                       </span>
                     ) : null}
                     {isPast ? (
@@ -375,7 +450,9 @@ export const YearBookingsDialog = ({
                         onClick={() => onManageDate(date)}
                         className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
                       >
-                        {dayRows.length === 0 ? "إضافة حجز" : "تعديل اليوم"}
+                        {dayRows.length === 0
+                          ? hourly ? "إضافة موعد" : "إضافة حجز"
+                          : "تعديل اليوم"}
                       </button>
                     ) : null}
                   </div>
@@ -392,11 +469,25 @@ export const YearBookingsDialog = ({
                                   : "bg-booking-pending text-booking-pending-foreground"
                               }`}
                             >
-                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "حجز محتمل"}
+                              {ACTIVE_BOOKED.includes(r.status)
+                                ? hourly ? "موعد مؤكد" : "محجوز"
+                                : hourly ? "بانتظار التأكيد" : "حجز محتمل"}
                             </span>
-                            <span className={`rounded-full border px-2 py-0.5 font-bold ${sectionStyle[r.booking_section ?? "both"]}`}>
-                              {SECTION_LABEL[r.booking_section ?? "both"]}
-                            </span>
+                            {hourly ? (
+                              r.start_time ? (
+                                <span
+                                  dir="ltr"
+                                  className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-bold text-primary"
+                                >
+                                  {r.start_time}
+                                  {r.end_time ? ` – ${r.end_time}` : ""}
+                                </span>
+                              ) : null
+                            ) : (
+                              <span className={`rounded-full border px-2 py-0.5 font-bold ${sectionStyle[r.booking_section ?? "both"]}`}>
+                                {SECTION_LABEL[r.booking_section ?? "both"]}
+                              </span>
+                            )}
                             <span className="font-bold text-primary">
                               {fmtMoney(Number(r.total_price ?? 0))} <RiyalSymbol />
                             </span>

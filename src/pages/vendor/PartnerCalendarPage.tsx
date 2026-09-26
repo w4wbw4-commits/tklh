@@ -2,14 +2,22 @@ import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/
 import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
+import { isHourlyCategory } from "@/components/tekillah/vendor/serviceWording";
 
 const PartnerCalendarPage = () => {
   const { vendor, loading } = usePartnerVendor();
+  // Hourly trades (photography, cars, DJ) book time windows, not day sections,
+  // so the page wording must not talk about booked days.
+  const hourly = isHourlyCategory(vendor?.category);
   return (
     <PortalLayout>
       <PortalHeader
-        title="تقويم الحجوزات"
-        subtitle="إدارة الأيام المحجوزة والمحتملة والمتاحة — اضغط أي يوم لإضافة حدث"
+        title={hourly ? "تقويم المواعيد" : "تقويم الحجوزات"}
+        subtitle={
+          hourly
+            ? "إدارة مواعيدك بالساعات — اضغط أي يوم لعرض فتراته المشغولة والمتاحة وإضافة موعد"
+            : "إدارة الأيام المحجوزة والمحتملة والمتاحة — اضغط أي يوم لإضافة حدث"
+        }
         badge="تفاعلي"
       />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
@@ -25,7 +33,7 @@ const PartnerCalendarPage = () => {
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          أكمل بياناتك أولاً من «بيانات قاعتي» للبدء بإدارة التقويم.
+          أكمل بياناتك أولاً من «بيانات خدمتي» للبدء بإدارة التقويم.
         </div>
       )}
     </PortalLayout>
@@ -33,4 +41,3 @@ const PartnerCalendarPage = () => {
 };
 
 export default PartnerCalendarPage;
-
