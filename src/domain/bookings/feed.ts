@@ -42,6 +42,8 @@ export interface PlatformBookingRecord {
   id: string;
   event_id?: string | null;
   event_date: string;
+  start_time?: string | null;
+  end_time?: string | null;
   status: string;
   total_price: number | null;
   paid_amount?: number | null;
