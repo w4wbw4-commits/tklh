@@ -925,6 +925,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               blocked: "!bg-foreground/15 !text-foreground line-through",
               booked: "!bg-primary !text-primary-foreground font-bold",
               pending: "!bg-amber-500/80 !text-white font-bold",
+              partial: "!bg-primary/25 !text-foreground ring-1 ring-inset ring-primary font-bold",
               menBooked: "!bg-gradient-to-l !from-blue-500 !from-50% !to-transparent !to-50% font-bold",
               womenBooked: "!bg-gradient-to-r !from-purple-500 !from-50% !to-transparent !to-50% font-bold",
               menPending: "!bg-gradient-to-l !from-amber-500 !from-50% !to-transparent !to-50% font-bold",
