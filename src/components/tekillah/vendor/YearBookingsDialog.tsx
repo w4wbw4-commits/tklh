@@ -469,11 +469,25 @@ export const YearBookingsDialog = ({
                                   : "bg-booking-pending text-booking-pending-foreground"
                               }`}
                             >
-                              {ACTIVE_BOOKED.includes(r.status) ? "محجوز" : "حجز محتمل"}
+                              {ACTIVE_BOOKED.includes(r.status)
+                                ? hourly ? "موعد مؤكد" : "محجوز"
+                                : hourly ? "بانتظار التأكيد" : "حجز محتمل"}
                             </span>
-                            <span className={`rounded-full border px-2 py-0.5 font-bold ${sectionStyle[r.booking_section ?? "both"]}`}>
-                              {SECTION_LABEL[r.booking_section ?? "both"]}
-                            </span>
+                            {hourly ? (
+                              r.start_time ? (
+                                <span
+                                  dir="ltr"
+                                  className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-bold text-primary"
+                                >
+                                  {r.start_time}
+                                  {r.end_time ? ` – ${r.end_time}` : ""}
+                                </span>
+                              ) : null
+                            ) : (
+                              <span className={`rounded-full border px-2 py-0.5 font-bold ${sectionStyle[r.booking_section ?? "both"]}`}>
+                                {SECTION_LABEL[r.booking_section ?? "both"]}
+                              </span>
+                            )}
                             <span className="font-bold text-primary">
                               {fmtMoney(Number(r.total_price ?? 0))} <RiyalSymbol />
                             </span>
