@@ -422,6 +422,7 @@ const PartnerOverview = () => {
             onOpenChange={setYearOpen}
             initialFilter={yearFilter}
             rows={bookings as YearBookingRow[]}
+            category={vendor?.category}
             // Open the full add/edit booking manager inline on this exact date.
             onManageDate={(date) => {
               setYearOpen(false);
