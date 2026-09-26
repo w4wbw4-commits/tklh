@@ -124,6 +124,8 @@ const fromPlatform = (r: PlatformBookingRecord): UnifiedBooking => ({
   cancelled_by_role: r.cancelled_by_role ?? null,
   cancelled_at: r.cancelled_at ?? null,
   event_id: r.event_id ?? null,
+  start_time: r.start_time ? String(r.start_time).slice(0, 5) : null,
+  end_time: r.end_time ? String(r.end_time).slice(0, 5) : null,
 });
 
 /**
