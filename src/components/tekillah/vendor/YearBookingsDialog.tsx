@@ -282,23 +282,35 @@ export const YearBookingsDialog = ({
 
         {/* Color key */}
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-foreground/80">
-          {[
-            { c: "bg-booking-men", l: "رجال" },
-            { c: "bg-booking-women", l: "نساء" },
-            { c: "bg-booking-both", l: "القسمان" },
-            { c: "bg-booking-pending", l: "محتمل" },
-            { c: "bg-booking-free border border-border", l: "متاح" },
-          ].map((k) => (
+          {(hourly
+            ? [
+                { c: "bg-booking-both", l: "يوم ممتلئ" },
+                { c: "bg-primary/25 ring-1 ring-inset ring-primary", l: "يوجد موعد + فترات متاحة" },
+                { c: "bg-booking-pending", l: "بانتظار التأكيد" },
+                { c: "bg-booking-free border border-border", l: "يوم شاغر" },
+              ]
+            : [
+                { c: "bg-booking-men", l: "رجال" },
+                { c: "bg-booking-women", l: "نساء" },
+                { c: "bg-booking-both", l: "القسمان" },
+                { c: "bg-booking-pending", l: "محتمل" },
+                { c: "bg-booking-free border border-border", l: "متاح" },
+              ]
+          ).map((k) => (
             <span key={k.l} className="flex items-center gap-1">
               <span className={`h-3 w-3 rounded-sm ${k.c}`} /> {k.l}
             </span>
           ))}
-          <span className="flex items-center gap-1">
-            <span className="flex h-3 w-3 overflow-hidden rounded-sm">
-              <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
+          {hourly ? (
+            <span className="text-foreground/60">اضغط أي يوم لعرض مواعيده والفترات المتاحة فيه.</span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <span className="flex h-3 w-3 overflow-hidden rounded-sm">
+                <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
+              </span>
+              نصف المربع = قسم واحد
             </span>
-            نصف المربع = قسم واحد
-          </span>
+          )}
         </div>
 
         {/* 12-month grid */}
