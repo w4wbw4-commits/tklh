@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Check, ArrowLeft, ArrowRight } from "lucide-react";
+import { Check, ArrowLeft, ArrowRight, Store, X } from "lucide-react";
+import { vendorsService } from "@/domain";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -64,13 +65,26 @@ export const PlanningWizard = () => {
   // Step 2 — a visit from a provider's public page (?vendorId=&category=)
   // pre-selects that provider's service and carries the provider through.
   const [searchParams] = useSearchParams();
-  const preferredVendorId = searchParams.get("vendorId") ?? "";
+  const [pinnedVendorId, setPinnedVendorId] = useState(searchParams.get("vendorId") ?? "");
+  const [pinnedVendorName, setPinnedVendorName] = useState("");
+  const preferredVendorId = pinnedVendorId;
   const [selected, setSelected] = useState<string[]>(() => {
     const k = VENDOR_CATEGORY_TO_SERVICE[searchParams.get("category") ?? ""];
     return k ? [k] : [];
   });
   const toggleService = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  // Name of the provider the visitor arrived with, shown as a pinned badge.
+  useEffect(() => {
+    if (!pinnedVendorId) { setPinnedVendorName(""); return; }
+    let alive = true;
+    (async () => {
+      const { data } = await vendorsService.getPublicVendorPage(pinnedVendorId);
+      if (alive) setPinnedVendorName((data as { business_name?: string } | null)?.business_name ?? "");
+    })();
+    return () => { alive = false; };
+  }, [pinnedVendorId]);
 
   // Step 3
   const [visionPath, setVisionPath] = useState<VisionPath>("team");
@@ -201,6 +215,27 @@ export const PlanningWizard = () => {
           <h2 className="font-arabic text-balance text-3xl font-semibold text-foreground sm:text-5xl">
             {t("wizard.title")}
           </h2>
+          {pinnedVendorId && (
+            <div className="mt-5 flex justify-center">
+              <div className="flex items-center gap-2 rounded-full border border-[hsl(var(--gold))]/50 bg-secondary px-4 py-2 shadow-card">
+                <Store className="h-4 w-4 text-primary" />
+                <span className="font-arabic text-xs font-semibold text-foreground sm:text-sm">
+                  {isAr ? "المزوّد المختار: " : "Selected provider: "}
+                  <span className="text-primary">
+                    {pinnedVendorName || (isAr ? "جاري التحميل…" : "Loading…")}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPinnedVendorId("")}
+                  aria-label={isAr ? "إلغاء تثبيت المزوّد" : "Unpin provider"}
+                  className="ms-1 grid h-5 w-5 place-items-center rounded-full bg-foreground/10 text-foreground/70 transition-colors hover:bg-foreground/20"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
         </motion.div>
 
         <AnimatePresence>

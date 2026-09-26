@@ -902,7 +902,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               <span className="h-3 w-3 rounded-sm border border-border bg-background" /> متاح
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm bg-primary" /> القسمان محجوزان
+              <span className="h-3 w-3 rounded-sm bg-primary" /> {hourly ? "موعد مؤكد" : "القسمان محجوزان"}
             </div>
             {hasSections && (
               <>
@@ -920,6 +920,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
             </div>
+            {hourly && (
+              <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
+                اليوم المحجوز يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة وإضافة موعد جديد.
+              </p>
+            )}
           </div>
         </div>
 
@@ -1038,7 +1043,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           <div className="mt-6 space-y-5">
             {wizard && (
               <ol className="grid grid-cols-3 gap-1.5">
-                {["الموعد والقسم", "العميل والمبلغ", "المراجعة والحفظ"].map((l, i) => (
+                {[hourly ? "الموعد والتوقيت" : "الموعد والقسم", "العميل والمبلغ", "المراجعة والحفظ"].map((l, i) => (
                   <li
                     key={l}
                     className={`rounded-xl border px-2 py-1.5 text-center text-[11px] font-bold ${
@@ -1373,7 +1378,17 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {wizard && step === 3 && (
               <div className="rounded-2xl border border-border bg-muted/40 p-3 text-xs font-semibold text-foreground/80">
                 <div className="flex justify-between"><span>التاريخ</span><span>{picked ? fmtAr(formatDate(picked)) : "—"}</span></div>
-                <div className="flex justify-between"><span>القسم</span><span>{SECTION_LABEL[form.section]}</span></div>
+                {hourly ? (
+                  <div className="flex justify-between">
+                    <span>الفترة الزمنية</span>
+                    <span>
+                      {form.event_time || "—"}
+                      {form.end_time ? ` – ${form.end_time}` : ""}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex justify-between"><span>القسم</span><span>{SECTION_LABEL[form.section]}</span></div>
+                )}
                 <div className="flex justify-between"><span>الحالة</span><span>{STATUS_META[form.status].label}</span></div>
                 <div className="flex justify-between"><span>العميل</span><span>{form.customer_name} · {form.customer_phone}</span></div>
                 <div className="flex justify-between"><span>المناسبة</span><span>{form.event_type} · {form.event_time}</span></div>
