@@ -428,7 +428,16 @@ export const YearBookingsDialog = ({
                     <span className="font-bold">{label(date)}</span>
                     {dayRows.length === 0 ? (
                       <span className="rounded-full border border-border bg-booking-free px-2 py-0.5 text-xs font-bold text-booking-free-foreground">
-                        متاح — لا حجوزات
+                        {hourly ? "شاغر — لا مواعيد" : "متاح — لا حجوزات"}
+                      </span>
+                    ) : hourly && dayFreeWindows(dayRows).length > 0 ? (
+                      <span
+                        dir="ltr"
+                        className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary"
+                      >
+                        {dayFreeWindows(dayRows)
+                          .map((w) => `${w.from}–${w.to}`)
+                          .join(" · ")}
                       </span>
                     ) : null}
                     {isPast ? (
@@ -441,7 +450,9 @@ export const YearBookingsDialog = ({
                         onClick={() => onManageDate(date)}
                         className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
                       >
-                        {dayRows.length === 0 ? "إضافة حجز" : "تعديل اليوم"}
+                        {dayRows.length === 0
+                          ? hourly ? "إضافة موعد" : "إضافة حجز"
+                          : "تعديل اليوم"}
                       </button>
                     ) : null}
                   </div>
