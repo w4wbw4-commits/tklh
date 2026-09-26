@@ -54,6 +54,7 @@ export const YearBookingsDialog = ({
   initialFilter = "all",
   onManageDate,
   onCancelBooking,
+  category,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -65,7 +66,10 @@ export const YearBookingsDialog = ({
   onManageDate?: (date: string) => void;
   /** Cancel an existing booking — a reason is mandatory and collected here. */
   onCancelBooking?: (row: YearBookingRow, reason: string) => Promise<void> | void;
+  /** Line of business — hourly trades get time windows instead of sections. */
+  category?: string | null;
 }) => {
+  const hourly = isHourlyCategory(category);
   const [year, setYear] = useState(initialYear ?? new Date().getFullYear());
   const [calendar, setCalendar] = useState<"greg" | "hijri">("greg");
   const [filter, setFilter] = useState<Filter>(initialFilter);
