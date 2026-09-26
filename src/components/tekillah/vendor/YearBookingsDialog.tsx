@@ -166,18 +166,27 @@ export const YearBookingsDialog = ({
     booked: "border-booking-both bg-booking-both text-booking-both-foreground",
     pending: "border-booking-pending bg-booking-pending text-booking-pending-foreground",
     free: "border-border bg-booking-free text-booking-free-foreground",
+    partial: "border-primary bg-primary/25 text-foreground",
     men: "border-booking-men bg-booking-men text-booking-men-foreground",
     women: "border-booking-women bg-booking-women text-booking-women-foreground",
   };
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "كل الحجوزات" },
-    { key: "booked", label: "محجوز" },
-    { key: "pending", label: "حجز محتمل" },
-    { key: "free", label: "متاح" },
-    { key: "men", label: "حجز قسم الرجال" },
-    { key: "women", label: "حجز قسم النساء" },
-  ];
+  const filters: { key: Filter; label: string }[] = hourly
+    ? [
+        { key: "all", label: "كل المواعيد" },
+        { key: "booked", label: "أيام ممتلئة" },
+        { key: "partial", label: "أيام بها فترات متاحة" },
+        { key: "pending", label: "بانتظار التأكيد" },
+        { key: "free", label: "أيام شاغرة" },
+      ]
+    : [
+        { key: "all", label: "كل الحجوزات" },
+        { key: "booked", label: "محجوز" },
+        { key: "pending", label: "حجز محتمل" },
+        { key: "free", label: "متاح" },
+        { key: "men", label: "حجز قسم الرجال" },
+        { key: "women", label: "حجز قسم النساء" },
+      ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
