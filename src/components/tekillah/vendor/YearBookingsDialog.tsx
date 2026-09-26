@@ -339,6 +339,39 @@ export const YearBookingsDialog = ({
                   const h = dayHalves(byDate.get(date));
                   const dimmed = !matchesFilter(date);
                   const free = h.men === "free" && h.women === "free";
+
+                  if (hourly) {
+                    // Hourly trades: a day is free, partly booked, or full —
+                    // never split into men/women halves.
+                    const slots = daySlots(byDate.get(date));
+                    const freeWins = dayFreeWindows(byDate.get(date));
+                    const st = dayState(date);
+                    const cls =
+                      slots.length === 0 && st === "free"
+                        ? "border-border bg-booking-free text-booking-free-foreground hover:border-primary"
+                        : st === "pending"
+                          ? "border-booking-pending bg-booking-pending text-booking-pending-foreground"
+                          : freeWins.length > 0
+                            ? "border-primary bg-primary/25 text-foreground"
+                            : "border-booking-both bg-booking-both text-booking-both-foreground";
+                    const times = slots
+                      .map((s) => `${s.from}${s.to ? `–${s.to}` : ""}`)
+                      .join(" · ");
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setPickedDate(pickedDate === date ? null : date)}
+                        title={`${label(date)}${times ? ` · ${times}` : " · شاغر"}`}
+                        className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${cls} ${
+                          dimmed ? "opacity-25" : ""
+                        } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
+                      >
+                        <span className="relative z-10">{d}</span>
+                      </button>
+                    );
+                  }
+
                   const halfCls = (side: "men" | "women") =>
                     h[side] === "pending"
                       ? "bg-booking-pending"
