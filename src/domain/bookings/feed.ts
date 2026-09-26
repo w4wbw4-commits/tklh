@@ -284,3 +284,90 @@ export const yearStats = (rows: UnifiedBooking[], year: number, today = todayISO
     occupancy: Math.round((days / total) * 100),
   };
 };
+
+// ---------------------------------------------------------------------------
+// Hourly trades (photography, cars, DJ): a day is never "closed" just because
+// one session is booked. These helpers describe a day as time slots instead of
+// men/women sections.
+// ---------------------------------------------------------------------------
+
+export type DaySlot = {
+  from: string;
+  to: string | null;
+  label: string | null;
+  status: FeedStatus;
+  row: UnifiedBooking;
+};
+
+/** Booked sessions of one day, ordered by start time. */
+export const daySlots = (list: UnifiedBooking[] | undefined): DaySlot[] =>
+  (list ?? [])
+    .filter((r) => holdsDate(r.status))
+    .map((r) => ({
+      from: r.start_time ?? "",
+      to: r.end_time ?? null,
+      label: r.customer_name ?? r.package_label ?? null,
+      status: r.status,
+      row: r,
+    }))
+    .sort((a, b) => a.from.localeCompare(b.from));
+
+const toMinutes = (t?: string | null) => {
+  if (!t) return null;
+  const [h, m] = t.split(":");
+  const n = Number(h) * 60 + Number(m ?? 0);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Free windows of an hourly day inside the given working hours. */
+export const dayFreeWindows = (
+  list: UnifiedBooking[] | undefined,
+  dayStart = "08:00",
+  dayEnd = "24:00",
+) => {
+  const hhmm = (n: number) =>
+    `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+  const busy = daySlots(list)
+    .map((s) => [toMinutes(s.from), toMinutes(s.to)] as const)
+    .filter((p): p is readonly [number, number] => p[0] !== null && p[1] !== null)
+    .sort((a, b) => a[0] - b[0]);
+  const out: Array<{ from: string; to: string }> = [];
+  let cursor = toMinutes(dayStart) ?? 0;
+  const end = toMinutes(dayEnd) ?? 1440;
+  busy.forEach(([s, e]) => {
+    if (s > cursor) out.push({ from: hhmm(cursor), to: hhmm(Math.min(s, end)) });
+    cursor = Math.max(cursor, e);
+  });
+  if (cursor < end) out.push({ from: hhmm(cursor), to: hhmm(end) });
+  return out.filter((w) => w.from !== w.to);
+};
+
+/** Booked minutes of an hourly day — drives the "partly booked" indicator. */
+export const dayBookedMinutes = (list: UnifiedBooking[] | undefined) =>
+  daySlots(list).reduce((sum, s) => {
+    const a = toMinutes(s.from);
+    const b = toMinutes(s.to);
+    return sum + (a !== null && b !== null && b > a ? b - a : 0);
+  }, 0);
+
+/** Overlap guard for hourly bookings: same day, intersecting time ranges. */
+export const timeConflict = (
+  rows: UnifiedBooking[],
+  date: string,
+  from: string,
+  to: string,
+  ignoreId?: string | null,
+): UnifiedBooking | null => {
+  const a = toMinutes(from);
+  const b = toMinutes(to);
+  if (a === null || b === null) return null;
+  return (
+    rows.find((r) => {
+      if (r.event_date !== date || !holdsDate(r.status) || r.id === ignoreId) return false;
+      const s = toMinutes(r.start_time);
+      const e = toMinutes(r.end_time);
+      if (s === null || e === null) return false;
+      return a < e && s < b;
+    }) ?? null
+  );
+};
