@@ -12,6 +12,7 @@ import { dayState, daySections, type UnifiedBooking } from "@/domain/bookings/fe
 import { YearBookingsDialog, type YearBookingRow } from "@/components/tekillah/vendor/YearBookingsDialog";
 import { PartnerPulse } from "@/components/tekillah/vendor/PartnerPulse";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
+import { ProfileCompletionCard } from "@/components/tekillah/vendor/ProfileCompletionCard";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   TrendingUp,
@@ -202,6 +203,7 @@ const PartnerOverview = () => {
           transition={{ duration: 0.5 }}
           className="space-y-5"
         >
+          <ProfileCompletionCard vendor={vendor} compact />
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Kpi label="عوائد الشهر" value={`${fmtMoney(stats.monthRevenue)} `} trend={`${stats.mom >= 0 ? "+" : ""}${stats.mom}%`} />

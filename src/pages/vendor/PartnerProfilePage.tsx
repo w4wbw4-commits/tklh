@@ -7,6 +7,7 @@ import { VendorProfileForm } from "@/components/tekillah/vendor/VendorProfileFor
 import { WelcomeDialog } from "@/components/tekillah/vendor/WelcomeDialog";
 import { useAuth } from "@/hooks/useAuth";
 import type { VendorRow } from "@/components/tekillah/vendor/types";
+import { ProfileCompletionCard } from "@/components/tekillah/vendor/ProfileCompletionCard";
 
 const PartnerProfilePage = () => {
   const { vendor, user, loading, refresh } = usePartnerVendor();
@@ -39,7 +40,10 @@ const PartnerProfilePage = () => {
       {loading || !user ? (
         <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
       ) : (
-        <VendorProfileForm userId={user.id} vendor={vendor} onSaved={handleSaved} />
+        <div className="space-y-5">
+          <ProfileCompletionCard vendor={vendor} />
+          <VendorProfileForm userId={user.id} vendor={vendor} onSaved={handleSaved} />
+        </div>
       )}
       <WelcomeDialog
         open={welcomeOpen}

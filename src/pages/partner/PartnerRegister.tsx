@@ -16,7 +16,7 @@ import {
 import { PasswordInput } from "@/components/tekillah/PasswordInput";
 import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
 import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
-import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
+import { formatSaudiLocal, normalizeSaudiPhone, phoneToSyntheticEmail } from "@/lib/phone";
 import type { Database } from "@/integrations/supabase/types";
 
 type ServiceType = Database["public"]["Enums"]["vendor_category"];
@@ -42,13 +42,15 @@ const accountSchema = z.object({
     .refine((v) => /[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v), "أضف حرفًا ورقمًا على الأقل"),
 });
 
+// Quick sign-up: only business name, activity and city are required.
+// Everything else is completed later from the partner profile.
 const applicationSchema = z.object({
-  full_name: z.string().trim().min(3, "اسم المسؤول يجب أن يكون 3 أحرف على الأقل").max(100),
+  full_name: z.string().trim().max(100).optional(),
   business_name: z.string().trim().min(2, "أدخل اسم المنشأة").max(120),
-  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(255),
+  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(255).optional().or(z.literal("")),
   city: z.string().trim().min(2, "أدخل المدينة").max(80),
   address: z.string().trim().max(200).optional(),
-  description: z.string().trim().min(20, "أضف وصفًا لا يقل عن 20 حرفًا").max(1000),
+  description: z.string().trim().max(1000).optional(),
   vat_number: z.string().trim().max(15).optional(),
 });
 
@@ -179,43 +181,31 @@ const PartnerRegister = () => {
       toast.error("الرقم الضريبي يجب أن يكون 15 رقمًا");
       return null;
     }
-    if (!crFile) {
-      toast.error(entity === "company" ? "أرفق السجل التجاري" : "أرفق وثيقة العمل الحر");
-      return null;
-    }
-    if (!idFile) {
-      toast.error("أرفق صورة الهوية الوطنية أو الإقامة");
-      return null;
-    }
-    if (showSections && !supportsMen && !supportsWomen) {
-      toast.error("حدّد الأقسام التي تخدمها (رجال / نساء)");
-      return null;
-    }
     return parsed.data;
   };
 
   const doSubmit = async (userId: string, phone: string) => {
     const data = validateForm();
-    if (!data || !service || !crFile || !idFile) return false;
+    if (!data || !service) return false;
     const [crPath, idPath] = await Promise.all([
-      partnerService.uploadPrivateDoc(userId, entity === "company" ? "cr" : "freelance", crFile),
-      partnerService.uploadPrivateDoc(userId, "identity", idFile),
+      crFile ? partnerService.uploadPrivateDoc(userId, entity === "company" ? "cr" : "freelance", crFile) : Promise.resolve(null),
+      idFile ? partnerService.uploadPrivateDoc(userId, "identity", idFile) : Promise.resolve(null),
     ]);
     const galleryUrls = await Promise.all(
       gallery.slice(0, 10).map((f) => partnerService.uploadPortfolioMedia(userId, f)),
     );
     const { error } = await partnerService.submitApplication({
       user_id: userId,
-      full_name: data.full_name,
+      full_name: data.full_name || data.business_name,
       business_name: data.business_name,
       phone,
-      email: data.email,
+      email: data.email || phoneToSyntheticEmail(phone),
       entity_type: entity,
       service_type: service,
       city: data.city,
       region: region.trim() || null,
       address: data.address || null,
-      description: data.description,
+      description: data.description || null,
       commercial_register_url: crPath,
       identity_document_url: idPath,
       vat_number: vat.trim() || null,
