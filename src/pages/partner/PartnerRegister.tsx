@@ -292,7 +292,7 @@ const PartnerRegister = () => {
       sub={
         step === 2
           ? "أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك."
-          : "أكمل بيانات منشأتك ومستنداتها. يبدأ الوصول إلى لوحة التحكم بعد موافقة فريق تِكله."
+          : "سجّل خلال دقيقة: اسم المنشأة ونوع النشاط والمدينة فقط، وأكمل باقي ملفك لاحقًا."
       }
       footer={
         step === 1 && !user ? (
@@ -438,18 +438,18 @@ const PartnerRegister = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ap-desc">وصف النشاط *</Label>
+            <Label htmlFor="ap-desc">وصف النشاط</Label>
             <Textarea id="ap-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} placeholder="عرّفنا بمنشأتك، خبرتك، وما يميزك…" className="rounded-xl" />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             {fileRow(
               "ap-cr",
-              entity === "company" ? "السجل التجاري *" : "وثيقة العمل الحر *",
+              entity === "company" ? "السجل التجاري" : "وثيقة العمل الحر",
               crFile,
               setCrFile,
             )}
-            {fileRow("ap-id", "الهوية الوطنية / الإقامة *", idFile, setIdFile)}
+            {fileRow("ap-id", "الهوية الوطنية / الإقامة", idFile, setIdFile)}
             <div className="space-y-2">
               <Label htmlFor="ap-vat">الرقم الضريبي (إن وُجد)</Label>
               <Input id="ap-vat" dir="ltr" inputMode="numeric" maxLength={15} value={vat} onChange={(e) => setVat(e.target.value.replace(/\D+/g, ""))} placeholder="15 رقمًا" className="h-12 rounded-xl" />
@@ -549,6 +549,7 @@ const PartnerRegister = () => {
               </div>
             ) : null}
           </div>
+          </details>
 
           <Button
             onClick={continueFromForm}
