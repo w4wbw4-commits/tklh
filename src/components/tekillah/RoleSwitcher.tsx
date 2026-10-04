@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, Building2, Home, ChevronUp, X } from "lucide-react";
@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usersService } from "@/domain";
 import { useTranslation } from "react-i18next";
 import { isAllowlistedAdmin } from "@/lib/admins";
+import { Button } from "@/components/ui/button";
 
 
 /**
@@ -21,6 +22,44 @@ export const RoleSwitcher = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  const clampPosition = (x: number, y: number) => ({
+    x: Math.max(8, Math.min(x, window.innerWidth - (containerRef.current?.offsetWidth ?? 256) - 8)),
+    y: Math.max(8, Math.min(y, window.innerHeight - (containerRef.current?.offsetHeight ?? 48) - 8)),
+  });
+
+  useEffect(() => {
+    const resize = () => setPosition((current) => current ? clampPosition(current.x, current.y) : null);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+
+  const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const bounds = containerRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    suppressClick.current = false;
+    gesture.current = { x: event.clientX, y: event.clientY, left: bounds.left, top: bounds.top, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = gesture.current;
+    if (!current) return;
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
+    if (!current.moved && Math.hypot(dx, dy) < 6) return;
+    current.moved = true;
+    suppressClick.current = true;
+    setOpen(false);
+    setPosition(clampPosition(current.left + dx, current.top + dy));
+  };
+
+  const endDrag = () => { gesture.current = null; };
 
   useEffect(() => {
     if (!user) {
@@ -62,8 +101,9 @@ export const RoleSwitcher = () => {
 
   return (
     <div
-      className="fixed bottom-5 z-50"
-      style={{ [isAr ? "left" : "right"]: "1rem" } as React.CSSProperties}
+      ref={containerRef}
+      className={`fixed z-50 w-64 max-w-[calc(100vw-1rem)] ${position ? "" : "bottom-5"} ${isAr ? "text-left" : "text-right"}`}
+      style={position ? { left: position.x, top: position.y } : { [isAr ? "left" : "right"]: "1rem" }}
     >
       <AnimatePresence initial={false}>
         {open && (
@@ -73,20 +113,22 @@ export const RoleSwitcher = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-2 w-64 rounded-2xl border border-gold/30 bg-card/95 p-3 shadow-[0_18px_40px_-12px_hsl(var(--green)/0.4)] backdrop-blur-xl"
+            className={`absolute inset-x-0 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border border-gold/30 bg-card/95 p-3 shadow-[0_18px_40px_-12px_hsl(var(--green)/0.4)] backdrop-blur-xl ${position && position.y < window.innerHeight / 2 ? "top-full mt-2" : "bottom-full mb-2"}`}
           >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-primary-deep">
                 {isAr ? "تبديل سريع للأدوار" : "Quick role switch"}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => setHidden(true)}
                 aria-label={isAr ? "إخفاء" : "Hide"}
                 className="grid h-6 w-6 place-items-center rounded-full text-foreground/50 transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </div>
             <ul className="flex flex-col gap-1">
               {items.map(({ to, label, icon: Icon, active }) => (
@@ -128,11 +170,21 @@ export const RoleSwitcher = () => {
         )}
       </AnimatePresence>
 
-      <motion.button
+      <Button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        whileTap={{ scale: 0.94 }}
-        className="flex items-center gap-2 rounded-full border border-gold/50 bg-primary-deep px-4 py-3 text-primary-foreground shadow-[0_10px_24px_-6px_hsl(var(--green)/0.55)] transition-transform"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onClick={(event) => {
+          if (suppressClick.current && event.detail !== 0) {
+            suppressClick.current = false;
+            return;
+          }
+          setOpen((v) => !v);
+        }}
+        className={`inline-flex h-auto touch-none select-none cursor-grab items-center gap-2 rounded-full border border-gold/50 bg-primary-deep px-4 py-3 text-primary-foreground shadow-[0_10px_24px_-6px_hsl(var(--green)/0.55)] hover:bg-primary-deep active:cursor-grabbing ${isAr ? "" : "ml-auto"}`}
         aria-expanded={open}
         aria-label={isAr ? "تبديل الأدوار" : "Switch role"}
       >
@@ -147,7 +199,7 @@ export const RoleSwitcher = () => {
         >
           <ChevronUp className="h-3.5 w-3.5" />
         </motion.span>
-      </motion.button>
+      </Button>
     </div>
   );
 };
