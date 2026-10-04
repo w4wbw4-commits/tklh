@@ -16,7 +16,7 @@ import {
 import { PasswordInput } from "@/components/tekillah/PasswordInput";
 import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
 import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
-import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
+import { formatSaudiLocal, normalizeSaudiPhone, phoneToSyntheticEmail } from "@/lib/phone";
 import type { Database } from "@/integrations/supabase/types";
 
 type ServiceType = Database["public"]["Enums"]["vendor_category"];
@@ -42,13 +42,15 @@ const accountSchema = z.object({
     .refine((v) => /[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v), "أضف حرفًا ورقمًا على الأقل"),
 });
 
+// Quick sign-up: only business name, activity and city are required.
+// Everything else is completed later from the partner profile.
 const applicationSchema = z.object({
-  full_name: z.string().trim().min(3, "اسم المسؤول يجب أن يكون 3 أحرف على الأقل").max(100),
+  full_name: z.string().trim().max(100).optional(),
   business_name: z.string().trim().min(2, "أدخل اسم المنشأة").max(120),
-  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(255),
+  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(255).optional().or(z.literal("")),
   city: z.string().trim().min(2, "أدخل المدينة").max(80),
   address: z.string().trim().max(200).optional(),
-  description: z.string().trim().min(20, "أضف وصفًا لا يقل عن 20 حرفًا").max(1000),
+  description: z.string().trim().max(1000).optional(),
   vat_number: z.string().trim().max(15).optional(),
 });
 
@@ -179,43 +181,31 @@ const PartnerRegister = () => {
       toast.error("الرقم الضريبي يجب أن يكون 15 رقمًا");
       return null;
     }
-    if (!crFile) {
-      toast.error(entity === "company" ? "أرفق السجل التجاري" : "أرفق وثيقة العمل الحر");
-      return null;
-    }
-    if (!idFile) {
-      toast.error("أرفق صورة الهوية الوطنية أو الإقامة");
-      return null;
-    }
-    if (showSections && !supportsMen && !supportsWomen) {
-      toast.error("حدّد الأقسام التي تخدمها (رجال / نساء)");
-      return null;
-    }
     return parsed.data;
   };
 
   const doSubmit = async (userId: string, phone: string) => {
     const data = validateForm();
-    if (!data || !service || !crFile || !idFile) return false;
+    if (!data || !service) return false;
     const [crPath, idPath] = await Promise.all([
-      partnerService.uploadPrivateDoc(userId, entity === "company" ? "cr" : "freelance", crFile),
-      partnerService.uploadPrivateDoc(userId, "identity", idFile),
+      crFile ? partnerService.uploadPrivateDoc(userId, entity === "company" ? "cr" : "freelance", crFile) : Promise.resolve(null),
+      idFile ? partnerService.uploadPrivateDoc(userId, "identity", idFile) : Promise.resolve(null),
     ]);
     const galleryUrls = await Promise.all(
       gallery.slice(0, 10).map((f) => partnerService.uploadPortfolioMedia(userId, f)),
     );
     const { error } = await partnerService.submitApplication({
       user_id: userId,
-      full_name: data.full_name,
+      full_name: data.full_name || data.business_name,
       business_name: data.business_name,
       phone,
-      email: data.email,
+      email: data.email || phoneToSyntheticEmail(phone),
       entity_type: entity,
       service_type: service,
       city: data.city,
       region: region.trim() || null,
       address: data.address || null,
-      description: data.description,
+      description: data.description || null,
       commercial_register_url: crPath,
       identity_document_url: idPath,
       vat_number: vat.trim() || null,
@@ -302,7 +292,7 @@ const PartnerRegister = () => {
       sub={
         step === 2
           ? "أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك."
-          : "أكمل بيانات منشأتك ومستنداتها. يبدأ الوصول إلى لوحة التحكم بعد موافقة فريق تِكله."
+          : "سجّل خلال دقيقة: اسم المنشأة ونوع النشاط والمدينة فقط، وأكمل باقي ملفك لاحقًا."
       }
       footer={
         step === 1 && !user ? (
@@ -386,27 +376,9 @@ const PartnerRegister = () => {
       ) : (
         <>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="ap-name">اسم المسؤول *</Label>
-              <Input id="ap-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="ap-biz">اسم المنشأة *</Label>
               <Input id="ap-biz" value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ap-email">البريد الإلكتروني *</Label>
-              <Input id="ap-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label>نوع الكيان *</Label>
-              <Select value={entity} onValueChange={(v) => setEntity(v as EntityType)}>
-                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="company">مؤسسة / شركة</SelectItem>
-                  <SelectItem value="individual">فرد (عمل حر)</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
             <div className="space-y-2">
               <Label>نوع النشاط *</Label>
@@ -425,6 +397,35 @@ const PartnerRegister = () => {
               <Label htmlFor="ap-city">المدينة *</Label>
               <Input id="ap-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder="الرياض" className="h-12 rounded-xl" />
             </div>
+          </div>
+
+          <p className="rounded-2xl border border-accent/40 bg-accent/5 p-3 text-xs leading-relaxed text-foreground/70">
+            سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي» — سيظهر لك مقياس يوضح نسبة اكتمال ملفك.
+          </p>
+
+          <details className="group space-y-5 rounded-2xl border border-border p-4">
+            <summary className="cursor-pointer font-arabic text-sm font-semibold text-primary-deep">
+              بيانات إضافية (اختياري — يمكنك إكمالها لاحقًا)
+            </summary>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="ap-name">اسم المسؤول</Label>
+              <Input id="ap-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="h-12 rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ap-email">البريد الإلكتروني</Label>
+              <Input id="ap-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="h-12 rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label>نوع الكيان</Label>
+              <Select value={entity} onValueChange={(v) => setEntity(v as EntityType)}>
+                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="company">مؤسسة / شركة</SelectItem>
+                  <SelectItem value="individual">فرد (عمل حر)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="ap-region">المنطقة</Label>
               <Input id="ap-region" value={region} onChange={(e) => setRegion(e.target.value)} maxLength={80} placeholder="منطقة الرياض" className="h-12 rounded-xl" />
@@ -437,18 +438,18 @@ const PartnerRegister = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ap-desc">وصف النشاط *</Label>
+            <Label htmlFor="ap-desc">وصف النشاط</Label>
             <Textarea id="ap-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} placeholder="عرّفنا بمنشأتك، خبرتك، وما يميزك…" className="rounded-xl" />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             {fileRow(
               "ap-cr",
-              entity === "company" ? "السجل التجاري *" : "وثيقة العمل الحر *",
+              entity === "company" ? "السجل التجاري" : "وثيقة العمل الحر",
               crFile,
               setCrFile,
             )}
-            {fileRow("ap-id", "الهوية الوطنية / الإقامة *", idFile, setIdFile)}
+            {fileRow("ap-id", "الهوية الوطنية / الإقامة", idFile, setIdFile)}
             <div className="space-y-2">
               <Label htmlFor="ap-vat">الرقم الضريبي (إن وُجد)</Label>
               <Input id="ap-vat" dir="ltr" inputMode="numeric" maxLength={15} value={vat} onChange={(e) => setVat(e.target.value.replace(/\D+/g, ""))} placeholder="15 رقمًا" className="h-12 rounded-xl" />
@@ -548,6 +549,7 @@ const PartnerRegister = () => {
               </div>
             ) : null}
           </div>
+          </details>
 
           <Button
             onClick={continueFromForm}
