@@ -1,16 +1,23 @@
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { RequireAdmin } from "@/domain/users/guards";
 
 const Admin = lazyWithRetry(() => import("@/pages/Admin.tsx"));
+const Auth = lazyWithRetry(() => import("@/pages/Auth.tsx"));
+const AdminUnauthorized = lazyWithRetry(() => import("@/pages/AdminUnauthorized.tsx"));
 
 /**
  * Admin console (admin.tklh.sa). `/admin` stays valid on the main domain too.
- * The route passes through the same shared gate as every other protected area
- * (auth → role → RLS) so guard behaviour is identical across the three shells;
- * the page keeps its own check as a second layer, and the database remains the
- * authority.
+ * The admin shell mounts its own sign-in (`/auth`, `/login`) and a denied page
+ * so the guard's redirects never land on a missing route.
  */
 export const adminRoutes = [
   <Route key="/admin" path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />,
+  <Route key="/admin/unauthorized" path="/admin/unauthorized" element={<AdminUnauthorized />} />,
+];
+
+/** Sign-in routes only mounted on the admin shell (the customer shell has its own /auth). */
+export const adminAuthRoutes = [
+  <Route key="/auth" path="/auth" element={<Auth />} />,
+  <Route key="/login" path="/login" element={<Navigate to="/auth?redirect=/admin" replace />} />,
 ];

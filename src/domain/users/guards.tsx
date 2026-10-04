@@ -108,5 +108,5 @@ export const RequirePartner = ({ children }: { children: React.ReactNode }) => (
 
 /** Admin console: allowlisted phone or `admin` role. */
 export const RequireAdmin = ({ children }: { children: React.ReactNode }) => (
-  <AuthGate allow={(r) => r.isAdmin}>{children}</AuthGate>
+  <AuthGate allow={(r) => r.isAdmin} deniedPath="/admin/unauthorized">{children}</AuthGate>
 );
