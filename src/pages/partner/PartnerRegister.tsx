@@ -376,27 +376,9 @@ const PartnerRegister = () => {
       ) : (
         <>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="ap-name">اسم المسؤول *</Label>
-              <Input id="ap-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="ap-biz">اسم المنشأة *</Label>
               <Input id="ap-biz" value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ap-email">البريد الإلكتروني *</Label>
-              <Input id="ap-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="h-12 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label>نوع الكيان *</Label>
-              <Select value={entity} onValueChange={(v) => setEntity(v as EntityType)}>
-                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="company">مؤسسة / شركة</SelectItem>
-                  <SelectItem value="individual">فرد (عمل حر)</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
             <div className="space-y-2">
               <Label>نوع النشاط *</Label>
@@ -414,6 +396,35 @@ const PartnerRegister = () => {
             <div className="space-y-2">
               <Label htmlFor="ap-city">المدينة *</Label>
               <Input id="ap-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder="الرياض" className="h-12 rounded-xl" />
+            </div>
+          </div>
+
+          <p className="rounded-2xl border border-accent/40 bg-accent/5 p-3 text-xs leading-relaxed text-foreground/70">
+            سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي» — سيظهر لك مقياس يوضح نسبة اكتمال ملفك.
+          </p>
+
+          <details className="group space-y-5 rounded-2xl border border-border p-4">
+            <summary className="cursor-pointer font-arabic text-sm font-semibold text-primary-deep">
+              بيانات إضافية (اختياري — يمكنك إكمالها لاحقًا)
+            </summary>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="ap-name">اسم المسؤول</Label>
+              <Input id="ap-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="h-12 rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ap-email">البريد الإلكتروني</Label>
+              <Input id="ap-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="h-12 rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label>نوع الكيان</Label>
+              <Select value={entity} onValueChange={(v) => setEntity(v as EntityType)}>
+                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="company">مؤسسة / شركة</SelectItem>
+                  <SelectItem value="individual">فرد (عمل حر)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="ap-region">المنطقة</Label>
