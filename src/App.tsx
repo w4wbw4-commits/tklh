@@ -15,7 +15,7 @@ import { AppErrorBoundary } from "./components/tekillah/AppErrorBoundary";
 import { resolveShell } from "./apps/shell";
 import { customerRoutes } from "./apps/customer/routes";
 import { partnerRoutes } from "./apps/partner/routes";
-import { adminRoutes } from "./apps/admin/routes";
+import { adminRoutes, adminAuthRoutes } from "./apps/admin/routes";
 
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
 
@@ -71,6 +71,7 @@ const ShellRoutes = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         {adminRoutes}
+        {adminAuthRoutes}
         <Route path="*" element={<NotFound />} />
       </Routes>
     );
