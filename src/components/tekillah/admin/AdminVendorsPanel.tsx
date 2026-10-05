@@ -22,8 +22,8 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/tekillah/EmptyState";
 import { AdminEditVendorDialog } from "./AdminEditVendorDialog";
 
-type Category = "hall" | "catering" | "photography" | "dj" | "decor" | "cars";
-const CATEGORIES: Category[] = ["hall", "catering", "photography", "dj", "decor", "cars"];
+type Category = "hall" | "catering" | "photography" | "dj" | "decor" | "cars" | "beauty";
+const CATEGORIES: Category[] = ["hall", "catering", "photography", "dj", "decor", "cars", "beauty"];
 
 interface VendorRow {
   id: string;
@@ -72,7 +72,7 @@ export const AdminVendorsPanel = () => {
 
   const grouped = useMemo(() => {
     const map: Record<Category, VendorRow[]> = {
-      hall: [], catering: [], photography: [], dj: [], decor: [], cars: [],
+      hall: [], catering: [], photography: [], dj: [], decor: [], cars: [], beauty: [],
     };
     vendors.forEach((v) => map[v.category]?.push(v));
     return map;

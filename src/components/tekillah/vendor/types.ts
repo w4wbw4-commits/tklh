@@ -5,6 +5,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   dj: "DJ وصوت",
   decor: "تنسيق وديكور",
   cars: "سيارات",
+  beauty: "تجميل وكوافيرة",
 };
 
 export const TIER_LABELS: Record<string, string> = {
@@ -19,7 +20,7 @@ export interface VendorRow {
   id: string;
   user_id: string;
   business_name: string;
-  category: "hall" | "catering" | "photography" | "dj" | "decor" | "cars";
+  category: "hall" | "catering" | "photography" | "dj" | "decor" | "cars" | "beauty";
   bio: string | null;
   bio_en: string | null;
   city: string | null;

@@ -35,8 +35,8 @@ import {
 const MAX_IMAGES = 12;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
-export type SlotCategory = "hall" | "catering" | "photography" | "dj" | "decor" | "cars";
-export const SLOT_CATEGORIES: SlotCategory[] = ["hall", "catering", "photography", "dj", "decor", "cars"];
+export type SlotCategory = "hall" | "catering" | "photography" | "dj" | "decor" | "cars" | "beauty";
+export const SLOT_CATEGORIES: SlotCategory[] = ["hall", "catering", "photography", "dj", "decor", "cars", "beauty"];
 
 export interface PackageSlot {
   category: SlotCategory;

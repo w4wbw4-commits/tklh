@@ -30,6 +30,7 @@ const SERVICES: { value: ServiceType; ar: string; en: string }[] = [
   { value: "dj", ar: "الصوتيات", en: "Audio systems" },
   { value: "decor", ar: "تنسيق وديكور", en: "Decor & styling" },
   { value: "cars", ar: "سيارات وتنقل", en: "Cars & transport" },
+  { value: "beauty", ar: "تجميل وكوافيرة", en: "Beauty & makeup" },
 ];
 
 const schema = z.object({
