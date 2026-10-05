@@ -45,7 +45,7 @@ const PAYMENT_METHODS: Array<{ key: string; label: string }> = [
 
 const vendorSchema = z.object({
   business_name: z.string().trim().min(2).max(120),
-  category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars"]),
+  category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars", "beauty"]),
   bio: z.string().trim().max(800).optional(),
   city: z.string().trim().max(80).refine((value) => !value || value === "الرياض", "الخدمة متاحة في الرياض فقط حاليًا").optional(),
   region: z.string().trim().refine((value) => value === "منطقة الرياض", "الخدمة متاحة في منطقة الرياض فقط حاليًا"),
@@ -70,6 +70,7 @@ interface Props {
 export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
   const [businessName, setBusinessName] = useState("");
   const [category, setCategory] = useState<VendorRow["category"]>("hall");
+  const [teamGender, setTeamGender] = useState<"men" | "women" | "both" | "">("");
   const [bio, setBio] = useState("");
   const [bioEn, setBioEn] = useState("");
   const [city, setCity] = useState("");
@@ -112,6 +113,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
     if (vendor) {
       setBusinessName(vendor.business_name);
       setCategory(vendor.category);
+      setTeamGender(((vendor as unknown as { team_gender?: "men" | "women" | "both" | null }).team_gender) ?? "");
       setBio(vendor.bio ?? "");
       setBioEn(vendor.bio_en ?? "");
       setCity(vendor.city ?? "");
@@ -266,6 +268,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       user_id: userId,
       business_name: businessName,
       category,
+      team_gender: (category === "photography" || category === "beauty") && teamGender ? teamGender : null,
       bio: bio || null,
       bio_en: bioEn.trim() || null,
       city: city || null,
@@ -304,7 +307,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
     // are revoked from the authenticated role. Project owner-safe columns
     // explicitly; the form re-merges sensitive values via `get_vendor_private`.
     const RETURN_COLS =
-      "id, user_id, business_name, category, bio, bio_en, city, region, region_en, district, district_en, portfolio_urls, google_maps_url, daily_capacity, starting_price, weekday_price, weekend_price, men_weekday_price, men_weekend_price, women_weekday_price, women_weekend_price, min_deposit, men_capacity, women_capacity, extra_services, extra_services_en, vat_number, logo_url, payment_methods, cancellation_policy, cancellation_policy_status, cancellation_policy_notes, verified, active, approval_status, rejection_reason";
+      "id, user_id, business_name, category, bio, bio_en, city, region, region_en, district, district_en, portfolio_urls, google_maps_url, daily_capacity, starting_price, weekday_price, weekend_price, men_weekday_price, men_weekend_price, women_weekday_price, women_weekend_price, min_deposit, men_capacity, women_capacity, extra_services, extra_services_en, vat_number, logo_url, payment_methods, cancellation_policy, cancellation_policy_status, cancellation_policy_notes, team_gender, verified, active, approval_status, rejection_reason";
     let result;
     if (vendor) {
       result = await vendorsService.updateVendorReturning(vendor.id, payload, RETURN_COLS);
@@ -401,6 +404,19 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
               </SelectContent>
             </Select>
           </div>
+          {(category === "photography" || category === "beauty") && (
+            <div className="space-y-2">
+              <Label>{category === "photography" ? "نوع فريق التصوير" : "فريق الخدمة"}</Label>
+              <Select value={teamGender} onValueChange={(v) => setTeamGender(v as "men" | "women" | "both")}>
+                <SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="women">{category === "photography" ? "مصورة نسائية (قسم النساء والعروس)" : "فريق نسائي"}</SelectItem>
+                  <SelectItem value="men">{category === "photography" ? "مصور رجالي (قسم الرجال)" : "فريق رجالي"}</SelectItem>
+                  <SelectItem value="both">{category === "photography" ? "فريق مختلط (مصور ومصورة)" : "فريق مختلط"}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div className="space-y-2">
             <Label>المدينة</Label>
             <SmartCombobox
