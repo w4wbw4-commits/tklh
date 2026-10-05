@@ -169,6 +169,13 @@
       "when": 1791190602163,
       "tag": "0023_add_beauty_category",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1791190665409,
+      "tag": "0024_beauty_hourly_rules",
+      "breakpoints": true
     }
   ]
 }
