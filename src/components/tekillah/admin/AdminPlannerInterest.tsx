@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import {
   Loader2, ClipboardList, MessageSquare, RefreshCw, CalendarDays, MapPin, Users,
@@ -33,11 +34,11 @@ interface InterestRow {
 }
 
 const STATUS_META: Record<InterestStatus, { ar: string; cls: string }> = {
-  new:            { ar: "جديد",          cls: "bg-amber-500/15 text-amber-700" },
-  contacted:      { ar: "تم التواصل",     cls: "bg-primary/15 text-primary" },
-  awaiting_reply: { ar: "انتظار الرد",    cls: "bg-blue-500/15 text-blue-700" },
-  converted:      { ar: "تم الحجز",       cls: "bg-emerald-500/15 text-emerald-700" },
-  lost:           { ar: "غير مهتم",       cls: "bg-destructive/15 text-destructive" },
+  new:            { ar: L("جديد", "New"),          cls: "bg-amber-500/15 text-amber-700" },
+  contacted:      { ar: L("تم التواصل", "Contacted"),     cls: "bg-primary/15 text-primary" },
+  awaiting_reply: { ar: L("انتظار الرد", "Awaiting Response"),    cls: "bg-blue-500/15 text-blue-700" },
+  converted:      { ar: L("تم الحجز", "Booked"),       cls: "bg-emerald-500/15 text-emerald-700" },
+  lost:           { ar: L("غير مهتم", "Not interested"),       cls: "bg-destructive/15 text-destructive" },
 };
 const STATUSES = Object.keys(STATUS_META) as InterestStatus[];
 
@@ -119,7 +120,7 @@ export const AdminPlannerInterest = () => {
     const { error } = await leadsService.updatePlannerInterestStatus(id, patch);
     if (error) { toast.error(error.message); return; }
     setRows((r) => r.map((x) => (x.id === id ? { ...x, status, contacted_at: stamp ?? x.contacted_at } : x)));
-    toast.success("تم تحديث حالة المتابعة");
+    toast.success(L("تم تحديث حالة المتابعة", "Follow-up Status Updated"));
   };
 
   const saveNotes = async (id: string) => {
@@ -128,7 +129,7 @@ export const AdminPlannerInterest = () => {
     if (error) { toast.error(error.message); return; }
     setRows((r) => r.map((x) => (x.id === id ? { ...x, admin_notes } : x)));
     setNotesDraft((d) => { const n = { ...d }; delete n[id]; return n; });
-    toast.success("تم حفظ الملاحظة");
+    toast.success(L("تم حفظ الملاحظة", "Note saved"));
   };
 
   const counts = useMemo(() => {
@@ -153,7 +154,7 @@ export const AdminPlannerInterest = () => {
       <div className="flex flex-wrap items-center gap-2">
         {(["all", ...STATUSES] as const).map((k) => {
           const active = filter === k;
-          const label = k === "all" ? "الكل" : STATUS_META[k].ar;
+          const label = k === "all" ? L("الكل", "All") : STATUS_META[k].ar;
           return (
             <button
               key={k}
@@ -180,8 +181,8 @@ export const AdminPlannerInterest = () => {
       {visible.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title={rows.length === 0 ? "ما وصلنا أي تسجيل بعد" : "ما فيه تسجيلات بهذه الحالة"}
-          description="كل من يسجل بياناته في رحلة التخطيط يظهر هنا مع كل تفاصيل مناسبته."
+          title={rows.length === 0 ? L("ما وصلنا أي تسجيل بعد", "No registrations received yet") : L("ما فيه تسجيلات بهذه الحالة", "No registrations in this status")}
+          description={L("كل من يسجل بياناته في رحلة التخطيط يظهر هنا مع كل تفاصيل مناسبته.", "Everyone who registers their data in the planning journey appears here with all event details.")}
         />
       ) : (
         visible.map((r) => {
@@ -246,16 +247,16 @@ export const AdminPlannerInterest = () => {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Info
                   icon={CalendarDays}
-                  label="التاريخ"
+                  label={L("التاريخ", "Date")}
                   value={
                     d.date
-                      ? `${fmtDate(d.date)}${d.endDate ? ` → ${fmtDate(d.endDate)}` : ""}${d.flexibleDate ? " (مرن)" : ""}`
+                      ? `${fmtDate(d.date)}${d.endDate ? ` → ${fmtDate(d.endDate)}` : ""}${d.flexibleDate ? L(" (مرن)", "(Flexible)") : ""}`
                       : "—"
                   }
                 />
-                <Info icon={MapPin} label="المدينة" value={d.city || "—"} />
-                <Info icon={Users} label="الضيوف" value={guestsText} />
-                <Info icon={Wallet} label="الميزانية" value={d.budget || "—"} />
+                <Info icon={MapPin} label={L("المدينة", "City")} value={d.city || "—"} />
+                <Info icon={Users} label={L("الضيوف", "Guests")} value={guestsText} />
+                <Info icon={Wallet} label={L("الميزانية", "Budget")} value={d.budget || "—"} />
               </div>
 
               {d.services.length > 0 && (
@@ -277,7 +278,7 @@ export const AdminPlannerInterest = () => {
                     <Sparkles className="h-3.5 w-3.5" /> الرؤية
                     {d.visionPath && (
                       <span className="font-arabic font-normal text-foreground/50">
-                        · {d.visionPath === "self" ? "بنى اختياراته بنفسه" : "يبي فريق تِكله يجهّز له"}
+                        · {d.visionPath === "self" ? L("بنى اختياراته بنفسه", "Self-Configured Choices") : L("يبي فريق تِكله يجهّز له", "Needs a dedicated team to prepare")}
                       </span>
                     )}
                   </div>
@@ -306,7 +307,7 @@ export const AdminPlannerInterest = () => {
                 <Textarea
                   value={notesDraft[r.id] ?? r.admin_notes ?? ""}
                   onChange={(e) => setNotesDraft((n) => ({ ...n, [r.id]: e.target.value }))}
-                  placeholder="نتيجة المكالمة، الميزانية الفعلية، أي شي مهم…"
+                  placeholder={L("نتيجة المكالمة، الميزانية الفعلية، أي شي مهم…", "Call outcome, actual budget, anything important...")}
                   className="mt-1.5 min-h-[64px] rounded-xl font-arabic text-sm"
                 />
                 {notesDraft[r.id] !== undefined && notesDraft[r.id] !== (r.admin_notes ?? "") && (

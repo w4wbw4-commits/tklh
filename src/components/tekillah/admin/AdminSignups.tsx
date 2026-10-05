@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useState } from "react";
 import { ClipboardList, Inbox } from "lucide-react";
 import { AdminPlannerInterest } from "./AdminPlannerInterest";
@@ -13,8 +14,8 @@ export const AdminSignups = () => {
   const [tab, setTab] = useState<Tab>("interest");
 
   const TABS: Array<{ key: Tab; ar: string; Icon: typeof Inbox }> = [
-    { key: "interest", ar: "تسجيلات رحلة التخطيط", Icon: ClipboardList },
-    { key: "leads", ar: "العملاء المسجلون بالجوال", Icon: Inbox },
+    { key: "interest", ar: L("تسجيلات رحلة التخطيط", "Planning Journey Logs"), Icon: ClipboardList },
+    { key: "leads", ar: L("العملاء المسجلون بالجوال", "Mobile-Registered Customers"), Icon: Inbox },
   ];
 
   return (

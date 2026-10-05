@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
@@ -18,10 +19,10 @@ const PartnerBookingsPage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="الحجوزات" subtitle="الطلبات الواردة، التقويم والحجز اليدوي" />
+      <PortalHeader title={L("الحجوزات", "Bookings")} subtitle={L("الطلبات الواردة، التقويم والحجز اليدوي", "Incoming Requests, Calendar & Manual Booking")} />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : !vendor ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
           أكمل بياناتك أولاً من تبويب «بياناتي».

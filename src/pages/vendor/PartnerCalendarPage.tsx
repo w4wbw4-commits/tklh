@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
@@ -12,17 +13,17 @@ const PartnerCalendarPage = () => {
   return (
     <PortalLayout>
       <PortalHeader
-        title={hourly ? "تقويم المواعيد" : "تقويم الحجوزات"}
+        title={hourly ? L("تقويم المواعيد", "Appointments Calendar") : L("تقويم الحجوزات", "Bookings Calendar")}
         subtitle={
           hourly
-            ? "إدارة مواعيدك بالساعات — اضغط أي يوم لعرض فتراته المشغولة والمتاحة وإضافة موعد"
-            : "إدارة الأيام المحجوزة والمحتملة والمتاحة — اضغط أي يوم لإضافة حدث"
+            ? L("إدارة مواعيدك بالساعات — اضغط أي يوم لعرض فتراته المشغولة والمتاحة وإضافة موعد", "Manage your hourly appointments — click any day to view busy/available slots and add an appointment")
+            : L("إدارة الأيام المحجوزة والمحتملة والمتاحة — اضغط أي يوم لإضافة حدث", "Manage booked, tentative, and available days — click any day to add an event")
         }
-        badge="تفاعلي"
+        badge={L("تفاعلي", "Interactive")}
       />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : vendor ? (
         <VendorCalendar
           vendorId={vendor.id}

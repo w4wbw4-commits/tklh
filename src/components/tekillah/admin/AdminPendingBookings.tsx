@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // Admin pending bookings tracker
 // ---------------------------------------------------------------------------
@@ -487,21 +488,21 @@ const ReplaceVendor = ({ bookingId, category, excludeId }: { bookingId: string; 
     const { error } = await bookingsService.adminReplaceVendor(bookingId, picked);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("أُرسل الطلب للمزود البديل وأُبلغ العميل");
+    toast.success(L("أُرسل الطلب للمزود البديل وأُبلغ العميل", "Request sent to alternative vendor and client notified"));
   };
   return (
     <div className="flex items-center gap-1">
       <Select value={picked} onValueChange={setPicked}>
-        <SelectTrigger className="h-7 w-40 text-[11px] font-arabic"><SelectValue placeholder="مزود بديل" /></SelectTrigger>
+        <SelectTrigger className="h-7 w-40 text-[11px] font-arabic"><SelectValue placeholder={L("مزود بديل", "Alternative Provider")} /></SelectTrigger>
         <SelectContent>
-          {options.length === 0 && <div className="p-2 text-xs text-foreground/60">لا يوجد مزود متاح</div>}
+          {options.length === 0 && <div className="p-2 text-xs text-foreground/60">{L("لا يوجد مزود متاح", "No provider available")}</div>}
           {options.map((o) => (
             <SelectItem key={o.id} value={o.id} className="font-arabic text-xs">{o.business_name ?? "—"}</SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Button size="sm" onClick={submit} disabled={!picked || busy} className="h-7 rounded-full text-[11px]">
-        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : "استبدال"}
+        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : L("استبدال", "Replace")}
       </Button>
     </div>
   );

@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
@@ -8,22 +9,22 @@ import { LogIn, CalendarPlus, CalendarX, CalendarCheck, Pencil } from "lucide-re
 type Entry = { id: string; action: string; details: Record<string, unknown>; created_at: string };
 
 const ACTION: Record<string, { label: string; Icon: typeof LogIn }> = {
-  login: { label: "تسجيل دخول", Icon: LogIn },
-  booking_created: { label: "طلب حجز جديد من المنصة", Icon: CalendarPlus },
-  booking_confirmed: { label: "تأكيد حجز", Icon: CalendarCheck },
-  booking_completed: { label: "اكتمال حجز", Icon: CalendarCheck },
-  booking_cancelled: { label: "إلغاء حجز", Icon: CalendarX },
-  booking_rejected: { label: "رفض حجز", Icon: CalendarX },
-  booking_pending: { label: "حجز بانتظار التأكيد", Icon: Pencil },
-  manual_created: { label: "إضافة حجز يدوي", Icon: CalendarPlus },
-  manual_updated: { label: "تعديل يوم في التقويم", Icon: Pencil },
-  manual_deleted: { label: "حذف حجز يدوي", Icon: CalendarX },
+  login: { label: L("تسجيل دخول", "Login"), Icon: LogIn },
+  booking_created: { label: L("طلب حجز جديد من المنصة", "New booking request from platform"), Icon: CalendarPlus },
+  booking_confirmed: { label: L("تأكيد حجز", "Confirm Booking"), Icon: CalendarCheck },
+  booking_completed: { label: L("اكتمال حجز", "Booking Completion"), Icon: CalendarCheck },
+  booking_cancelled: { label: L("إلغاء حجز", "Cancel Booking"), Icon: CalendarX },
+  booking_rejected: { label: L("رفض حجز", "Reject booking"), Icon: CalendarX },
+  booking_pending: { label: L("حجز بانتظار التأكيد", "Booking awaiting confirmation"), Icon: Pencil },
+  manual_created: { label: L("إضافة حجز يدوي", "Add Manual Booking"), Icon: CalendarPlus },
+  manual_updated: { label: L("تعديل يوم في التقويم", "Edit Day on Calendar"), Icon: Pencil },
+  manual_deleted: { label: L("حذف حجز يدوي", "Delete manual booking"), Icon: CalendarX },
 };
 
 const device = (ua?: unknown) => {
   const s = String(ua ?? "");
   if (!s) return "";
-  const os = /iPhone|iPad/.test(s) ? "iOS" : /Android/.test(s) ? "Android" : /Mac/.test(s) ? "Mac" : /Windows/.test(s) ? "Windows" : "جهاز";
+  const os = /iPhone|iPad/.test(s) ? "iOS" : /Android/.test(s) ? "Android" : /Mac/.test(s) ? "Mac" : /Windows/.test(s) ? "Windows" : L("جهاز", "Device");
   const br = /Edg/.test(s) ? "Edge" : /Chrome/.test(s) ? "Chrome" : /Safari/.test(s) ? "Safari" : /Firefox/.test(s) ? "Firefox" : "";
   return `${os}${br ? ` · ${br}` : ""}`;
 };
@@ -44,14 +45,14 @@ const PartnerActivityPage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="سجل العمليات" subtitle="مواعيد تسجيل الدخول وكل إضافة أو تعديل أو إلغاء لحجز" />
+      <PortalHeader title={L("سجل العمليات", "Activity log")} subtitle={L("مواعيد تسجيل الدخول وكل إضافة أو تعديل أو إلغاء لحجز", "Login times and every addition, modification, or cancellation of a booking")} />
       <PortalSubnav items={REPORTS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="mb-3 flex gap-2">
-            {([["all", "الكل"], ["login", "تسجيلات الدخول"], ["bookings", "الحجوزات"]] as const).map(([k, l]) => (
+            {([["all", L("الكل", "All")], ["login", L("تسجيلات الدخول", "Login Records")], ["bookings", L("الحجوزات", "Bookings")]] as const).map(([k, l]) => (
               <button
                 key={k}
                 type="button"
@@ -65,7 +66,7 @@ const PartnerActivityPage = () => {
             ))}
           </div>
           {shown.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">لا توجد عمليات مسجلة بعد.</p>
+            <p className="py-10 text-center text-sm text-muted-foreground">{L("لا توجد عمليات مسجلة بعد.", "No operations recorded yet.")}</p>
           ) : (
             <ul className="divide-y divide-border">
               {shown.map((r) => {

@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Loader2, Inbox, Building2, User, MessageSquare, Mail, ChevronDown, Trash2 } from "lucide-react";
 import {
@@ -35,19 +36,19 @@ interface ApplicationRow {
 const STATUSES: AppStatus[] = ["new", "contacted", "approved", "rejected"];
 
 const STATUS_LABEL: Record<AppStatus, string> = {
-  new: "جديد",
-  contacted: "تم التواصل",
-  approved: "مقبول",
-  rejected: "مرفوض",
+  new: L("جديد", "New"),
+  contacted: L("تم التواصل", "Contacted"),
+  approved: L("مقبول", "Accepted"),
+  rejected: L("مرفوض", "Rejected"),
 };
 
 const SERVICE_LABEL: Record<string, string> = {
-  hall: "قاعات",
-  catering: "ضيافة",
-  photography: "تصوير",
-  dj: "صوتيات وDJ",
-  decor: "تنسيق وديكور",
-  cars: "سيارات",
+  hall: L("قاعات", "Halls"),
+  catering: L("ضيافة", "Hospitality"),
+  photography: L("تصوير", "Photography"),
+  dj: L("صوتيات وDJ", "Audio & DJ"),
+  decor: L("تنسيق وديكور", "Coordination and decor"),
+  cars: L("سيارات", "Cars"),
 };
 
 const statusBadge = (s: AppStatus) => {
@@ -88,25 +89,25 @@ export const AdminVendorApplications = () => {
       if (error) {
         toast.error(
           error.message.includes("application_has_no_account")
-            ? "هذا الطلب غير مرتبط بحساب — اطلب من المزود التسجيل عبر صفحة الشركاء"
+            ? L("هذا الطلب غير مرتبط بحساب — اطلب من المزود التسجيل عبر صفحة الشركاء", "This request is not linked to an account — Ask the provider to register via the partners page")
             : error.message,
         );
         return;
       }
-      toast.success("تم قبول الطلب وتفعيل حساب المزود");
+      toast.success(L("تم قبول الطلب وتفعيل حساب المزود", "Request accepted and provider account activated"));
       load();
       return;
     }
     const { error } = await leadsService.updateVendorApplicationStatus(id, next);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم تحديث حالة الطلب");
+    toast.success(L("تم تحديث حالة الطلب", "Request Status Updated"));
     load();
   };
 
   const removeApplication = async (id: string) => {
     const { error } = await leadsService.deleteVendorApplication(id);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم حذف الطلب من القائمة");
+    toast.success(L("تم حذف الطلب من القائمة", "Order removed from list"));
     load();
   };
 
@@ -122,8 +123,8 @@ export const AdminVendorApplications = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-arabic text-lg font-semibold text-foreground">طلبات الانضمام</h3>
-          <p className="text-sm text-foreground/65">مزودو خدمة سجلوا بياناتهم وينتظرون المراجعة والقبول</p>
+          <h3 className="font-arabic text-lg font-semibold text-foreground">{L("طلبات الانضمام", "Join requests")}</h3>
+          <p className="text-sm text-foreground/65">{L("مزودو خدمة سجلوا بياناتهم وينتظرون المراجعة والقبول", "Service providers registered their data and are awaiting review and approval")}</p>
         </div>
         <Select value={filter} onValueChange={(v) => setFilter(v as AppStatus | "all")}>
           <SelectTrigger className="h-9 w-44 rounded-full">
@@ -131,7 +132,7 @@ export const AdminVendorApplications = () => {
             <ChevronDown className="ms-1 h-3.5 w-3.5 opacity-60" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">كل الطلبات</SelectItem>
+            <SelectItem value="all">{L("كل الطلبات", "All orders")}</SelectItem>
             {STATUSES.map((s) => (
               <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>
             ))}
@@ -140,7 +141,7 @@ export const AdminVendorApplications = () => {
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState icon={Inbox} title="لا توجد طلبات" description="ستظهر هنا طلبات مزودي الخدمة الجديدة فور استلامها." />
+        <EmptyState icon={Inbox} title={L("لا توجد طلبات", "No requests")} description={L("ستظهر هنا طلبات مزودي الخدمة الجديدة فور استلامها.", "New service provider requests will appear here as soon as they are received.")} />
       ) : (
         <div className="space-y-3">
           {rows.map((r) => (
@@ -154,7 +155,7 @@ export const AdminVendorApplications = () => {
                     <span className="font-arabic text-base font-semibold text-foreground">{r.full_name}</span>
                     <Badge className={statusBadge(r.status)}>{STATUS_LABEL[r.status]}</Badge>
                     <Badge variant="outline">{SERVICE_LABEL[r.service_type] ?? r.service_type}</Badge>
-                    <Badge variant="outline">{r.entity_type === "company" ? "مؤسسة" : "فرد"}</Badge>
+                    <Badge variant="outline">{r.entity_type === "company" ? L("مؤسسة", "Institution") : L("فرد", "Individual")}</Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-foreground/60">
                     <span dir="ltr">{toLatinDigits(r.phone)}</span>
@@ -205,13 +206,13 @@ export const AdminVendorApplications = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>حذف الطلب من القائمة</AlertDialogTitle>
+                          <AlertDialogTitle>{L("حذف الطلب من القائمة", "Delete order from list")}</AlertDialogTitle>
                           <AlertDialogDescription>
                             سيُحذف طلب «{r.full_name}» من قائمة طلبات الانضمام نهائياً. لا يؤثر ذلك على أي حساب مزود خدمة تم إنشاؤه.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                          <AlertDialogCancel>{L("إلغاء", "Cancel")}</AlertDialogCancel>
                           <AlertDialogAction
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             onClick={() => removeApplication(r.id)}

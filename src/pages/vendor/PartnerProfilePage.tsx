@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
@@ -35,10 +36,10 @@ const PartnerProfilePage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="بياناتي" subtitle="معلومات الشركة، السجل التجاري، والباقات" />
+      <PortalHeader title={L("بياناتي", "My Data")} subtitle={L("معلومات الشركة، السجل التجاري، والباقات", "Company info, Commercial Reg., & Packages")} />
       <PortalSubnav items={SERVICES_SUBNAV} />
       {loading || !user ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : (
         <div className="space-y-5">
           <ProfileCompletionCard vendor={vendor} />

@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { ScrollText, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,16 +21,16 @@ interface PolicyRow {
 }
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
-  pending_approval: { label: "بانتظار المراجعة", cls: "bg-booking-pending/15 text-booking-pending" },
-  approved: { label: "معتمدة", cls: "bg-primary/10 text-primary" },
-  rejected: { label: "مرفوضة", cls: "bg-destructive/10 text-destructive" },
+  pending_approval: { label: L("بانتظار المراجعة", "Pending Review"), cls: "bg-booking-pending/15 text-booking-pending" },
+  approved: { label: L("معتمدة", "Approved"), cls: "bg-primary/10 text-primary" },
+  rejected: { label: L("مرفوضة", "Rejected"), cls: "bg-destructive/10 text-destructive" },
 };
 
 const FILTERS: Array<{ key: Status | "all"; label: string }> = [
-  { key: "pending_approval", label: "بانتظار المراجعة" },
-  { key: "approved", label: "معتمدة" },
-  { key: "rejected", label: "مرفوضة" },
-  { key: "all", label: "الكل" },
+  { key: "pending_approval", label: L("بانتظار المراجعة", "Pending Review") },
+  { key: "approved", label: L("معتمدة", "Approved") },
+  { key: "rejected", label: L("مرفوضة", "Rejected") },
+  { key: "all", label: L("الكل", "All") },
 ];
 
 export const AdminPolicyReview = () => {
@@ -50,17 +51,17 @@ export const AdminPolicyReview = () => {
   const act = async (r: PolicyRow, status: "approved" | "rejected") => {
     const note = (notes[r.id] ?? "").trim();
     if (status === "rejected" && note.length < 3) {
-      toast({ title: "اكتب سبب الرفض", description: "يظهر السبب للشريك ليعدّل سياسته.", variant: "destructive" });
+      toast({ title: L("اكتب سبب الرفض", "Enter rejection reason"), description: L("يظهر السبب للشريك ليعدّل سياسته.", "Reason shown to partner to adjust their policy."), variant: "destructive" });
       return;
     }
     setBusy(r.id);
     const { error } = await reviewVendorPolicy(r.id, status, note || null);
     setBusy(null);
     if (error) {
-      toast({ title: "تعذّر الحفظ", description: error.message, variant: "destructive" });
+      toast({ title: L("تعذّر الحفظ", "Failed to Save"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: status === "approved" ? "تم اعتماد السياسة" : "تم رفض السياسة" });
+    toast({ title: status === "approved" ? L("تم اعتماد السياسة", "Policy Adopted") : L("تم رفض السياسة", "Policy rejected") });
     load();
   };
 
@@ -79,7 +80,7 @@ export const AdminPolicyReview = () => {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-muted-foreground">جارٍ التحميل…</div>
+        <div className="py-16 text-center text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : shown.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
           <ScrollText className="mx-auto mb-2 h-8 w-8 opacity-50" />
@@ -112,7 +113,7 @@ export const AdminPolicyReview = () => {
               <Textarea
                 className="mt-3"
                 rows={2}
-                placeholder="ملاحظات للشريك (إلزامية عند الرفض)"
+                placeholder={L("ملاحظات للشريك (إلزامية عند الرفض)", "Notes for Partner (Mandatory upon rejection)")}
                 value={notes[r.id] ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
               />
