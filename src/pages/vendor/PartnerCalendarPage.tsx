@@ -13,7 +13,7 @@ const PartnerCalendarPage = () => {
   return (
     <PortalLayout>
       <PortalHeader
-        title={hourly ? L("تقويم المواعيد", "Appointments Calendar") : L("تقويم الحجوزات", "Bookings Calendar")}
+        title={hourly ? [L("تقويم المواعيد", "Appointments Calendar")] : "تقويم الحجوزات"}
         subtitle={
           hourly
             ? L("إدارة مواعيدك بالساعات — اضغط أي يوم لعرض فتراته المشغولة والمتاحة وإضافة موعد", "Manage your hourly appointments — click any day to view busy/available slots and add an appointment")
@@ -23,7 +23,7 @@ const PartnerCalendarPage = () => {
       />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : vendor ? (
         <VendorCalendar
           vendorId={vendor.id}

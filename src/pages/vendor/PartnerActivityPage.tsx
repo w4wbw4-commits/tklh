@@ -48,7 +48,7 @@ const PartnerActivityPage = () => {
       <PortalHeader title={L("سجل العمليات", "Activity log")} subtitle={L("مواعيد تسجيل الدخول وكل إضافة أو تعديل أو إلغاء لحجز", "Login times and every addition, modification, or cancellation of a booking")} />
       <PortalSubnav items={REPORTS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="mb-3 flex gap-2">
@@ -66,7 +66,7 @@ const PartnerActivityPage = () => {
             ))}
           </div>
           {shown.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">{L("لا توجد عمليات مسجلة بعد.", "No operations recorded yet.")}</p>
+            <p className="py-10 text-center text-sm text-muted-foreground">{L(L("لا توجد عمليات مسجلة بعد.", "No operations recorded yet."), "No operations recorded yet.")}</p>
           ) : (
             <ul className="divide-y divide-border">
               {shown.map((r) => {

@@ -196,7 +196,7 @@ const PartnerOverview = () => {
       />
 
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -234,9 +234,9 @@ const PartnerOverview = () => {
                 <div>
                   <div className="flex items-center gap-2 text-primary">
                     <TrendingUp className="h-5 w-5" />
-                    <h3 className="font-black">{L("نمو العوائد الشهرية", "Monthly Revenue Growth")}</h3>
+                    <h3 className="font-black">{L(L("نمو العوائد الشهرية", "Monthly Revenue Growth"), "Monthly Revenue Growth")}</h3>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{L("آخر 7 أشهر — بآلاف", "Last 7 Months — in thousands")} <RiyalSymbol /></p>
+                  <p className="mt-1 text-xs text-muted-foreground">{L(L("آخر 7 أشهر — بآلاف", "Last 7 Months — in thousands"), "Last 7 Months — in thousands")} <RiyalSymbol /></p>
                 </div>
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                   {stats.mom >= 0 ? "+" : ""}
@@ -295,7 +295,7 @@ const PartnerOverview = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
                   <CalendarIcon className="h-5 w-5" />
-                  <h3 className="font-black">{L("حالة الحجوزات", "Booking status")}</h3>
+                  <h3 className="font-black">{L(L("حالة الحجوزات", "Booking status"), "Booking status")}</h3>
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
@@ -359,7 +359,7 @@ const PartnerOverview = () => {
                     {label}
                   </button>
                 ))}
-                <span className="ms-auto font-bold text-primary">{L("اعرض السنة كاملة ←", "View Full Year ←")}</span>
+                <span className="ms-auto font-bold text-primary">{L(L("اعرض السنة كاملة ←", "View Full Year ←"), "View Full Year ←")}</span>
               </div>
             </div>
           </div>
@@ -385,8 +385,8 @@ const PartnerOverview = () => {
           {/* Quick actions */}
           <div className="grid gap-5 md:grid-cols-5">
             <div className="rounded-2xl border border-border bg-card p-5 md:col-span-3">
-              <h3 className="font-black text-primary">{L("إجراءات سريعة", "Quick Actions")}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{L("كل ما تحتاجه بضغطة وحدة", "Everything you need with one click")}</p>
+              <h3 className="font-black text-primary">{L(L("إجراءات سريعة", "Quick Actions"), "Quick Actions")}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{L(L("كل ما تحتاجه بضغطة وحدة", "Everything you need with one click"), "Everything you need with one click")}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {quickActions.map(({ Icon, label, to }) => (
                   <button
@@ -408,7 +408,7 @@ const PartnerOverview = () => {
               <div className="absolute -bottom-12 -start-12 h-40 w-40 rounded-full bg-primary-glow/40 blur-2xl" />
               <div className="relative">
                 <ShieldCheck className="h-7 w-7 text-secondary" />
-                <h3 className="mt-3 text-lg font-black">{L("صفر حجز مزدوج", "Zero double bookings")}</h3>
+                <h3 className="mt-3 text-lg font-black">{L(L("صفر حجز مزدوج", "Zero double bookings"), "Zero double bookings")}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
                   {L("مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء.", "Real-time booking synchronization prevents conflicts, with deep customer behavior analytics.")}
                 </p>

@@ -64,9 +64,9 @@ const PartnerPricingPage = () => {
       <PortalSubnav items={SERVICES_SUBNAV} />
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
-          <h3 className="mb-4 flex items-center gap-2 font-black"><Tag className="h-4 w-4 text-primary" /> {L("القواعد الحالية", "Current Rules")}</h3>
+          <h3 className="mb-4 flex items-center gap-2 font-black"><Tag className="h-4 w-4 text-primary" /> {L(L("القواعد الحالية", "Current Rules"), "Current Rules")}</h3>
           {rules.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">{L("لا توجد قواعد بعد — أضف أول قاعدة من اليسار.", "No rules yet — Add the first rule from the left.")}</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{L(L("لا توجد قواعد بعد — أضف أول قاعدة من اليسار.", "No rules yet — Add the first rule from the left."), "No rules yet — Add the first rule from the left.")}</p>
           ) : (
             <div className="space-y-3">
               {rules.map((r) => {
@@ -77,7 +77,7 @@ const PartnerPricingPage = () => {
                       <Switch checked={r.active} onCheckedChange={() => toggleActive(r)} />
                       <div>
                         <div className="text-sm font-bold">
-                          {r.label || (r.rule_type === "weekend" ? L("نهاية الأسبوع", "Weekend") : r.rule_type === "weekday" ? L("أيام الأسبوع", "Weekdays") : L("موسمي", "Seasonal"))}
+                          {r.label || (r.rule_type === "weekend" ? [L("نهاية الأسبوع", "Weekend")] : r.rule_type === "weekday" ? [L("أيام الأسبوع", "Weekdays")] : "موسمي")}
                           <span className="ms-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-black text-primary-deep">
                             {r.adjustment_percent > 0 ? "+" : ""}{r.adjustment_percent}%
                           </span>
@@ -96,32 +96,32 @@ const PartnerPricingPage = () => {
           )}
         </Card>
         <Card className="h-fit p-5">
-          <h3 className="mb-4 font-black">{L("إضافة قاعدة جديدة", "Add New Rule")}</h3>
+          <h3 className="mb-4 font-black">{L(L("إضافة قاعدة جديدة", "Add New Rule"), "Add New Rule")}</h3>
           <div className="space-y-3">
             <div>
-              <Label>{L("النوع", "Type")}</Label>
+              <Label>{L(L("النوع", "Type"), "Type")}</Label>
               <Select value={newRule.rule_type} onValueChange={(v) => setNewRule({ ...newRule, rule_type: v as Rule["rule_type"] })}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="weekend">{L("نهاية الأسبوع", "Weekend")}</SelectItem>
-                  <SelectItem value="weekday">{L("أيام الأسبوع", "Weekdays")}</SelectItem>
-                  <SelectItem value="seasonal">{L("عرض موسمي", "Seasonal offer")}</SelectItem>
+                  <SelectItem value="weekend">{L(L("نهاية الأسبوع", "Weekend"), "Weekend")}</SelectItem>
+                  <SelectItem value="weekday">{L(L("أيام الأسبوع", "Weekdays"), "Weekdays")}</SelectItem>
+                  <SelectItem value="seasonal">{L(L("عرض موسمي", "Seasonal offer"), "Seasonal offer")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>{L("اسم العرض (اختياري)", "Offer Name (optional)")}</Label><Input value={newRule.label} onChange={(e) => setNewRule({ ...newRule, label: e.target.value })} placeholder={L("عرض العيد", "Eid offer")} className="mt-1.5" /></div>
+            <div><Label>{L(L("اسم العرض (اختياري)", "Offer Name (optional)"), "Offer Name (optional)")}</Label><Input value={newRule.label} onChange={(e) => setNewRule({ ...newRule, label: e.target.value })} placeholder={L("عرض العيد", "Eid offer")} className="mt-1.5" /></div>
             <div>
-              <Label>{L("نسبة التعديل (%)", "Adjustment Rate (%)")}</Label>
+              <Label>{L(L("نسبة التعديل (%)", "Adjustment Rate (%)"), "Adjustment Rate (%)")}</Label>
               <Input type="number" value={newRule.adjustment_percent} onChange={(e) => setNewRule({ ...newRule, adjustment_percent: e.target.value })} className="mt-1.5" />
-              <p className="mt-1 text-[11px] text-muted-foreground">{L("+ للزيادة، − للخصم", "+ for increase, − for discount")}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{L(L("+ للزيادة، − للخصم", "+ for increase, − for discount"), "+ for increase, − for discount")}</p>
             </div>
             {newRule.rule_type === "seasonal" && (
               <div className="grid grid-cols-2 gap-2">
-                <div><Label>{L("من", "From")}</Label><Input type="date" value={newRule.start_date} onChange={(e) => setNewRule({ ...newRule, start_date: e.target.value })} className="mt-1.5" /></div>
-                <div><Label>{L("إلى", "To")}</Label><Input type="date" value={newRule.end_date} onChange={(e) => setNewRule({ ...newRule, end_date: e.target.value })} className="mt-1.5" /></div>
+                <div><Label>{L(L("من", "From"), "From")}</Label><Input type="date" value={newRule.start_date} onChange={(e) => setNewRule({ ...newRule, start_date: e.target.value })} className="mt-1.5" /></div>
+                <div><Label>{L(L("إلى", "To"), "To")}</Label><Input type="date" value={newRule.end_date} onChange={(e) => setNewRule({ ...newRule, end_date: e.target.value })} className="mt-1.5" /></div>
               </div>
             )}
-            <Button onClick={addRule} disabled={!vendor} className="mt-2 w-full font-black"><Plus className="ml-2 h-4 w-4" /> {L("أضف القاعدة", "Add Rule")}</Button>
+            <Button onClick={addRule} disabled={!vendor} className="mt-2 w-full font-black"><Plus className="ml-2 h-4 w-4" /> {L(L("أضف القاعدة", "Add Rule"), "Add Rule")}</Button>
           </div>
         </Card>
       </div>

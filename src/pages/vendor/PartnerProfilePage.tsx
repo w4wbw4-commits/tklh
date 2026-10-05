@@ -39,7 +39,7 @@ const PartnerProfilePage = () => {
       <PortalHeader title={L("بياناتي", "My Data")} subtitle={L("معلومات الشركة، السجل التجاري، والباقات", "Company info, Commercial Reg., & Packages")} />
       <PortalSubnav items={SERVICES_SUBNAV} />
       {loading || !user ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : (
         <div className="space-y-5">
           <ProfileCompletionCard vendor={vendor} />

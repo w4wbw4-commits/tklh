@@ -143,19 +143,19 @@ const PartnerReportsPage = () => {
       wb,
       XLSX.utils.json_to_sheet(
         rows.map((r) => ({
-          L("الشهر", "Month"): r.month,
-          L("الإيرادات", "Revenue"): Math.round(r.revenue),
-          L("عدد الحجوزات", "Number of bookings"): r.bookings,
-          L("مؤكدة", "Confirmed"): r.confirmed,
-          L("مكتملة", "Completed"): r.completed,
-          L("ملغاة/مرفوضة", "Canceled/Rejected"): r.cancelled,
-          L("بانتظار التأكيد", "Pending Confirmation"): r.pending,
-          L("متوسط قيمة الحجز", "Average Booking Value"): Math.round(r.avgValue),
-          L("نسبة الإشغال %", "Occupancy Rate %"): r.occupancy,
-          L("عدد الضيوف", "Number of guests"): r.guests,
-          L("المصاريف التشغيلية", "Operational Expenses"): Math.round(r.operating),
-          L("الإهلاك", "Depreciation"): Math.round(r.depreciation),
-          L("صافي الربح", "Net profit"): Math.round(r.revenue - r.operating - r.depreciation),
+          [L("الشهر", "Month")]: r.month,
+          [L("الإيرادات", "Revenue")]: Math.round(r.revenue),
+          [L("عدد الحجوزات", "Number of bookings")]: r.bookings,
+          [L("مؤكدة", "Confirmed")]: r.confirmed,
+          [L("مكتملة", "Completed")]: r.completed,
+          [L("ملغاة/مرفوضة", "Canceled/Rejected")]: r.cancelled,
+          [L("بانتظار التأكيد", "Pending Confirmation")]: r.pending,
+          [L("متوسط قيمة الحجز", "Average Booking Value")]: Math.round(r.avgValue),
+          [L("نسبة الإشغال %", "Occupancy Rate %")]: r.occupancy,
+          [L("عدد الضيوف", "Number of guests")]: r.guests,
+          [L("المصاريف التشغيلية", "Operational Expenses")]: Math.round(r.operating),
+          [L("الإهلاك", "Depreciation")]: Math.round(r.depreciation),
+          [L("صافي الربح", "Net profit")]: Math.round(r.revenue - r.operating - r.depreciation),
         })),
       ),
       L("ملخص شهري", "Monthly Summary"),
@@ -164,10 +164,10 @@ const PartnerReportsPage = () => {
       wb,
       XLSX.utils.json_to_sheet(
         bookings.map((b) => ({
-          L("التاريخ", "Date"): b.event_date,
-          L("الحالة", "Status"): b.status,
-          L("عدد الضيوف", "Number of guests"): b.guest_count ?? 0,
-          L("المبلغ", "Amount"): Number(b.total_price ?? 0),
+          [L("التاريخ", "Date")]: b.event_date,
+          [L("الحالة", "Status")]: b.status,
+          [L("عدد الضيوف", "Number of guests")]: b.guest_count ?? 0,
+          [L("المبلغ", "Amount")]: Number(b.total_price ?? 0),
         })),
       ),
       L("الحجوزات", "Bookings"),
@@ -176,10 +176,10 @@ const PartnerReportsPage = () => {
       wb,
       XLSX.utils.json_to_sheet(
         expenses.map((x) => ({
-          L("الشهر", "Month"): monthKey(x.month),
-          L("النوع", "Type"): KINDS[x.kind] ?? x.kind,
-          L("الوصف", "Description"): x.label,
-          L("المبلغ", "Amount"): Number(x.amount),
+          [L("الشهر", "Month")]: monthKey(x.month),
+          [L("النوع", "Type")]: KINDS[x.kind] ?? x.kind,
+          [L("الوصف", "Description")]: x.label,
+          [L("المبلغ", "Amount")]: Number(x.amount),
         })),
       ),
       L("المصاريف", "Expenses"),
@@ -205,22 +205,22 @@ const PartnerReportsPage = () => {
         <Card className="p-5">
           <TrendingUp className="h-5 w-5 text-primary" />
           <div className="mt-3 text-2xl font-black">{fmt(totals.revenue)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L("إجمالي الإيرادات", "Total Revenue")}</div>
+          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("إجمالي الإيرادات", "Total Revenue"), "Total Revenue")}</div>
         </Card>
         <Card className="p-5">
           <TrendingDown className="h-5 w-5 text-destructive" />
           <div className="mt-3 text-2xl font-black">{fmt(totals.operating)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L("المصاريف التشغيلية", "Operational Expenses")}</div>
+          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("المصاريف التشغيلية", "Operational Expenses"), "Operational Expenses")}</div>
         </Card>
         <Card className="p-5">
           <TrendingDown className="h-5 w-5 text-amber-600" />
           <div className="mt-3 text-2xl font-black">{fmt(totals.depreciation)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L("الإهلاك", "Depreciation")}</div>
+          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("الإهلاك", "Depreciation"), "Depreciation")}</div>
         </Card>
         <Card className="border-primary bg-primary p-5 text-primary-foreground">
           <Wallet className="h-5 w-5 text-secondary" />
           <div className="mt-3 text-2xl font-black">{fmt(net)}</div>
-          <div className="mt-1 text-xs font-bold text-primary-foreground/70">{L("صافي الربح", "Net profit")}</div>
+          <div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("صافي الربح", "Net profit"), "Net profit")}</div>
         </Card>
       </div>
 
@@ -246,20 +246,20 @@ const PartnerReportsPage = () => {
             <table className="stack-table w-full text-sm">
               <thead className="border-b border-border bg-muted/60">
                 <tr className="text-right text-xs font-black text-foreground/70">
-                  <th className="p-4">{L("الشهر", "Month")}</th>
-                  <th className="p-4">{L("الإيرادات", "Revenue")}</th>
-                  <th className="p-4">{L("الحجوزات", "Bookings")}</th>
-                  <th className="p-4">{L("ملغاة", "Canceled")}</th>
-                  <th className="p-4">{L("متوسط الحجز", "Average Booking")}</th>
-                  <th className="p-4">{L("الإشغال", "Occupancy")}</th>
-                  <th className="p-4">{L("تشغيلية", "Operational")}</th>
-                  <th className="p-4">{L("إهلاك", "Depreciation")}</th>
-                  <th className="p-4">{L("صافي", "Net")}</th>
+                  <th className="p-4">{L(L("الشهر", "Month"), "Month")}</th>
+                  <th className="p-4">{L(L("الإيرادات", "Revenue"), "Revenue")}</th>
+                  <th className="p-4">{L(L("الحجوزات", "Bookings"), "Bookings")}</th>
+                  <th className="p-4">{L(L("ملغاة", "Canceled"), "Canceled")}</th>
+                  <th className="p-4">{L(L("متوسط الحجز", "Average Booking"), "Average Booking")}</th>
+                  <th className="p-4">{L(L("الإشغال", "Occupancy"), "Occupancy")}</th>
+                  <th className="p-4">{L(L("تشغيلية", "Operational"), "Operational")}</th>
+                  <th className="p-4">{L(L("إهلاك", "Depreciation"), "Depreciation")}</th>
+                  <th className="p-4">{L(L("صافي", "Net"), "Net")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">{L("لا توجد بيانات بعد.", "No data yet.")}</td></tr>
+                  <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">{L(L("لا توجد بيانات بعد.", "No data yet."), "No data yet.")}</td></tr>
                 )}
                 {rows.map((r) => (
                   <tr key={r.month} className="border-b border-border last:border-0 hover:bg-muted/40">
@@ -280,14 +280,14 @@ const PartnerReportsPage = () => {
         </Card>
 
         <Card className="h-fit p-5">
-          <h3 className="mb-4 font-black">{L("تسجيل مصروف", "Record Expense")}</h3>
+          <h3 className="mb-4 font-black">{L(L("تسجيل مصروف", "Record Expense"), "Record Expense")}</h3>
           <div className="space-y-3">
             <div>
-              <Label>{L("الشهر", "Month")}</Label>
+              <Label>{L(L("الشهر", "Month"), "Month")}</Label>
               <Input type="month" value={form.month} onChange={(e) => setForm({ ...form, month: e.target.value })} className="mt-1.5" dir="ltr" />
             </div>
             <div>
-              <Label>{L("النوع", "Type")}</Label>
+              <Label>{L(L("النوع", "Type"), "Type")}</Label>
               <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -298,14 +298,14 @@ const PartnerReportsPage = () => {
               </Select>
             </div>
             <div>
-              <Label>{L("الوصف", "Description")}</Label>
+              <Label>{L(L("الوصف", "Description"), "Description")}</Label>
               <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={L("كهرباء، صيانة، إهلاك أثاث…", "Electricity, maintenance, furniture depreciation…")} className="mt-1.5" />
             </div>
             <div>
-              <Label>{L("المبلغ", "Amount")}</Label>
+              <Label>{L(L("المبلغ", "Amount"), "Amount")}</Label>
               <Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="mt-1.5" dir="ltr" />
             </div>
-            <Button onClick={addExpense} className="w-full"><Plus className="ml-2 h-4 w-4" /> {L("إضافة", "Add")}</Button>
+            <Button onClick={addExpense} className="w-full"><Plus className="ml-2 h-4 w-4" /> {L(L("إضافة", "Add"), "Add")}</Button>
           </div>
 
           {expenses.length > 0 && (

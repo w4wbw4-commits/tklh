@@ -82,9 +82,9 @@ const PartnerChecklistsPage = () => {
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       <div className="grid gap-5 lg:grid-cols-12">
         <Card className="p-4 lg:col-span-4">
-          <h3 className="mb-3 px-2 font-black">{L("المناسبات القادمة", "Upcoming Events")}</h3>
+          <h3 className="mb-3 px-2 font-black">{L(L("المناسبات القادمة", "Upcoming Events"), "Upcoming Events")}</h3>
           {bookings.length === 0 ? (
-            <p className="px-2 py-8 text-center text-sm text-muted-foreground">{L("لا توجد مناسبات قادمة.", "No upcoming events.")}</p>
+            <p className="px-2 py-8 text-center text-sm text-muted-foreground">{L(L("لا توجد مناسبات قادمة.", "No upcoming events."), "No upcoming events.")}</p>
           ) : (
             <div className="space-y-1.5">
               {bookings.map((b) => (
@@ -101,12 +101,12 @@ const PartnerChecklistsPage = () => {
         </Card>
         <Card className="p-5 lg:col-span-8">
           {!selected ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">{L("اختر مناسبة لعرض قائمة المهام.", "Select an event to view tasks.")}</p>
+            <p className="py-12 text-center text-sm text-muted-foreground">{L(L("اختر مناسبة لعرض قائمة المهام.", "Select an event to view tasks."), "Select an event to view tasks.")}</p>
           ) : (
             <>
               <div className="mb-5">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="font-black">{L("التقدم", "Progress")}</span>
+                  <span className="font-black">{L(L("التقدم", "Progress"), "Progress")}</span>
                   <span className="text-muted-foreground">{done} / {total} ({Math.round(pct)}%)</span>
                 </div>
                 <Progress value={pct} className="h-2" />

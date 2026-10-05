@@ -61,7 +61,7 @@ export const AdminPolicyReview = () => {
       toast({ title: L("تعذّر الحفظ", "Failed to Save"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: status === "approved" ? L("تم اعتماد السياسة", "Policy Adopted") : L("تم رفض السياسة", "Policy rejected") });
+    toast({ title: status === "approved" ? [L("تم اعتماد السياسة", "Policy Adopted")] : "تم رفض السياسة" });
     load();
   };
 
@@ -80,7 +80,7 @@ export const AdminPolicyReview = () => {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="py-16 text-center text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : shown.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
           <ScrollText className="mx-auto mb-2 h-8 w-8 opacity-50" />

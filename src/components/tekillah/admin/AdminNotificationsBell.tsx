@@ -94,7 +94,7 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
           {items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-8 text-center">
               <Inbox className="h-8 w-8 text-foreground/25" />
-              <span className="font-arabic text-xs text-foreground/55">{L("لا توجد إشعارات", "No notifications")}</span>
+              <span className="font-arabic text-xs text-foreground/55">{L(L("لا توجد إشعارات", "No notifications"), "No notifications")}</span>
             </div>
           ) : (
             <ul className="divide-y divide-border">

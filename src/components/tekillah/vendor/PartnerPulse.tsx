@@ -99,7 +99,7 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
         >
           <div className="flex items-center gap-2 text-primary">
             <Wallet className="h-5 w-5" />
-            <span className="text-sm font-black">{L("الدفعات المتبقية", "Remaining Payments")}</span>
+            <span className="text-sm font-black">{L(L("الدفعات المتبقية", "Remaining Payments"), "Remaining Payments")}</span>
           </div>
           <div className="mt-2 text-2xl font-black">{fmt(receivables.total)}</div>
           <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
@@ -116,8 +116,8 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
         >
           <CalendarX className="h-5 w-5 text-primary" />
           <div>
-            <div className="text-sm font-black">{L("إغلاق أو فتح يوم اليوم", "Close or Open Today's Day")}</div>
-            <div className="text-xs text-muted-foreground">{L("إدارة توفر اليوم بضغطة", "Manage Day Availability with one click")}</div>
+            <div className="text-sm font-black">{L(L("إغلاق أو فتح يوم اليوم", "Close or Open Today's Day"), "Close or Open Today's Day")}</div>
+            <div className="text-xs text-muted-foreground">{L(L("إدارة توفر اليوم بضغطة", "Manage Day Availability with one click"), "Manage Day Availability with one click")}</div>
           </div>
         </button>
 
@@ -129,8 +129,8 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
         >
           <Share2 className="h-5 w-5 text-primary" />
           <div>
-            <div className="text-sm font-black">{L("مشاركة عبر واتساب", "Share via WhatsApp")}</div>
-            <div className="text-xs text-muted-foreground">{L("أرسل رابط الحجز لعملائك", "Send booking link to clients")}</div>
+            <div className="text-sm font-black">{L(L("مشاركة عبر واتساب", "Share via WhatsApp"), "Share via WhatsApp")}</div>
+            <div className="text-xs text-muted-foreground">{L(L("أرسل رابط الحجز لعملائك", "Send booking link to clients"), "Send booking link to clients")}</div>
           </div>
         </a>
       </div>

@@ -54,19 +54,19 @@ const PartnerAnalyticsPage = () => {
       <PortalHeader title={L("التحليلات والمبيعات", "Analytics & Sales")} subtitle={L("الإيرادات والنمو، مع استيراد وتصدير مبيعاتك في مكان واحد", "Revenue & Growth, with sales import/export in one place")} />
       <PortalSubnav items={REPORTS_SUBNAV} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="border-primary bg-primary p-5 text-primary-foreground"><Wallet className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.totalEarnings)}</div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L("إجمالي الإيرادات ()", "Total Revenue ()")}</div></Card>
-        <Card className="p-5"><Clock className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.pendingPayments)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L("مدفوعات معلقة ()", "Pending Payments ()")}</div></Card>
+        <Card className="border-primary bg-primary p-5 text-primary-foreground"><Wallet className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.totalEarnings)}</div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("إجمالي الإيرادات ()", "Total Revenue ()"), "Total Revenue ()")}</div></Card>
+        <Card className="p-5"><Clock className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.pendingPayments)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("مدفوعات معلقة ()", "Pending Payments ()"), "Pending Payments ()")}</div></Card>
         <Card className="p-5">
           <TrendingUp className={`h-5 w-5 ${data.growth >= 0 ? "text-primary" : "text-destructive"}`} />
           <div className={`mt-3 text-3xl font-black ${data.growth >= 0 ? "text-primary" : "text-destructive"}`}>
             {data.growth >= 0 ? "+" : ""}{data.growth.toFixed(1)}%
           </div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L("نمو شهر/شهر", "MoM Growth")}</div>
+          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("نمو شهر/شهر", "MoM Growth"), "MoM Growth")}</div>
         </Card>
       </div>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card className="p-5">
-          <h3 className="mb-4 font-black">{L("الإيرادات الشهرية ()", "Monthly Revenue ()")}</h3>
+          <h3 className="mb-4 font-black">{L(L("الإيرادات الشهرية ()", "Monthly Revenue ()"), "Monthly Revenue ()")}</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.monthly}>
@@ -80,7 +80,7 @@ const PartnerAnalyticsPage = () => {
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="mb-4 font-black">{L("عدد الحجوزات الشهرية", "Monthly bookings count")}</h3>
+          <h3 className="mb-4 font-black">{L(L("عدد الحجوزات الشهرية", "Monthly bookings count"), "Monthly bookings count")}</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.monthly}>

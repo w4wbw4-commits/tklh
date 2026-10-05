@@ -47,10 +47,10 @@ export const adminSections: Array<{ key: AdminNavItem["section"]; ar: string; en
 
 export const adminNav: AdminNavItem[] = [
   // العملاء — كل التسجيلات في مكان واحد (تسجيلات رحلة التخطيط + العملاء المحتملون)
-  { key: "interest", labelKey: "admin.tabInterest", fallback: "تسجيلات رحلة التخطيط", Icon: ClipboardList, tone: "warning", section: "clients" },
+  { key: "interest", labelKey: "admin.tabInterest", fallback: L("تسجيلات رحلة التخطيط", "Planning Journey Logs"), Icon: ClipboardList, tone: "warning", section: "clients" },
   { key: "pending", labelKey: "admin.tabPending", fallback: "الحجوزات المعلقة", Icon: Hourglass, tone: "warning", section: "clients" },
   // المزودون
-  { key: "applications", labelKey: "admin.tabApplications", fallback: "طلبات الانضمام", Icon: UserPlus, tone: "warning", section: "vendors" },
+  { key: "applications", labelKey: "admin.tabApplications", fallback: L("طلبات الانضمام", "Join requests"), Icon: UserPlus, tone: "warning", section: "vendors" },
   { key: "verification", labelKey: "admin.tabVerification", fallback: "التحقق", Icon: ShieldCheck, section: "vendors" },
   { key: "policies", labelKey: "admin.tabPolicies", fallback: "سياسات الإلغاء", Icon: ScrollText, tone: "warning", section: "vendors" },
   { key: "vendors", labelKey: "admin.tabVendors", fallback: "المزودون", Icon: Briefcase, section: "vendors" },
@@ -59,10 +59,10 @@ export const adminNav: AdminNavItem[] = [
   { key: "incidents", labelKey: "admin.tabIncidents", fallback: "البلاغات", Icon: AlertOctagon, section: "ops" },
   // المالية
   { key: "payments", labelKey: "admin.tabPayments", fallback: "المدفوعات", Icon: Receipt, section: "money" },
-  { key: "bookings", labelKey: "admin.tabBookings", fallback: "الحجوزات", Icon: ListChecks, section: "money" },
+  { key: "bookings", labelKey: "admin.tabBookings", fallback: L("الحجوزات", "Bookings"), Icon: ListChecks, section: "money" },
   // المحتوى — التقييمات والإشراف صارت شاشة واحدة
   { key: "reviews", labelKey: "admin.tabReviews", fallback: "التقييمات والإشراف", Icon: Star, section: "content" },
-  { key: "packages", labelKey: "admin.tabPackages", fallback: "الباقات", Icon: PackageOpen, section: "content" },
+  { key: "packages", labelKey: "admin.tabPackages", fallback: L("الباقات", "Packages"), Icon: PackageOpen, section: "content" },
 ];
 
 interface AdminLayoutProps {

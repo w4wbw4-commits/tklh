@@ -495,7 +495,7 @@ const ReplaceVendor = ({ bookingId, category, excludeId }: { bookingId: string; 
       <Select value={picked} onValueChange={setPicked}>
         <SelectTrigger className="h-7 w-40 text-[11px] font-arabic"><SelectValue placeholder={L("مزود بديل", "Alternative Provider")} /></SelectTrigger>
         <SelectContent>
-          {options.length === 0 && <div className="p-2 text-xs text-foreground/60">{L("لا يوجد مزود متاح", "No provider available")}</div>}
+          {options.length === 0 && <div className="p-2 text-xs text-foreground/60">{L(L("لا يوجد مزود متاح", "No provider available"), "No provider available")}</div>}
           {options.map((o) => (
             <SelectItem key={o.id} value={o.id} className="font-arabic text-xs">{o.business_name ?? "—"}</SelectItem>
           ))}

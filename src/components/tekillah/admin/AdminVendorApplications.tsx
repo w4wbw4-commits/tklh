@@ -123,8 +123,8 @@ export const AdminVendorApplications = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-arabic text-lg font-semibold text-foreground">{L("طلبات الانضمام", "Join requests")}</h3>
-          <p className="text-sm text-foreground/65">{L("مزودو خدمة سجلوا بياناتهم وينتظرون المراجعة والقبول", "Service providers registered their data and are awaiting review and approval")}</p>
+          <h3 className="font-arabic text-lg font-semibold text-foreground">{L(L("طلبات الانضمام", "Join requests"), "Join requests")}</h3>
+          <p className="text-sm text-foreground/65">{L(L("مزودو خدمة سجلوا بياناتهم وينتظرون المراجعة والقبول", "Service providers registered their data and are awaiting review and approval"), "Service providers registered their data and are awaiting review and approval")}</p>
         </div>
         <Select value={filter} onValueChange={(v) => setFilter(v as AppStatus | "all")}>
           <SelectTrigger className="h-9 w-44 rounded-full">
@@ -132,7 +132,7 @@ export const AdminVendorApplications = () => {
             <ChevronDown className="ms-1 h-3.5 w-3.5 opacity-60" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{L("كل الطلبات", "All orders")}</SelectItem>
+            <SelectItem value="all">{L(L("كل الطلبات", "All orders"), "All orders")}</SelectItem>
             {STATUSES.map((s) => (
               <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>
             ))}
@@ -155,7 +155,7 @@ export const AdminVendorApplications = () => {
                     <span className="font-arabic text-base font-semibold text-foreground">{r.full_name}</span>
                     <Badge className={statusBadge(r.status)}>{STATUS_LABEL[r.status]}</Badge>
                     <Badge variant="outline">{SERVICE_LABEL[r.service_type] ?? r.service_type}</Badge>
-                    <Badge variant="outline">{r.entity_type === "company" ? L("مؤسسة", "Institution") : L("فرد", "Individual")}</Badge>
+                    <Badge variant="outline">{r.entity_type === "company" ? [L("مؤسسة", "Institution")] : "فرد"}</Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-foreground/60">
                     <span dir="ltr">{toLatinDigits(r.phone)}</span>
@@ -206,13 +206,13 @@ export const AdminVendorApplications = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>{L("حذف الطلب من القائمة", "Delete order from list")}</AlertDialogTitle>
+                          <AlertDialogTitle>{L(L("حذف الطلب من القائمة", "Delete order from list"), "Delete order from list")}</AlertDialogTitle>
                           <AlertDialogDescription>
                             سيُحذف طلب «{r.full_name}» من قائمة طلبات الانضمام نهائياً. لا يؤثر ذلك على أي حساب مزود خدمة تم إنشاؤه.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>{L("إلغاء", "Cancel")}</AlertDialogCancel>
+                          <AlertDialogCancel>{L(L("إلغاء", "Cancel"), "Cancel")}</AlertDialogCancel>
                           <AlertDialogAction
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             onClick={() => removeApplication(r.id)}

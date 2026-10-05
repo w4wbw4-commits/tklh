@@ -10,7 +10,7 @@ const PartnerNotificationsPage = () => {
     <PortalLayout>
       <PortalHeader title={L("الإشعارات", "Notifications")} subtitle={serviceWording(vendor?.category).notificationsSubtitle} />
       {loading || !user ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : (
         <VendorNotifications userId={user.id} />
       )}

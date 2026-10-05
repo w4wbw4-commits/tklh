@@ -152,14 +152,14 @@ const PartnerInvoicesPage = () => {
         badge={L("ZATCA متوافق", "ZATCA Compliant")}
         action={
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button><Plus className="ml-2 h-4 w-4" /> {L("فاتورة جديدة", "New invoice")}</Button></DialogTrigger>
+            <DialogTrigger asChild><Button><Plus className="ml-2 h-4 w-4" /> {L(L("فاتورة جديدة", "New invoice"), "New invoice")}</Button></DialogTrigger>
             <DialogContent dir={L("rtl", "ltr")}>
-              <DialogHeader><DialogTitle>{L("إصدار فاتورة يدوية", "Issue Manual Invoice")}</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{L(L("إصدار فاتورة يدوية", "Issue Manual Invoice"), "Issue Manual Invoice")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>{L("اسم العميل", "Client Name")}</Label><Input value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
-                <div><Label>{L("الجوال", "Mobile")}</Label><Input value={form.customer_phone} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} /></div>
+                <div><Label>{L(L("اسم العميل", "Client Name"), "Client Name")}</Label><Input value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
+                <div><Label>{L(L("الجوال", "Mobile"), "Mobile")}</Label><Input value={form.customer_phone} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} /></div>
                 <div>
-                  <Label>{L("المبلغ شامل الضريبة ()", "Amount Incl. Tax ()")}</Label>
+                  <Label>{L(L("المبلغ شامل الضريبة ()", "Amount Incl. Tax ()"), "Amount Incl. Tax ()")}</Label>
                   <Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
                   {form.amount && (
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -168,20 +168,20 @@ const PartnerInvoicesPage = () => {
                   )}
                 </div>
                 <div>
-                  <Label>{L("مبلغ العربون المستلم — اتركه فارغاً إذا سُدّد كامل المبلغ", "Deposit amount received — Leave blank if full amount paid")}</Label>
+                  <Label>{L(L("مبلغ العربون المستلم — اتركه فارغاً إذا سُدّد كامل المبلغ", "Deposit amount received — Leave blank if full amount paid"), "Deposit amount received — Leave blank if full amount paid")}</Label>
                   <Input type="number" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
                 </div>
                 {!!parseFloat(form.deposit || "0") && parseFloat(form.deposit) < parseFloat(form.amount || "0") && (
                   <div>
-                    <Label>{L("موعد تسليم الدفعة الأخيرة", "Final Payment Due Date")}</Label>
+                    <Label>{L(L("موعد تسليم الدفعة الأخيرة", "Final Payment Due Date"), "Final Payment Due Date")}</Label>
                     <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
                     <p className="mt-1 text-xs text-muted-foreground">
                       المتبقي: {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} ريال
                     </p>
                   </div>
                 )}
-                <div><Label>{L("ملاحظات", "Notes")}</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-                <Button onClick={create} className="w-full">{L("إصدار", "Issue")}</Button>
+                <div><Label>{L(L("ملاحظات", "Notes"), "Notes")}</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+                <Button onClick={create} className="w-full">{L(L("إصدار", "Issue"), "Issue")}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -189,7 +189,7 @@ const PartnerInvoicesPage = () => {
       />
       <PortalSubnav items={REPORTS_SUBNAV} />
       <Card className="mb-4 flex flex-wrap items-center gap-2 p-4 text-xs">
-        <span className="font-bold text-muted-foreground">{L("الرقم الضريبي للمؤسسة", "Organization Tax ID")}</span>
+        <span className="font-bold text-muted-foreground">{L(L("الرقم الضريبي للمؤسسة", "Organization Tax ID"), "Organization Tax ID")}</span>
         {vendor?.vat_number ? (
           <span dir="ltr" className="font-mono font-black text-primary">{vendor.vat_number}</span>
         ) : (
@@ -199,9 +199,9 @@ const PartnerInvoicesPage = () => {
         )}
       </Card>
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="p-5"><Receipt className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.count)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L("إجمالي الفواتير", "Total Invoices")}</div></Card>
-        <Card className="border-primary bg-primary p-5 text-primary-foreground"><TrendingUp className="h-5 w-5 text-secondary" /><div className="mt-3 text-2xl font-black">{fmt(stats.total)} </div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L("إجمالي القيمة", "Total Value")}</div></Card>
-        <Card className="p-5"><Calendar className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.vat)} </div><div className="mt-1 text-xs font-bold text-muted-foreground">{L("ضريبة محصلة", "Tax collected")}</div></Card>
+        <Card className="p-5"><Receipt className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.count)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("إجمالي الفواتير", "Total Invoices"), "Total Invoices")}</div></Card>
+        <Card className="border-primary bg-primary p-5 text-primary-foreground"><TrendingUp className="h-5 w-5 text-secondary" /><div className="mt-3 text-2xl font-black">{fmt(stats.total)} </div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("إجمالي القيمة", "Total Value"), "Total Value")}</div></Card>
+        <Card className="p-5"><Calendar className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.vat)} </div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("ضريبة محصلة", "Tax collected"), "Tax collected")}</div></Card>
       </div>
       {receivable > 0 && (
         <Card className="mb-4 flex items-center gap-3 border-booking-pending/40 bg-booking-pending/10 p-4">
@@ -221,9 +221,9 @@ const PartnerInvoicesPage = () => {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-sm">
-            <thead className="border-b border-border bg-muted/60"><tr className="text-right text-xs font-black text-foreground/70"><th className="p-4L(">{L("رقم الفاتورة", "Invoice number")}</th><th className=", ">Invoice No.</th><th className=")p-4L(">{L("التاريخ", "Date")}</th><th className=", ">Date</th><th className=")p-4L(">{L("العميل", "Client")}</th><th className=", ">Client</th><th className=")p-4L(">{L("المبلغ", "Amount")}</th><th className=", ">Amount</th><th className=")p-4L(">{L("حالة السداد", "Payment status")}</th><th className=", ">Payment Status</th><th className=")p-4L(">{L("المصدر", "Source")}</th><th className=", ">Source</th><th className=")p-4"></th></tr></thead>
+            <thead className="border-b border-border bg-muted/60"><tr className="text-right text-xs font-black text-foreground/70"><th className="p-4">{L(L("رقم الفاتورة", "Invoice number"), "Invoice number")}</th><th className="p-4">{L(L("التاريخ", "Date"), "Date")}</th><th className="p-4">{L(L("العميل", "Client"), "Client")}</th><th className="p-4">{L(L("المبلغ", "Amount"), "Amount")}</th><th className="p-4">{L(L("حالة السداد", "Payment status"), "Payment status")}</th><th className="p-4">{L(L("المصدر", "Source"), "Source")}</th><th className="p-4"></th></tr></thead>
             <tbody>
-              {invoices.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-muted-foreground">{L("لا توجد فواتير بعد. أصدر أول فاتورة 👆", "No invoices yet. Issue the first invoice 👆")}</td></tr>}
+              {invoices.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-muted-foreground">{L(L("لا توجد فواتير بعد. أصدر أول فاتورة 👆", "No invoices yet. Issue the first invoice 👆"), "No invoices yet. Issue the first invoice 👆")}</td></tr>}
               {shown.map((inv) => (
                 <tr key={inv.id} className="border-b border-border last:border-0 hover:bg-muted/40">
                   <td data-label={L("رقم الفاتورة", "Invoice number")} className="p-4 font-mono font-bold text-primary">{inv.invoice_number}</td>
@@ -238,17 +238,17 @@ const PartnerInvoicesPage = () => {
                       </div>
                     )}
                   </td>
-                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? L("تلقائي", "Automatic") : L("يدوي", "Manual")}</span></td>
+                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? [L("تلقائي", "Automatic")] : "يدوي"}</span></td>
                   <td data-label="" className="p-4">
                     <div className="flex flex-wrap gap-1">
                       <Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button>
                       {inv.customer_phone && (
                         <Button size="sm" variant="ghost" asChild className="text-primary">
-                          <a href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle className="ml-1 h-4 w-4" /> {L("واتساب", "WhatsApp")}</a>
+                          <a href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle className="ml-1 h-4 w-4" /> {L(L("واتساب", "WhatsApp"), "WhatsApp")}</a>
                         </Button>
                       )}
                       {remainingOf(inv) > 0 && (
-                        <Button size="sm" variant="outline" onClick={() => markPaid(inv)}><CheckCircle2 className="ml-1 h-4 w-4" /> {L("تسجيل سداد المتبقي", "Record Remaining Payment")}</Button>
+                        <Button size="sm" variant="outline" onClick={() => markPaid(inv)}><CheckCircle2 className="ml-1 h-4 w-4" /> {L(L("تسجيل سداد المتبقي", "Record Remaining Payment"), "Record Remaining Payment")}</Button>
                       )}
                     </div>
                   </td>
