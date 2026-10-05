@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -23,13 +24,13 @@ type ServiceType = Database["public"]["Enums"]["vendor_category"];
 type EntityType = Database["public"]["Enums"]["applicant_entity_type"];
 
 const SERVICES: { value: ServiceType; label: string }[] = [
-  { value: "hall", label: "قاعات ومواقع" },
-  { value: "catering", label: "ضيافة وتقديم طعام" },
-  { value: "photography", label: "تصوير" },
-  { value: "dj", label: "الصوتيات" },
-  { value: "decor", label: "تنسيق وديكور" },
-  { value: "cars", label: "سيارات وتنقل" },
-  { value: "beauty", label: "تجميل وكوافيرة" },
+  { value: "hall", label: L("قاعات ومواقع", "Halls & Venues") },
+  { value: "catering", label: L("ضيافة وتقديم طعام", "Hospitality & Catering") },
+  { value: "photography", label: L("تصوير", "Photography") },
+  { value: "dj", label: L("الصوتيات", "Audio") },
+  { value: "decor", label: L("تنسيق وديكور", "Coordination and decor") },
+  { value: "cars", label: L("سيارات وتنقل", "Cars & Transport") },
+  { value: "beauty", label: L("تجميل وكوافيرة", "Beauty & Hairdresser") },
 ];
 
 /** Only these categories can be rented per section (matches availability rules). */
@@ -38,18 +39,18 @@ const SECTION_CATEGORIES: ServiceType[] = ["hall", "photography"];
 const accountSchema = z.object({
   password: z
     .string()
-    .min(8, "كلمة المرور يجب أن تكون 8 خانات على الأقل")
+    .min(8, L("كلمة المرور يجب أن تكون 8 خانات على الأقل", "Password must be at least 8 characters"))
     .max(72)
-    .refine((v) => /[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v), "أضف حرفًا ورقمًا على الأقل"),
+    .refine((v) => /[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v), L("أضف حرفًا ورقمًا على الأقل", "Add at least one letter and one number")),
 });
 
 // Quick sign-up: only business name, activity and city are required.
 // Everything else is completed later from the partner profile.
 const applicationSchema = z.object({
   full_name: z.string().trim().max(100).optional(),
-  business_name: z.string().trim().min(2, "أدخل اسم المنشأة").max(120),
-  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(255).optional().or(z.literal("")),
-  city: z.string().trim().min(2, "أدخل المدينة").max(80),
+  business_name: z.string().trim().min(2, L("أدخل اسم المنشأة", "Enter Establishment Name")).max(120),
+  email: z.string().trim().email(L("البريد الإلكتروني غير صحيح", "Invalid email")).max(255).optional().or(z.literal("")),
+  city: z.string().trim().min(2, L("أدخل المدينة", "Enter City")).max(80),
   address: z.string().trim().max(200).optional(),
   description: z.string().trim().max(1000).optional(),
   vat_number: z.string().trim().max(15).optional(),
@@ -60,14 +61,14 @@ const splitList = (value: string) =>
 
 const errorText = (code: string) =>
   ({
-    phone_exists: "هذا الرقم مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور",
-    no_account: "لا يوجد حساب بهذا الرقم",
-    rate_limited: "عدد كبير من المحاولات، حاول بعد ساعة",
-    invalid_code: "رمز التحقق غير صحيح",
-    code_expired: "انتهت صلاحية الرمز، اطلب رمزًا جديدًا",
-    weak_password: "كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا",
-    pwned_password: "كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى",
-  })[code] ?? "تعذر إكمال العملية، حاول مرة أخرى";
+    phone_exists: L("هذا الرقم مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور", "This number is already registered — log in or recover password"),
+    no_account: L("لا يوجد حساب بهذا الرقم", "No account with this number"),
+    rate_limited: L("عدد كبير من المحاولات، حاول بعد ساعة", "Too many attempts, try again in an hour"),
+    invalid_code: L("رمز التحقق غير صحيح", "Invalid verification code"),
+    code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
+    weak_password: L("كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا", "Password must be at least 8 characters and include a letter and a number"),
+    pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
+  })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
 
 const PartnerRegister = () => {
   const navigate = useNavigate();
@@ -119,7 +120,7 @@ const PartnerRegister = () => {
   const sendCode = async () => {
     const phone = normalizeSaudiPhone(phoneLocal);
     if (!phone) {
-      toast.error("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)");
+      toast.error(L("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)", "Enter a valid Saudi mobile number (5XXXXXXXX)"));
       return;
     }
     setBusy(true);
@@ -128,10 +129,10 @@ const PartnerRegister = () => {
       setNotDelivered(!res.delivered);
       setDevCode(res.devCode ?? null);
       setCodeSent(true);
-      if (res.delivered) toast.success("أرسلنا رمز التحقق إلى جوالك");
+      if (res.delivered) toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
       else if (res.devCode) {
         setCode(res.devCode);
-        toast.info("رمزك المؤقت معروض في الصفحة");
+        toast.info(L("رمزك المؤقت معروض في الصفحة", "Your temporary code is displayed on the page"));
       }
     } catch (e) {
       toast.error(errorText((e as Error).message));
@@ -145,7 +146,7 @@ const PartnerRegister = () => {
     if (!phone) return;
     const parsed = accountSchema.safeParse({ password });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "كلمة مرور غير صالحة");
+      toast.error(parsed.error.issues[0]?.message ?? L("كلمة مرور غير صالحة", "Invalid password"));
       return;
     }
     setBusy(true);
@@ -156,7 +157,7 @@ const PartnerRegister = () => {
       try {
         await doSubmit(res.userId, phone);
       } catch {
-        toast.error("تم إنشاء الحساب لكن تعذر إرسال الطلب، حاول مرة أخرى");
+        toast.error(L("تم إنشاء الحساب لكن تعذر إرسال الطلب، حاول مرة أخرى", "Account created but failed to send request, please try again"));
         setStep(1);
       }
     } catch (e) {
@@ -168,18 +169,18 @@ const PartnerRegister = () => {
 
   const validateForm = () => {
     if (!service) {
-      toast.error("اختر نوع النشاط");
+      toast.error(L("اختر نوع النشاط", "Select Activity Type"));
       return null;
     }
     const parsed = applicationSchema.safeParse({
       full_name: fullName, business_name: businessName, email, city, address, description, vat_number: vat,
     });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "راجع الحقول المطلوبة");
+      toast.error(parsed.error.issues[0]?.message ?? L("راجع الحقول المطلوبة", "Review required fields"));
       return null;
     }
     if (vat && !/^\d{15}$/.test(vat)) {
-      toast.error("الرقم الضريبي يجب أن يكون 15 رقمًا");
+      toast.error(L("الرقم الضريبي يجب أن يكون 15 رقمًا", "Tax number must be 15 digits"));
       return null;
     }
     return parsed.data;
@@ -228,7 +229,7 @@ const PartnerRegister = () => {
       status: "new",
     });
     if (error) throw error;
-    toast.success("تم إرسال طلبك للمراجعة");
+    toast.success(L("تم إرسال طلبك للمراجعة", "Your application has been submitted for review"));
     navigate("/partner/status", { replace: true });
     return true;
   };
@@ -243,14 +244,14 @@ const PartnerRegister = () => {
     }
     const phone = user.email ? `+${user.email.split("@")[0]}` : null;
     if (!phone) {
-      toast.error("تعذر تحديد رقم الجوال");
+      toast.error(L("تعذر تحديد رقم الجوال", "Could not determine mobile number"));
       return;
     }
     setBusy(true);
     try {
       await doSubmit(user.id, phone);
     } catch {
-      toast.error("تعذر إرسال الطلب، حاول مرة أخرى");
+      toast.error(L("تعذر إرسال الطلب، حاول مرة أخرى", "Could not submit application, please try again"));
     } finally {
       setBusy(false);
     }
@@ -270,7 +271,7 @@ const PartnerRegister = () => {
         className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-3 text-sm text-foreground/70 hover:border-primary/40"
       >
         <Upload className="h-4 w-4 shrink-0" />
-        <span className="truncate">{file ? file.name : "اختر ملفًا (صورة أو PDF)"}</span>
+        <span className="truncate">{file ? file.name : L("اختر ملفًا (صورة أو PDF)", "Choose a file (image or PDF)")}</span>
       </label>
       <input
         id={id}
@@ -285,22 +286,22 @@ const PartnerRegister = () => {
   return (
     <PartnerAuthShell
       wide
-      title="انضم كمزود خدمة | شركاء تِكله"
-      description="سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات — مع مراجعة من فريق التحقق."
+      title={L("انضم كمزود خدمة | شركاء تِكله", "Join as a Service Provider | Tikkle Partners")}
+      description={L("سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات — مع مراجعة من فريق التحقق.", "Register your establishment with Tekle: Venues, Hospitality, Photography, Audio, Coordination, and Cars — with review from the verification team.")}
       canonical="/partner/register"
-      eyebrow="لوحة تحكم الشريك"
-      heading={step === 2 ? "تأكيد رقم الجوال" : "طلب الانضمام كمزود خدمة"}
+      eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
+      heading={step === 2 ? L("تأكيد رقم الجوال", "Confirm Mobile Number") : "طلب الانضمام كمزود خدمة"}
       sub={
         step === 2
-          ? "أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك."
-          : "سجّل خلال دقيقة: اسم المنشأة ونوع النشاط والمدينة فقط، وأكمل باقي ملفك لاحقًا."
+          ? L("أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك.", "Enter your mobile number, password, and then the verification code to submit your application.")
+          : L("سجّل خلال دقيقة: اسم المنشأة ونوع النشاط والمدينة فقط، وأكمل باقي ملفك لاحقًا.", "Register in 1 minute: establishment name, activity type, and city only. Complete the rest of your profile later.")
       }
       footer={
         step === 1 && !user ? (
           <>
             لديك حساب شريك؟{" "}
             <Link to="/partner/login" className="font-semibold text-primary underline-offset-4 hover:underline">
-              تسجيل الدخول
+              {L("تسجيل الدخول", "Login")}
             </Link>
           </>
         ) : null
@@ -309,10 +310,10 @@ const PartnerRegister = () => {
       {step === 2 ? (
         <>
           <button type="button" onClick={() => setStep(1)} className="text-sm text-primary underline-offset-4 hover:underline">
-            ← الرجوع لتعديل البيانات
+            {L("← الرجوع لتعديل البيانات", "← Back to edit data")}
           </button>
           <div className="space-y-2">
-            <Label htmlFor="pr-phone">رقم الجوال</Label>
+            <Label htmlFor="pr-phone">{L(L("رقم الجوال", "Mobile Number"), "Mobile Number")}</Label>
             <PhoneField
               id="pr-phone"
               value={formatSaudiLocal(phoneLocal)}
@@ -328,7 +329,7 @@ const PartnerRegister = () => {
               className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
             >
               {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-              إرسال رمز التحقق
+              {L("إرسال رمز التحقق", "Send Verification Code")}
               <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
             </Button>
           ) : (
@@ -336,7 +337,7 @@ const PartnerRegister = () => {
               {notDelivered ? <TempOtpNotice code={devCode} /> : null}
 
               <div className="space-y-2">
-                <Label htmlFor="pr-code">رمز التحقق</Label>
+                <Label htmlFor="pr-code">{L(L("رمز التحقق", "Verification Code"), "Verification Code")}</Label>
                 <Input
                   id="pr-code"
                   dir="ltr"
@@ -350,16 +351,16 @@ const PartnerRegister = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="pr-pass">كلمة المرور</Label>
+                <Label htmlFor="pr-pass">{L(L("كلمة المرور", "Password"), "Password")}</Label>
                 <PasswordInput
                   id="pr-pass"
                   value={password}
                   onChange={setPassword}
                   autoComplete="new-password"
-                  placeholder="8 خانات على الأقل، حرف ورقم"
+                  placeholder={L("8 خانات على الأقل، حرف ورقم", "At least 8 characters, letter and number")}
                   show={showPass}
                   onToggle={() => setShowPass((s) => !s)}
-                  t={(k) => (k === "auth.hidePassword" ? "إخفاء كلمة المرور" : "إظهار كلمة المرور")}
+                  t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
                 />
               </div>
 
@@ -369,7 +370,7 @@ const PartnerRegister = () => {
                 className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
               >
                 {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-                تأكيد الرمز وإرسال الطلب
+                {L("تأكيد الرمز وإرسال الطلب", "Confirm Code & Submit Request")}
               </Button>
             </>
           )}
@@ -378,14 +379,14 @@ const PartnerRegister = () => {
         <>
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="ap-biz">اسم المنشأة *</Label>
+              <Label htmlFor="ap-biz">{L(L("اسم المنشأة *", "Establishment Name *"), "Establishment Name *")}</Label>
               <Input id="ap-biz" value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label>نوع النشاط *</Label>
+              <Label>{L(L("نوع النشاط *", "Activity Type *"), "Activity Type *")}</Label>
               <Select value={service} onValueChange={(v) => setService(v as ServiceType)}>
                 <SelectTrigger className="h-12 rounded-xl">
-                  <SelectValue placeholder="اختر نوع النشاط" />
+                  <SelectValue placeholder={L("اختر نوع النشاط", "Select Activity Type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {SERVICES.map((s) => (
@@ -395,13 +396,13 @@ const PartnerRegister = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-city">المدينة *</Label>
-              <Input id="ap-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder="الرياض" className="h-12 rounded-xl" />
+              <Label htmlFor="ap-city">{L(L("المدينة *", "City *"), "City *")}</Label>
+              <Input id="ap-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder={L("الرياض", "Riyadh")} className="h-12 rounded-xl" />
             </div>
           </div>
 
           <p className="rounded-2xl border border-accent/40 bg-accent/5 p-3 text-xs leading-relaxed text-foreground/70">
-            سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي» — سيظهر لك مقياس يوضح نسبة اكتمال ملفك.
+            {L("سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي» — سيظهر لك مقياس يوضح نسبة اكتمال ملفك.", "Register now with just this data. Complete documents, prices, and photos later from 'My Data' — a progress bar will show your profile completion.")}
           </p>
 
           <details className="group space-y-5 rounded-2xl border border-border p-4">
@@ -410,104 +411,104 @@ const PartnerRegister = () => {
             </summary>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ap-name">اسم المسؤول</Label>
+              <Label htmlFor="ap-name">{L(L("اسم المسؤول", "Responsible Person Name"), "Responsible Person Name")}</Label>
               <Input id="ap-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-email">البريد الإلكتروني</Label>
+              <Label htmlFor="ap-email">{L(L("البريد الإلكتروني", "Email"), "Email")}</Label>
               <Input id="ap-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label>نوع الكيان</Label>
+              <Label>{L(L("نوع الكيان", "Entity Type"), "Entity Type")}</Label>
               <Select value={entity} onValueChange={(v) => setEntity(v as EntityType)}>
                 <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="company">مؤسسة / شركة</SelectItem>
-                  <SelectItem value="individual">فرد (عمل حر)</SelectItem>
+                  <SelectItem value="company">{L(L("مؤسسة / شركة", "Establishment / Company"), "Establishment / Company")}</SelectItem>
+                  <SelectItem value="individual">{L(L("فرد (عمل حر)", "Individual (Freelancer)"), "Individual (Freelancer)")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-region">المنطقة</Label>
-              <Input id="ap-region" value={region} onChange={(e) => setRegion(e.target.value)} maxLength={80} placeholder="منطقة الرياض" className="h-12 rounded-xl" />
+              <Label htmlFor="ap-region">{L(L("المنطقة", "Region"), "Region")}</Label>
+              <Input id="ap-region" value={region} onChange={(e) => setRegion(e.target.value)} maxLength={80} placeholder={L("منطقة الرياض", "Riyadh Region")} className="h-12 rounded-xl" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ap-address">العنوان</Label>
-            <Input id="ap-address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder="الحي، الشارع، رقم المبنى" className="h-12 rounded-xl" />
+            <Label htmlFor="ap-address">{L(L("العنوان", "Address"), "Address")}</Label>
+            <Input id="ap-address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder={L("الحي، الشارع، رقم المبنى", "Neighborhood, Street, Building Number")} className="h-12 rounded-xl" />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ap-desc">وصف النشاط</Label>
-            <Textarea id="ap-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} placeholder="عرّفنا بمنشأتك، خبرتك، وما يميزك…" className="rounded-xl" />
+            <Label htmlFor="ap-desc">{L(L("وصف النشاط", "Activity Description"), "Activity Description")}</Label>
+            <Textarea id="ap-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={4} placeholder={L("عرّفنا بمنشأتك، خبرتك، وما يميزك…", "Tell us about your establishment, experience, and what makes you unique…")} className="rounded-xl" />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             {fileRow(
               "ap-cr",
-              entity === "company" ? "السجل التجاري" : "وثيقة العمل الحر",
+              entity === "company" ? L("السجل التجاري", "Commercial Registration") : "وثيقة العمل الحر",
               crFile,
               setCrFile,
             )}
-            {fileRow("ap-id", "الهوية الوطنية / الإقامة", idFile, setIdFile)}
+            {fileRow("ap-id", L("الهوية الوطنية / الإقامة", "National ID / Iqama"), idFile, setIdFile)}
             <div className="space-y-2">
-              <Label htmlFor="ap-vat">الرقم الضريبي (إن وُجد)</Label>
-              <Input id="ap-vat" dir="ltr" inputMode="numeric" maxLength={15} value={vat} onChange={(e) => setVat(e.target.value.replace(/\D+/g, ""))} placeholder="15 رقمًا" className="h-12 rounded-xl" />
+              <Label htmlFor="ap-vat">{L(L("الرقم الضريبي (إن وُجد)", "Tax ID (if applicable)"), "Tax ID (if applicable)")}</Label>
+              <Input id="ap-vat" dir="ltr" inputMode="numeric" maxLength={15} value={vat} onChange={(e) => setVat(e.target.value.replace(/\D+/g, ""))} placeholder={L("15 رقمًا", "15 digits")} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-wa">رقم واتساب للتواصل</Label>
+              <Label htmlFor="ap-wa">{L(L("رقم واتساب للتواصل", "WhatsApp Contact Number"), "WhatsApp Contact Number")}</Label>
               <Input id="ap-wa" dir="ltr" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={20} placeholder="+9665XXXXXXXX" className="h-12 rounded-xl" />
             </div>
           </div>
 
           <p className="rounded-2xl border border-border bg-muted/20 p-3 text-[11px] leading-relaxed text-foreground/60">
-            مستندات الهوية والسجل التجاري تُحفظ في مساحة خاصة لا يراها إلا فريق التحقق — لا تُنشر للعملاء.
+            {L("مستندات الهوية والسجل التجاري تُحفظ في مساحة خاصة لا يراها إلا فريق التحقق — لا تُنشر للعملاء.", "Identity documents and commercial registration are stored in a private space accessible only to the verification team — not published to customers.")}
           </p>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ap-ig">إنستقرام</Label>
+              <Label htmlFor="ap-ig">{L(L("إنستقرام", "Instagram"), "Instagram")}</Label>
               <Input id="ap-ig" dir="ltr" value={instagram} onChange={(e) => setInstagram(e.target.value)} maxLength={120} placeholder="@account" className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-x">منصة X</Label>
+              <Label htmlFor="ap-x">{L(L("منصة X", "X Platform"), "X Platform")}</Label>
               <Input id="ap-x" dir="ltr" value={xAccount} onChange={(e) => setXAccount(e.target.value)} maxLength={120} placeholder="@account" className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-tt">تيك توك</Label>
+              <Label htmlFor="ap-tt">{L(L("تيك توك", "TikTok"), "TikTok")}</Label>
               <Input id="ap-tt" dir="ltr" value={tiktok} onChange={(e) => setTiktok(e.target.value)} maxLength={120} placeholder="@account" className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-web">الموقع الإلكتروني</Label>
+              <Label htmlFor="ap-web">{L(L("الموقع الإلكتروني", "Website"), "Website")}</Label>
               <Input id="ap-web" dir="ltr" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="https://" className="h-12 rounded-xl" />
             </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ap-services">الخدمات التي تقدمها</Label>
-              <Textarea id="ap-services" value={services} onChange={(e) => setServices(e.target.value)} rows={2} placeholder="إضاءة، بوفيه، كوشة… (افصل بينها بفاصلة)" className="rounded-xl" />
+              <Label htmlFor="ap-services">{L(L("الخدمات التي تقدمها", "Services you offer"), "Services you offer")}</Label>
+              <Textarea id="ap-services" value={services} onChange={(e) => setServices(e.target.value)} rows={2} placeholder={L("إضاءة، بوفيه، كوشة… (افصل بينها بفاصلة)", "Lighting, Buffet, Koosha… (separate with comma)")} className="rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ap-areas">مناطق الخدمة</Label>
-              <Textarea id="ap-areas" value={areas} onChange={(e) => setAreas(e.target.value)} rows={2} placeholder="الرياض، الدرعية… (افصل بينها بفاصلة)" className="rounded-xl" />
+              <Label htmlFor="ap-areas">{L(L("مناطق الخدمة", "Service Areas"), "Service Areas")}</Label>
+              <Textarea id="ap-areas" value={areas} onChange={(e) => setAreas(e.target.value)} rows={2} placeholder={L("الرياض، الدرعية… (افصل بينها بفاصلة)", "Riyadh, Diriyah... (separate with comma)")} className="rounded-xl" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ap-price">السعر الابتدائي (ر.س)</Label>
+            <Label htmlFor="ap-price">{L(L("السعر الابتدائي (ر.س)", "Starting Price (SAR)"), "Starting Price (SAR)")}</Label>
             <Input id="ap-price" dir="ltr" inputMode="decimal" value={startingPrice} onChange={(e) => setStartingPrice(e.target.value.replace(/[^\d.]/g, ""))} className="h-12 rounded-xl" />
           </div>
 
           {showSections ? (
             <div className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4">
-              <div className="font-arabic text-sm font-semibold text-foreground">أقسام الرجال والنساء</div>
+              <div className="font-arabic text-sm font-semibold text-foreground">{L(L("أقسام الرجال والنساء", "Men's and Women's Sections"), "Men's and Women's Sections")}</div>
               {[
-                { label: "أخدم قسم الرجال", value: supportsMen, set: setSupportsMen },
-                { label: "أخدم قسم النساء", value: supportsWomen, set: setSupportsWomen },
+                { label: L("أخدم قسم الرجال", "I serve the men's section"), value: supportsMen, set: setSupportsMen },
+                { label: L("أخدم قسم النساء", "I serve the women's section"), value: supportsWomen, set: setSupportsWomen },
                 {
-                  label: "القسمان مستقلان (يمكن حجز كل قسم على حدة في نفس اليوم)",
+                  label: L("القسمان مستقلان (يمكن حجز كل قسم على حدة في نفس اليوم)", "Sections are independent (each can be booked separately on the same day)"),
                   value: independent,
                   set: setIndependent,
                 },
@@ -521,13 +522,13 @@ const PartnerRegister = () => {
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="ap-gallery">صور النشاط / أعمالك السابقة</Label>
+            <Label htmlFor="ap-gallery">{L(L("صور النشاط / أعمالك السابقة", "Activity Photos / Previous Works"), "Activity Photos / Previous Works")}</Label>
             <label
               htmlFor="ap-gallery"
               className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-3 text-sm text-foreground/70 hover:border-primary/40"
             >
               <Upload className="h-4 w-4 shrink-0" />
-              <span>اختر حتى 10 صور</span>
+              <span>{L(L("اختر حتى 10 صور", "Choose up to 10 photos"), "Choose up to 10 photos")}</span>
             </label>
             <input
               id="ap-gallery"
@@ -542,7 +543,7 @@ const PartnerRegister = () => {
                 {gallery.map((f, i) => (
                   <span key={`${f.name}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-[11px]">
                     <span className="max-w-[140px] truncate">{f.name}</span>
-                    <button type="button" onClick={() => setGallery((g) => g.filter((_, idx) => idx !== i))} aria-label="إزالة">
+                    <button type="button" onClick={() => setGallery((g) => g.filter((_, idx) => idx !== i))} aria-label={L("إزالة", "Remove")}>
                       <X className="h-3 w-3" />
                     </button>
                   </span>
@@ -558,7 +559,7 @@ const PartnerRegister = () => {
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-            {user ? "إرسال الطلب للمراجعة" : "متابعة"}
+            {user ? L("إرسال الطلب للمراجعة", "Submit Application for Review") : "متابعة"}
             <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
           </Button>
         </>

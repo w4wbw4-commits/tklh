@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -13,13 +14,13 @@ import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
 
 const errorText = (code: string) =>
   ({
-    no_account: "لا يوجد حساب شريك مرتبط بهذا الرقم",
-    rate_limited: "تم إرسال عدد كبير من الرموز، حاول بعد ساعة",
-    invalid_code: "رمز التحقق غير صحيح",
-    code_expired: "انتهت صلاحية الرمز، اطلب رمزًا جديدًا",
-    weak_password: "كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا",
-    pwned_password: "كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى",
-  })[code] ?? "تعذر إكمال العملية، حاول مرة أخرى";
+    no_account: L("لا يوجد حساب شريك مرتبط بهذا الرقم", "No partner account linked to this number"),
+    rate_limited: L("تم إرسال عدد كبير من الرموز، حاول بعد ساعة", "Too many codes sent, try again in an hour"),
+    invalid_code: L("رمز التحقق غير صحيح", "Invalid verification code"),
+    code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
+    weak_password: L("كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا", "Password must be at least 8 characters and include a letter and a number"),
+    pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
+  })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
 
 /**
  * Partner password reset: mobile number → verification code → new password →
@@ -40,7 +41,7 @@ const PartnerForgotPassword = () => {
   const sendCode = async () => {
     const phone = normalizeSaudiPhone(phoneLocal);
     if (!phone) {
-      toast.error("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)");
+      toast.error(L("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)", "Enter a valid Saudi mobile number (5XXXXXXXX)"));
       return;
     }
     setBusy(true);
@@ -49,10 +50,10 @@ const PartnerForgotPassword = () => {
       setNotDelivered(!res.delivered);
       setDevCode(res.devCode ?? null);
       setStage("code");
-      if (res.delivered) toast.success("أرسلنا رمز التحقق إلى جوالك");
+      if (res.delivered) toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
       else if (res.devCode) {
         setCode(res.devCode);
-        toast.info("رمزك المؤقت معروض في الصفحة");
+        toast.info(L("رمزك المؤقت معروض في الصفحة", "Your temporary code is displayed on the page"));
       }
     } catch (e) {
       toast.error(errorText((e as Error).message));
@@ -69,11 +70,11 @@ const PartnerForgotPassword = () => {
       await partnerService.resetPartnerPassword(phone, code.trim(), password);
       const { error } = await partnerService.signInWithPhonePassword(phone, password);
       if (error) {
-        toast.success("تم تحديث كلمة المرور، سجّل الدخول الآن");
+        toast.success(L("تم تحديث كلمة المرور، سجّل الدخول الآن", "Password updated, log in now"));
         navigate("/partner/login", { replace: true });
         return;
       }
-      toast.success("تم تحديث كلمة المرور");
+      toast.success(L("تم تحديث كلمة المرور", "Password updated"));
       navigate("/partner", { replace: true });
     } catch (e) {
       toast.error(errorText((e as Error).message));
@@ -84,26 +85,26 @@ const PartnerForgotPassword = () => {
 
   return (
     <PartnerAuthShell
-      title="استعادة كلمة المرور | شركاء تِكله"
-      description="استعد كلمة مرور حساب الشريك في تِكله عبر رقم جوالك."
+      title={L("استعادة كلمة المرور | شركاء تِكله", "Password Recovery | Tekle Partners")}
+      description={L("استعد كلمة مرور حساب الشريك في تِكله عبر رقم جوالك.", "Recover your Tekle partner account password via your mobile number.")}
       canonical="/partner/forgot-password"
-      eyebrow="لوحة تحكم الشريك"
-      heading="نسيت كلمة المرور"
+      eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
+      heading={L("نسيت كلمة المرور", "Forgot Password")}
       sub={
         stage === "phone"
-          ? "أدخل رقم جوالك المسجّل وسنرسل لك رمز تحقق لتعيين كلمة مرور جديدة."
-          : "أدخل رمز التحقق ثم كلمة المرور الجديدة."
+          ? L("أدخل رقم جوالك المسجّل وسنرسل لك رمز تحقق لتعيين كلمة مرور جديدة.", "Enter your registered mobile number and we'll send you a verification code to set a new password.")
+          : L("أدخل رمز التحقق ثم كلمة المرور الجديدة.", "Enter the verification code, then the new password.")
       }
       footer={
         <Link to="/partner/login" className="font-semibold text-primary underline-offset-4 hover:underline">
-          العودة لتسجيل الدخول
+          {L("العودة لتسجيل الدخول", "Back to Login")}
         </Link>
       }
     >
       {stage === "phone" ? (
         <>
           <div className="space-y-2">
-            <Label htmlFor="pf-phone">رقم الجوال</Label>
+            <Label htmlFor="pf-phone">{L(L("رقم الجوال", "Mobile Number"), "Mobile Number")}</Label>
             <PhoneField id="pf-phone" value={formatSaudiLocal(phoneLocal)} onChange={setPhoneLocal} />
           </div>
           <Button
@@ -112,7 +113,7 @@ const PartnerForgotPassword = () => {
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-            إرسال رمز التحقق
+            {L("إرسال رمز التحقق", "Send Verification Code")}
             <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
           </Button>
         </>
@@ -121,7 +122,7 @@ const PartnerForgotPassword = () => {
           {notDelivered ? <TempOtpNotice code={devCode} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="pf-code">رمز التحقق</Label>
+            <Label htmlFor="pf-code">{L(L("رمز التحقق", "Verification Code"), "Verification Code")}</Label>
             <Input
               id="pf-code"
               dir="ltr"
@@ -135,16 +136,16 @@ const PartnerForgotPassword = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="pf-pass">كلمة المرور الجديدة</Label>
+            <Label htmlFor="pf-pass">{L(L("كلمة المرور الجديدة", "New Password"), "New Password")}</Label>
             <PasswordInput
               id="pf-pass"
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder="8 خانات على الأقل، حرف ورقم"
+              placeholder={L("8 خانات على الأقل، حرف ورقم", "At least 8 characters, letter and number")}
               show={show}
               onToggle={() => setShow((s) => !s)}
-              t={(k) => (k === "auth.hidePassword" ? "إخفاء كلمة المرور" : "إظهار كلمة المرور")}
+              t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
             />
           </div>
 
@@ -154,7 +155,7 @@ const PartnerForgotPassword = () => {
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-            تعيين كلمة المرور والدخول
+            {L("تعيين كلمة المرور والدخول", "Set Password and Log In")}
           </Button>
 
           <button
@@ -162,7 +163,7 @@ const PartnerForgotPassword = () => {
             onClick={() => setStage("phone")}
             className="w-full text-center text-sm text-foreground/60 underline-offset-4 hover:underline"
           >
-            تغيير رقم الجوال
+            {L("تغيير رقم الجوال", "Change Mobile Number")}
           </button>
         </>
       )}
