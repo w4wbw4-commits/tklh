@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // SmartPriceField — flexible price input with:
 //   • Numeric input with SAR suffix
@@ -73,7 +74,7 @@ export const SmartPriceField = ({
         <button
           type="button"
           onClick={() => set(value - step)}
-          aria-label="نقص"
+          aria-label={L("نقص", "Decrease")}
           className="grid h-full w-10 place-items-center text-foreground/65 transition hover:bg-secondary/60 hover:text-primary"
         >
           <Minus className="h-4 w-4" />
@@ -96,7 +97,7 @@ export const SmartPriceField = ({
         <button
           type="button"
           onClick={() => set(value + step)}
-          aria-label="زيادة"
+          aria-label={L("زيادة", "Increase")}
           className="grid h-full w-10 place-items-center text-foreground/65 transition hover:bg-secondary/60 hover:text-primary"
         >
           <Plus className="h-4 w-4" />
@@ -109,7 +110,7 @@ export const SmartPriceField = ({
       {presets.length > 0 && (
         <div className="space-y-1" dir="rtl">
           <Slider
-            aria-label={`${label} — اسحب لتغيير السعر`}
+            aria-label={L(`${label} — اسحب لتغيير السعر`, `${label} — Drag to change price`)}
             min={0}
             max={sliderMax}
             step={sliderStep}

@@ -1,23 +1,24 @@
+import { L } from "@/i18n/bilingual";
 // Section sub-navigation definitions. Kept out of the layout component file so
 // fast refresh stays intact (a module must export only components for HMR).
 export const BOOKINGS_SUBNAV = [
-  { to: "/partner/bookings", label: "الطلبات والتقويم" },
-  { to: "/partner/calendar", label: "التقويم الكامل" },
-  { to: "/partner/checklists", label: "قوائم المهام" },
+  { to: "/partner/bookings", label: L("الطلبات والتقويم", "Orders and Calendar") },
+  { to: "/partner/calendar", label: L("التقويم الكامل", "Full Calendar") },
+  { to: "/partner/checklists", label: L("قوائم المهام", "To-Do Lists") },
 ];
 
 export const REPORTS_SUBNAV = [
-  { to: "/partner/reports", label: "التقارير الشهرية" },
-  { to: "/partner/invoices", label: "الفواتير الضريبية" },
-  { to: "/partner/analytics", label: "التحليلات والمبيعات" },
-  { to: "/partner/reviews", label: "التقييمات" },
-  { to: "/partner/activity", label: "سجل العمليات" },
+  { to: "/partner/reports", label: L("التقارير الشهرية", "Monthly Reports") },
+  { to: "/partner/invoices", label: L("الفواتير الضريبية", "Tax Invoices") },
+  { to: "/partner/analytics", label: L("التحليلات والمبيعات", "Analytics and Sales") },
+  { to: "/partner/reviews", label: L("التقييمات", "Reviews") },
+  { to: "/partner/activity", label: L("سجل العمليات", "Activity Log") },
 ];
 
 export const SERVICES_SUBNAV = [
-  { to: "/partner/pricing", label: "التسعير والعروض" },
-  { to: "/partner/packages", label: "الباقات" },
-  { to: "/partner/profile", label: "بياناتي" },
+  { to: "/partner/pricing", label: L("التسعير والعروض", "Pricing and Offers") },
+  { to: "/partner/packages", label: L("الباقات", "Packages") },
+  { to: "/partner/profile", label: L("بياناتي", "My Data") },
 ];
 
 /** Sidebar pillar → every route that belongs to it (for the active state). */

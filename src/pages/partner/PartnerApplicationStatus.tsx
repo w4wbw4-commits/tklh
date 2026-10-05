@@ -99,7 +99,7 @@ const PartnerApplicationStatus = () => {
       <div className="flex flex-wrap gap-3">
         {status === null || status === "contacted" || status === "rejected" ? (
           <Button asChild className="rounded-full bg-primary-deep px-6 text-primary-foreground hover:bg-primary-deep/90">
-            <Link to="/partner/register">{status === null ? L("إكمال نموذج الانضمام", "Complete Join Form") : "تحديث الطلب"}</Link>
+            <Link to="/partner/register">{status === null ? L("إكمال نموذج الانضمام", "Complete Join Form") : L("تحديث الطلب", "Update Order")}</Link>
           </Button>
         ) : null}
         <Button

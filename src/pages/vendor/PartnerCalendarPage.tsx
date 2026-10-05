@@ -13,7 +13,7 @@ const PartnerCalendarPage = () => {
   return (
     <PortalLayout>
       <PortalHeader
-        title={hourly ? L("تقويم المواعيد", "Appointments Calendar") : "تقويم الحجوزات"}
+        title={hourly ? L("تقويم المواعيد", "Appointments Calendar") : L("تقويم الحجوزات", "Bookings Calendar")}
         subtitle={
           hourly
             ? L("إدارة مواعيدك بالساعات — اضغط أي يوم لعرض فتراته المشغولة والمتاحة وإضافة موعد", "Manage your hourly appointments — click any day to view busy/available slots and add an appointment")

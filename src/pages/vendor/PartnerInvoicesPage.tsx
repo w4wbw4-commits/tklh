@@ -98,10 +98,10 @@ const PartnerInvoicesPage = () => {
   const waLink = (inv: Invoice) => {
     const rem = remainingOf(inv);
     const lines = [
-      `مرحباً ${inv.customer_name ?? ""}،`,
-      `فاتورتكم رقم ${inv.invoice_number} من ${vendor?.business_name ?? ""}`,
-      `الإجمالي: ${fmt(inv.total)} ريال`,
-      `الحالة: ${PAY_LABEL[payState(inv)]}`,
+      L(`مرحباً ${inv.customer_name ?? ""}،`, `Hello ${inv.customer_name ?? ""},`),
+      L(`فاتورتكم رقم ${inv.invoice_number} من ${vendor?.business_name ?? ""}`, `Your invoice number ${inv.invoice_number} from ${vendor?.business_name ?? ""}`),
+      L(`الإجمالي: ${fmt(inv.total)} ريال`, `Total: ${fmt(inv.total)} SAR`),
+      L(`الحالة: ${PAY_LABEL[payState(inv)]}`, `Status: ${PAY_LABEL[payState(inv)]}`),
       rem > 0 ? `المتبقي: ${fmt(rem)} ريال${inv.final_payment_due_date ? ` · موعد السداد: ${inv.final_payment_due_date}` : ""}` : null,
       L("شكراً لاختياركم لنا.", "Thank you for choosing us."),
     ].filter(Boolean).join("\n");
@@ -163,7 +163,7 @@ const PartnerInvoicesPage = () => {
                   <Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
                   {form.amount && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      صافي: {fmt(parseFloat(form.amount) / 1.15)}  + ضريبة 15%: {fmt(parseFloat(form.amount) - parseFloat(form.amount) / 1.15)} 
+                      {L("صافي:", "Net:")} {fmt(parseFloat(form.amount) / 1.15)} {L(" + ضريبة 15%:", "VAT + 15%:")} {fmt(parseFloat(form.amount) - parseFloat(form.amount) / 1.15)} 
                     </p>
                   )}
                 </div>
@@ -176,7 +176,7 @@ const PartnerInvoicesPage = () => {
                     <Label>{L(L("موعد تسليم الدفعة الأخيرة", "Final Payment Due Date"), "Final Payment Due Date")}</Label>
                     <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
                     <p className="mt-1 text-xs text-muted-foreground">
-                      المتبقي: {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} ريال
+                      {L("المتبقي:", "Remaining")} {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} {L("ريال", "SAR")}
                     </p>
                   </div>
                 )}
@@ -207,14 +207,14 @@ const PartnerInvoicesPage = () => {
         <Card className="mb-4 flex items-center gap-3 border-booking-pending/40 bg-booking-pending/10 p-4">
           <Wallet className="h-5 w-5 text-booking-pending" />
           <div className="text-sm font-bold">
-            لديك {fmt(receivableCount)} فواتير بمتبقي <span className="font-black">{fmt(receivable)} ريال</span> لم يُحصَّل بعد
+            {L("لديك", "You have")} {fmt(receivableCount)} {L("فواتير بمتبقي", "invoices with a remaining balance")} <span className="font-black">{fmt(receivable)} {L("ريال", "SAR")}</span> {L("لم يُحصَّل بعد", "uncollected")}
           </div>
         </Card>
       )}
       <div className="mb-3 flex flex-wrap gap-2">
         {(["all", "paid", "deposit", "unpaid", "cancelled"] as const).map((k) => (
           <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
-            {k === "all" ? `الكل (${invoices.length})` : `${PAY_LABEL[k]} (${counts[k]})`}
+            {k === "all" ? L(`الكل (${invoices.length})`, `All (${invoices.length})`) : `${PAY_LABEL[k]} (${counts[k]})`}
           </Button>
         ))}
       </div>
@@ -234,11 +234,11 @@ const PartnerInvoicesPage = () => {
                     <span className={`rounded-full px-2 py-1 text-[10px] font-black ${PAY_CLASS[payState(inv)]}`}>{PAY_LABEL[payState(inv)]}</span>
                     {remainingOf(inv) > 0 && (
                       <div className="mt-1 text-[11px] text-muted-foreground">
-                        المتبقي {fmt(remainingOf(inv))}{inv.final_payment_due_date ? ` · حتى ${inv.final_payment_due_date}` : ""}
+                        {L("المتبقي", "Remaining")} {fmt(remainingOf(inv))}{inv.final_payment_due_date ? L(` · حتى ${inv.final_payment_due_date}`, ` · By ${inv.final_payment_due_date}`) : ""}
                       </div>
                     )}
                   </td>
-                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? L("تلقائي", "Automatic") : "يدوي"}</span></td>
+                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? L("تلقائي", "Automatic") : L("يدوي", "Manual")}</span></td>
                   <td data-label="" className="p-4">
                     <div className="flex flex-wrap gap-1">
                       <Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button>

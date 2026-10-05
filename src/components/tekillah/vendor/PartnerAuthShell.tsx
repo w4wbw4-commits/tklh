@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Home } from "lucide-react";
@@ -37,7 +38,7 @@ export const PartnerAuthShell = ({
         <Button variant="ghost" size="sm" asChild className="rounded-full text-foreground/70 hover:text-primary">
           <Link to="/">
             <Home className="me-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">الرئيسية</span>
+            <span className="hidden sm:inline">{L("الرئيسية", "Home")}</span>
           </Link>
         </Button>
       </div>

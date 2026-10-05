@@ -78,8 +78,8 @@ const PartnerActivityPage = () => {
                     <div className="min-w-0 flex-1">
                       <div className="font-bold">{a.label}</div>
                       <div className="text-xs text-muted-foreground">
-                        {d.date ? `تاريخ المناسبة ${String(d.date)}` : device(d.user_agent)}
-                        {d.reason ? ` · السبب: ${String(d.reason)}` : ""}
+                        {d.date ? L(`تاريخ المناسبة ${String(d.date)}`, `Event date ${String(d.date)}`) : device(d.user_agent)}
+                        {d.reason ? L(` · السبب: ${String(d.reason)}`, ` · Reason: ${String(d.reason)}`) : ""}
                       </div>
                     </div>
                     <time className="shrink-0 text-xs text-muted-foreground" dir="ltr">

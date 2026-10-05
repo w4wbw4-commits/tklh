@@ -290,7 +290,7 @@ const PartnerRegister = () => {
       description={L("سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات — مع مراجعة من فريق التحقق.", "Register your establishment with Tekle: Venues, Hospitality, Photography, Audio, Coordination, and Cars — with review from the verification team.")}
       canonical="/partner/register"
       eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
-      heading={step === 2 ? L("تأكيد رقم الجوال", "Confirm Mobile Number") : "طلب الانضمام كمزود خدمة"}
+      heading={step === 2 ? L("تأكيد رقم الجوال", "Confirm Mobile Number") : L("طلب الانضمام كمزود خدمة", "Request to join as a service provider")}
       sub={
         step === 2
           ? L("أدخل رقم جوالك وكلمة المرور، ثم رمز التحقق لإرسال طلبك.", "Enter your mobile number, password, and then the verification code to submit your application.")
@@ -299,7 +299,7 @@ const PartnerRegister = () => {
       footer={
         step === 1 && !user ? (
           <>
-            لديك حساب شريك؟{" "}
+            {L("لديك حساب شريك؟", "Have a partner account?")}{" "}
             <Link to="/partner/login" className="font-semibold text-primary underline-offset-4 hover:underline">
               {L("تسجيل الدخول", "Login")}
             </Link>
@@ -360,7 +360,7 @@ const PartnerRegister = () => {
                   placeholder={L("8 خانات على الأقل، حرف ورقم", "At least 8 characters, letter and number")}
                   show={showPass}
                   onToggle={() => setShowPass((s) => !s)}
-                  t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
+                  t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : L("إظهار كلمة المرور", "Show Password"))}
                 />
               </div>
 
@@ -407,7 +407,7 @@ const PartnerRegister = () => {
 
           <details className="group space-y-5 rounded-2xl border border-border p-4">
             <summary className="cursor-pointer font-arabic text-sm font-semibold text-primary-deep">
-              بيانات إضافية (اختياري — يمكنك إكمالها لاحقًا)
+              {L("بيانات إضافية (اختياري — يمكنك إكمالها لاحقًا)", "Additional details (optional — can be completed later)")}
             </summary>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
@@ -559,7 +559,7 @@ const PartnerRegister = () => {
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-            {user ? L("إرسال الطلب للمراجعة", "Submit Application for Review") : "متابعة"}
+            {user ? L("إرسال الطلب للمراجعة", "Submit Application for Review") : L("متابعة", "Continue")}
             <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
           </Button>
         </>

@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { PILLAR_ROUTES } from "@/components/tekillah/vendor/portalSubnav";
@@ -37,10 +38,10 @@ interface NavItem {
 // Four pillars only (Foodics-style). Each pillar owns a sub-navigation for
 // its tools, so the sidebar stays short and calm.
 const partnerNav: NavItem[] = [
-  { to: "/partner", labelKey: "portal.nav.overview", fallback: "النظرة العامة", Icon: LayoutDashboard },
-  { to: "/partner/bookings", labelKey: "portal.nav.bookingsCalendar", fallback: "الحجوزات والتقويم", Icon: ListChecks },
-  { to: "/partner/reports", labelKey: "portal.nav.finance", fallback: "المالية والتقارير", Icon: FileSpreadsheet },
-  { to: "/partner/pricing", labelKey: "portal.nav.services", fallback: "الخدمات والأسعار", Icon: Tags },
+  { to: "/partner", labelKey: "portal.nav.overview", fallback: L("النظرة العامة", "Overview"), Icon: LayoutDashboard },
+  { to: "/partner/bookings", labelKey: "portal.nav.bookingsCalendar", fallback: L("الحجوزات والتقويم", "Bookings & Calendar"), Icon: ListChecks },
+  { to: "/partner/reports", labelKey: "portal.nav.finance", fallback: L("المالية والتقارير", "Finance & Reports"), Icon: FileSpreadsheet },
+  { to: "/partner/pricing", labelKey: "portal.nav.services", fallback: L("الخدمات والأسعار", "Services & Pricing"), Icon: Tags },
 ];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -53,7 +54,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language?.startsWith("ar");
   const toggleLang = () => i18n.changeLanguage(isAr ? "en" : "ar");
-  const langLabel = isAr ? "English" : "العربية";
+  const langLabel = isAr ? "English" : L("العربية", "Arabic");
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "true";
@@ -72,8 +73,8 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
   const { vendor } = usePartnerVendor();
   const isApproved = vendor?.approval_status === "approved";
   const statusLabel = isApproved
-    ? t("portal.status.active", { defaultValue: "حسابك مفعل ويظهر للعملاء" })
-    : t("portal.status.inactive", { defaultValue: "حسابك غير مفعل" });
+    ? t("portal.status.active", { defaultValue: L("حسابك مفعل ويظهر للعملاء", "Your account is active and visible to customers") })
+    : t("portal.status.inactive", { defaultValue: L("حسابك غير مفعل", "Your account is inactive") });
 
   // One sign-in entry per browser session for the activity log.
   useEffect(() => {
@@ -126,7 +127,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
                 draggable={false}
               />
               <span className="text-[11px] font-black leading-tight text-secondary">
-                {t("portal.title", { defaultValue: "لوحة تحكم الشريك" })}
+                {t("portal.title", { defaultValue: L("لوحة تحكم الشريك", "Partner Dashboard") })}
               </span>
             </Link>
           )}
@@ -134,7 +135,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             <Link to="/" className="flex items-center justify-center">
               <img
                 src={chairMark}
-                alt="تِكله"
+                alt={L("تِكله", "Tekillah")}
                 className="h-8 w-8 rounded-md object-contain"
                 draggable={false}
               />
@@ -144,8 +145,8 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             <button
               onClick={toggleSidebar}
               className="rounded-lg p-1.5 text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground"
-              aria-label={t("portal.sidebar.collapse", { defaultValue: "طي القائمة" })}
-              title={t("portal.sidebar.collapse", { defaultValue: "طي القائمة" })}
+              aria-label={t("portal.sidebar.collapse", { defaultValue: L("طي القائمة", "Collapse Menu") })}
+              title={t("portal.sidebar.collapse", { defaultValue: L("طي القائمة", "Collapse Menu") })}
             >
               <PanelRightClose className="h-5 w-5" />
             </button>
@@ -156,8 +157,8 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           <button
             onClick={toggleSidebar}
             className="mx-auto mb-4 rounded-lg p-1.5 text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            aria-label={t("portal.sidebar.expand", { defaultValue: "فتح القائمة" })}
-            title={t("portal.sidebar.expand", { defaultValue: "فتح القائمة" })}
+            aria-label={t("portal.sidebar.expand", { defaultValue: L("فتح القائمة", "Expand Menu") })}
+            title={t("portal.sidebar.expand", { defaultValue: L("فتح القائمة", "Expand Menu") })}
           >
             <PanelRightOpen className="h-5 w-5" />
           </button>
@@ -165,7 +166,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
 
         <Link
           to={quickBookingHref}
-          title="حجز يدوي سريع"
+          title={L("حجز يدوي سريع", "Quick Manual Booking")}
           className={`mb-4 flex items-center justify-center rounded-xl bg-gold font-black text-primary-deep shadow-card transition-opacity hover:opacity-90 ${
             collapsed ? "h-10 w-10 self-center" : "gap-2 px-3 py-2.5 text-sm"
           }`}
@@ -244,10 +245,10 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
               collapsed ? "h-9 w-9 justify-center rounded-full p-0" : "w-full"
             }`}
             onClick={handleLogout}
-            title={t("common.logout", { defaultValue: "تسجيل الخروج" })}
+            title={t("common.logout", { defaultValue: L("تسجيل الخروج", "Log Out") })}
           >
             <LogOut className={`h-4 w-4 ${collapsed ? "" : "ml-2"}`} />
-            {!collapsed && t("common.logout", { defaultValue: "تسجيل الخروج" })}
+            {!collapsed && t("common.logout", { defaultValue: L("تسجيل الخروج", "Log Out") })}
           </Button>
         </div>
       </aside>
@@ -257,8 +258,8 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
         <Link
           to="/partner/notifications"
           className="fixed left-4 top-4 z-40 hidden h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 md:flex"
-          aria-label={t("portal.nav.notifications", { defaultValue: "الإشعارات" })}
-          title={t("portal.nav.notifications", { defaultValue: "الإشعارات" })}
+          aria-label={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
+          title={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
         >
           <Bell className="h-5 w-5" />
           {unread > 0 && (
@@ -280,7 +281,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
               draggable={false}
             />
             <span className="text-[10px] font-black leading-tight text-secondary">
-              {t("portal.title", { defaultValue: "لوحة تحكم الشريك" })}
+              {t("portal.title", { defaultValue: L("لوحة تحكم الشريك", "Partner Dashboard") })}
             </span>
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${isApproved ? "bg-emerald-400" : "bg-red-500"}`}
@@ -292,8 +293,8 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           <Link
             to="/partner/notifications"
             className="relative flex h-9 w-9 items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
-            aria-label={t("portal.nav.notifications", { defaultValue: "الإشعارات" })}
-            title={t("portal.nav.notifications", { defaultValue: "الإشعارات" })}
+            aria-label={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
+            title={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
           >
             <Bell className="h-4 w-4" />
             {unread > 0 && (
@@ -311,7 +312,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             className="text-primary-foreground hover:bg-primary-foreground/10"
           >
             <Languages className="h-4 w-4" />
-            <span className="ms-1 text-[11px] font-bold">{isAr ? "EN" : "ع"}</span>
+            <span className="ms-1 text-[11px] font-bold">{isAr ? "EN" : L("ع", "N")}</span>
           </Button>
           <Button size="sm" variant="ghost" onClick={handleLogout} className="text-primary-foreground hover:bg-primary-foreground/10">
             <LogOut className="h-4 w-4" />
@@ -341,10 +342,10 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
         {/* Mobile quick manual booking */}
         <Link
           to={quickBookingHref}
-          aria-label="حجز يدوي سريع"
+          aria-label={L("حجز يدوي سريع", "Quick Manual Booking")}
           className="fixed bottom-20 start-4 z-30 flex items-center gap-1.5 rounded-full bg-gold px-4 py-3 text-sm font-black text-primary-deep shadow-card md:hidden"
         >
-          <Plus className="h-4 w-4" /> حجز يدوي
+          <Plus className="h-4 w-4" /> {L("حجز يدوي", "Manual Booking")}
         </Link>
 
         <main className="flex-1 p-5 pb-24 md:p-8 md:pb-8">

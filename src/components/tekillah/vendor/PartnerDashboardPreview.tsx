@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { motion } from "framer-motion";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { useTranslation } from "react-i18next";
@@ -20,13 +21,13 @@ import {
 // signing up. All colors use semantic tokens (primary = olive, secondary = gold-beige).
 
 const revenuePoints = [
-  { m: "يناير", v: 42 },
-  { m: "فبراير", v: 55 },
-  { m: "مارس", v: 48 },
-  { m: "أبريل", v: 70 },
-  { m: "مايو", v: 82 },
-  { m: "يونيو", v: 95 },
-  { m: "يوليو", v: 110 },
+  { m: L("يناير", "January"), v: 42 },
+  { m: L("فبراير", "February"), v: 55 },
+  { m: L("مارس", "March"), v: 48 },
+  { m: L("أبريل", "April"), v: 70 },
+  { m: L("مايو", "May"), v: 82 },
+  { m: L("يونيو", "June"), v: 95 },
+  { m: L("يوليو", "July"), v: 110 },
 ];
 
 const maxV = 120;
@@ -60,17 +61,17 @@ export const PartnerDashboardPreview = () => {
   const { t } = useTranslation();
 
   const sidebar = [
-    t("partnerPreview.nav.bookings", { defaultValue: "الحجوزات" }),
-    t("partnerPreview.nav.customers", { defaultValue: "العملاء" }),
-    t("partnerPreview.nav.offers", { defaultValue: "العروض" }),
-    t("partnerPreview.nav.invoices", { defaultValue: "الفواتير" }),
-    t("partnerPreview.nav.reports", { defaultValue: "التقارير" }),
+    t("partnerPreview.nav.bookings", { defaultValue: L("الحجوزات", "Bookings") }),
+    t("partnerPreview.nav.customers", { defaultValue: L("العملاء", "Customers") }),
+    t("partnerPreview.nav.offers", { defaultValue: L("العروض", "Offers") }),
+    t("partnerPreview.nav.invoices", { defaultValue: L("الفواتير", "Invoices") }),
+    t("partnerPreview.nav.reports", { defaultValue: L("التقارير", "Reports") }),
   ];
 
   const quickActions = [
-    { Icon: Plus, label: t("partnerPreview.actions.offer", { defaultValue: "إضافة عرض موسمي" }) },
-    { Icon: FileText, label: t("partnerPreview.actions.invoice", { defaultValue: "إصدار فاتورة ضريبية" }) },
-    { Icon: CreditCard, label: t("partnerPreview.actions.payments", { defaultValue: "ربط تابي / تمارا" }) },
+    { Icon: Plus, label: t("partnerPreview.actions.offer", { defaultValue: L("إضافة عرض موسمي", "Add seasonal offer") }) },
+    { Icon: FileText, label: t("partnerPreview.actions.invoice", { defaultValue: L("إصدار فاتورة ضريبية", "Issue tax invoice") }) },
+    { Icon: CreditCard, label: t("partnerPreview.actions.payments", { defaultValue: L("ربط تابي / تمارا", "Link Tabby / Tamara") }) },
   ];
 
   return (
@@ -87,15 +88,15 @@ export const PartnerDashboardPreview = () => {
           className="mx-auto max-w-2xl text-center"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-primary">
-            {t("partnerPreview.kicker", { defaultValue: "منصة الشركاء" })}
+            {t("partnerPreview.kicker", { defaultValue: L("منصة الشركاء", "Partner Platform") })}
           </span>
           <h2 className="mt-5 font-arabic text-3xl font-black leading-tight sm:text-5xl text-primary-deep">
-            {t("partnerPreview.title", { defaultValue: "تحول من الإدارة التقليدية إلى" })}{" "}
-            <span className="text-primary">{t("partnerPreview.titleHighlight", { defaultValue: "الأتمتة الكاملة" })}</span>
+            {t("partnerPreview.title", { defaultValue: L("تحول من الإدارة التقليدية إلى", "Transform from traditional management to") })}{" "}
+            <span className="text-primary">{t("partnerPreview.titleHighlight", { defaultValue: L("الأتمتة الكاملة", "Full Automation") })}</span>
           </h2>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             {t("partnerPreview.subtitle", {
-              defaultValue: "لوحة تحكم متكاملة لأصحاب القاعات: عوائد لحظية، حجوزات مزامنة، وإجراءات بضغطة زر — بدون أي حجز مزدوج.",
+              defaultValue: L("لوحة تحكم متكاملة لأصحاب القاعات: عوائد لحظية، حجوزات مزامنة، وإجراءات بضغطة زر — بدون أي حجز مزدوج.", "Integrated dashboard for venue owners: real-time revenue, synced bookings, and actions at the click of a button — no double booking."),
             })}
           </p>
         </motion.div>
@@ -129,7 +130,7 @@ export const PartnerDashboardPreview = () => {
             {/* Sidebar */}
             <aside className="hidden flex-col gap-2 border-s border-border ps-4 lg:col-span-2 lg:flex">
               <div className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">
-                <BarChart3 className="h-4 w-4" /> {t("partnerPreview.nav.overview", { defaultValue: "النظرة العامة" })}
+                <BarChart3 className="h-4 w-4" /> {t("partnerPreview.nav.overview", { defaultValue: L("النظرة العامة", "Overview") })}
               </div>
               {sidebar.map((s) => (
                 <div
@@ -145,10 +146,10 @@ export const PartnerDashboardPreview = () => {
             <div className="space-y-5 lg:col-span-10">
               {/* KPI row */}
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Kpi label={t("partnerPreview.kpi.revenue", { defaultValue: "عوائد الشهر" })} value="312,400 " trend="+18%" />
-                <Kpi label={t("partnerPreview.kpi.bookings", { defaultValue: "حجوزات مؤكدة" })} value="42" trend="+6" />
-                <Kpi label={t("partnerPreview.kpi.occupancy", { defaultValue: "معدل الإشغال" })} value="78%" trend="+12%" />
-                <Kpi label={t("partnerPreview.kpi.rating", { defaultValue: "تقييم العملاء" })} value="4.8 / 5" trend={t("partnerPreview.kpi.excellent", { defaultValue: "ممتاز" })} soft />
+                <Kpi label={t("partnerPreview.kpi.revenue", { defaultValue: L("عوائد الشهر", "Monthly Revenue") })} value="312,400 " trend="+18%" />
+                <Kpi label={t("partnerPreview.kpi.bookings", { defaultValue: L("حجوزات مؤكدة", "Confirmed Bookings") })} value="42" trend="+6" />
+                <Kpi label={t("partnerPreview.kpi.occupancy", { defaultValue: L("معدل الإشغال", "Occupancy Rate") })} value="78%" trend="+12%" />
+                <Kpi label={t("partnerPreview.kpi.rating", { defaultValue: L("تقييم العملاء", "Customer Rating") })} value="4.8 / 5" trend={t("partnerPreview.kpi.excellent", { defaultValue: L("ممتاز", "Excellent") })} soft />
               </div>
 
               <div className="grid gap-5 lg:grid-cols-5">
@@ -158,10 +159,10 @@ export const PartnerDashboardPreview = () => {
                     <div>
                       <div className="flex items-center gap-2 text-primary">
                         <TrendingUp className="h-5 w-5" />
-                        <h3 className="font-black">{t("partnerPreview.chart.title", { defaultValue: "نمو العوائد الشهرية" })}</h3>
+                        <h3 className="font-black">{t("partnerPreview.chart.title", { defaultValue: L("نمو العوائد الشهرية", "Monthly Revenue Growth") })}</h3>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {t("partnerPreview.chart.sub", { defaultValue: "آخر 7 أشهر — بآلاف" })} <RiyalSymbol />
+                        {t("partnerPreview.chart.sub", { defaultValue: L("آخر 7 أشهر — بآلاف", "Last 7 Months — in Thousands") })} <RiyalSymbol />
                       </p>
                     </div>
                     <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">+24% MoM</span>
@@ -241,10 +242,10 @@ export const PartnerDashboardPreview = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-primary">
                       <Calendar className="h-5 w-5" />
-                      <h3 className="font-black">{t("partnerPreview.calendar.title", { defaultValue: "حالة الحجوزات اللحظية" })}</h3>
+                      <h3 className="font-black">{t("partnerPreview.calendar.title", { defaultValue: L("حالة الحجوزات اللحظية", "Instant Booking Status") })}</h3>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {t("partnerPreview.calendar.month", { defaultValue: "أبريل 2026" })}
+                      {t("partnerPreview.calendar.month", { defaultValue: L("أبريل 2026", "April 2026") })}
                     </span>
                   </div>
 
@@ -269,9 +270,9 @@ export const PartnerDashboardPreview = () => {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-3 text-[11px] text-foreground/70">
-                    <Legend className="bg-primary" label={t("partnerPreview.legend.booked", { defaultValue: "محجوز" })} />
-                    <Legend className="bg-secondary" label={t("partnerPreview.legend.hold", { defaultValue: "معلق" })} />
-                    <Legend className="border border-border bg-background" label={t("partnerPreview.legend.free", { defaultValue: "متاح" })} />
+                    <Legend className="bg-primary" label={t("partnerPreview.legend.booked", { defaultValue: L("محجوز", "Booked") })} />
+                    <Legend className="bg-secondary" label={t("partnerPreview.legend.hold", { defaultValue: L("معلق", "Pending") })} />
+                    <Legend className="border border-border bg-background" label={t("partnerPreview.legend.free", { defaultValue: L("متاح", "Available") })} />
                   </div>
                 </div>
               </div>
@@ -280,10 +281,10 @@ export const PartnerDashboardPreview = () => {
               <div className="grid gap-5 md:grid-cols-5">
                 <div className="rounded-2xl border border-border bg-muted/40 p-5 md:col-span-3">
                   <h3 className="font-black text-primary">
-                    {t("partnerPreview.quick.title", { defaultValue: "إجراءات سريعة" })}
+                    {t("partnerPreview.quick.title", { defaultValue: L("إجراءات سريعة", "Quick Actions") })}
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t("partnerPreview.quick.sub", { defaultValue: "كل ما تحتاجه بضغطة وحدة" })}
+                    {t("partnerPreview.quick.sub", { defaultValue: L("كل ما تحتاجه بضغطة وحدة", "Everything you need in one click") })}
                   </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     {quickActions.map(({ Icon, label }) => (
@@ -306,16 +307,16 @@ export const PartnerDashboardPreview = () => {
                   <div className="relative">
                     <ShieldCheck className="h-7 w-7 text-secondary" />
                     <h3 className="mt-3 text-lg font-black">
-                      {t("partnerPreview.value.title", { defaultValue: "صفر حجز مزدوج" })}
+                      {t("partnerPreview.value.title", { defaultValue: L("صفر حجز مزدوج", "Zero Double Bookings") })}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
                       {t("partnerPreview.value.body", {
-                        defaultValue: "مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء وأكثر الباقات طلباً.",
+                        defaultValue: L("مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء وأكثر الباقات طلباً.", "Instant booking synchronization prevents conflicts, with deep customer behavior analytics and most requested packages."),
                       })}
                     </p>
                     <div className="mt-4 flex items-center gap-2 text-xs font-bold text-secondary">
                       <CircleDot className="h-3 w-3 animate-pulse" />
-                      {t("partnerPreview.value.live", { defaultValue: "متصل لحظياً" })}
+                      {t("partnerPreview.value.live", { defaultValue: L("متصل لحظياً", "Online Instantly") })}
                     </div>
                   </div>
                 </div>

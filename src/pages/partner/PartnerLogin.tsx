@@ -56,7 +56,7 @@ const PartnerLogin = () => {
       sub={L("أدخل رقم جوالك وكلمة المرور للوصول إلى حجوزاتك وتقويمك وفواتيرك.", "Enter your mobile number and password to access your bookings, calendar, and invoices.")}
       footer={
         <>
-          ليس لديك حساب؟{" "}
+          {L("ليس لديك حساب؟", "Don't have an account?")}{" "}
           <Link to="/partner/register" className="font-semibold text-primary underline-offset-4 hover:underline">
             {L("سجل كمزود خدمة جديد", "Register as a New Service Provider")}
           </Link>
@@ -78,7 +78,7 @@ const PartnerLogin = () => {
           placeholder="••••••••"
           show={show}
           onToggle={() => setShow((s) => !s)}
-          t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
+          t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : L("إظهار كلمة المرور", "Show Password"))}
         />
       </div>
 

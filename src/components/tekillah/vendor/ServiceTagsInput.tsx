@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // ServiceTagsInput
 // ---------------------------------------------------------------------------
@@ -99,7 +100,7 @@ export const ServiceTagsInput = ({
         <div className="rounded-xl border border-dashed border-primary/25 bg-primary/[0.03] p-3">
           <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-primary">
             <Sparkles className="h-3 w-3" />
-            <span className="font-arabic">خدمات شائعة — اضغط لإضافتها</span>
+            <span className="font-arabic">{L("خدمات شائعة — اضغط لإضافتها", "Popular Services — Click to add")}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {availableSuggestions.map((s) => (
@@ -134,7 +135,7 @@ export const ServiceTagsInput = ({
               type="button"
               onClick={() => remove(idx)}
               disabled={disabled}
-              aria-label={`إزالة ${tag}`}
+              aria-label={L(`إزالة ${tag}`, `Remove ${tag}`)}
               className="grid h-4 w-4 place-items-center rounded-full bg-primary-foreground/20 transition hover:bg-primary-foreground/35 disabled:opacity-50"
             >
               <X className="h-3 w-3" />
@@ -146,14 +147,14 @@ export const ServiceTagsInput = ({
           onChange={(e) => setDraft(e.target.value.slice(0, maxLength))}
           onKeyDown={onKeyDown}
           onBlur={() => draft.trim() && commit(draft)}
-          placeholder={placeholder ?? "اكتب خدمة واضغط Enter"}
+          placeholder={placeholder ?? L("اكتب خدمة واضغط Enter", "Type a service and press Enter")}
           disabled={disabled || value.length >= maxTags}
           className="h-8 min-w-[10ch] flex-1 border-0 bg-transparent p-0 px-1 text-sm shadow-none focus-visible:ring-0"
         />
       </div>
       <div className="flex items-center justify-between gap-2 text-[11px] text-foreground/55">
         <span className="font-arabic">
-          {hint ?? "اضغط Enter أو الفاصلة لإضافة الخدمة"}
+          {hint ?? L("اضغط Enter أو الفاصلة لإضافة الخدمة", "Press Enter or comma to add service")}
         </span>
         <span className="inline-flex items-center gap-1 tabular-nums" dir="ltr">
           <Plus className="h-3 w-3" />

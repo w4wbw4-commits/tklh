@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -61,7 +62,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     const { data, error } = await vendorsService.listPortfolioItemsOrdered(vendorId);
     setLoading(false);
     if (error) {
-      toast.error("تعذر تحميل المعرض");
+      toast.error(L("تعذر تحميل المعرض", "Failed to load gallery"));
       return;
     }
     setItems((data ?? []) as PortfolioItem[]);
@@ -77,19 +78,19 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
 
   const handleUploadImage = async (file: File) => {
     if (!vendorId) {
-      toast.error("احفظ ملف العمل أولاً قبل إضافة الصور");
+      toast.error(L("احفظ ملف العمل أولاً قبل إضافة الصور", "Save your work first before adding photos"));
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast.error("يرجى رفع صورة فقط");
+      toast.error(L("يرجى رفع صورة فقط", "Please upload an image only"));
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("الحد الأقصى للصورة 5 ميجابايت");
+      toast.error(L("الحد الأقصى للصورة 5 ميجابايت", "Maximum image size is 5MB"));
       return;
     }
     if (images.length >= MAX_IMAGES) {
-      toast.error(`الحد الأقصى ${MAX_IMAGES} صور`);
+      toast.error(L(`الحد الأقصى ${MAX_IMAGES} صور`, `Max ${MAX_IMAGES} images`));
       return;
     }
     setUploading(true);
@@ -97,7 +98,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     const { error: upErr } = await storageService.upload(storageService.BUCKETS.vendorPortfolios, path, file, false);
     if (upErr) {
       setUploading(false);
-      toast.error("فشل الرفع: " + upErr.message);
+      toast.error(L("فشل الرفع: ", "Upload failed: ") + upErr.message);
       return;
     }
     const publicUrl = storageService.publicUrl(storageService.BUCKETS.vendorPortfolios, path);
@@ -109,39 +110,39 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     });
     setUploading(false);
     if (insErr) {
-      toast.error("فشل الحفظ: " + insErr.message);
+      toast.error(L("فشل الحفظ: ", "Save failed: ") + insErr.message);
       return;
     }
-    toast.success("تم رفع الصورة");
+    toast.success(L("تم رفع الصورة", "Image uploaded"));
     await load();
   };
 
   const handleUploadVideo = async (file: File) => {
     if (!vendorId) {
-      toast.error("احفظ ملف العمل أولاً قبل إضافة الفيديو");
+      toast.error(L("احفظ ملف العمل أولاً قبل إضافة الفيديو", "Save portfolio first before adding video"));
       return;
     }
     if (!file.type.startsWith("video/")) {
-      toast.error("يرجى رفع ملف فيديو");
+      toast.error(L("يرجى رفع ملف فيديو", "Please upload a video file"));
       return;
     }
     if (file.size > MAX_VIDEO_BYTES) {
-      toast.error("الحد الأقصى للفيديو 30 ميجابايت");
+      toast.error(L("الحد الأقصى للفيديو 30 ميجابايت", "Max video size 30 MB"));
       return;
     }
     if (videos.length >= MAX_VIDEOS) {
-      toast.error("يمكنك رفع فيديو واحد فقط");
+      toast.error(L("يمكنك رفع فيديو واحد فقط", "You can only upload one video"));
       return;
     }
     let duration = 0;
     try {
       duration = await probeVideoDuration(file);
     } catch {
-      toast.error("تعذر قراءة مدة الفيديو");
+      toast.error(L("تعذر قراءة مدة الفيديو", "Could not read video duration"));
       return;
     }
     if (duration > MAX_VIDEO_SECONDS + 0.5) {
-      toast.error(`مدة الفيديو يجب ألا تتجاوز ${MAX_VIDEO_SECONDS} ثانية`);
+      toast.error(L(`مدة الفيديو يجب ألا تتجاوز ${MAX_VIDEO_SECONDS} ثانية`, `Video duration must not exceed ${MAX_VIDEO_SECONDS} seconds`));
       return;
     }
     setUploading(true);
@@ -149,7 +150,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     const { error: upErr } = await storageService.upload(storageService.BUCKETS.vendorPortfolios, path, file, false);
     if (upErr) {
       setUploading(false);
-      toast.error("فشل الرفع: " + upErr.message);
+      toast.error(L("فشل الرفع: ", "Upload failed: ") + upErr.message);
       return;
     }
     const publicUrl = storageService.publicUrl(storageService.BUCKETS.vendorPortfolios, path);
@@ -162,20 +163,20 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     });
     setUploading(false);
     if (insErr) {
-      toast.error("فشل الحفظ: " + insErr.message);
+      toast.error(L("فشل الحفظ: ", "Save failed: ") + insErr.message);
       return;
     }
-    toast.success("تم رفع الفيديو");
+    toast.success(L("تم رفع الفيديو", "Video uploaded"));
     await load();
   };
 
   const removeItem = async (item: PortfolioItem) => {
     const { error } = await vendorsService.deletePortfolioItem(item.id);
     if (error) {
-      toast.error("تعذر الحذف");
+      toast.error(L("تعذر الحذف", "Deletion failed"));
       return;
     }
-    toast.success("تم الحذف");
+    toast.success(L("تم الحذف", "Deleted"));
     setItems((prev) => prev.filter((i) => i.id !== item.id));
   };
 
@@ -183,7 +184,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
     const next = dirtyCaptions[item.id] ?? "";
     const { error } = await vendorsService.updatePortfolioItemCaption(item.id, next || null);
     if (error) {
-      toast.error("تعذر حفظ الوصف");
+      toast.error(L("تعذر حفظ الوصف", "Could not save description"));
       return;
     }
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, caption: next || null } : i)));
@@ -192,21 +193,21 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
       delete c[item.id];
       return c;
     });
-    toast.success("تم حفظ الوصف");
+    toast.success(L("تم حفظ الوصف", "Description saved"));
   };
 
   return (
     <div className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
       <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
-        <ImagePlus className="h-4 w-4 text-primary" /> معرض الأعمال
+        <ImagePlus className="h-4 w-4 text-primary" /> {L("معرض الأعمال", "Portfolio")}
       </div>
       <p className="mb-5 text-xs text-foreground/60">
-        ارفع حتى {MAX_IMAGES} صور وفيديو واحد قصير (≤ {MAX_VIDEO_SECONDS} ثانية). أضف وصفاً لكل صورة ليظهر في صفحتك العامة.
+        {L("ارفع حتى", "Upload up to")} {MAX_IMAGES} {L("صور وفيديو واحد قصير (≤", "photos and one short video (≤")} {MAX_VIDEO_SECONDS} {L("ثانية). أضف وصفاً لكل صورة ليظهر في صفحتك العامة.", "seconds). Add a description for each image to appear on your public page.")}
       </p>
 
       {!vendorId && (
         <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800">
-          احفظ بيانات ملف العمل أولاً ثم ارجع لإضافة الصور والفيديو.
+          {L("احفظ بيانات ملف العمل أولاً ثم ارجع لإضافة الصور والفيديو.", "Save your portfolio details first, then return to add photos and video.")}
         </div>
       )}
 
@@ -214,7 +215,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
       <div className="mb-6 flex flex-wrap gap-2">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary/40 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4 text-primary" />}
-          إضافة صورة ({images.length}/{MAX_IMAGES})
+          {L("إضافة صورة (", "Add image (")}{images.length}/{MAX_IMAGES})
           <input
             ref={fileImgRef}
             type="file"
@@ -230,7 +231,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
         </label>
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary/40 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4 text-primary" />}
-          إضافة فيديو (≤ {MAX_VIDEO_SECONDS} ث) ({videos.length}/{MAX_VIDEOS})
+          {L("إضافة فيديو (≤", "Add video (≤")} {MAX_VIDEO_SECONDS} {L("ث) (", "s) (")}{videos.length}/{MAX_VIDEOS})
           <input
             ref={fileVidRef}
             type="file"
@@ -249,7 +250,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
       {/* Video preview */}
       {videos.length > 0 && (
         <div className="mb-6">
-          <div className="mb-2 text-xs font-semibold text-foreground/75">الفيديو التعريفي</div>
+          <div className="mb-2 text-xs font-semibold text-foreground/75">{L("الفيديو التعريفي", "Introductory Video")}</div>
           {videos.map((v) => (
             <div key={v.id} className="relative overflow-hidden rounded-2xl border border-border bg-background">
               <video src={v.url} controls playsInline className="aspect-video w-full bg-foreground object-contain" />
@@ -257,13 +258,13 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
                 type="button"
                 onClick={() => removeItem(v)}
                 className="absolute end-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-foreground/70 text-background transition-opacity hover:bg-foreground"
-                aria-label="حذف الفيديو"
+                aria-label={L("حذف الفيديو", "Delete Video")}
               >
                 <X className="h-4 w-4" />
               </button>
               {v.duration_seconds != null && (
                 <div className="absolute start-2 top-2 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] text-background">
-                  {Math.round(v.duration_seconds)} ث
+                  {Math.round(v.duration_seconds)} {L("ث", "s")}
                 </div>
               )}
             </div>
@@ -276,7 +277,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
         <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
       ) : images.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-secondary/30 p-8 text-center text-sm text-foreground/60">
-          لا توجد صور بعد — ابدأ بإضافة أول صورة من أعمالك السابقة.
+          {L("لا توجد صور بعد — ابدأ بإضافة أول صورة من أعمالك السابقة.", "No images yet — start by adding the first image from your past work.")}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -295,19 +296,19 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
                     type="button"
                     onClick={() => removeItem(item)}
                     className="absolute end-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity group-hover:opacity-100"
-                    aria-label="حذف الصورة"
+                    aria-label={L("حذف الصورة", "Delete Image")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
                 <div className="space-y-2 p-3">
-                  <label className="block text-[11px] font-semibold text-foreground/70 font-arabic">وصف الصورة</label>
+                  <label className="block text-[11px] font-semibold text-foreground/70 font-arabic">{L("وصف الصورة", "Image Description")}</label>
                   <Input
                     dir="rtl"
                     value={captionVal}
                     maxLength={120}
                     onChange={(e) => setDirtyCaptions((d) => ({ ...d, [item.id]: e.target.value }))}
-                    placeholder="مثال: ديكور قاعة ليلة العمر"
+                    placeholder={L("مثال: ديكور قاعة ليلة العمر", "Example: Wedding hall decor")}
                     className="h-9 text-sm"
                   />
                   {isDirty && (
@@ -317,7 +318,7 @@ export const VendorPortfolioManager = ({ vendorId, userId }: Props) => {
                       onClick={() => saveCaption(item)}
                       className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
                     >
-                      <Save className="me-1 h-3.5 w-3.5" /> حفظ الوصف
+                      <Save className="me-1 h-3.5 w-3.5" /> {L("حفظ الوصف", "Save Description")}
                     </Button>
                   )}
                 </div>

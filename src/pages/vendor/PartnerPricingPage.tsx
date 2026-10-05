@@ -77,13 +77,13 @@ const PartnerPricingPage = () => {
                       <Switch checked={r.active} onCheckedChange={() => toggleActive(r)} />
                       <div>
                         <div className="text-sm font-bold">
-                          {r.label || (r.rule_type === "weekend" ? L("نهاية الأسبوع", "Weekend") : r.rule_type === "weekday" ? L("أيام الأسبوع", "Weekdays") : "موسمي")}
+                          {r.label || (r.rule_type === "weekend" ? L("نهاية الأسبوع", "Weekend") : r.rule_type === "weekday" ? L("أيام الأسبوع", "Weekdays") : L("موسمي", "Seasonal"))}
                           <span className="ms-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-black text-primary-deep">
                             {r.adjustment_percent > 0 ? "+" : ""}{r.adjustment_percent}%
                           </span>
                         </div>
                         <div className="mt-0.5 text-xs text-muted-foreground">
-                          السعر: {Math.round(adjusted).toLocaleString("en-US")} 
+                          {L("السعر:", "Price:")} {Math.round(adjusted).toLocaleString("en-US")} 
                           {r.start_date && ` · من ${r.start_date}`}{r.end_date && ` إلى ${r.end_date}`}
                         </div>
                       </div>

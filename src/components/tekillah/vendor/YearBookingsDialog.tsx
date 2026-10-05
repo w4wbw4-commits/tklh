@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
@@ -22,12 +23,12 @@ export type YearBookingRow = UnifiedBooking;
 type Filter = "all" | "booked" | "pending" | "free" | "men" | "women" | "partial";
 
 const SECTION_LABEL: Record<string, string> = {
-  both: "رجال & نساء",
-  men: "قسم الرجال",
-  women: "قسم النساء",
+  both: L("رجال & نساء", "Men & Women"),
+  men: L("قسم الرجال", "Men's Section"),
+  women: L("قسم النساء", "Women's Section"),
 };
 
-const SECTION_SHORT: Record<string, string> = { both: "ر+ن", men: "ر", women: "ن" };
+const SECTION_SHORT: Record<string, string> = { both: L("ر+ن", "M+W"), men: L("ر", "M"), women: L("ن", "W") };
 
 const MONTHS_AR = [
   "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -173,19 +174,19 @@ export const YearBookingsDialog = ({
 
   const filters: { key: Filter; label: string }[] = hourly
     ? [
-        { key: "all", label: "كل المواعيد" },
-        { key: "booked", label: "أيام ممتلئة" },
-        { key: "partial", label: "أيام بها فترات متاحة" },
-        { key: "pending", label: "بانتظار التأكيد" },
-        { key: "free", label: "أيام شاغرة" },
+        { key: "all", label: L("كل المواعيد", "All Appointments") },
+        { key: "booked", label: L("أيام ممتلئة", "Full Days") },
+        { key: "partial", label: L("أيام بها فترات متاحة", "Days with Available Slots") },
+        { key: "pending", label: L("بانتظار التأكيد", "Awaiting confirmation") },
+        { key: "free", label: L("أيام شاغرة", "Empty Days") },
       ]
     : [
-        { key: "all", label: "كل الحجوزات" },
-        { key: "booked", label: "محجوز" },
-        { key: "pending", label: "حجز محتمل" },
-        { key: "free", label: "متاح" },
-        { key: "men", label: "حجز قسم الرجال" },
-        { key: "women", label: "حجز قسم النساء" },
+        { key: "all", label: L("كل الحجوزات", "All Bookings") },
+        { key: "booked", label: L("محجوز", "Booked") },
+        { key: "pending", label: L("حجز محتمل", "Potential Booking") },
+        { key: "free", label: L("متاح", "Available") },
+        { key: "men", label: L("حجز قسم الرجال", "Men's Section Booking") },
+        { key: "women", label: L("حجز قسم النساء", "Women's Section Booking") },
       ];
 
   return (
@@ -197,7 +198,7 @@ export const YearBookingsDialog = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary">
             <CalendarDays className="h-5 w-5" />
-            {hourly ? "حالة المواعيد — السنة كاملة" : "حالة الحجوزات — السنة كاملة"}
+            {hourly ? L("حالة المواعيد — السنة كاملة", "Appointment Status — Full Year") : L("حالة الحجوزات — السنة كاملة", "Booking Status — Full Year")}
           </DialogTitle>
         </DialogHeader>
 
@@ -208,7 +209,7 @@ export const YearBookingsDialog = ({
               type="button"
               onClick={() => setYear((y) => y - 1)}
               className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background hover:border-primary"
-              aria-label="السنة السابقة"
+              aria-label={L("السنة السابقة", "Previous Year")}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -217,7 +218,7 @@ export const YearBookingsDialog = ({
               type="button"
               onClick={() => setYear((y) => y + 1)}
               className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background hover:border-primary"
-              aria-label="السنة التالية"
+              aria-label={L("السنة التالية", "Next Year")}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -225,8 +226,8 @@ export const YearBookingsDialog = ({
 
           <div className="flex items-center gap-1 rounded-full border border-border bg-background p-1">
             {([
-              { k: "greg", l: "ميلادي" },
-              { k: "hijri", l: "هجري" },
+              { k: "greg", l: L("ميلادي", "Gregorian") },
+              { k: "hijri", l: L("هجري", "Hijri") },
             ] as const).map(({ k, l }) => (
               <button
                 key={k}
@@ -266,12 +267,12 @@ export const YearBookingsDialog = ({
         {/* Lifecycle counters */}
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
           {[
-            { l: "إجمالي المحجوز", v: stats.total },
-            { l: "قادمة", v: stats.upcoming },
-            { l: "مكتملة", v: stats.completed },
-            { l: "محتملة", v: stats.pending },
-            { l: "ملغاة", v: stats.cancelled },
-            { l: "نسبة الإشغال", v: `${stats.occupancy}%` },
+            { l: L("إجمالي المحجوز", "Total Booked"), v: stats.total },
+            { l: L("قادمة", "Upcoming"), v: stats.upcoming },
+            { l: L("مكتملة", "Completed"), v: stats.completed },
+            { l: L("محتملة", "Potential"), v: stats.pending },
+            { l: L("ملغاة", "Canceled"), v: stats.cancelled },
+            { l: L("نسبة الإشغال", "Occupancy Rate"), v: `${stats.occupancy}%` },
           ].map((s) => (
             <div key={s.l} className="rounded-lg border border-border bg-card px-2 py-1.5 text-center">
               <div className="text-base font-black text-primary">{s.v}</div>
@@ -284,17 +285,17 @@ export const YearBookingsDialog = ({
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-foreground/80">
           {(hourly
             ? [
-                { c: "bg-booking-both", l: "يوم ممتلئ" },
-                { c: "bg-primary/25 ring-1 ring-inset ring-primary", l: "يوجد موعد + فترات متاحة" },
-                { c: "bg-booking-pending", l: "بانتظار التأكيد" },
-                { c: "bg-booking-free border border-border", l: "يوم شاغر" },
+                { c: "bg-booking-both", l: L("يوم ممتلئ", "Full Day") },
+                { c: "bg-primary/25 ring-1 ring-inset ring-primary", l: L("يوجد موعد + فترات متاحة", "Appointment + Available Slots") },
+                { c: "bg-booking-pending", l: L("بانتظار التأكيد", "Awaiting confirmation") },
+                { c: "bg-booking-free border border-border", l: L("يوم شاغر", "Empty Day") },
               ]
             : [
-                { c: "bg-booking-men", l: "رجال" },
-                { c: "bg-booking-women", l: "نساء" },
-                { c: "bg-booking-both", l: "القسمان" },
-                { c: "bg-booking-pending", l: "محتمل" },
-                { c: "bg-booking-free border border-border", l: "متاح" },
+                { c: "bg-booking-men", l: L("رجال", "Men") },
+                { c: "bg-booking-women", l: L("نساء", "Women") },
+                { c: "bg-booking-both", l: L("القسمان", "Both Sections") },
+                { c: "bg-booking-pending", l: L("محتمل", "Potential") },
+                { c: "bg-booking-free border border-border", l: L("متاح", "Available") },
               ]
           ).map((k) => (
             <span key={k.l} className="flex items-center gap-1">
@@ -302,13 +303,13 @@ export const YearBookingsDialog = ({
             </span>
           ))}
           {hourly ? (
-            <span className="text-foreground/60">اضغط أي يوم لعرض مواعيده والفترات المتاحة فيه.</span>
+            <span className="text-foreground/60">{L("اضغط أي يوم لعرض مواعيده والفترات المتاحة فيه.", "Click any day to view its appointments and available slots.")}</span>
           ) : (
             <span className="flex items-center gap-1">
               <span className="flex h-3 w-3 overflow-hidden rounded-sm">
                 <span className="w-1/2 bg-booking-men" /><span className="w-1/2 bg-booking-free" />
               </span>
-              نصف المربع = قسم واحد
+              {L("نصف المربع = قسم واحد", "Half square = one section")}
             </span>
           )}
         </div>
@@ -362,7 +363,7 @@ export const YearBookingsDialog = ({
                         key={d}
                         type="button"
                         onClick={() => setPickedDate(pickedDate === date ? null : date)}
-                        title={`${label(date)}${times ? ` · ${times}` : " · شاغر"}`}
+                        title={L(`${label(date)}${times ? ` · ${times}` : " · شاغر"}`, `${label(date)}${times ? ` · ${times}` : " · Vacant"}`)}
                         className={`relative flex h-4 min-w-0 items-center justify-center rounded-sm border text-[8px] font-bold transition-all ${cls} ${
                           dimmed ? "opacity-25" : ""
                         } ${pickedDate === date ? "ring-2 ring-[hsl(var(--gold))]" : ""}`}
@@ -412,12 +413,12 @@ export const YearBookingsDialog = ({
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <h4 className="font-black text-primary">
-              {pickedDate ? `نتائج ${label(pickedDate)}` : "النتائج"}
+              {pickedDate ? L(`نتائج ${label(pickedDate)}`, `Results for ${label(pickedDate)}`) : L("النتائج", "Results")}
             </h4>
-            <span className="text-xs text-muted-foreground">{results.length} يوم</span>
+            <span className="text-xs text-muted-foreground">{results.length} {L("يوم", "Day")}</span>
           </div>
           {results.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">لا نتائج مطابقة.</p>
+            <p className="mt-4 text-sm text-muted-foreground">{L("لا نتائج مطابقة.", "No matching results.")}</p>
           ) : (
             <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
               {results.map(({ date, rows: dayRows }) => {
@@ -428,7 +429,7 @@ export const YearBookingsDialog = ({
                     <span className="font-bold">{label(date)}</span>
                     {dayRows.length === 0 ? (
                       <span className="rounded-full border border-border bg-booking-free px-2 py-0.5 text-xs font-bold text-booking-free-foreground">
-                        {hourly ? "شاغر — لا مواعيد" : "متاح — لا حجوزات"}
+                        {hourly ? L("شاغر — لا مواعيد", "Vacant — No appointments") : L("متاح — لا حجوزات", "Available — No bookings")}
                       </span>
                     ) : hourly && dayFreeWindows(dayRows).length > 0 ? (
                       <span
@@ -442,7 +443,7 @@ export const YearBookingsDialog = ({
                     ) : null}
                     {isPast ? (
                       <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">
-                        للعرض فقط
+                        {L("للعرض فقط", "View only")}
                       </span>
                     ) : onManageDate ? (
                       <button
@@ -451,8 +452,8 @@ export const YearBookingsDialog = ({
                         className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
                       >
                         {dayRows.length === 0
-                          ? hourly ? "إضافة موعد" : "إضافة حجز"
-                          : "تعديل اليوم"}
+                          ? hourly ? L("إضافة موعد", "Add Appointment") : L("إضافة حجز", "Add Booking")
+                          : L("تعديل اليوم", "Edit Day")}
                       </button>
                     ) : null}
                   </div>
@@ -470,8 +471,8 @@ export const YearBookingsDialog = ({
                               }`}
                             >
                               {ACTIVE_BOOKED.includes(r.status)
-                                ? hourly ? "موعد مؤكد" : "محجوز"
-                                : hourly ? "بانتظار التأكيد" : "حجز محتمل"}
+                                ? hourly ? L("موعد مؤكد", "Confirmed Appointment") : L("محجوز", "Booked")
+                                : hourly ? L("بانتظار التأكيد", "Awaiting confirmation") : L("حجز محتمل", "Potential Booking")}
                             </span>
                             {hourly ? (
                               r.start_time ? (
@@ -497,7 +498,7 @@ export const YearBookingsDialog = ({
                                 onClick={() => onManageDate(date)}
                                 className="ms-auto rounded-full border border-primary/40 px-2.5 py-0.5 font-bold text-primary hover:bg-primary/10"
                               >
-                                تعديل
+                                {L("تعديل", "Edit")}
                               </button>
                             )}
                             {!isPast && onCancelBooking && (
@@ -509,7 +510,7 @@ export const YearBookingsDialog = ({
                                 }}
                                 className="rounded-full border border-destructive/40 px-2.5 py-0.5 font-bold text-destructive hover:bg-destructive/10"
                               >
-                                إلغاء الحجز
+                                {L("إلغاء الحجز", "Cancel Booking")}
                               </button>
                             )}
                           </div>
@@ -517,12 +518,12 @@ export const YearBookingsDialog = ({
                           {!isPast && onCancelBooking && cancelFor?.id === r.id && (
                             <div className="mt-2 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2">
                               <label className="block text-[11px] font-bold text-foreground/80">
-                                سبب الإلغاء (إلزامي)
+                                {L("سبب الإلغاء (إلزامي)", "Cancellation reason (mandatory)")}
                               </label>
                               <input
                                 value={cancelReason}
                                 onChange={(e) => setCancelReason(e.target.value)}
-                                placeholder="مثال: طلب العميل التأجيل"
+                                placeholder={L("مثال: طلب العميل التأجيل", "Example: Client requested postponement")}
                                 className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-primary"
                               />
                               <div className="flex gap-2">
@@ -541,14 +542,14 @@ export const YearBookingsDialog = ({
                                   }}
                                   className="rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground disabled:opacity-40"
                                 >
-                                  {cancelBusy ? "جارٍ الإلغاء…" : "تأكيد الإلغاء"}
+                                  {cancelBusy ? L("جارٍ الإلغاء…", "Cancelling...") : L("تأكيد الإلغاء", "Confirm Cancellation")}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setCancelFor(null)}
                                   className="rounded-full border border-border px-3 py-1 text-xs font-bold"
                                 >
-                                  رجوع
+                                  {L("رجوع", "Back")}
                                 </button>
                               </div>
                             </div>

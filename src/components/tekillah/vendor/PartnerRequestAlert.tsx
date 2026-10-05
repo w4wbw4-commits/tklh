@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BellRing, CalendarClock, TagIcon, Wallet } from "lucide-react";
@@ -58,7 +59,7 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
           to: "/partner/pricing",
           icon: TagIcon,
           title: t("portal.alerts.offerExpiry", {
-            defaultValue: "لديك {{count}} عرض موسمي منتهي وما زال مفعّلاً",
+            defaultValue: L("لديك {{count}} عرض موسمي منتهي وما زال مفعّلاً", "You have {{count}} expired seasonal offer(s) still active"),
             count: expired,
           }),
         });
@@ -70,7 +71,7 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
           to: "/partner/calendar",
           icon: CalendarClock,
           title: t("portal.alerts.calendar", {
-            defaultValue: "{{count}} مناسبة مؤكدة خلال الأيام السبعة القادمة",
+            defaultValue: L("{{count}} مناسبة مؤكدة خلال الأيام السبعة القادمة", "{{count}} confirmed event(s) in the next 7 days"),
             count: events,
           }),
         });
@@ -88,7 +89,7 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
           to: "/partner/reports",
           icon: Wallet,
           title: t("portal.alerts.finance", {
-            defaultValue: "مبالغ متبقية غير محصّلة: {{amount}} ر.س على {{count}} حجز",
+            defaultValue: L("مبالغ متبقية غير محصّلة: {{amount}} ر.س على {{count}} حجز", "Outstanding amounts due: {{amount}} SAR from {{count}} booking(s)"),
             amount: amount.toLocaleString("en-US"),
             count: due.length,
           }),
@@ -136,13 +137,13 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
       <div className="min-w-0">
         <div className="text-sm font-black text-foreground">
           {t("portal.alerts.pendingTitle", {
-            defaultValue: "لديك {{count}} طلب حجز بانتظار ردك",
+            defaultValue: L("لديك {{count}} طلب حجز بانتظار ردك", "You have {{count}} booking request(s) awaiting your response"),
             count: pending,
           })}
         </div>
         <div className="text-xs text-foreground/70">
           {t("portal.alerts.pendingBody", {
-            defaultValue: "التنبيه يبقى ظاهراً حتى تقبل الطلب أو ترفضه.",
+            defaultValue: L("التنبيه يبقى ظاهراً حتى تقبل الطلب أو ترفضه.", "This alert will remain visible until you accept or reject the request."),
           })}
         </div>
       </div>
