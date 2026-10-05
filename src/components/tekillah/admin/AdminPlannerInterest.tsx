@@ -174,7 +174,7 @@ export const AdminPlannerInterest = () => {
           );
         })}
         <Button variant="outline" size="sm" className="ms-auto rounded-full" onClick={() => void load()}>
-          <RefreshCw className="me-1 h-4 w-4" /> تحديث
+          <RefreshCw className="me-1 h-4 w-4" /> {L("تحديث", "Update")}
         </Button>
       </div>
 
@@ -237,7 +237,7 @@ export const AdminPlannerInterest = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <MessageSquare className="me-1 h-4 w-4" /> واتساب
+                      <MessageSquare className="me-1 h-4 w-4" /> {L("واتساب", "WhatsApp")}
                     </a>
                   </Button>
                 </div>
@@ -275,7 +275,7 @@ export const AdminPlannerInterest = () => {
               {(d.visionBlocks.length > 0 || d.vision || d.visionPath) && (
                 <div className="mt-3 rounded-xl border border-border/70 bg-muted/20 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground/55">
-                    <Sparkles className="h-3.5 w-3.5" /> الرؤية
+                    <Sparkles className="h-3.5 w-3.5" /> {L("الرؤية", "Visibility")}
                     {d.visionPath && (
                       <span className="font-arabic font-normal text-foreground/50">
                         · {d.visionPath === "self" ? L("بنى اختياراته بنفسه", "Self-Configured Choices") : L("يبي فريق تِكله يجهّز له", "Needs a dedicated team to prepare")}
@@ -302,7 +302,7 @@ export const AdminPlannerInterest = () => {
               {/* Internal notes */}
               <div className="mt-3">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground/55">
-                  <StickyNote className="h-3.5 w-3.5" /> ملاحظات داخلية
+                  <StickyNote className="h-3.5 w-3.5" /> {L("ملاحظات داخلية", "Internal Notes")}
                 </div>
                 <Textarea
                   value={notesDraft[r.id] ?? r.admin_notes ?? ""}
@@ -313,7 +313,7 @@ export const AdminPlannerInterest = () => {
                 {notesDraft[r.id] !== undefined && notesDraft[r.id] !== (r.admin_notes ?? "") && (
                   <div className="mt-2 flex justify-end">
                     <Button size="sm" className="rounded-full" onClick={() => void saveNotes(r.id)}>
-                      <Check className="me-1 h-4 w-4" /> حفظ الملاحظة
+                      <Check className="me-1 h-4 w-4" /> {L("حفظ الملاحظة", "Save Note")}
                     </Button>
                   </div>
                 )}

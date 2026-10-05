@@ -189,7 +189,7 @@ export const AdminVendorApplications = () => {
                       rel="noopener noreferrer"
                     >
                       <MessageSquare className="me-1 h-3.5 w-3.5" />
-                      واتساب
+                      {L("واتساب", "WhatsApp")}
                     </a>
                   </Button>
                   {(r.status === "approved" || r.status === "rejected") && (
@@ -201,7 +201,7 @@ export const AdminVendorApplications = () => {
                           className="rounded-full border-destructive/30 text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="me-1 h-3.5 w-3.5" />
-                          حذف
+                          {L("حذف", "Delete")}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -217,7 +217,7 @@ export const AdminVendorApplications = () => {
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             onClick={() => removeApplication(r.id)}
                           >
-                            حذف
+                            {L("حذف", "Delete")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

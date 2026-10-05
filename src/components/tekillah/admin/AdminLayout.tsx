@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -90,7 +91,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
         <div className="mb-6 flex items-center gap-2">
           <Link to="/" className="flex min-w-0 flex-1 items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-primary ring-2 ring-gold/40 text-xl font-black text-primary-foreground">
-              ت
+              {L("ت", "T")}
             </span>
             <div className="leading-tight">
               <div className="font-arabic text-lg font-black text-foreground">تِكله</div>
@@ -196,7 +197,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
         <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-gold/40 bg-cream p-4 text-foreground md:hidden">
           <Link to="/" className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-primary font-black text-primary-foreground ring-1 ring-gold/40">
-              ت
+              {L("ت", "T")}
             </span>
             <span className="font-arabic font-black text-foreground">تِكله</span>
             <span className="text-[10px] font-bold text-gold">{t("admin.kicker", { defaultValue: "مسؤول" })}</span>

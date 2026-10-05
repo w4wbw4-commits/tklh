@@ -84,7 +84,7 @@ export const AdminPolicyReview = () => {
       ) : shown.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
           <ScrollText className="mx-auto mb-2 h-8 w-8 opacity-50" />
-          لا توجد سياسات في هذا القسم
+          {L("لا توجد سياسات في هذا القسم", "No policies in this section")}
         </div>
       ) : (
         shown.map((r) => {
@@ -119,10 +119,10 @@ export const AdminPolicyReview = () => {
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" disabled={busy === r.id || r.cancellation_policy_status === "approved"} onClick={() => act(r, "approved")}>
-                  <Check className="me-1 h-4 w-4" /> اعتماد
+                  <Check className="me-1 h-4 w-4" /> {L("اعتماد", "Approve")}
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => act(r, "rejected")}>
-                  <X className="me-1 h-4 w-4" /> رفض
+                  <X className="me-1 h-4 w-4" /> {L("رفض", "Reject")}
                 </Button>
               </div>
             </div>

@@ -34,7 +34,7 @@ const PartnerCalendarPage = () => {
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          أكمل بياناتك أولاً من «بيانات خدمتي» للبدء بإدارة التقويم.
+          {L("أكمل بياناتك أولاً من «بيانات خدمتي» للبدء بإدارة التقويم.", "Complete your profile first from \"My Service Details\" to manage the calendar.")}
         </div>
       )}
     </PortalLayout>

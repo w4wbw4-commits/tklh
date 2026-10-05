@@ -81,12 +81,12 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
       <PopoverContent align="end" className="w-80 p-0" dir="rtl">
         <div className="flex items-center justify-between border-b border-border p-3">
           <span className="font-arabic text-sm font-bold text-foreground">
-            الإشعارات
+            {L("الإشعارات", "Notifications")}
             {unread > 0 && <Badge className="ms-2 bg-primary text-primary-foreground">{unread}</Badge>}
           </span>
           {unread > 0 && (
             <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => void markAllRead()}>
-              <Check className="me-1 h-3.5 w-3.5" /> تعليم الكل كمقروء
+              <Check className="me-1 h-3.5 w-3.5" /> {L("تعليم الكل كمقروء", "Mark All as Read")}
             </Button>
           )}
         </div>

@@ -195,7 +195,7 @@ const PartnerReportsPage = () => {
         subtitle={L("الإيرادات والمصاريف التشغيلية والإهلاك وصافي الربح شهراً بشهر", "Revenue, Operating Expenses, Depreciation, and Net Profit Month-by-Month")}
         action={
           <Button onClick={exportExcel} disabled={rows.length === 0}>
-            <FileSpreadsheet className="ml-2 h-4 w-4" /> تصدير Excel
+            <FileSpreadsheet className="ml-2 h-4 w-4" /> {L("تصدير Excel", "Export Excel")}
           </Button>
         }
       />

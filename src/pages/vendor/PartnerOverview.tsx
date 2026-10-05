@@ -410,11 +410,11 @@ const PartnerOverview = () => {
                 <ShieldCheck className="h-7 w-7 text-secondary" />
                 <h3 className="mt-3 text-lg font-black">{L("صفر حجز مزدوج", "Zero double bookings")}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
-                  مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء.
+                  {L("مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء.", "Real-time booking synchronization prevents conflicts, with deep customer behavior analytics.")}
                 </p>
                 <div className="mt-4 flex items-center gap-2 text-xs font-bold text-secondary">
                   <CircleDot className="h-3 w-3 animate-pulse" />
-                  متصل لحظياً
+                  {L("متصل لحظياً", "Online now")}
                 </div>
               </div>
             </div>
@@ -518,7 +518,7 @@ const BookingList = ({
         onClick={onOpen}
         className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
       >
-        عرض الكل
+        {L("عرض الكل", "View All")}
       </button>
     </div>
     {rows.length === 0 ? (

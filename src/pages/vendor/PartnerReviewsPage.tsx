@@ -20,7 +20,7 @@ const PartnerReviewsPage = () => {
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          التقييمات تظهر بعد اعتماد الملف وبدء استلام الحجوزات.
+          {L("التقييمات تظهر بعد اعتماد الملف وبدء استلام الحجوزات.", "Reviews appear after profile approval and once bookings start.")}
         </div>
       )}
     </PortalLayout>

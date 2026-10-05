@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useRef, useState } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
 import { useTranslation } from "react-i18next";
@@ -449,7 +450,7 @@ export const AdminAddVendorDialog = ({ adminUserId, onCreated }: Props) => {
               when the customer is browsing in English. */}
           <div className="space-y-4 rounded-2xl border border-border bg-background/40 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="h-4 w-4 text-primary" /> الخدمات الإضافية
+              <Sparkles className="h-4 w-4 text-primary" /> {L("الخدمات الإضافية", "Additional Services")}
             </div>
             <ServiceTagsInput
               value={extraServices}

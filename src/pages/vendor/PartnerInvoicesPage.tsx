@@ -194,7 +194,7 @@ const PartnerInvoicesPage = () => {
           <span dir="ltr" className="font-mono font-black text-primary">{vendor.vat_number}</span>
         ) : (
           <span className="text-muted-foreground">
-            غير مسجّل — أضِفه من صفحة «بياناتي» ليظهر تلقائياً في كل فاتورة.
+            {L("غير مسجّل — أضِفه من صفحة «بياناتي» ليظهر تلقائياً في كل فاتورة.", "Not registered — add it from the \"My Data\" page to appear automatically on every invoice.")}
           </span>
         )}
       </Card>

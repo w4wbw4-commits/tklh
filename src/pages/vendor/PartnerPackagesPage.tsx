@@ -15,11 +15,11 @@ const PartnerPackagesPage = () => {
         <div className="grid place-items-center py-24 text-muted-foreground">{L("جارٍ التحميل…", "Loading…")}</div>
       ) : !vendor ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          أكمل بياناتك أولاً من تبويب «بياناتي».
+          {L("أكمل بياناتك أولاً من تبويب «بياناتي».", "Complete your profile first from the \"My Data\" tab.")}
         </div>
       ) : vendor.approval_status !== "approved" ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          الباقات تُفعّل بعد اعتماد ملفك من الإدارة.
+          {L("الباقات تُفعّل بعد اعتماد ملفك من الإدارة.", "Packages are activated after your profile is approved by administration.")}
         </div>
       ) : (
         <VendorPackagesManager vendorId={vendor.id} basePrice={Number(vendor.starting_price || 0)} userId={vendor.user_id} />
