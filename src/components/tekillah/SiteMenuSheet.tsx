@@ -145,8 +145,8 @@ export const SiteMenuSheet = ({ isPrimaryAdmin, triggerTheme = "green" }: Props)
           aria-label={t("nav.openMenu", { defaultValue: isAr ? "فتح القائمة" : "Open menu" })}
           className={
             triggerTheme === "cream"
-              ? "h-8 !min-h-8 rounded-full border border-[rgba(22,55,38,0.22)] bg-[#F1EBDD] text-[#163726] hover:border-[rgba(22,55,38,0.45)] hover:bg-[#e8e2d4] hover:text-[#163726]"
-              : "h-8 !min-h-8 rounded-full border border-[rgba(167,202,161,0.35)] bg-[#163726] text-[#A7CAA1] hover:border-[rgba(167,202,161,0.65)] hover:bg-[#1f4532] hover:text-[#A7CAA1]"
+              ? "h-9 !min-h-9 rounded-full border border-[rgba(22,55,38,0.22)] bg-[#F1EBDD] text-[#163726] hover:border-[rgba(22,55,38,0.45)] hover:bg-[#e8e2d4] hover:text-[#163726] sm:h-8 sm:!min-h-8"
+              : "h-9 !min-h-9 rounded-full border border-[rgba(167,202,161,0.35)] bg-[#163726] text-[#A7CAA1] hover:border-[rgba(167,202,161,0.65)] hover:bg-[#1f4532] hover:text-[#A7CAA1] sm:h-8 sm:!min-h-8"
           }
         >
           <Menu className="h-5 w-5" />
