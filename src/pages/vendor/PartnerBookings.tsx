@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
@@ -18,26 +19,26 @@ const PartnerBookingsPage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="الحجوزات" subtitle="الطلبات الواردة، التقويم والحجز اليدوي" />
+      <PortalHeader title={L("الحجوزات", "Bookings")} subtitle={L("الطلبات الواردة، التقويم والحجز اليدوي", "Incoming Requests, Calendar & Manual Booking")} />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : !vendor ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          أكمل بياناتك أولاً من تبويب «بياناتي».
+          {L("أكمل بياناتك أولاً من تبويب «بياناتي».", "Complete your profile first from the \"My Data\" tab.")}
         </div>
       ) : !isApproved ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          الحجوزات تظهر بعد اعتماد ملفك من الإدارة.
+          {L("الحجوزات تظهر بعد اعتماد ملفك من الإدارة.", "Bookings appear after your profile is approved by administration.")}
         </div>
       ) : (
         <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-card p-1 shadow-card">
             <TabsTrigger value="requests" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              الطلبات
+              {L("الطلبات", "Requests")}
             </TabsTrigger>
             <TabsTrigger value="calendar" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              التقويم والحجز اليدوي
+              {L("التقويم والحجز اليدوي", "Calendar & Manual Booking")}
             </TabsTrigger>
           </TabsList>
           <div className="mt-6">

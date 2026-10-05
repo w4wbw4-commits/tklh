@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -46,10 +47,10 @@ export const adminSections: Array<{ key: AdminNavItem["section"]; ar: string; en
 
 export const adminNav: AdminNavItem[] = [
   // العملاء — كل التسجيلات في مكان واحد (تسجيلات رحلة التخطيط + العملاء المحتملون)
-  { key: "interest", labelKey: "admin.tabInterest", fallback: "تسجيلات رحلة التخطيط", Icon: ClipboardList, tone: "warning", section: "clients" },
+  { key: "interest", labelKey: "admin.tabInterest", fallback: L("تسجيلات رحلة التخطيط", "Planning Journey Logs"), Icon: ClipboardList, tone: "warning", section: "clients" },
   { key: "pending", labelKey: "admin.tabPending", fallback: "الحجوزات المعلقة", Icon: Hourglass, tone: "warning", section: "clients" },
   // المزودون
-  { key: "applications", labelKey: "admin.tabApplications", fallback: "طلبات الانضمام", Icon: UserPlus, tone: "warning", section: "vendors" },
+  { key: "applications", labelKey: "admin.tabApplications", fallback: L("طلبات الانضمام", "Join requests"), Icon: UserPlus, tone: "warning", section: "vendors" },
   { key: "verification", labelKey: "admin.tabVerification", fallback: "التحقق", Icon: ShieldCheck, section: "vendors" },
   { key: "policies", labelKey: "admin.tabPolicies", fallback: "سياسات الإلغاء", Icon: ScrollText, tone: "warning", section: "vendors" },
   { key: "vendors", labelKey: "admin.tabVendors", fallback: "المزودون", Icon: Briefcase, section: "vendors" },
@@ -58,10 +59,10 @@ export const adminNav: AdminNavItem[] = [
   { key: "incidents", labelKey: "admin.tabIncidents", fallback: "البلاغات", Icon: AlertOctagon, section: "ops" },
   // المالية
   { key: "payments", labelKey: "admin.tabPayments", fallback: "المدفوعات", Icon: Receipt, section: "money" },
-  { key: "bookings", labelKey: "admin.tabBookings", fallback: "الحجوزات", Icon: ListChecks, section: "money" },
+  { key: "bookings", labelKey: "admin.tabBookings", fallback: L("الحجوزات", "Bookings"), Icon: ListChecks, section: "money" },
   // المحتوى — التقييمات والإشراف صارت شاشة واحدة
   { key: "reviews", labelKey: "admin.tabReviews", fallback: "التقييمات والإشراف", Icon: Star, section: "content" },
-  { key: "packages", labelKey: "admin.tabPackages", fallback: "الباقات", Icon: PackageOpen, section: "content" },
+  { key: "packages", labelKey: "admin.tabPackages", fallback: L("الباقات", "Packages"), Icon: PackageOpen, section: "content" },
 ];
 
 interface AdminLayoutProps {
@@ -90,7 +91,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
         <div className="mb-6 flex items-center gap-2">
           <Link to="/" className="flex min-w-0 flex-1 items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-primary ring-2 ring-gold/40 text-xl font-black text-primary-foreground">
-              ت
+              {L("ت", "T")}
             </span>
             <div className="leading-tight">
               <div className="font-arabic text-lg font-black text-foreground">تِكله</div>
@@ -196,7 +197,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
         <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-gold/40 bg-cream p-4 text-foreground md:hidden">
           <Link to="/" className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-primary font-black text-primary-foreground ring-1 ring-gold/40">
-              ت
+              {L("ت", "T")}
             </span>
             <span className="font-arabic font-black text-foreground">تِكله</span>
             <span className="text-[10px] font-bold text-gold">{t("admin.kicker", { defaultValue: "مسؤول" })}</span>

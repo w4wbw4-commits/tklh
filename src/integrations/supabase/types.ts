@@ -1678,6 +1678,7 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           starting_price: number
+          team_gender: Database["public"]["Enums"]["booking_section"] | null
           updated_at: string
           user_id: string
           vat_number: string | null
@@ -1731,6 +1732,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           starting_price?: number
+          team_gender?: Database["public"]["Enums"]["booking_section"] | null
           updated_at?: string
           user_id: string
           vat_number?: string | null
@@ -1784,6 +1786,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           starting_price?: number
+          team_gender?: Database["public"]["Enums"]["booking_section"] | null
           updated_at?: string
           user_id?: string
           vat_number?: string | null

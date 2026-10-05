@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // AdminEditVendorDialog
 // ---------------------------------------------------------------------------
@@ -551,9 +552,9 @@ export const AdminEditVendorDialog = ({ open, onOpenChange, vendorId, onSaved }:
 
             {/* Manual service tags — ALL vendor categories. */}
             <div className="space-y-2 rounded-2xl border border-primary/20 bg-primary/[0.04] p-4">
-              <Label className="font-arabic text-base">الخدمات الإضافية</Label>
+              <Label className="font-arabic text-base">{L(L("الخدمات الإضافية", "Additional Services"), "Additional Services")}</Label>
               <p className="font-arabic text-xs text-foreground/65">
-                اكتب الخدمة واضغط Enter لإضافتها كوسم. يستطيع المشرف تعديلها في أي وقت.
+                {L("اكتب الخدمة واضغط Enter لإضافتها كوسم. يستطيع المشرف تعديلها في أي وقت.", "Type the service and press Enter to add it as a tag. The administrator can edit it at any time.")}
               </p>
               <ServiceTagsInput
                 value={extraServices}

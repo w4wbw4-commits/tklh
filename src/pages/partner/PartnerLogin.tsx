@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -28,18 +29,18 @@ const PartnerLogin = () => {
   const submit = async () => {
     const phone = normalizeSaudiPhone(phoneLocal);
     if (!phone) {
-      toast.error("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)");
+      toast.error(L("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)", "Enter a valid Saudi mobile number (5XXXXXXXX)"));
       return;
     }
     if (!password) {
-      toast.error("أدخل كلمة المرور");
+      toast.error(L("أدخل كلمة المرور", "Enter password"));
       return;
     }
     setBusy(true);
     const { error } = await partnerService.signInWithPhonePassword(phone, password);
     setBusy(false);
     if (error) {
-      toast.error("رقم الجوال أو كلمة المرور غير صحيحة");
+      toast.error(L("رقم الجوال أو كلمة المرور غير صحيحة", "Incorrect mobile number or password"));
       return;
     }
     navigate(redirect, { replace: true });
@@ -47,28 +48,28 @@ const PartnerLogin = () => {
 
   return (
     <PartnerAuthShell
-      title="دخول الشركاء | تِكله"
-      description="سجّل الدخول إلى لوحة تحكم الشريك في تِكله برقم جوالك وكلمة المرور."
+      title={L("دخول الشركاء | تِكله", "Partner Login | Tekle")}
+      description={L("سجّل الدخول إلى لوحة تحكم الشريك في تِكله برقم جوالك وكلمة المرور.", "Log in to Tikkle Partner Dashboard with your mobile number and password.")}
       canonical="/partner/login"
-      eyebrow="لوحة تحكم الشريك"
-      heading="تسجيل الدخول"
-      sub="أدخل رقم جوالك وكلمة المرور للوصول إلى حجوزاتك وتقويمك وفواتيرك."
+      eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
+      heading={L("تسجيل الدخول", "Login")}
+      sub={L("أدخل رقم جوالك وكلمة المرور للوصول إلى حجوزاتك وتقويمك وفواتيرك.", "Enter your mobile number and password to access your bookings, calendar, and invoices.")}
       footer={
         <>
           ليس لديك حساب؟{" "}
           <Link to="/partner/register" className="font-semibold text-primary underline-offset-4 hover:underline">
-            سجل كمزود خدمة جديد
+            {L("سجل كمزود خدمة جديد", "Register as a New Service Provider")}
           </Link>
         </>
       }
     >
       <div className="space-y-2">
-        <Label htmlFor="pl-phone">رقم الجوال</Label>
+        <Label htmlFor="pl-phone">{L(L("رقم الجوال", "Mobile Number"), "Mobile Number")}</Label>
         <PhoneField id="pl-phone" value={formatSaudiLocal(phoneLocal)} onChange={setPhoneLocal} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="pl-pass">كلمة المرور</Label>
+        <Label htmlFor="pl-pass">{L(L("كلمة المرور", "Password"), "Password")}</Label>
         <PasswordInput
           id="pl-pass"
           value={password}
@@ -77,7 +78,7 @@ const PartnerLogin = () => {
           placeholder="••••••••"
           show={show}
           onToggle={() => setShow((s) => !s)}
-          t={(k) => (k === "auth.hidePassword" ? "إخفاء كلمة المرور" : "إظهار كلمة المرور")}
+          t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
         />
       </div>
 
@@ -87,13 +88,13 @@ const PartnerLogin = () => {
         className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
       >
         {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-        دخول
+        {L("دخول", "Login")}
         <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
       </Button>
 
       <p className="text-center text-sm">
         <Link to="/partner/forgot-password" className="text-primary underline-offset-4 hover:underline">
-          نسيت كلمة المرور؟
+          {L("نسيت كلمة المرور؟", "Forgot Password?")}
         </Link>
       </p>
     </PartnerAuthShell>

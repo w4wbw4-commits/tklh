@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Bell, Check, Inbox } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -66,7 +67,7 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
         <Button
           size="sm"
           variant="ghost"
-          aria-label="الإشعارات"
+          aria-label={L("الإشعارات", "Notifications")}
           className={`relative text-foreground hover:bg-muted hover:text-foreground ${className ?? ""}`}
         >
           <Bell className="h-4 w-4" />
@@ -77,15 +78,15 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0" dir="rtl">
+      <PopoverContent align="end" className="w-80 p-0" dir={L("rtl", "ltr")}>
         <div className="flex items-center justify-between border-b border-border p-3">
           <span className="font-arabic text-sm font-bold text-foreground">
-            الإشعارات
+            {L("الإشعارات", "Notifications")}
             {unread > 0 && <Badge className="ms-2 bg-primary text-primary-foreground">{unread}</Badge>}
           </span>
           {unread > 0 && (
             <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => void markAllRead()}>
-              <Check className="me-1 h-3.5 w-3.5" /> تعليم الكل كمقروء
+              <Check className="me-1 h-3.5 w-3.5" /> {L("تعليم الكل كمقروء", "Mark All as Read")}
             </Button>
           )}
         </div>
@@ -93,12 +94,12 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
           {items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-8 text-center">
               <Inbox className="h-8 w-8 text-foreground/25" />
-              <span className="font-arabic text-xs text-foreground/55">لا توجد إشعارات</span>
+              <span className="font-arabic text-xs text-foreground/55">{L(L("لا توجد إشعارات", "No notifications"), "No notifications")}</span>
             </div>
           ) : (
             <ul className="divide-y divide-border">
               {items.map((n) => {
-                const isSignup = n.title.includes("رحلة التخطيط");
+                const isSignup = n.title.includes(L("رحلة التخطيط", "Planning journey"));
                 return (
                   <li key={n.id}>
                     <button

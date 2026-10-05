@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
@@ -181,21 +182,21 @@ const PartnerOverview = () => {
     ` L ${xAt(stats.chart.length - 1)} ${chartH - pad} Z`;
 
   const quickActions = [
-    { Icon: Plus, label: "حجز يدوي وتقويم", to: "/partner/bookings" },
-    { Icon: CreditCard, label: "الباقات والعروض", to: "/partner/packages" },
-    { Icon: FileText, label: "التقارير والفواتير", to: "/partner/reports" },
+    { Icon: Plus, label: L("حجز يدوي وتقويم", "Manual booking & calendar"), to: "/partner/bookings" },
+    { Icon: CreditCard, label: L("الباقات والعروض", "Packages & Offers"), to: "/partner/packages" },
+    { Icon: FileText, label: L("التقارير والفواتير", "Reports & Invoices"), to: "/partner/reports" },
   ];
 
   return (
     <PortalLayout>
       <PortalHeader
-        title={vendor ? `أهلاً ${vendor.business_name}` : "النظرة العامة"}
+        title={vendor ? `أهلاً ${vendor.business_name}` : L("النظرة العامة", "Overview")}
         subtitle={serviceWording(vendor?.category).overviewSubtitle}
-        badge="لوحة الشريك"
+        badge={L("لوحة الشريك", "Partner Dashboard")}
       />
 
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">جارٍ التحميل…</div>
+        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
       ) : (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -206,13 +207,13 @@ const PartnerOverview = () => {
           <ProfileCompletionCard vendor={vendor} compact />
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Kpi label="عوائد الشهر" value={`${fmtMoney(stats.monthRevenue)} `} trend={`${stats.mom >= 0 ? "+" : ""}${stats.mom}%`} />
-            <Kpi label="حجوزات مؤكدة" value={String(stats.confirmedCount)} trend={`+${stats.confirmedCount}`} />
-            <Kpi label="معدل الإشغال" value={`${stats.occupancy}%`} trend={`${stats.occupancy}%`} />
+            <Kpi label={L("عوائد الشهر", "Monthly revenue")} value={`${fmtMoney(stats.monthRevenue)} `} trend={`${stats.mom >= 0 ? "+" : ""}${stats.mom}%`} />
+            <Kpi label={L("حجوزات مؤكدة", "Confirmed bookings")} value={String(stats.confirmedCount)} trend={`+${stats.confirmedCount}`} />
+            <Kpi label={L("معدل الإشغال", "Occupancy Rate")} value={`${stats.occupancy}%`} trend={`${stats.occupancy}%`} />
             <Kpi
-              label="تقييم العملاء"
+              label={L("تقييم العملاء", "Customer Reviews")}
               value={rating.count ? rating.avg.toFixed(1) : "—"}
-              trend={rating.count ? `${rating.count} تقييم` : "لا تقييمات بعد"}
+              trend={rating.count ? `${rating.count} تقييم` : L("لا تقييمات بعد", "No reviews yet")}
               soft
             />
           </div>
@@ -233,9 +234,9 @@ const PartnerOverview = () => {
                 <div>
                   <div className="flex items-center gap-2 text-primary">
                     <TrendingUp className="h-5 w-5" />
-                    <h3 className="font-black">نمو العوائد الشهرية</h3>
+                    <h3 className="font-black">{L(L("نمو العوائد الشهرية", "Monthly Revenue Growth"), "Monthly Revenue Growth")}</h3>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">آخر 7 أشهر — بآلاف <RiyalSymbol /></p>
+                  <p className="mt-1 text-xs text-muted-foreground">{L(L("آخر 7 أشهر — بآلاف", "Last 7 Months — in thousands"), "Last 7 Months — in thousands")} <RiyalSymbol /></p>
                 </div>
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                   {stats.mom >= 0 ? "+" : ""}
@@ -294,14 +295,14 @@ const PartnerOverview = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
                   <CalendarIcon className="h-5 w-5" />
-                  <h3 className="font-black">حالة الحجوزات</h3>
+                  <h3 className="font-black">{L(L("حالة الحجوزات", "Booking status"), "Booking status")}</h3>
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
                 </span>
               </div>
-              <div className="mt-4 grid grid-cols-7 gap-1.5" dir="rtl">
-                {["س", "ح", "ن", "ث", "ر", "خ", "ج"].map((d) => (
+              <div className="mt-4 grid grid-cols-7 gap-1.5" dir={L("rtl", "ltr")}>
+                {[L("س", "S"), L("ح", "H"), L("ن", "N"), L("ث", "Th"), L("ر", "R"), L("خ", "Kh"), L("ج", "J")].map((d) => (
                   <div key={d} className="text-center text-[10px] font-bold text-muted-foreground">
                     {d}
                   </div>
@@ -337,11 +338,11 @@ const PartnerOverview = () => {
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-foreground/70">
                 {(
                   [
-                    { key: "booked", label: "محجوز", dot: "bg-booking-both" },
-                    { key: "pending", label: "حجز محتمل", dot: "bg-booking-pending" },
-                    { key: "free", label: "متاح", dot: "border border-border bg-booking-free" },
-                    { key: "men", label: "حجز قسم الرجال", dot: "bg-booking-men" },
-                    { key: "women", label: "حجز قسم النساء", dot: "bg-booking-women" },
+                    { key: "booked", label: L("محجوز", "Booked"), dot: "bg-booking-both" },
+                    { key: "pending", label: L("حجز محتمل", "Potential booking"), dot: "bg-booking-pending" },
+                    { key: "free", label: L("متاح", "Available"), dot: "border border-border bg-booking-free" },
+                    { key: "men", label: L("حجز قسم الرجال", "Men's section booking"), dot: "bg-booking-men" },
+                    { key: "women", label: L("حجز قسم النساء", "Women's section booking"), dot: "bg-booking-women" },
                   ] as { key: YearFilter; label: string; dot: string }[]
                 ).filter((c) => !isHourlyCategory(vendor?.category) || (c.key !== "men" && c.key !== "women")).map(({ key, label, dot }) => (
                   <button
@@ -358,7 +359,7 @@ const PartnerOverview = () => {
                     {label}
                   </button>
                 ))}
-                <span className="ms-auto font-bold text-primary">اعرض السنة كاملة ←</span>
+                <span className="ms-auto font-bold text-primary">{L(L("اعرض السنة كاملة ←", "View Full Year ←"), "View Full Year ←")}</span>
               </div>
             </div>
           </div>
@@ -366,17 +367,17 @@ const PartnerOverview = () => {
           {/* Upcoming & pending bookings */}
           <div className="grid gap-5 md:grid-cols-2">
             <BookingList
-              title="الحجوزات القادمة"
-              hint="أقرب المناسبات المحجوزة أو المعلقة"
+              title={L("الحجوزات القادمة", "Upcoming Bookings")}
+              hint={L("أقرب المناسبات المحجوزة أو المعلقة", "Upcoming Booked or Pending Events")}
               rows={upcoming}
-              emptyText="لا توجد حجوزات قادمة."
+              emptyText={L("لا توجد حجوزات قادمة.", "No upcoming bookings.")}
               onOpen={() => navigate("/partner/bookings")}
             />
             <BookingList
-              title="طلبات بانتظار ردك"
-              hint="أكّد أو اعتذر عن الطلبات المعلقة"
+              title={L("طلبات بانتظار ردك", "Requests awaiting your response")}
+              hint={L("أكّد أو اعتذر عن الطلبات المعلقة", "Approve or Decline Pending Requests")}
               rows={pending}
-              emptyText="لا طلبات معلقة."
+              emptyText={L("لا طلبات معلقة.", "No pending requests.")}
               onOpen={() => navigate("/partner/bookings")}
             />
           </div>
@@ -384,8 +385,8 @@ const PartnerOverview = () => {
           {/* Quick actions */}
           <div className="grid gap-5 md:grid-cols-5">
             <div className="rounded-2xl border border-border bg-card p-5 md:col-span-3">
-              <h3 className="font-black text-primary">إجراءات سريعة</h3>
-              <p className="mt-1 text-xs text-muted-foreground">كل ما تحتاجه بضغطة وحدة</p>
+              <h3 className="font-black text-primary">{L(L("إجراءات سريعة", "Quick Actions"), "Quick Actions")}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{L(L("كل ما تحتاجه بضغطة وحدة", "Everything you need with one click"), "Everything you need with one click")}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {quickActions.map(({ Icon, label, to }) => (
                   <button
@@ -407,13 +408,13 @@ const PartnerOverview = () => {
               <div className="absolute -bottom-12 -start-12 h-40 w-40 rounded-full bg-primary-glow/40 blur-2xl" />
               <div className="relative">
                 <ShieldCheck className="h-7 w-7 text-secondary" />
-                <h3 className="mt-3 text-lg font-black">صفر حجز مزدوج</h3>
+                <h3 className="mt-3 text-lg font-black">{L(L("صفر حجز مزدوج", "Zero double bookings"), "Zero double bookings")}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
-                  مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء.
+                  {L("مزامنة لحظية للحجوزات تمنع التعارض، مع تحليلات عميقة لسلوك العملاء.", "Real-time booking synchronization prevents conflicts, with deep customer behavior analytics.")}
                 </p>
                 <div className="mt-4 flex items-center gap-2 text-xs font-bold text-secondary">
                   <CircleDot className="h-3 w-3 animate-pulse" />
-                  متصل لحظياً
+                  {L("متصل لحظياً", "Online now")}
                 </div>
               </div>
             </div>
@@ -440,7 +441,7 @@ const PartnerOverview = () => {
                 toast.error(error.message);
                 return;
               }
-              toast.success("تم إلغاء الحجز وتحرير التاريخ");
+              toast.success(L("تم إلغاء الحجز وتحرير التاريخ", "Booking Cancelled & Date Released"));
               await reload();
             }}
           />
@@ -451,7 +452,7 @@ const PartnerOverview = () => {
             <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="font-black text-primary">
-                  {manageDate ? `إدارة حجز يوم ${manageDate}` : "إدارة الحجز"}
+                  {manageDate ? `إدارة حجز يوم ${manageDate}` : L("إدارة الحجز", "Manage Booking")}
                 </DialogTitle>
               </DialogHeader>
               {vendor && manageDate && (
@@ -488,9 +489,9 @@ const Kpi = ({ label, value, trend, soft = false }: { label: string; value: stri
 );
 
 const STATUS_LABEL: Record<string, string> = {
-  pending: "بانتظار التأكيد",
-  confirmed: "مؤكد",
-  completed: "مكتمل",
+  pending: L("بانتظار التأكيد", "Pending Confirmation"),
+  confirmed: L("مؤكد", "Confirmed"),
+  completed: L("مكتمل", "Completed"),
 };
 
 const BookingList = ({
@@ -517,7 +518,7 @@ const BookingList = ({
         onClick={onOpen}
         className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
       >
-        عرض الكل
+        {L("عرض الكل", "View All")}
       </button>
     </div>
     {rows.length === 0 ? (

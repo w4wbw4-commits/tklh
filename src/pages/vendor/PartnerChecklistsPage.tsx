@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { bookingsService } from "@/domain";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
@@ -13,20 +14,20 @@ type Booking = { id: string; event_date: string; vendor_id: string };
 type Item = { id: string; booking_id: string; vendor_id: string; category: "catering" | "decoration" | "staff" | "logistics" | "other"; title: string; done: boolean };
 
 const catIcons = {
-  catering: { Icon: ChefHat, label: "ضيافة" },
-  decoration: { Icon: Sparkles, label: "ديكور" },
-  staff: { Icon: Users, label: "فريق العمل" },
-  logistics: { Icon: Truck, label: "لوجستيات" },
-  other: { Icon: Box, label: "أخرى" },
+  catering: { Icon: ChefHat, label: L("ضيافة", "Hospitality") },
+  decoration: { Icon: Sparkles, label: L("ديكور", "Decor") },
+  staff: { Icon: Users, label: L("فريق العمل", "Team") },
+  logistics: { Icon: Truck, label: L("لوجستيات", "Logistics") },
+  other: { Icon: Box, label: L("أخرى", "Other") },
 };
 
 const defaultItems = [
-  { category: "catering" as const, title: "تأكيد قائمة الطعام مع العميل" },
-  { category: "catering" as const, title: "حصر عدد الضيوف النهائي" },
-  { category: "decoration" as const, title: "إعداد قاعة الاستقبال" },
-  { category: "decoration" as const, title: "تركيب الإضاءة وممر الزفة" },
-  { category: "staff" as const, title: "جدول مواعيد الفريق" },
-  { category: "logistics" as const, title: "تجهيز موقف السيارات" },
+  { category: "catering" as const, title: L("تأكيد قائمة الطعام مع العميل", "Confirm Menu with Client") },
+  { category: "catering" as const, title: L("حصر عدد الضيوف النهائي", "Final guest count") },
+  { category: "decoration" as const, title: L("إعداد قاعة الاستقبال", "Setup Reception Hall") },
+  { category: "decoration" as const, title: L("تركيب الإضاءة وممر الزفة", "Install Lighting & Aisle") },
+  { category: "staff" as const, title: L("جدول مواعيد الفريق", "Team schedule") },
+  { category: "logistics" as const, title: L("تجهيز موقف السيارات", "Prepare Parking") },
 ];
 
 const PartnerChecklistsPage = () => {
@@ -77,13 +78,13 @@ const PartnerChecklistsPage = () => {
 
   return (
     <PortalLayout>
-      <PortalHeader title="قوائم مهام التشغيل" subtitle="مهام تحضير لكل مناسبة لتضمن جاهزية الفريق" />
+      <PortalHeader title={L("قوائم مهام التشغيل", "Operation checklists")} subtitle={L("مهام تحضير لكل مناسبة لتضمن جاهزية الفريق", "Preparation tasks for each event to ensure team readiness")} />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       <div className="grid gap-5 lg:grid-cols-12">
         <Card className="p-4 lg:col-span-4">
-          <h3 className="mb-3 px-2 font-black">المناسبات القادمة</h3>
+          <h3 className="mb-3 px-2 font-black">{L(L("المناسبات القادمة", "Upcoming Events"), "Upcoming Events")}</h3>
           {bookings.length === 0 ? (
-            <p className="px-2 py-8 text-center text-sm text-muted-foreground">لا توجد مناسبات قادمة.</p>
+            <p className="px-2 py-8 text-center text-sm text-muted-foreground">{L(L("لا توجد مناسبات قادمة.", "No upcoming events."), "No upcoming events.")}</p>
           ) : (
             <div className="space-y-1.5">
               {bookings.map((b) => (
@@ -100,12 +101,12 @@ const PartnerChecklistsPage = () => {
         </Card>
         <Card className="p-5 lg:col-span-8">
           {!selected ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">اختر مناسبة لعرض قائمة المهام.</p>
+            <p className="py-12 text-center text-sm text-muted-foreground">{L(L("اختر مناسبة لعرض قائمة المهام.", "Select an event to view tasks."), "Select an event to view tasks.")}</p>
           ) : (
             <>
               <div className="mb-5">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="font-black">التقدم</span>
+                  <span className="font-black">{L(L("التقدم", "Progress"), "Progress")}</span>
                   <span className="text-muted-foreground">{done} / {total} ({Math.round(pct)}%)</span>
                 </div>
                 <Progress value={pct} className="h-2" />

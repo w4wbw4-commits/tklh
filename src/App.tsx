@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Suspense } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -54,6 +55,8 @@ const RouteAwareTheme = ({ children }: { children: React.ReactNode }) => {
  *   localhost / Lovable preview → everything, so the editor stays fully usable
  */
 const ShellRoutes = () => {
+  // Subscribing to the language re-renders every page when it changes.
+  useTranslation();
   const shell = resolveShell();
 
   if (shell === "partner") {

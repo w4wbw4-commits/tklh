@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock, FileWarning, LogOut, ShieldCheck, XCircle } from "lucide-react";
@@ -39,14 +40,14 @@ const PartnerApplicationStatus = () => {
   if (!user) {
     return (
       <PartnerAuthShell
-        title="حالة طلب الانضمام | شركاء تِكله"
-        description="تابع حالة طلب الانضمام كمزود خدمة في تِكله."
+        title={L("حالة طلب الانضمام | شركاء تِكله", "Application Status | Tikkle Partners")}
+        description={L("تابع حالة طلب الانضمام كمزود خدمة في تِكله.", "Track your service provider application status.")}
         canonical="/partner/status"
-        eyebrow="لوحة تحكم الشريك"
-        heading="سجّل الدخول لمتابعة طلبك"
+        eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
+        heading={L("سجّل الدخول لمتابعة طلبك", "Log in to track your application")}
       >
         <Button asChild className="h-12 w-full rounded-full bg-primary-deep text-primary-foreground hover:bg-primary-deep/90">
-          <Link to="/partner/login">تسجيل الدخول</Link>
+          <Link to="/partner/login">{L(L("تسجيل الدخول", "Login"), "Login")}</Link>
         </Button>
       </PartnerAuthShell>
     );
@@ -54,29 +55,29 @@ const PartnerApplicationStatus = () => {
 
   const view =
     status === "rejected"
-      ? { Icon: XCircle, title: "لم تتم الموافقة على الطلب", body: "راجع الملاحظات أدناه، ويمكنك التواصل مع فريق تِكله أو إرسال طلب محدَّث." }
+      ? { Icon: XCircle, title: L("لم تتم الموافقة على الطلب", "Application not approved"), body: L("راجع الملاحظات أدناه، ويمكنك التواصل مع فريق تِكله أو إرسال طلب محدَّث.", "Review the notes below. You can contact Tikkle team or submit an updated application.") }
       : status === "contacted"
-        ? { Icon: FileWarning, title: "فريق التحقق يطلب تعديلات", body: "راجع الملاحظات أدناه وحدّث بيانات طلبك ثم أعد الإرسال." }
+        ? { Icon: FileWarning, title: L("فريق التحقق يطلب تعديلات", "Verification team requests amendments"), body: L("راجع الملاحظات أدناه وحدّث بيانات طلبك ثم أعد الإرسال.", "Review notes below, update your application data, then resubmit.") }
         : status === "approved"
-          ? { Icon: ShieldCheck, title: "تم قبول طلبك", body: "إذا لم تفتح لوحة التحكم تلقائيًا، أعد تسجيل الدخول." }
+          ? { Icon: ShieldCheck, title: L("تم قبول طلبك", "Your application has been accepted"), body: L("إذا لم تفتح لوحة التحكم تلقائيًا، أعد تسجيل الدخول.", "If the dashboard doesn't open automatically, please log in again.") }
           : status === "new"
-            ? { Icon: Clock, title: "طلبك قيد المراجعة", body: "فريق تِكله يراجع كل طلب يدويًا. سنُشعرك فور صدور القرار، ويُفتح الوصول للوحة التحكم بعد الموافقة." }
-            : { Icon: FileWarning, title: "لا يوجد طلب انضمام بعد", body: "أكمل نموذج الانضمام لتبدأ المراجعة." };
+            ? { Icon: Clock, title: L("طلبك قيد المراجعة", "Your application is under review"), body: L("فريق تِكله يراجع كل طلب يدويًا. سنُشعرك فور صدور القرار، ويُفتح الوصول للوحة التحكم بعد الموافقة.", "Tekle team manually reviews each application. We'll notify you once a decision is made, and dashboard access will be granted upon approval.") }
+            : { Icon: FileWarning, title: L("لا يوجد طلب انضمام بعد", "No application yet"), body: L("أكمل نموذج الانضمام لتبدأ المراجعة.", "Complete the joining form to start the review.") };
 
   return (
     <PartnerAuthShell
-      title="حالة طلب الانضمام | شركاء تِكله"
-      description="تابع حالة طلب الانضمام كمزود خدمة في تِكله."
+      title={L("حالة طلب الانضمام | شركاء تِكله", "Application Status | Tikkle Partners")}
+      description={L("تابع حالة طلب الانضمام كمزود خدمة في تِكله.", "Track your service provider application status.")}
       canonical="/partner/status"
-      eyebrow="لوحة تحكم الشريك"
-      heading={loading ? "جارٍ التحميل…" : view.title}
+      eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
+      heading={loading ? L("جارٍ التحميل…", "Loading…") : view.title}
       sub={loading ? undefined : view.body}
     >
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { Icon: CheckCircle2, label: "استلام الطلب", done: status !== null },
-          { Icon: Clock, label: "مراجعة الفريق", done: status === "approved" },
-          { Icon: ShieldCheck, label: "تفعيل الحساب", done: status === "approved" },
+          { Icon: CheckCircle2, label: L("استلام الطلب", "Receive Order"), done: status !== null },
+          { Icon: Clock, label: L("مراجعة الفريق", "Team Review"), done: status === "approved" },
+          { Icon: ShieldCheck, label: L("تفعيل الحساب", "Activate Account"), done: status === "approved" },
         ].map(({ Icon, label, done }) => (
           <div
             key={label}
@@ -90,7 +91,7 @@ const PartnerApplicationStatus = () => {
 
       {notes ? (
         <div className="rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-foreground/80">
-          <span className="font-semibold">ملاحظات فريق التحقق: </span>
+          <span className="font-semibold">{L(L("ملاحظات فريق التحقق:", "Verification Team Notes:"), "Verification Team Notes:")} </span>
           {notes}
         </div>
       ) : null}
@@ -98,7 +99,7 @@ const PartnerApplicationStatus = () => {
       <div className="flex flex-wrap gap-3">
         {status === null || status === "contacted" || status === "rejected" ? (
           <Button asChild className="rounded-full bg-primary-deep px-6 text-primary-foreground hover:bg-primary-deep/90">
-            <Link to="/partner/register">{status === null ? "إكمال نموذج الانضمام" : "تحديث الطلب"}</Link>
+            <Link to="/partner/register">{status === null ? L("إكمال نموذج الانضمام", "Complete Join Form") : "تحديث الطلب"}</Link>
           </Button>
         ) : null}
         <Button
@@ -110,7 +111,7 @@ const PartnerApplicationStatus = () => {
           }}
         >
           <LogOut className="me-2 h-4 w-4" />
-          خروج
+          {L("خروج", "Logout")}
         </Button>
       </div>
     </PartnerAuthShell>
