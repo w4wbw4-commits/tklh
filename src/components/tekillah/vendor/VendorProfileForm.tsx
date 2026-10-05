@@ -434,7 +434,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
               }}
               options={SAUDI_CITIES.map<SmartOption>((c) => ({
                 value: c.ar,
-                label: c.ar,
+                label: L(c.ar, c.en ?? c.ar),
                 secondary: c.en,
                 disabled: c.ar !== "الرياض",
                 badge: c.ar !== "الرياض" ? L("قريبًا", "Coming soon") : undefined,
@@ -453,7 +453,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
               onSecondaryChange={setRegionEn}
               options={SAUDI_REGIONS.map<SmartOption>((r) => ({
                 value: r.ar,
-                label: r.ar,
+                label: L(r.ar, r.en ?? r.ar),
                 secondary: r.en,
                 disabled: r.ar !== "منطقة الرياض",
                 badge: r.ar !== "منطقة الرياض" ? L("قريبًا", "Coming soon") : undefined,
@@ -471,7 +471,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
               secondaryValue={districtEn}
               onSecondaryChange={setDistrictEn}
               options={(SAUDI_DISTRICTS[city] ?? []).map<SmartOption>((d) => ({
-                value: d.ar, label: d.ar, secondary: d.en,
+                value: d.ar, label: L(d.ar, d.en ?? d.ar), secondary: L(d.en, d.ar),
               }))}
               placeholder={city ? L("اختر الحي أو اكتبه", "Select or type neighborhood") : L("اختر مدينتك أولاً أو اكتب الحي", "Select your city first or type neighborhood")}
               searchPlaceholder={L("ابحث عن الحي…", "Search for neighborhood…")}

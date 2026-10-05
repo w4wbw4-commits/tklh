@@ -172,7 +172,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           }`}
         >
           <Plus className="h-4 w-4" />
-          {!collapsed && "حجز يدوي سريع"}
+          {!collapsed && L("حجز يدوي سريع", "Quick Manual Booking")}
         </Link>
 
         <nav className="flex-1 space-y-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
