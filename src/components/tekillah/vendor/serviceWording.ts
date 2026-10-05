@@ -4,7 +4,7 @@
 // wrong for photographers, caterers, decorators and car rentals.
 // ---------------------------------------------------------------------------
 
-export type ServiceCategory = "hall" | "catering" | "photography" | "dj" | "decor" | "cars";
+export type ServiceCategory = "hall" | "catering" | "photography" | "dj" | "decor" | "cars" | "beauty";
 
 export interface ServiceWording {
   /** "قاعتك" / "استوديوك" … used inside sentences. */
@@ -62,6 +62,13 @@ const WORDING: Record<ServiceCategory, ServiceWording> = {
     invoiceLine: "Vehicle rental service",
     bookingNoun: "حجز سيارة",
   },
+  beauty: {
+    possessive: "صالونك",
+    overviewSubtitle: "نظرة لحظية على أداء خدمة التجميل — العوائد، المواعيد، والتقويم",
+    notificationsSubtitle: "كل التنبيهات المتعلقة بحسابك ومواعيد التجميل",
+    invoiceLine: "Beauty / makeup service",
+    bookingNoun: "موعد تجميل",
+  },
 };
 
 export const serviceWording = (category?: string | null): ServiceWording =>
@@ -69,4 +76,4 @@ export const serviceWording = (category?: string | null): ServiceWording =>
 
 /** Categories booked by the hour / multiple times a day instead of men/women sections. */
 export const isHourlyCategory = (category?: string | null) =>
-  category === "photography" || category === "cars" || category === "dj";
+  category === "photography" || category === "cars" || category === "dj" || category === "beauty";

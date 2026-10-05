@@ -19,6 +19,7 @@ import {
   Home,
   UserPlus,
   ScrollText,
+  Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,12 +36,12 @@ export interface AdminNavItem {
   section: "clients" | "vendors" | "ops" | "money" | "content";
 }
 
-export const adminSections: Array<{ key: AdminNavItem["section"]; ar: string }> = [
-  { key: "clients", ar: "العملاء" },
-  { key: "vendors", ar: "المزودون" },
-  { key: "ops", ar: "التشغيل" },
-  { key: "money", ar: "المالية" },
-  { key: "content", ar: "المحتوى" },
+export const adminSections: Array<{ key: AdminNavItem["section"]; ar: string; en: string }> = [
+  { key: "clients", ar: "العملاء", en: "Customers" },
+  { key: "vendors", ar: "المزودون", en: "Vendors" },
+  { key: "ops", ar: "التشغيل", en: "Operations" },
+  { key: "money", ar: "المالية", en: "Finance" },
+  { key: "content", ar: "المحتوى", en: "Content" },
 ];
 
 export const adminNav: AdminNavItem[] = [
@@ -73,7 +74,9 @@ interface AdminLayoutProps {
 
 export const AdminLayout = ({ active, onChange, badges = {}, headerAction, children }: AdminLayoutProps) => {
   const { user, signOut } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language?.startsWith("ar");
+  const toggleLang = () => i18n.changeLanguage(isAr ? "en" : "ar");
 
   const logout = async () => {
     await signOut();
@@ -81,7 +84,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
   };
 
   return (
-    <div dir="rtl" className="flex min-h-screen w-full bg-background">
+    <div dir={isAr ? "rtl" : "ltr"} className="flex min-h-screen w-full bg-background">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 flex-col border-s border-border bg-cream p-5 text-foreground md:flex">
         <div className="mb-6 flex items-center gap-2">
@@ -106,7 +109,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
             return (
               <div key={sec.key} className="space-y-0.5">
                 <div className="px-3 pb-1 font-arabic text-[10px] font-black uppercase tracking-wider text-foreground/40">
-                  {sec.ar}
+                  {isAr ? sec.ar : sec.en}
                 </div>
                 {items.map(({ key, labelKey, fallback, Icon, tone }) => {
                   const isActive = active === key;
@@ -170,6 +173,10 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
               {t("common.home", { defaultValue: "الرئيسية" })}
             </Link>
           </Button>
+          <Button variant="ghost" onClick={toggleLang} className="w-full justify-start text-foreground/80 hover:bg-muted hover:text-foreground">
+            <Languages className="me-2 h-4 w-4" />
+            {isAr ? "English" : "العربية"}
+          </Button>
           <div className="truncate text-[11px] text-foreground/55" title={user?.email ?? ""}>
             {user?.email}
           </div>
@@ -196,6 +203,9 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
           </Link>
           <div className="flex items-center gap-1">
             <AdminNotificationsBell onOpenSignups={() => onChange("interest")} />
+            <Button size="sm" variant="ghost" onClick={toggleLang} aria-label={isAr ? "English" : "العربية"} className="text-foreground hover:bg-muted hover:text-foreground">
+              <Languages className="h-4 w-4" />
+            </Button>
             <Button asChild size="sm" variant="ghost" className="text-foreground hover:bg-muted hover:text-foreground">
               <Link to="/partner">
                 <Building2 className="h-4 w-4" />

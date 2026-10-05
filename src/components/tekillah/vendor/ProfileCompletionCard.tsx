@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, Circle, ChevronLeft } from "lucide-react";
 import type { VendorRow } from "./types";
+import i18n from "@/i18n";
+
+const L = (ar: string, en: string) => (i18n.language?.startsWith("ar") ? ar : en);
 
 interface Step {
   key: string;
@@ -15,23 +18,23 @@ export const profileSteps = (v: VendorRow | null): Step[] => {
   const has = (s?: string | null) => !!s && s.trim().length > 0;
   return [
     {
-      key: "basic", label: "البيانات الأساسية", hint: "اسم المنشأة، النشاط، المدينة والحي", weight: 20,
+      key: "basic", label: L("البيانات الأساسية", "Basic details"), hint: L("اسم المنشأة، النشاط، المدينة والحي", "Business name, activity, city and district"), weight: 20,
       done: !!v && has(v.business_name) && has(v.city) && has(v.district),
     },
     {
-      key: "prices", label: "الأسعار والعربون", hint: "سعر أيام الأسبوع ونهاية الأسبوع والعربون", weight: 25,
+      key: "prices", label: L("الأسعار والعربون", "Prices & deposit"), hint: L("سعر أيام الأسبوع ونهاية الأسبوع والعربون", "Weekday, weekend prices and deposit"), weight: 25,
       done: !!v && v.weekday_price > 0 && v.weekend_price > 0 && v.min_deposit > 0,
     },
     {
-      key: "docs", label: "الوثائق الرسمية", hint: "السجل التجاري أو وثيقة العمل الحر", weight: 25,
+      key: "docs", label: L("الوثائق الرسمية", "Official documents"), hint: L("السجل التجاري أو وثيقة العمل الحر", "Commercial register or freelance certificate"), weight: 25,
       done: !!v && has(v.commercial_register_url),
     },
     {
-      key: "bank", label: "البيانات البنكية", hint: "رقم الآيبان لتحويل مستحقاتك", weight: 15,
+      key: "bank", label: L("البيانات البنكية", "Bank details"), hint: L("رقم الآيبان لتحويل مستحقاتك", "IBAN for your payouts"), weight: 15,
       done: !!v && has(v.iban),
     },
     {
-      key: "media", label: "النبذة والصور", hint: "نبذة عن منشأتك و3 صور على الأقل", weight: 15,
+      key: "media", label: L("النبذة والصور", "Bio & photos"), hint: L("نبذة عن منشأتك و3 صور على الأقل", "A short bio and at least 3 photos"), weight: 15,
       done: !!v && has(v.bio) && (v.portfolio_urls?.length ?? 0) >= 3,
     },
   ];
@@ -46,16 +49,16 @@ export const ProfileCompletionCard = ({ vendor, compact = false }: { vendor: Ven
   if (pct >= 100 && compact) return null;
   const msg =
     pct >= 100
-      ? "ملفك مكتمل 100%! حسابك جاهز لاستقبال الحجوزات."
+      ? L("ملفك مكتمل 100%! حسابك جاهز لاستقبال الحجوزات.", "Your profile is 100% complete and ready for bookings.")
       : pct >= 50
-        ? "أرفق وثائقك الرسمية وبياناتك البنكية لتفعيل ظهورك أمام العملاء."
-        : "أضف أسعارك وبياناتك الأساسية للبدء.";
+        ? L("أرفق وثائقك الرسمية وبياناتك البنكية لتفعيل ظهورك أمام العملاء.", "Add your documents and bank details to appear to customers.")
+        : L("أضف أسعارك وبياناتك الأساسية للبدء.", "Add your prices and basic details to get started.");
 
   return (
-    <section className="rounded-3xl border border-accent/40 bg-card p-5 shadow-sm" dir="rtl">
+    <section className="rounded-3xl border border-accent/40 bg-card p-5 shadow-sm" dir={L("rtl", "ltr")}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="font-arabic text-base font-bold text-primary-deep">أكملت {pct}% من ملفك</h3>
+          <h3 className="font-arabic text-base font-bold text-primary-deep">{L(`أكملت ${pct}% من ملفك`, `Profile ${pct}% complete`)}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{msg}</p>
         </div>
         <span className="font-display text-2xl font-bold text-accent">{pct}%</span>
@@ -85,7 +88,7 @@ export const ProfileCompletionCard = ({ vendor, compact = false }: { vendor: Ven
                 <span className="block text-[11px] text-muted-foreground">{s.hint}</span>
               </span>
               {s.done ? (
-                <span className="text-[11px] text-primary">تم</span>
+                <span className="text-[11px] text-primary">{L("تم", "Done")}</span>
               ) : (
                 <span className="flex items-center text-[11px] font-semibold text-accent">
                   +{s.weight}% <ChevronLeft className="h-3 w-3" />

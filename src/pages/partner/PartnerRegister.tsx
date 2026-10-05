@@ -29,6 +29,7 @@ const SERVICES: { value: ServiceType; label: string }[] = [
   { value: "dj", label: "الصوتيات" },
   { value: "decor", label: "تنسيق وديكور" },
   { value: "cars", label: "سيارات وتنقل" },
+  { value: "beauty", label: "تجميل وكوافيرة" },
 ];
 
 /** Only these categories can be rented per section (matches availability rules). */

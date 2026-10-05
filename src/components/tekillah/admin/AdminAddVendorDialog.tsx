@@ -83,7 +83,7 @@ const isValidVideoUrl = (raw: string) => {
 
 const schema = z.object({
   business_name: z.string().trim().min(2).max(120),
-  category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars"]),
+  category: z.enum(["hall", "catering", "photography", "dj", "decor", "cars", "beauty"]),
   city: z.string().trim().max(80).optional(),
   region: z.string().trim().min(2, "أدخل اسم المنطقة").max(80),
   district: z.string().trim().min(2, "أدخل اسم الحي").max(80),

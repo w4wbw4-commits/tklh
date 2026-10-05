@@ -1587,7 +1587,10 @@
       "legacyDeleteAllConfirm": "Delete all vendor packages?",
       "legacyDeleteAllConfirmDesc": "This permanently removes every package created by vendors. This cannot be undone.",
       "legacyDeleted": "Legacy packages deleted"
-    }
+    },
+    "tabInterest": "Planner sign-ups",
+    "tabApplications": "Join requests",
+    "tabPolicies": "Cancellation policies"
   },
   "platformPackages": {
     "sectionKicker": "TKLH packages",

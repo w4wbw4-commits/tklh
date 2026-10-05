@@ -162,6 +162,20 @@
       "when": 1790424487328,
       "tag": "0022_hourly_booking_time_overlap_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1791190602163,
+      "tag": "0023_add_beauty_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1791190665409,
+      "tag": "0024_beauty_hourly_rules",
+      "breakpoints": true
     }
   ]
 }

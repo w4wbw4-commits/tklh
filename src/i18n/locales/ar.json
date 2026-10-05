@@ -1591,7 +1591,10 @@
       "legacyDeleteAllConfirm": "حذف جميع باقات المزودين؟",
       "legacyDeleteAllConfirmDesc": "سيتم حذف جميع الباقات التي أنشأها المزودون نهائياً. لا يمكن التراجع.",
       "legacyDeleted": "تم حذف الباقات القديمة"
-    }
+    },
+    "tabInterest": "تسجيلات رحلة التخطيط",
+    "tabApplications": "طلبات الانضمام",
+    "tabPolicies": "سياسات الإلغاء"
   },
   "platformPackages": {
     "sectionKicker": "باقات تِكله",
