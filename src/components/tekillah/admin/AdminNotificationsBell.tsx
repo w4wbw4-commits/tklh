@@ -78,7 +78,7 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0" dir="rtl">
+      <PopoverContent align="end" className="w-80 p-0" dir={L("rtl", "ltr")}>
         <div className="flex items-center justify-between border-b border-border p-3">
           <span className="font-arabic text-sm font-bold text-foreground">
             {L("الإشعارات", "Notifications")}

@@ -153,7 +153,7 @@ const PartnerInvoicesPage = () => {
         action={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="ml-2 h-4 w-4" /> {L("فاتورة جديدة", "New invoice")}</Button></DialogTrigger>
-            <DialogContent dir="rtl">
+            <DialogContent dir={L("rtl", "ltr")}>
               <DialogHeader><DialogTitle>{L("إصدار فاتورة يدوية", "Issue Manual Invoice")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
                 <div><Label>{L("اسم العميل", "Client Name")}</Label><Input value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>

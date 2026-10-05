@@ -301,7 +301,7 @@ const PartnerOverview = () => {
                   {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
                 </span>
               </div>
-              <div className="mt-4 grid grid-cols-7 gap-1.5" dir="rtl">
+              <div className="mt-4 grid grid-cols-7 gap-1.5" dir={L("rtl", "ltr")}>
                 {[L("س", "S"), L("ح", "H"), L("ن", "N"), L("ث", "Th"), L("ر", "R"), L("خ", "Kh"), L("ج", "J")].map((d) => (
                   <div key={d} className="text-center text-[10px] font-bold text-muted-foreground">
                     {d}
