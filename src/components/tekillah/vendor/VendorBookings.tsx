@@ -41,6 +41,14 @@ const sectionBadgeFor = (section: BookingRow["booking_section"]) => {
   return "border-booking-both bg-booking-both text-booking-both-foreground";
 };
 
+const REASON_EN: Record<string, string> = {
+  "طلب العميل الإلغاء": "Customer requested cancellation",
+  "تعارض في التاريخ": "Date conflict",
+  "عدم اكتمال الدفع": "Incomplete payment",
+  "ظرف طارئ لدى المزود": "Vendor emergency",
+  "سبب آخر": "Other reason",
+};
+
 const CANCEL_REASONS = [
   "طلب العميل الإلغاء",
   "تعارض في التاريخ",
@@ -353,7 +361,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                         : "border-border text-foreground/70 hover:border-primary/40"
                     }`}
                   >
-                    {r}
+                    {L(r, REASON_EN[r] ?? r)}
                   </button>
                 ))}
               </div>

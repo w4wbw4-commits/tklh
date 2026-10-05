@@ -71,6 +71,7 @@ const SECTION_EN: Record<ManualSection, string> = {
   women: "Women",
 };
 
+const EVENT_EN: Record<string, string> = { "زواج": "Wedding", "خطوبة": "Engagement", "تخرج": "Graduation", "مؤتمر": "Conference", "عقد قران": "Marriage contract", "مناسبة عامة": "General event" };
 const EVENT_TYPES = ["زواج", "خطوبة", "تخرج", "مؤتمر", "عقد قران", "مناسبة عامة"] as const;
 
 type PaymentStatus = "unpaid" | "deposit" | "paid";
@@ -879,7 +880,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-arabic text-2xl font-semibold text-foreground">
-            {hourly ? `تقويم ${wording.bookingNoun === "جلسة تصوير" ? "الجلسات والمواعيد" : "المواعيد"}` : L("تقويم الحجوزات", "Bookings Calendar")}
+            {hourly ? (category === "photography" ? L("تقويم الجلسات والمواعيد", "Sessions & Appointments Calendar") : L("تقويم المواعيد", "Appointments Calendar")) : L("تقويم الحجوزات", "Bookings Calendar")}
           </h2>
           <p className="mt-1 text-sm text-foreground/65">
             {hourly ? (
@@ -1304,7 +1305,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             : "border-border bg-background text-foreground/70 hover:border-primary/50"
                         } disabled:cursor-not-allowed disabled:opacity-60`}
                       >
-                        {t}
+                        {L(t, EVENT_EN[t] ?? t)}
                       </button>
                     ))}
                   </div>

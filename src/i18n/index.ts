@@ -36,4 +36,14 @@ const applyDir = (lng: string) => {
 applyDir(i18n.language || "ar");
 i18n.on("languageChanged", applyDir);
 
+// Partner portal keeps some labels in module-level constants; reload so every
+// label re-evaluates in the newly selected language.
+let currentLng = i18n.language;
+i18n.on("languageChanged", (lng) => {
+  if (typeof window === "undefined" || lng === currentLng) return;
+  currentLng = lng;
+  const isPartner = window.location.hostname.startsWith("partner.") || window.location.pathname.startsWith("/partner");
+  if (isPartner) window.location.reload();
+});
+
 export default i18n;

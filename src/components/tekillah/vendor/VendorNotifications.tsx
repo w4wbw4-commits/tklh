@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
-import { ar } from "date-fns/locale";
+import { ar, enUS } from "date-fns/locale";
+import i18n from "@/i18n";
 import { notificationsService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +106,7 @@ export const VendorNotifications = ({ userId }: Props) => {
                       </div>
                       {n.body && <div className="mt-1 text-sm text-foreground/70">{n.body}</div>}
                       <div className="mt-1 text-xs text-foreground/50">
-                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ar })}
+                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: i18n.language?.startsWith("ar") ? ar : enUS })}
                       </div>
                     </div>
                   </Link>

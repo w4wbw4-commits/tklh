@@ -102,7 +102,7 @@ const PartnerInvoicesPage = () => {
       L(`فاتورتكم رقم ${inv.invoice_number} من ${vendor?.business_name ?? ""}`, `Your invoice number ${inv.invoice_number} from ${vendor?.business_name ?? ""}`),
       L(`الإجمالي: ${fmt(inv.total)} ريال`, `Total: ${fmt(inv.total)} SAR`),
       L(`الحالة: ${PAY_LABEL[payState(inv)]}`, `Status: ${PAY_LABEL[payState(inv)]}`),
-      rem > 0 ? `المتبقي: ${fmt(rem)} ريال${inv.final_payment_due_date ? ` · موعد السداد: ${inv.final_payment_due_date}` : ""}` : null,
+      rem > 0 ? L(`المتبقي: ${fmt(rem)} ريال${inv.final_payment_due_date ? ` · موعد السداد: ${inv.final_payment_due_date}` : ""}`, `Remaining: ${fmt(rem)} SAR${inv.final_payment_due_date ? ` · Due: ${inv.final_payment_due_date}` : ""}`) : null,
       L("شكراً لاختياركم لنا.", "Thank you for choosing us."),
     ].filter(Boolean).join("\n");
     return buildWhatsappLink({ message: lines, number: toWaNumber(inv.customer_phone) ?? "" });
