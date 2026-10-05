@@ -105,7 +105,7 @@ export const Navbar = () => {
     >
       <div className={`mx-auto px-4 transition-all duration-500 ${scrolled ? "mt-2 max-w-6xl" : "mt-4 max-w-6xl"}`}>
         <div
-          className={`flex items-center justify-between gap-2 rounded-full border px-3 py-0.5 transition-all duration-500 sm:px-4 sm:py-1.5 rtl:flex-row-reverse`}
+          className={`flex items-center justify-between gap-2 rounded-full border px-3.5 py-1 transition-all duration-500 sm:px-4 sm:py-1.5 rtl:flex-row-reverse`}
           style={{
             background: navbarTheme === "cream" ? "hsl(var(--cream))" : "#163726",
             borderColor:
@@ -121,7 +121,7 @@ export const Navbar = () => {
           <div className="flex shrink-0 items-center gap-2">
             <Logo
               variant={navbarTheme === "cream" ? "dark" : "light"}
-              className="[&_.logo-mark]:!h-6 sm:[&_.logo-mark]:!h-9"
+              className="[&_.logo-mark]:!h-7 sm:[&_.logo-mark]:!h-9"
             />
           </div>
 
