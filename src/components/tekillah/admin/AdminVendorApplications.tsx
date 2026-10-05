@@ -155,7 +155,7 @@ export const AdminVendorApplications = () => {
                     <span className="font-arabic text-base font-semibold text-foreground">{r.full_name}</span>
                     <Badge className={statusBadge(r.status)}>{STATUS_LABEL[r.status]}</Badge>
                     <Badge variant="outline">{SERVICE_LABEL[r.service_type] ?? r.service_type}</Badge>
-                    <Badge variant="outline">{r.entity_type === "company" ? [L("مؤسسة", "Institution")] : "فرد"}</Badge>
+                    <Badge variant="outline">{r.entity_type === "company" ? L("مؤسسة", "Institution") : "فرد"}</Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-foreground/60">
                     <span dir="ltr">{toLatinDigits(r.phone)}</span>

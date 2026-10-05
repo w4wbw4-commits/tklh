@@ -61,7 +61,7 @@ export const AdminPolicyReview = () => {
       toast({ title: L("تعذّر الحفظ", "Failed to Save"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: status === "approved" ? [L("تم اعتماد السياسة", "Policy Adopted")] : "تم رفض السياسة" });
+    toast({ title: status === "approved" ? L("تم اعتماد السياسة", "Policy Adopted") : "تم رفض السياسة" });
     load();
   };
 

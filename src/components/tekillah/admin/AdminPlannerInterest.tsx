@@ -154,7 +154,7 @@ export const AdminPlannerInterest = () => {
       <div className="flex flex-wrap items-center gap-2">
         {(["all", ...STATUSES] as const).map((k) => {
           const active = filter === k;
-          const label = k === "all" ? [L("الكل", "All")] : STATUS_META[k].ar;
+          const label = k === "all" ? L("الكل", "All") : STATUS_META[k].ar;
           return (
             <button
               key={k}
@@ -181,7 +181,7 @@ export const AdminPlannerInterest = () => {
       {visible.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title={rows.length === 0 ? [L("ما وصلنا أي تسجيل بعد", "No registrations received yet")] : "ما فيه تسجيلات بهذه الحالة"}
+          title={rows.length === 0 ? L("ما وصلنا أي تسجيل بعد", "No registrations received yet") : "ما فيه تسجيلات بهذه الحالة"}
           description={L("كل من يسجل بياناته في رحلة التخطيط يظهر هنا مع كل تفاصيل مناسبته.", "Everyone who registers their data in the planning journey appears here with all event details.")}
         />
       ) : (
@@ -250,7 +250,7 @@ export const AdminPlannerInterest = () => {
                   label={L("التاريخ", "Date")}
                   value={
                     d.date
-                      ? `${fmtDate(d.date)}${d.endDate ? ` → ${fmtDate(d.endDate)}` : ""}${d.flexibleDate ? [L(" (مرن)", "(Flexible)")] : ""}`
+                      ? `${fmtDate(d.date)}${d.endDate ? ` → ${fmtDate(d.endDate)}` : ""}${d.flexibleDate ? L(" (مرن)", "(Flexible)") : ""}`
                       : "—"
                   }
                 />
@@ -278,7 +278,7 @@ export const AdminPlannerInterest = () => {
                     <Sparkles className="h-3.5 w-3.5" /> {L("الرؤية", "Visibility")}
                     {d.visionPath && (
                       <span className="font-arabic font-normal text-foreground/50">
-                        · {d.visionPath === "self" ? [L("بنى اختياراته بنفسه", "Self-Configured Choices")] : "يبي فريق تِكله يجهّز له"}
+                        · {d.visionPath === "self" ? L("بنى اختياراته بنفسه", "Self-Configured Choices") : "يبي فريق تِكله يجهّز له"}
                       </span>
                     )}
                   </div>

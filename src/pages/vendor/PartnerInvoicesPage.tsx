@@ -238,7 +238,7 @@ const PartnerInvoicesPage = () => {
                       </div>
                     )}
                   </td>
-                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? [L("تلقائي", "Automatic")] : "يدوي"}</span></td>
+                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? L("تلقائي", "Automatic") : "يدوي"}</span></td>
                   <td data-label="" className="p-4">
                     <div className="flex flex-wrap gap-1">
                       <Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button>
