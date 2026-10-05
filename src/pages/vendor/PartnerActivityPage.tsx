@@ -83,7 +83,7 @@ const PartnerActivityPage = () => {
                       </div>
                     </div>
                     <time className="shrink-0 text-xs text-muted-foreground" dir="ltr">
-                      {new Date(r.created_at).toLocaleString("ar-SA-u-ca-gregory", { dateStyle: "medium", timeStyle: "short" })}
+                      {new Date(r.created_at).toLocaleString(L("ar-SA-u-ca-gregory", "en-US"), { dateStyle: "medium", timeStyle: "short" })}
                     </time>
                   </li>
                 );

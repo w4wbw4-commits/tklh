@@ -142,7 +142,7 @@ const isPastDate = (date: string | Date) => {
 };
 
 const fmtAr = (s: string) =>
-  new Date(s).toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  new Date(s).toLocaleDateString(L("ar-SA", "en-US"), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 const STATUS_META = {
   blocked: { label: L("محجوب", "Blocked"), color: "bg-foreground/70 text-background", icon: Ban, dot: "bg-foreground/60" },

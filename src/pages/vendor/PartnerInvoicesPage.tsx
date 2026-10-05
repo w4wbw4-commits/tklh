@@ -227,7 +227,7 @@ const PartnerInvoicesPage = () => {
               {shown.map((inv) => (
                 <tr key={inv.id} className="border-b border-border last:border-0 hover:bg-muted/40">
                   <td data-label={L("رقم الفاتورة", "Invoice number")} className="p-4 font-mono font-bold text-primary">{inv.invoice_number}</td>
-                  <td data-label={L("التاريخ", "Date")} className="p-4 text-muted-foreground">{new Date(inv.issue_date).toLocaleDateString("ar-SA")}</td>
+                  <td data-label={L("التاريخ", "Date")} className="p-4 text-muted-foreground">{new Date(inv.issue_date).toLocaleDateString(L("ar-SA", "en-US"))}</td>
                   <td data-label={L("العميل", "Client")} className="p-4">{inv.customer_name || "-"}</td>
                   <td data-label={L("المبلغ", "Amount")} className="p-4 font-black">{fmt(inv.total)} </td>
                   <td data-label={L("حالة السداد", "Payment status")} className="p-4">

@@ -10,7 +10,7 @@ import { Wallet, Clock, TrendingUp } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Line, LineChart } from "recharts";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
-const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
+const monthLabel = (d: Date) => d.toLocaleDateString(L("ar-SA", "en-US"), { month: "short" });
 
 const PartnerAnalyticsPage = () => {
   const { vendor } = usePartnerVendor();

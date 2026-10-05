@@ -31,7 +31,7 @@ type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
 
 const ACTIVE = ["pending", "confirmed", "completed"];
 
-const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
+const monthLabel = (d: Date) => d.toLocaleDateString(L("ar-SA", "en-US"), { month: "short" });
 
 const PartnerOverview = () => {
   const { vendor, loading, user } = usePartnerVendor();
@@ -298,7 +298,7 @@ const PartnerOverview = () => {
                   <h3 className="font-black">{L(L("حالة الحجوزات", "Booking status"), "Booking status")}</h3>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
+                  {new Date().toLocaleDateString(L("ar-SA", "en-US"), { month: "long", year: "numeric" })}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-7 gap-1.5" dir={L("rtl", "ltr")}>
