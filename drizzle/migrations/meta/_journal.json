@@ -176,6 +176,13 @@
       "when": 1791190665409,
       "tag": "0024_beauty_hourly_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1791190994244,
+      "tag": "0025_vendor_team_gender",
+      "breakpoints": true
     }
   ]
 }

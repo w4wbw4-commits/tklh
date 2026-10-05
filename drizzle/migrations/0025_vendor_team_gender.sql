@@ -1,0 +1,2 @@
+ALTER TABLE public.vendors ADD COLUMN IF NOT EXISTS team_gender public.booking_section;
+COMMENT ON COLUMN public.vendors.team_gender IS 'Photography/beauty: men = male team, women = female team, both = mixed team.';
