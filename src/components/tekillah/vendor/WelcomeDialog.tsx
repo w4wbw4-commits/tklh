@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PartyPopper, ShieldCheck, Clock } from "lucide-react";
@@ -20,13 +21,13 @@ export const WelcomeDialog = ({ open, onOpenChange, vendor, onEnter }: Props) =>
             <PartyPopper className="h-8 w-8" />
           </div>
           <DialogTitle className="text-center font-arabic text-2xl font-black">
-            أهلاً بك في بوابة شركاء TKLH 🎉
+            {L("أهلاً بك في بوابة شركاء TKLH 🎉", "Welcome to TKLH Partner Portal 🎉")}
           </DialogTitle>
           <DialogDescription className="text-center text-base">
             {vendor?.business_name && (
               <span className="mt-2 block font-bold text-foreground">{vendor.business_name}</span>
             )}
-            تم حفظ بياناتك بنجاح. لوحة التحكم الكاملة جاهزة لك الآن.
+            {L("تم حفظ بياناتك بنجاح. لوحة التحكم الكاملة جاهزة لك الآن.", "Your data has been saved successfully. The full dashboard is now ready for you.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -40,14 +41,14 @@ export const WelcomeDialog = ({ open, onOpenChange, vendor, onEnter }: Props) =>
           )}
           <p className="text-sm text-foreground/80">
             {isPending
-              ? "ملفك الآن قيد المراجعة. تستطيع تصفح اللوحة وإعداد الباقات والتسعير، وستفعل الحجوزات فور الاعتماد."
-              : "حسابك مفعل ويظهر للعملاء — تفقد طلبات الحجز الجديدة فور وصولها."}
+              ? L("ملفك الآن قيد المراجعة. تستطيع تصفح اللوحة وإعداد الباقات والتسعير، وستفعل الحجوزات فور الاعتماد.", "Your profile is currently under review. You can browse the dashboard, set up packages and pricing, and bookings will be activated upon approval.")
+              : L("حسابك مفعل ويظهر للعملاء — تفقد طلبات الحجز الجديدة فور وصولها.", "Your account is active and visible to customers — check for new booking requests as they arrive.")}
           </p>
         </div>
 
         <DialogFooter className="mt-4 flex-col gap-2 sm:flex-col">
           <Button onClick={onEnter} size="lg" className="w-full">
-            ادخل لوحة التحكم
+            {L("ادخل لوحة التحكم", "Go to Dashboard")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -69,7 +69,7 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
 
   const shareLink = buildWhatsappLink({
     number: "",
-    message: `احجز مناسبتك القادمة مع ${businessName} عبر منصة تِكله 🌿\n${window.location.origin}/v/${vendorId}`,
+    message: L(`احجز مناسبتك القادمة مع ${businessName} عبر منصة تِكله 🌿\n${window.location.origin}/v/${vendorId}`, `Book your next event with ${businessName} via Tekillah platform 🌿\n${window.location.origin}/v/${vendorId}`),
   });
 
   return (
@@ -86,8 +86,8 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
           <AlertTriangle className={`h-5 w-5 shrink-0 ${isLate ? "text-destructive" : "text-booking-pending"}`} />
           <span className="text-sm font-bold">
             {isLate
-              ? `طلب حجز متأخر: بانتظار ردّك منذ ${waitingHours} ساعة (${pendingCount} طلب) — بادر بالرد الآن`
-              : `لديك ${pendingCount} طلب حجز بانتظار ردّك — الرد السريع يحفظ لك العميل`}
+              ? L(`طلب حجز متأخر: بانتظار ردّك منذ ${waitingHours} ساعة (${pendingCount} طلب) — بادر بالرد الآن`, `Late booking request: Awaiting your response for ${waitingHours} hours (${pendingCount} requests) — Respond now`)
+              : L(`لديك ${pendingCount} طلب حجز بانتظار ردّك — الرد السريع يحفظ لك العميل`, `You have ${pendingCount} booking requests awaiting your response — Prompt replies retain customers`)}
           </span>
         </button>
       )}
@@ -103,9 +103,9 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
           </div>
           <div className="mt-2 text-2xl font-black">{fmt(receivables.total)}</div>
           <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-            <div>مستحق هذا الأسبوع: {fmt(receivables.dueSoon)} ({receivables.dueCount} فاتورة)</div>
+            <div>{L("مستحق هذا الأسبوع:", "Due this week:")} {fmt(receivables.dueSoon)} ({receivables.dueCount} {L("فاتورة)", "Invoice)")}</div>
             {receivables.overdue > 0 && (
-              <div className="font-bold text-destructive">متأخر السداد: {fmt(receivables.overdue)}</div>
+              <div className="font-bold text-destructive">{L("متأخر السداد:", "Overdue:")} {fmt(receivables.overdue)}</div>
             )}
           </div>
         </button>

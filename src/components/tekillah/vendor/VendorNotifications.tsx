@@ -1,9 +1,11 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
-import { ar } from "date-fns/locale";
+import { ar, enUS } from "date-fns/locale";
+import i18n from "@/i18n";
 import { notificationsService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -55,18 +57,18 @@ export const VendorNotifications = ({ userId }: Props) => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="flex items-center gap-2 font-arabic text-2xl font-semibold text-foreground">
-            الإشعارات
+            {L("الإشعارات", "Notifications")}
             {unread > 0 && (
               <Badge className="bg-primary text-primary-foreground hover:bg-primary">{unread}</Badge>
             )}
           </h2>
           <p className="mt-1 text-sm text-foreground/65">
-            طلبات الحجز، التأكيدات، والمدفوعات في مكان واحد.
+            {L("طلبات الحجز، التأكيدات، والمدفوعات في مكان واحد.", "Booking requests, confirmations, and payments all in one place.")}
           </p>
         </div>
         {unread > 0 && (
           <Button variant="outline" onClick={markAllRead} className="rounded-full">
-            <Check className="me-1 h-4 w-4" /> تعليم الكل كمقروء
+            <Check className="me-1 h-4 w-4" /> {L("تعليم الكل كمقروء", "Mark all as read")}
           </Button>
         )}
       </div>
@@ -79,7 +81,7 @@ export const VendorNotifications = ({ userId }: Props) => {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <Inbox className="h-10 w-10 text-foreground/30" />
-            <div className="text-sm text-foreground/55">لا توجد إشعارات بعد</div>
+            <div className="text-sm text-foreground/55">{L("لا توجد إشعارات بعد", "No notifications yet")}</div>
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -104,7 +106,7 @@ export const VendorNotifications = ({ userId }: Props) => {
                       </div>
                       {n.body && <div className="mt-1 text-sm text-foreground/70">{n.body}</div>}
                       <div className="mt-1 text-xs text-foreground/50">
-                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ar })}
+                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: i18n.language?.startsWith("ar") ? ar : enUS })}
                       </div>
                     </div>
                   </Link>

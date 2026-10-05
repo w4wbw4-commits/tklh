@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // SmartCombobox — searchable dropdown that also lets the user type a custom
 // value if their option isn't in the preset list. Used for cities, regions,
@@ -42,9 +43,9 @@ export const SmartCombobox = ({
   secondaryValue,
   onSecondaryChange,
   options,
-  placeholder = "اختر…",
-  searchPlaceholder = "ابحث أو اكتب قيمة جديدة…",
-  emptyText = "لا توجد نتائج",
+  placeholder = L("اختر…", "Choose..."),
+  searchPlaceholder = L("ابحث أو اكتب قيمة جديدة…", "Search or type new value..."),
+  emptyText = L("لا توجد نتائج", "No results"),
   allowCustom = true,
 }: Props) => {
   const [open, setOpen] = useState(false);
@@ -163,7 +164,7 @@ export const SmartCombobox = ({
               >
                 <Plus className="h-4 w-4 text-gold" />
                 <span className="font-arabic">
-                  استخدم «<span className="font-semibold">{query.trim()}</span>»
+                  {L("استخدم «", "Use «")}<span className="font-semibold">{query.trim()}</span>»
                 </span>
               </button>
             )}

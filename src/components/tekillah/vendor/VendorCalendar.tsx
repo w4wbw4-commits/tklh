@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
@@ -59,9 +60,9 @@ interface Props {
 type ManualSection = "both" | "men" | "women";
 
 const SECTION_LABEL: Record<ManualSection, string> = {
-  both: "رجال & نساء ",
-  men: "قسم الرجال",
-  women: "قسم النساء",
+  both: L("رجال & نساء ", "Men & Women"),
+  men: L("قسم الرجال", "Men's Section"),
+  women: L("قسم النساء", "Women's Section"),
 };
 
 const SECTION_EN: Record<ManualSection, string> = {
@@ -70,14 +71,15 @@ const SECTION_EN: Record<ManualSection, string> = {
   women: "Women",
 };
 
+const EVENT_EN: Record<string, string> = { "زواج": "Wedding", "خطوبة": "Engagement", "تخرج": "Graduation", "مؤتمر": "Conference", "عقد قران": "Marriage contract", "مناسبة عامة": "General event" };
 const EVENT_TYPES = ["زواج", "خطوبة", "تخرج", "مؤتمر", "عقد قران", "مناسبة عامة"] as const;
 
 type PaymentStatus = "unpaid" | "deposit" | "paid";
 
 const PAYMENT_LABEL: Record<PaymentStatus, string> = {
-  unpaid: "غير مدفوع",
-  deposit: "مدفوع عربون",
-  paid: "مدفوع بالكامل",
+  unpaid: L("غير مدفوع", "Unpaid"),
+  deposit: L("مدفوع عربون", "Deposit Paid"),
+  paid: L("مدفوع بالكامل", "Paid in full"),
 };
 
 const PAYMENT_EN: Record<PaymentStatus, string> = {
@@ -140,12 +142,12 @@ const isPastDate = (date: string | Date) => {
 };
 
 const fmtAr = (s: string) =>
-  new Date(s).toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  new Date(s).toLocaleDateString(L("ar-SA", "en-US"), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 const STATUS_META = {
-  blocked: { label: "محجوب", color: "bg-foreground/70 text-background", icon: Ban, dot: "bg-foreground/60" },
-  pending: { label: "محتمل", color: "bg-amber-500 text-white", icon: Clock, dot: "bg-amber-500" },
-  booked: { label: "مؤكد", color: "bg-primary text-primary-foreground", icon: CheckCircle2, dot: "bg-primary" },
+  blocked: { label: L("محجوب", "Blocked"), color: "bg-foreground/70 text-background", icon: Ban, dot: "bg-foreground/60" },
+  pending: { label: L("محتمل", "Potential"), color: "bg-amber-500 text-white", icon: Clock, dot: "bg-amber-500" },
+  booked: { label: L("مؤكد", "Confirmed"), color: "bg-primary text-primary-foreground", icon: CheckCircle2, dot: "bg-primary" },
 } as const;
 
 // Try to deserialize the note field — old rows are plain text, new rows are JSON.
@@ -321,7 +323,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Open the side sheet for a specific date.
   const openDate = (d: Date) => {
     if (isPastDate(d)) {
-      toast.info("الحجوزات الماضية متاحة للعرض فقط ولا يمكن تعديلها");
+      toast.info(L("الحجوزات الماضية متاحة للعرض فقط ولا يمكن تعديلها", "Past bookings are view-only and cannot be edited"));
       return;
     }
     setPicked(d);
@@ -396,19 +398,19 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const showStep = (n: 1 | 2 | 3) => !wizard || step === n;
   const nextStep = () => {
     if (step === 2) {
-      if (!form.customer_name.trim()) return void toast.error("اسم العميل مطلوب");
-      if (!form.customer_phone.trim()) return void toast.error("جوال العميل مطلوب");
-      if (!pricing.gross || pricing.gross <= 0) return void toast.error("المبلغ مطلوب");
-      if (pricing.discount < 0 || pricing.discount >= pricing.gross) return void toast.error("الخصم يجب أن يكون أقل من المبلغ");
+      if (!form.customer_name.trim()) return void toast.error(L("اسم العميل مطلوب", "Customer name is required"));
+      if (!form.customer_phone.trim()) return void toast.error(L("جوال العميل مطلوب", "Customer mobile is required"));
+      if (!pricing.gross || pricing.gross <= 0) return void toast.error(L("المبلغ مطلوب", "Amount is required"));
+      if (pricing.discount < 0 || pricing.discount >= pricing.gross) return void toast.error(L("الخصم يجب أن يكون أقل من المبلغ", "Discount must be less than the amount"));
       const depositAmount = Number(form.deposit_amount);
       if (form.payment_status === "deposit" && (!depositAmount || depositAmount <= 0)) {
-        return void toast.error("مبلغ العربون مطلوب");
+        return void toast.error(L("مبلغ العربون مطلوب", "Deposit amount is required"));
       }
       if (form.payment_status === "deposit" && depositAmount > pricing.net) {
-        return void toast.error("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز");
+        return void toast.error(L("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز", "Deposit amount cannot exceed total booking"));
       }
       if (form.payment_status === "deposit" && !form.final_payment_due_date) {
-        return void toast.error("موعد تسليم الدفعة الأخيرة مطلوب");
+        return void toast.error(L("موعد تسليم الدفعة الأخيرة مطلوب", "Final payment due date is required"));
       }
     }
     setStep((s) => (s + 1) as 2 | 3);
@@ -417,11 +419,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const save = async (statusOverride?: Row["status"]) => {
     if (!picked) return;
     if (isPastDate(picked)) {
-      toast.error("لا يمكن إضافة أو تعديل حجز في تاريخ ماضٍ");
+      toast.error(L("لا يمكن إضافة أو تعديل حجز في تاريخ ماضٍ", "Cannot add or edit a booking in the past"));
       return;
     }
     if (isPlatformBooking) {
-      toast.error("هذا اليوم محجوز عبر المنصة — لا يمكن تعديله يدوياً.");
+      toast.error(L("هذا اليوم محجوز عبر المنصة — لا يمكن تعديله يدوياً.", "This day is booked via the platform — cannot be manually edited."));
       return;
     }
     const status = statusOverride ?? form.status;
@@ -429,36 +431,36 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const alreadyInvoiced = !!parseMeta(existingForPicked?.note ?? null)?.invoice_number;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
-        toast.error("اسم العميل مطلوب لإصدار الفاتورة");
+        toast.error(L("اسم العميل مطلوب لإصدار الفاتورة", "Customer name is required to issue invoice"));
         return;
       }
       if (!form.customer_phone.trim()) {
-        toast.error("جوال العميل مطلوب لإصدار الفاتورة");
+        toast.error(L("جوال العميل مطلوب لإصدار الفاتورة", "Customer mobile is required to issue invoice"));
         return;
       }
       if (!form.event_type.trim()) {
-        toast.error("نوع المناسبة مطلوب");
+        toast.error(L("نوع المناسبة مطلوب", "Event type is required"));
         return;
       }
       if (!pricing.gross || pricing.gross <= 0) {
-        toast.error("المبلغ مطلوب — الفاتورة إلزامية لكل حجز يدوي");
+        toast.error(L("المبلغ مطلوب — الفاتورة إلزامية لكل حجز يدوي", "Amount is required — invoice is mandatory for every manual booking"));
         return;
       }
       if (pricing.discount < 0 || pricing.discount >= pricing.gross) {
-        toast.error("الخصم يجب أن يكون أقل من المبلغ");
+        toast.error(L("الخصم يجب أن يكون أقل من المبلغ", "Discount must be less than the amount"));
         return;
       }
       const depositAmount = Number(form.deposit_amount);
       if (form.payment_status === "deposit" && (!depositAmount || depositAmount <= 0)) {
-        toast.error("مبلغ العربون مطلوب");
+        toast.error(L("مبلغ العربون مطلوب", "Deposit amount is required"));
         return;
       }
       if (form.payment_status === "deposit" && depositAmount > pricing.net) {
-        toast.error("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز");
+        toast.error(L("مبلغ العربون لا يمكن أن يتجاوز إجمالي الحجز", "Deposit amount cannot exceed total booking"));
         return;
       }
       if (form.payment_status === "deposit" && !form.final_payment_due_date) {
-        toast.error("موعد تسليم الدفعة الأخيرة مطلوب");
+        toast.error(L("موعد تسليم الدفعة الأخيرة مطلوب", "Final payment due date is required"));
         return;
       }
     }
@@ -489,13 +491,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         final_payment_due_date:
           form.payment_status === "deposit" && form.final_payment_due_date ? form.final_payment_due_date : null,
         notes: [
-          `حجز يدوي · ${formatDate(picked)} ${form.event_time}`,
+          L(`حجز يدوي · ${formatDate(picked)} ${form.event_time}`, `Manual Booking · ${formatDate(picked)} ${form.event_time}`),
           `${form.event_type} · ${SECTION_LABEL[form.section]}`,
-          form.package_label ? `الباقة/الخدمة: ${form.package_label}` : null,
-          pricing.discount ? `خصم ${pricing.pct}%: ${pricing.discount}` : null,
-          `حالة الدفع: ${PAYMENT_LABEL[form.payment_status]}`,
-          form.payment_status === "deposit" ? `مبلغ العربون: ${Number(form.deposit_amount)}` : null,
-          form.payment_status === "deposit" ? `موعد الدفعة الأخيرة: ${form.final_payment_due_date}` : null,
+          form.package_label ? L(`الباقة/الخدمة: ${form.package_label}`, `Package/Service: ${form.package_label}`) : null,
+          pricing.discount ? L(`خصم ${pricing.pct}%: ${pricing.discount}`, `Discount ${pricing.pct}%: ${pricing.discount}`) : null,
+          L(`حالة الدفع: ${PAYMENT_LABEL[form.payment_status]}`, `Payment Status: ${PAYMENT_LABEL[form.payment_status]}`),
+          form.payment_status === "deposit" ? L(`مبلغ العربون: ${Number(form.deposit_amount)}`, `Deposit Amount: ${Number(form.deposit_amount)}`) : null,
+          form.payment_status === "deposit" ? L(`موعد الدفعة الأخيرة: ${form.final_payment_due_date}`, `Final Payment Due: ${form.final_payment_due_date}`) : null,
           form.text || null,
         ]
           .filter(Boolean)
@@ -505,7 +507,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       } as never);
       if (invErr) {
         setSubmitting(false);
-        toast.error(`لم يتم إصدار الفاتورة: ${invErr.message}`);
+        toast.error(L(`لم يتم إصدار الفاتورة: ${invErr.message}`, `Invoice not issued: ${invErr.message}`));
         return;
       }
       invoiceNumber = number;
@@ -548,7 +550,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     if (!hourly && isBooking && prevHolds && form.section === "both" && prevSection && prevSection !== "both") {
       setSubmitting(false);
       toast.error(
-        `${SECTION_LABEL[prevSection]} محجوز مسبقاً في هذا التاريخ — لا يمكن حجز القسمين معاً. اختر القسم الآخر.`,
+        L(`${SECTION_LABEL[prevSection]} محجوز مسبقاً في هذا التاريخ — لا يمكن حجز القسمين معاً. اختر القسم الآخر.`, `${SECTION_LABEL[prevSection]} is already booked on this date — both sections cannot be booked together. Choose the other section.`),
       );
       return;
     }
@@ -563,7 +565,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       );
       if (overlaps && !existingForPicked?.booking_id) {
         setSubmitting(false);
-        toast.error("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر");
+        toast.error(L("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر", "This time is already booked on the same day — choose another time"));
         return;
       }
       slots = [
@@ -580,7 +582,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
     const meta: ManualMeta = {
       kind: "manual",
-      label: form.label || (isBooking ? "حجز يدوي" : "محجوب يدوياً"),
+      label: form.label || (isBooking ? L("حجز يدوي", "Manual Booking") : L("محجوب يدوياً", "Manually Blocked")),
       customer_name: form.customer_name || undefined,
       customer_phone: form.customer_phone || undefined,
       amount: isSecondSection || (hourly && prevHolds && isBooking)
@@ -590,7 +592,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       discount_percent: pricing.pct || undefined,
       package_id: isBooking ? form.package_id || undefined : undefined,
       text: isSecondSection
-        ? [prevMeta?.text, `حجز ${SECTION_LABEL[prevSection!]}: ${prevMeta?.customer_name ?? "—"}`, form.text]
+        ? [prevMeta?.text, L(`حجز ${SECTION_LABEL[prevSection!]}: ${prevMeta?.customer_name ?? "—"}`, `Booking ${SECTION_LABEL[prevSection!]}: ${prevMeta?.customer_name ?? "—"}`), form.text]
             .filter(Boolean)
             .join(" · ")
         : form.text || undefined,
@@ -638,9 +640,9 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     }
     if (issued) {
       setLastInvoice(issued);
-      toast.success(`تم الحجز وإصدار الفاتورة ${issued.invoice_number} — حمّل ملف PDF وأرسله للعميل`);
+      toast.success(L(`تم الحجز وإصدار الفاتورة ${issued.invoice_number} — حمّل ملف PDF وأرسله للعميل`, `Booking confirmed and invoice ${issued.invoice_number} issued — download PDF and send to customer`));
     } else {
-      toast.success(existingForPicked ? "تم تحديث اليوم" : "تمت إضافة الحدث");
+      toast.success(existingForPicked ? L("تم تحديث اليوم", "Day updated") : L("تمت إضافة الحدث", "Event added"));
       setSheetOpen(false);
     }
     load();
@@ -758,11 +760,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const remove = async () => {
     if (!existingForPicked) return;
     if (isPastDate(existingForPicked.date)) {
-      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
       return;
     }
     if (isPlatformBooking) {
-      toast.error("لا يمكن حذف حجز قادم من المنصة.");
+      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
       return;
     }
     setSubmitting(true);
@@ -772,7 +774,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       toast.error(error.message);
       return;
     }
-    toast.success("تم فتح اليوم");
+    toast.success(L("تم فتح اليوم", "Day opened"));
     setSheetOpen(false);
     load();
   };
@@ -781,11 +783,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const removeById = async (id: string) => {
     const row = items.find((r) => r.id === id);
     if (row && isPastDate(row.date)) {
-      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
       return;
     }
     if (row?.booking_id) {
-      toast.error("لا يمكن حذف حجز قادم من المنصة.");
+      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
       return;
     }
     const { error } = await availabilityService.deleteAvailabilityById(id);
@@ -793,7 +795,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       toast.error(error.message);
       return;
     }
-    toast.success("تم فتح التاريخ");
+    toast.success(L("تم فتح التاريخ", "Date opened"));
     load();
   };
 
@@ -803,11 +805,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const row = items.find((r) => r.id === id);
     if (!row) return;
     if (isPastDate(row.date)) {
-      toast.error("لا يمكن تعديل حجز في تاريخ ماضٍ");
+      toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
       return;
     }
     if (row.booking_id) {
-      toast.error("حجوزات المنصة تُؤكد من قائمة الطلبات.");
+      toast.error(L("حجوزات المنصة تُؤكد من قائمة الطلبات.", "Platform bookings are confirmed from the orders list."));
       return;
     }
     if (row.status !== "pending") return;
@@ -819,7 +821,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       toast.error(error.message);
       return;
     }
-    toast.success("تم تأكيد الحجز");
+    toast.success(L("تم تأكيد الحجز", "Booking confirmed"));
     load();
   };
 
@@ -878,32 +880,30 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-arabic text-2xl font-semibold text-foreground">
-            {hourly ? `تقويم ${wording.bookingNoun === "جلسة تصوير" ? "الجلسات والمواعيد" : "المواعيد"}` : "تقويم الحجوزات"}
+            {hourly ? (category === "photography" ? L("تقويم الجلسات والمواعيد", "Sessions & Appointments Calendar") : L("تقويم المواعيد", "Appointments Calendar")) : L("تقويم الحجوزات", "Bookings Calendar")}
           </h2>
           <p className="mt-1 text-sm text-foreground/65">
             {hourly ? (
               <>
-                اضغط على أي يوم لإضافة <span className="font-bold text-primary">موعد جديد</span> بوقت بداية ونهاية. اليوم
-                يتحمل أكثر من موعد، والنظام يمنع تعارض الأوقات فقط.
+                {L("اضغط على أي يوم لإضافة", "Click any day to add")} <span className="font-bold text-primary">{L("موعد جديد", "new appointment")}</span> {L("بوقت بداية ونهاية. اليوم\n                يتحمل أكثر من موعد، والنظام يمنع تعارض الأوقات فقط.", "with a start and end time. A day\n                can accommodate multiple appointments, and the system only prevents time conflicts.")}
               </>
             ) : (
               <>
-                اضغط على أي يوم لإضافة <span className="font-bold text-primary">حجز محتمل</span>،{" "}
-                <span className="font-bold text-primary">حجز مؤكد</span>، أو حجبه. الحجوزات القادمة من المنصة تُضاف
-                تلقائياً ويمكن التعرف عليها بختم خاص.
+                {L("اضغط على أي يوم لإضافة", "Click any day to add")} <span className="font-bold text-primary">{L("حجز محتمل", "Potential booking")}</span>،{" "}
+                <span className="font-bold text-primary">{L("حجز مؤكد", "Confirmed booking")}</span>{L("، أو حجبه. الحجوزات القادمة من المنصة تُضاف\n                تلقائياً ويمكن التعرف عليها بختم خاص.", "or block it. Platform bookings are added\n                automatically and can be identified by a special stamp.")}
               </>
             )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge className="gap-1.5 rounded-full bg-primary px-3 py-1.5 text-primary-foreground">
-            <CheckCircle2 className="h-3.5 w-3.5" /> مؤكد: {stats.booked}
+            <CheckCircle2 className="h-3.5 w-3.5" /> {L("مؤكد:", "Confirmed:")} {stats.booked}
           </Badge>
           <Badge className="gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-white">
-            <Clock className="h-3.5 w-3.5" /> محتمل: {stats.pending}
+            <Clock className="h-3.5 w-3.5" /> {L("محتمل:", "Potential:")} {stats.pending}
           </Badge>
           <Badge variant="secondary" className="gap-1.5 rounded-full px-3 py-1.5">
-            <Ban className="h-3.5 w-3.5" /> محجوب: {stats.blocked}
+            <Ban className="h-3.5 w-3.5" /> {L("محجوب:", "Blocked:")} {stats.blocked}
           </Badge>
         </div>
       </div>
@@ -913,7 +913,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
             <CalendarDays className="h-4 w-4 text-primary" />
-            اختر اليوم لإدارته
+            {L("اختر اليوم لإدارته", "Select the day to manage it")}
           </div>
           <Calendar
             mode="single"
@@ -940,52 +940,50 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             onClick={() => openDate(new Date())}
             className="mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="me-2 h-4 w-4" /> {hourly ? "أضف موعداً اليوم" : "أضف حدثاً اليوم"}
+            <Plus className="me-2 h-4 w-4" /> {hourly ? L("أضف موعداً اليوم", "Add an appointment today") : L("أضف حدثاً اليوم", "Add an event today")}
           </Button>
           <div className="mt-4 space-y-1.5 text-xs text-foreground/70">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> يوم متاح بالكامل
+              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> {L("يوم متاح بالكامل", "Day fully available")}
             </div>
             {hourly ? (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> يوجد موعد + فترات
-                  متاحة
+                  <span className="h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> {L("يوجد موعد + فترات\n                  متاحة", "Appointment + available\n                  slots")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary" /> اليوم ممتلئ بالمواعيد
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> {L("اليوم ممتلئ بالمواعيد", "Day fully booked")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب بانتظار التأكيد
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب بانتظار التأكيد", "Request awaiting confirmation")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> اليوم محجوب يدوياً
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> {L("اليوم محجوب يدوياً", "Day manually blocked")}
                 </div>
                 <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
-                  اليوم الذي فيه موعد يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة والمتاحة وإضافة
-                  موعد جديد.
+                  {L("اليوم الذي فيه موعد يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة والمتاحة وإضافة\n                  موعد جديد.", "A day with an appointment remains available for other appointments — click the date to view busy and available slots and add\n                  a new appointment.")}
                 </p>
               </>
             ) : (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary" /> القسمان محجوزان
+                  <span className="h-3 w-3 rounded-sm bg-primary" /> {L("القسمان محجوزان", "Both sections booked")}
                 </div>
                 {hasSections && (
                   <>
                     <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم الرجال محجوز
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم الرجال محجوز", "Men's section booked")}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> قسم النساء محجوز
+                      <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم النساء محجوز", "Women's section booked")}
                     </div>
                   </>
                 )}
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> طلب غير مؤكد
+                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب غير مؤكد", "Unconfirmed request")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> محجوب يدوياً
+                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> {L("محجوب يدوياً", "Manually blocked")}
                 </div>
               </>
             )}
@@ -995,8 +993,8 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
         {/* Upcoming list */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <div className="mb-4 flex items-center justify-between text-sm">
-            <span className="font-semibold text-foreground">التواريخ المُدارة</span>
-            <span className="text-xs text-foreground/55">{items.length} عنصر</span>
+            <span className="font-semibold text-foreground">{L("التواريخ المُدارة", "Managed dates")}</span>
+            <span className="text-xs text-foreground/55">{items.length} {L("عنصر", "item")}</span>
           </div>
           {loading ? (
             <div className="flex items-center justify-center py-10 text-foreground/50">
@@ -1005,7 +1003,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-muted/30 py-12 text-center text-sm text-foreground/55">
               <Sparkles className="mx-auto mb-2 h-5 w-5 text-primary/60" />
-              تقويمك مفتوح بالكامل — اضغط أي يوم في التقويم لإضافة حجز.
+              {L("تقويمك مفتوح بالكامل — اضغط أي يوم في التقويم لإضافة حجز.", "Your calendar is fully open — click any day on the calendar to add a booking.")}
             </div>
           ) : (
             <ul className="divide-y divide-border">
@@ -1044,7 +1042,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             <span className="font-medium text-foreground">{fmtAr(it.date)}</span>
                             {fromPlatform && (
                               <Badge variant="outline" className="rounded-full border-primary/40 text-[10px] text-primary">
-                                <Sparkles className="me-1 h-2.5 w-2.5" /> من المنصة
+                                <Sparkles className="me-1 h-2.5 w-2.5" /> {L("من المنصة", "From platform")}
                               </Badge>
                             )}
                           </div>
@@ -1057,7 +1055,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       </button>
                       <div className="flex items-center gap-1.5">
                         <Badge className={`rounded-full font-normal ${meta.color}`}>{meta.label}</Badge>
-                        {isPast && <Badge variant="outline" className="rounded-full text-muted-foreground">للعرض فقط</Badge>}
+                        {isPast && <Badge variant="outline" className="rounded-full text-muted-foreground">{L("للعرض فقط", "View only")}</Badge>}
                         {!isPast && !fromPlatform && it.status === "pending" && (
                           <Button
                             variant="outline"
@@ -1065,7 +1063,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             onClick={() => confirmById(it.id)}
                             className="h-8 rounded-full border-primary/40 px-3 text-xs text-primary hover:bg-primary/10"
                           >
-                            <CheckCircle2 className="me-1 h-3.5 w-3.5" /> تأكيد الحجز
+                            <CheckCircle2 className="me-1 h-3.5 w-3.5" /> {L("تأكيد الحجز", "Confirm booking")}
                           </Button>
                         )}
                         {!isPast && !fromPlatform && (
@@ -1074,7 +1072,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             size="icon"
                             onClick={() => removeById(it.id)}
                             className="h-8 w-8 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
-                            aria-label="حذف"
+                            aria-label={L("حذف", "Delete")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -1095,12 +1093,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           <SheetHeader className="text-start">
             <SheetTitle className="flex items-center gap-2 font-arabic text-xl">
               <CalendarDays className="h-5 w-5 text-primary" />
-              {picked ? fmtAr(formatDate(picked)) : "إدارة اليوم"}
+              {picked ? fmtAr(formatDate(picked)) : L("إدارة اليوم", "Manage Day")}
             </SheetTitle>
             <SheetDescription>
               {isPlatformBooking
-                ? "هذا اليوم مرتبط بحجز من منصة TKLH — للعرض فقط."
-                : "اختر نوع الحدث وعب التفاصيل التي تساعدك على متابعة العميل."}
+                ? L("هذا اليوم مرتبط بحجز من منصة TKLH — للعرض فقط.", "This day is linked to a booking from the TKLH platform — view only.")
+                : L("اختر نوع الحدث وعب التفاصيل التي تساعدك على متابعة العميل.", "Choose the event type and fill in details to help you track the client.")}
             </SheetDescription>
           </SheetHeader>
 
@@ -1127,10 +1125,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {hourly && showStep(1) && (pickedSlots.length > 0 || pickedFree.length > 0) && (
               <div className="rounded-2xl border border-border bg-background/60 p-3">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-foreground">
-                  <Clock className="h-3.5 w-3.5 text-primary" /> مواعيد هذا اليوم
+                  <Clock className="h-3.5 w-3.5 text-primary" /> {L("مواعيد هذا اليوم", "Appointments for this day")}
                 </div>
                 {pickedSlots.length === 0 ? (
-                  <p className="text-[11px] text-foreground/60">لا توجد مواعيد — اليوم متاح بالكامل.</p>
+                  <p className="text-[11px] text-foreground/60">{L("لا توجد مواعيد — اليوم متاح بالكامل.", "No appointments — day is fully available.")}</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {pickedSlots.map((s, i) => (
@@ -1139,7 +1137,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                           {s.from}
                           {s.to ? ` – ${s.to}` : ""}
                         </span>
-                        <span className="truncate">{s.label ?? "موعد"}</span>
+                        <span className="truncate">{s.label ?? L("موعد", "Appointment")}</span>
                         <Badge
                           variant="outline"
                           className={
@@ -1148,7 +1146,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                               : "border-primary/30 bg-primary/10 text-primary"
                           }
                         >
-                          {s.status === "pending" ? "بانتظار التأكيد" : "مؤكد"}
+                          {s.status === "pending" ? L("بانتظار التأكيد", "Awaiting confirmation") : L("مؤكد", "Confirmed")}
                         </Badge>
                       </li>
                     ))}
@@ -1156,7 +1154,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 )}
                 {pickedFree.length > 0 && (
                   <p className="mt-2 text-[11px] leading-relaxed text-foreground/60">
-                    الفترات المتاحة:{" "}
+                    {L("الفترات المتاحة:", "Available slots:")}{" "}
                     {pickedFree.map((w, i) => (
                       <span key={i} dir="ltr" className="font-bold text-primary">
                         {i > 0 ? " · " : ""}
@@ -1170,7 +1168,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {showStep(1) && (<>
             {/* Status picker */}
             <div>
-              <Label className="mb-2 block text-xs font-semibold text-foreground/70">نوع اليوم</Label>
+              <Label className="mb-2 block text-xs font-semibold text-foreground/70">{L("نوع اليوم", "Day type")}</Label>
               <div className="grid grid-cols-3 gap-2">
                 {(["pending", "booked", "blocked"] as const).map((s) => {
                   const m = STATUS_META[s];
@@ -1200,7 +1198,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {form.status !== "blocked" && !hourly && (
               <div>
                 <Label className="mb-2 block text-xs font-semibold text-foreground/70">
-                  هل الحجز قسمين (رجال/نساء) أو قسم واحد؟
+                  {L("هل الحجز قسمين (رجال/نساء) أو قسم واحد؟", "Is the booking two sections (men/women) or one section?")}
                 </Label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["both", "men", "women"] as const).map((s) => (
@@ -1220,7 +1218,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   ))}
                 </div>
                 <p className="mt-1.5 text-[11px] text-foreground/55">
-                  «قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.
+                  {L("«قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.", "One section\" books the entire day. Choosing men or women leaves the other section available to clients on the same date.")}
                 </p>
               </div>
             )}
@@ -1232,13 +1230,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               <>
                 <div>
                   <Label htmlFor="cust-name" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                    <User className="h-3.5 w-3.5" /> اسم العميل
+                    <User className="h-3.5 w-3.5" /> {L("اسم العميل", "Client Name")}
                   </Label>
                   <Input
                     id="cust-name"
                     value={form.customer_name}
                     onChange={(e) => setForm((f) => ({ ...f, customer_name: e.target.value }))}
-                    placeholder="مثال: عائلة الشمري"
+                    placeholder={L("مثال: عائلة الشمري", "Example: Al-Shammari family")}
                     disabled={isPlatformBooking}
                   />
                 </div>
@@ -1246,7 +1244,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="cust-phone" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                      <Phone className="h-3.5 w-3.5" /> الجوال
+                      <Phone className="h-3.5 w-3.5" /> {L("الجوال", "Mobile")}
                     </Label>
                     <Input
                       id="cust-phone"
@@ -1260,7 +1258,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </div>
                   <div>
                     <Label htmlFor="event-time" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                      <Clock className="h-3.5 w-3.5" /> وقت المناسبة
+                      <Clock className="h-3.5 w-3.5" /> {L("وقت المناسبة", "Event time")}
                     </Label>
                     <Input
                       id="event-time"
@@ -1276,7 +1274,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 {hourly && (
                   <div>
                     <Label htmlFor="end-time" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                      <Clock className="h-3.5 w-3.5" /> وقت الانتهاء
+                      <Clock className="h-3.5 w-3.5" /> {L("وقت الانتهاء", "End time")}
                     </Label>
                     <Input
                       id="end-time"
@@ -1287,13 +1285,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       disabled={isPlatformBooking}
                     />
                     <p className="mt-1.5 text-[11px] text-foreground/55">
-                      يمكنك إضافة أكثر من حجز في نفس اليوم بأوقات مختلفة — النظام يمنع تعارض الأوقات.
+                      {L("يمكنك إضافة أكثر من حجز في نفس اليوم بأوقات مختلفة — النظام يمنع تعارض الأوقات.", "You can add more than one booking on the same day at different times — the system prevents time conflicts.")}
                     </p>
                   </div>
                 )}
 
                 <div>
-                  <Label className="mb-2 block text-xs font-semibold text-foreground/70">نوع المناسبة</Label>
+                  <Label className="mb-2 block text-xs font-semibold text-foreground/70">{L("نوع المناسبة", "Event type")}</Label>
                   <div className="flex flex-wrap gap-2">
                     {EVENT_TYPES.map((t) => (
                       <button
@@ -1307,7 +1305,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             : "border-border bg-background text-foreground/70 hover:border-primary/50"
                         } disabled:cursor-not-allowed disabled:opacity-60`}
                       >
-                        {t}
+                        {L(t, EVENT_EN[t] ?? t)}
                       </button>
                     ))}
                   </div>
@@ -1315,7 +1313,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
                 {pkgs.length > 0 && (
                   <div>
-                    <Label className="mb-2 block text-xs font-semibold text-foreground/70">اختر باقة جاهزة</Label>
+                    <Label className="mb-2 block text-xs font-semibold text-foreground/70">{L("اختر باقة جاهزة", "Choose a ready package")}</Label>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {pkgs.map((p) => {
                         const on = form.package_id === p.id;
@@ -1340,10 +1338,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                               {on && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
                             </div>
                             <div className="mt-1 text-base font-black text-primary">
-                              {Number(p.price).toLocaleString("en-US")} ر.س
+                              {Number(p.price).toLocaleString("en-US")} {L("ر.س", "SAR")}
                             </div>
                             <div className="text-[10px] font-semibold text-muted-foreground">
-                              {form.vat_applicable ? "شامل الضريبة 15%" : "غير شامل الضريبة"}
+                              {form.vat_applicable ? L("شامل الضريبة 15%", "Including 15% VAT") : L("غير شامل الضريبة", "Excluding VAT")}
                             </div>
                             {p.description && <p className="mt-1 line-clamp-2 text-[11px] text-foreground/60">{p.description}</p>}
                             {p.includes?.length > 0 && (
@@ -1360,13 +1358,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
                 <div>
                   <Label htmlFor="pkg" className="mb-1.5 block text-xs font-semibold text-foreground/70">
-                    الباقة / الخدمة
+                    {L("الباقة / الخدمة", "Package / Service")}
                   </Label>
                   <Input
                     id="pkg"
                     value={form.package_label}
                     onChange={(e) => setForm((f) => ({ ...f, package_label: e.target.value }))}
-                    placeholder="مثال: باقة رويال + ضيافة"
+                    placeholder={L("مثال: باقة رويال + ضيافة", "Example: Royal Package + Hospitality")}
                     disabled={isPlatformBooking}
                   />
                 </div>
@@ -1374,7 +1372,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="amount" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                      <Banknote className="h-3.5 w-3.5" /> السعر
+                      <Banknote className="h-3.5 w-3.5" /> {L("السعر", "Price")}
                     </Label>
                     <Input
                       id="amount"
@@ -1388,7 +1386,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   </div>
                   <div>
                     <Label htmlFor="discount" className="mb-1.5 block text-xs font-semibold text-foreground/70">
-                      الخصم (%)
+                      {L("الخصم (%)", "Discount (%)")}
                     </Label>
                     <Input
                       id="discount"
@@ -1405,7 +1403,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                 </div>
 
                 <div>
-                  <Label className="mb-2 block text-xs font-semibold text-foreground/70">حالة الدفع</Label>
+                  <Label className="mb-2 block text-xs font-semibold text-foreground/70">{L("حالة الدفع", "Payment Status")}</Label>
                   <div className="grid grid-cols-3 gap-2">
                     {(["unpaid", "deposit", "paid"] as const).map((p) => (
                       <button
@@ -1429,7 +1427,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <Label htmlFor="deposit-amount" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                        <Banknote className="h-3.5 w-3.5" /> مبلغ العربون
+                        <Banknote className="h-3.5 w-3.5" /> {L("مبلغ العربون", "Down Payment Amount")}
                       </Label>
                       <Input
                         id="deposit-amount"
@@ -1438,13 +1436,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                         inputMode="numeric"
                         value={form.deposit_amount}
                         onChange={(e) => setForm((f) => ({ ...f, deposit_amount: e.target.value }))}
-                        placeholder="مثال: 3000"
+                        placeholder={L("مثال: 3000", "Example: 3000")}
                         disabled={isPlatformBooking}
                       />
                     </div>
                     <div>
                       <Label htmlFor="final-payment-date" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                        <CalendarDays className="h-3.5 w-3.5" /> موعد تسليم الدفعة الأخيرة
+                        <CalendarDays className="h-3.5 w-3.5" /> {L("موعد تسليم الدفعة الأخيرة", "Final Payment Due Date")}
                       </Label>
                       <Input
                         id="final-payment-date"
@@ -1466,17 +1464,17 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     onChange={(e) => setForm((f) => ({ ...f, vat_applicable: e.target.checked }))}
                     className="h-4 w-4 accent-primary"
                   />
-                  المبلغ شامل ضريبة القيمة المضافة 15%
+                  {L("المبلغ شامل ضريبة القيمة المضافة 15%", "Amount includes 15% VAT")}
                 </label>
 
                 {pricing.gross > 0 && (
                   <div className="rounded-2xl border border-border bg-muted/40 p-3 text-[11px] font-semibold text-foreground/70">
-                    <div className="flex justify-between"><span>السعر</span><span>{pricing.gross.toLocaleString("en-US")}</span></div>
-                    <div className="flex justify-between"><span>الخصم ({pricing.pct}%)</span><span>-{pricing.discount.toLocaleString("en-US")}</span></div>
-                    <div className="flex justify-between"><span>الصافي قبل الضريبة</span><span>{pricing.subtotal.toLocaleString("en-US")}</span></div>
-                    <div className="flex justify-between"><span>ضريبة 15%</span><span>{pricing.vat.toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>{L("السعر", "Price")}</span><span>{pricing.gross.toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>{L("الخصم (", "Discount (")}{pricing.pct}%)</span><span>-{pricing.discount.toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>{L("الصافي قبل الضريبة", "Net before tax")}</span><span>{pricing.subtotal.toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>{L("ضريبة 15%", "15% VAT")}</span><span>{pricing.vat.toLocaleString("en-US")}</span></div>
                     <div className="mt-1 flex justify-between border-t border-border pt-1 text-xs font-black text-primary">
-                      <span>الإجمالي</span><span>{pricing.net.toLocaleString("en-US")}</span>
+                      <span>{L("الإجمالي", "Total")}</span><span>{pricing.net.toLocaleString("en-US")}</span>
                     </div>
                   </div>
                 )}
@@ -1485,54 +1483,54 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
             {wizard && step === 3 && (
               <div className="rounded-2xl border border-border bg-muted/40 p-3 text-xs font-semibold text-foreground/80">
-                <div className="flex justify-between"><span>التاريخ</span><span>{picked ? fmtAr(formatDate(picked)) : "—"}</span></div>
+                <div className="flex justify-between"><span>{L("التاريخ", "Date")}</span><span>{picked ? fmtAr(formatDate(picked)) : "—"}</span></div>
                 {hourly ? (
                   <div className="flex justify-between">
-                    <span>الفترة الزمنية</span>
+                    <span>{L("الفترة الزمنية", "Time Slot")}</span>
                     <span>
                       {form.event_time || "—"}
                       {form.end_time ? ` – ${form.end_time}` : ""}
                     </span>
                   </div>
                 ) : (
-                  <div className="flex justify-between"><span>القسم</span><span>{SECTION_LABEL[form.section]}</span></div>
+                  <div className="flex justify-between"><span>{L("القسم", "Section")}</span><span>{SECTION_LABEL[form.section]}</span></div>
                 )}
-                <div className="flex justify-between"><span>الحالة</span><span>{STATUS_META[form.status].label}</span></div>
-                <div className="flex justify-between"><span>العميل</span><span>{form.customer_name} · {form.customer_phone}</span></div>
-                <div className="flex justify-between"><span>المناسبة</span><span>{form.event_type} · {form.event_time}</span></div>
+                <div className="flex justify-between"><span>{L("الحالة", "Status")}</span><span>{STATUS_META[form.status].label}</span></div>
+                <div className="flex justify-between"><span>{L("العميل", "Client")}</span><span>{form.customer_name} · {form.customer_phone}</span></div>
+                <div className="flex justify-between"><span>{L("المناسبة", "Event")}</span><span>{form.event_type} · {form.event_time}</span></div>
                 {form.payment_status === "deposit" && (
                   <>
-                    <div className="flex justify-between"><span>مبلغ العربون</span><span>{Number(form.deposit_amount).toLocaleString("en-US")}</span></div>
-                    <div className="flex justify-between"><span>موعد الدفعة الأخيرة</span><span>{form.final_payment_due_date}</span></div>
+                    <div className="flex justify-between"><span>{L("مبلغ العربون", "Down Payment Amount")}</span><span>{Number(form.deposit_amount).toLocaleString("en-US")}</span></div>
+                    <div className="flex justify-between"><span>{L("موعد الدفعة الأخيرة", "Last Payment Due Date")}</span><span>{form.final_payment_due_date}</span></div>
                   </>
                 )}
-                <div className="mt-1 flex justify-between border-t border-border pt-1 font-black text-primary"><span>الإجمالي</span><span>{pricing.net.toLocaleString("en-US")}</span></div>
+                <div className="mt-1 flex justify-between border-t border-border pt-1 font-black text-primary"><span>{L("الإجمالي", "Total")}</span><span>{pricing.net.toLocaleString("en-US")}</span></div>
               </div>
             )}
 
             {showStep(3) && (<>
             <div>
               <Label htmlFor="label" className="mb-1.5 block text-xs font-semibold text-foreground/70">
-                عنوان مختصر (اختياري)
+                {L("عنوان مختصر (اختياري)", "Short title (optional)")}
               </Label>
               <Input
                 id="label"
                 value={form.label}
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-                placeholder="حجز خاص، صيانة، عرس آل ..."
+                placeholder={L("حجز خاص، صيانة، عرس آل ...", "Private booking, maintenance, ... wedding")}
                 disabled={isPlatformBooking}
               />
             </div>
 
             <div>
               <Label htmlFor="note" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                <StickyNote className="h-3.5 w-3.5" /> ملاحظات
+                <StickyNote className="h-3.5 w-3.5" /> {L("ملاحظات", "Notes")}
               </Label>
               <Textarea
                 id="note"
                 value={form.text}
                 onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))}
-                placeholder="تفاصيل إضافية تساعدك على التحضير..."
+                placeholder={L("تفاصيل إضافية تساعدك على التحضير...", "Additional details to help you prepare...")}
                 rows={3}
                 disabled={isPlatformBooking}
               />
@@ -1544,13 +1542,13 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {lastInvoice && (
               <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4">
                 <div className="text-xs font-bold text-primary">
-                  الفاتورة {lastInvoice.invoice_number} صادرة بمبلغ {Math.round(lastInvoice.total).toLocaleString("en-US")}
+                  {L("الفاتورة", "Invoice")} {lastInvoice.invoice_number} {L("صادرة بمبلغ", "Issued for")} {Math.round(lastInvoice.total).toLocaleString("en-US")}
                 </div>
                 <p className="mt-1 text-[11px] text-foreground/60">
-                  حمّل ملف PDF وأرسله للعميل عبر واتساب يدوياً.
+                  {L("حمّل ملف PDF وأرسله للعميل عبر واتساب يدوياً.", "Download PDF and send to client via WhatsApp manually.")}
                 </p>
                 <Button onClick={downloadInvoicePDF} className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  تحميل الفاتورة PDF
+                  {L("تحميل الفاتورة PDF", "Download Invoice PDF")}
                 </Button>
               </div>
             )}
@@ -1558,11 +1556,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {wizard && step < 3 && (
               <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
                 {step > 1 ? (
-                  <Button variant="outline" onClick={() => setStep((s) => (s - 1) as 1 | 2)}>السابق</Button>
+                  <Button variant="outline" onClick={() => setStep((s) => (s - 1) as 1 | 2)}>{L("السابق", "Previous")}</Button>
                 ) : (
-                  <Button variant="outline" onClick={() => setSheetOpen(false)}>إلغاء</Button>
+                  <Button variant="outline" onClick={() => setSheetOpen(false)}>{L("إلغاء", "Cancel")}</Button>
                 )}
-                <Button onClick={nextStep} className="bg-primary text-primary-foreground hover:bg-primary/90">التالي</Button>
+                <Button onClick={nextStep} className="bg-primary text-primary-foreground hover:bg-primary/90">{L("التالي", "Next")}</Button>
               </div>
             )}
 
@@ -1570,7 +1568,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             {(!wizard || step === 3) && (
             <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
               {wizard && (
-                <Button variant="ghost" onClick={() => setStep(2)}>السابق</Button>
+                <Button variant="ghost" onClick={() => setStep(2)}>{L("السابق", "Previous")}</Button>
               )}
               {existingForPicked && !isPlatformBooking ? (
                 <Button
@@ -1579,7 +1577,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   disabled={submitting}
                   className="text-destructive hover:bg-destructive/10"
                 >
-                  <Trash2 className="me-2 h-4 w-4" /> حذف
+                  <Trash2 className="me-2 h-4 w-4" /> {L("حذف", "Delete")}
                 </Button>
               ) : (
                 <span />
@@ -1595,7 +1593,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     disabled={submitting}
                     className="border-primary/40 text-primary hover:bg-primary/10"
                   >
-                    <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
+                    <CheckCircle2 className="me-2 h-4 w-4" /> {L("تأكيد الحجز", "Confirm booking")}
                   </Button>
                 )}
                 {!isPlatformBooking && form.status !== "blocked" && existingForPicked?.status !== "pending" && (
@@ -1607,11 +1605,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     disabled={submitting}
                     className="bg-primary text-primary-foreground hover:bg-primary/90"
                   >
-                    <CheckCircle2 className="me-2 h-4 w-4" /> تأكيد الحجز
+                    <CheckCircle2 className="me-2 h-4 w-4" /> {L("تأكيد الحجز", "Confirm booking")}
                   </Button>
                 )}
                 <Button variant="outline" onClick={() => setSheetOpen(false)}>
-                  إلغاء
+                  {L("إلغاء", "Cancel")}
                 </Button>
                 <Button
                   variant="outline"
@@ -1623,15 +1621,15 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : isPlatformBooking ? (
                     <>
-                      <Lock className="me-2 h-4 w-4" /> غير قابل للتعديل
+                      <Lock className="me-2 h-4 w-4" /> {L("غير قابل للتعديل", "Not editable")}
                     </>
                   ) : existingForPicked ? (
                     <>
-                      <Unlock className="me-2 h-4 w-4" /> تحديث
+                      <Unlock className="me-2 h-4 w-4" /> {L("تحديث", "Update")}
                     </>
                   ) : (
                     <>
-                      <Plus className="me-2 h-4 w-4" /> حفظ الحدث
+                      <Plus className="me-2 h-4 w-4" /> {L("حفظ الحدث", "Save Event")}
                     </>
                   )}
                 </Button>

@@ -145,7 +145,7 @@ const PartnerForgotPassword = () => {
               placeholder={L("8 خانات على الأقل، حرف ورقم", "At least 8 characters, letter and number")}
               show={show}
               onToggle={() => setShow((s) => !s)}
-              t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : "إظهار كلمة المرور")}
+              t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : L("إظهار كلمة المرور", "Show Password"))}
             />
           </div>
 

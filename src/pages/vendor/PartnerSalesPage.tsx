@@ -111,7 +111,7 @@ const PartnerSalesPage = ({ embedded = false }: { embedded?: boolean }) => {
               {bookings.length === 0 && <tr><td colSpan={4} className="p-10 text-center text-muted-foreground">{L(L("لا توجد مبيعات بعد.", "No sales yet."), "No sales yet.")}</td></tr>}
               {bookings.slice(0, 50).map((b) => (
                 <tr key={b.id} className="border-b border-border last:border-0 hover:bg-muted/40">
-                  <td data-label={L("التاريخ", "Date")} className="p-4 text-muted-foreground">{new Date(b.event_date).toLocaleDateString("ar-SA")}</td>
+                  <td data-label={L("التاريخ", "Date")} className="p-4 text-muted-foreground">{new Date(b.event_date).toLocaleDateString(L("ar-SA", "en-US"))}</td>
                   <td data-label={L("الضيوف", "Guests")} className="p-4 text-muted-foreground">{b.guest_count || 0}</td>
                   <td data-label={L("المبلغ", "Amount")} className="p-4 font-black">{fmt(Number(b.total_price ?? 0))} </td>
                   <td data-label={L("الحالة", "Status")} className="p-4"><span className="rounded-full bg-muted px-2 py-1 text-[10px] font-black text-foreground/70">{({ pending: L("بانتظار", "Pending"), confirmed: L("مؤكد", "Confirmed"), completed: L("مكتمل", "Completed"), cancelled: L("ملغي", "Canceled"), rejected: L("مرفوض", "Rejected") } as Record<string, string>)[b.status] ?? b.status}</span></td>

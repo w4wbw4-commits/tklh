@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { packagesService, availabilityService } from "@/domain";
 import { Card } from "@/components/ui/card";
@@ -54,27 +55,27 @@ type Rule = {
   image_url: string | null;
 };
 
-const TIERS: Record<Tier, string> = { basic: "أساسية", premium: "مميزة", royal: "ملكية" };
-const SECTIONS: Record<Section, string> = { both: "القسمين", men: "قسم الرجال", women: "قسم النساء" };
+const TIERS: Record<Tier, string> = { basic: L("أساسية", "Basic"), premium: L("مميزة", "Featured"), royal: L("ملكية", "Premium") };
+const SECTIONS: Record<Section, string> = { both: L("القسمين", "Both Sections"), men: L("قسم الرجال", "Men's Section"), women: L("قسم النساء", "Women's Section") };
 const DAYS: Array<{ key: string; label: string }> = [
-  { key: "sun", label: "الأحد" },
-  { key: "mon", label: "الاثنين" },
-  { key: "tue", label: "الثلاثاء" },
-  { key: "wed", label: "الأربعاء" },
-  { key: "thu", label: "الخميس" },
-  { key: "fri", label: "الجمعة" },
-  { key: "sat", label: "السبت" },
+  { key: "sun", label: L("الأحد", "Sunday") },
+  { key: "mon", label: L("الاثنين", "Monday") },
+  { key: "tue", label: L("الثلاثاء", "Tuesday") },
+  { key: "wed", label: L("الأربعاء", "Wednesday") },
+  { key: "thu", label: L("الخميس", "Thursday") },
+  { key: "fri", label: L("الجمعة", "Friday") },
+  { key: "sat", label: L("السبت", "Saturday") },
 ];
 
 const APPROVAL: Record<string, string> = {
-  pending_approval: "بانتظار مراجعة الإدارة",
-  approved: "معتمدة وتظهر للعملاء",
-  rejected: "مرفوضة — راجع الملاحظات",
+  pending_approval: L("بانتظار مراجعة الإدارة", "Pending Admin Review"),
+  approved: L("معتمدة وتظهر للعملاء", "Approved and visible to customers"),
+  rejected: L("مرفوضة — راجع الملاحظات", "Rejected — Check notes"),
 };
 
 const daysLabel = (days: string[]) =>
   days.length === 0 || days.length === 7
-    ? "كل الأيام"
+    ? L("كل الأيام", "All Days")
     : DAYS.filter((d) => days.includes(d.key)).map((d) => d.label).join("، ");
 
 /** Weekday multi-select shared by the package and offer forms. */
@@ -167,10 +168,10 @@ export const VendorPackagesManager = ({
   });
 
   const validPkg = (f: PkgForm) => {
-    if (!f.name.trim()) { toast.error("أدخل اسم الباقة"); return false; }
+    if (!f.name.trim()) { toast.error(L("أدخل اسم الباقة", "Enter package name")); return false; }
     const price = parseFloat(f.price);
-    if (!price || price <= 0) { toast.error("أدخل سعراً صحيحاً"); return false; }
-    if (f.duration_hours && parseFloat(f.duration_hours) <= 0) { toast.error("أدخل مدة صحيحة"); return false; }
+    if (!price || price <= 0) { toast.error(L("أدخل سعراً صحيحاً", "Enter a valid price")); return false; }
+    if (f.duration_hours && parseFloat(f.duration_hours) <= 0) { toast.error(L("أدخل مدة صحيحة", "Enter a valid duration")); return false; }
     return true;
   };
 
@@ -185,7 +186,7 @@ export const VendorPackagesManager = ({
     } as never);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("تمت إضافة الباقة — ستظهر للعملاء بعد اعتماد الإدارة");
+    toast.success(L("تمت إضافة الباقة — ستظهر للعملاء بعد اعتماد الإدارة", "Package added — will appear to customers after admin approval"));
     setForm(EMPTY_PKG);
     load();
   };
@@ -212,7 +213,7 @@ export const VendorPackagesManager = ({
     const { error } = await packagesService.updateVendorPackage(editing.id, pkgPatch(editForm) as never);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم تحديث الباقة — تعديل باقة معتمدة يعيدها للمراجعة");
+    toast.success(L("تم تحديث الباقة — تعديل باقة معتمدة يعيدها للمراجعة", "Package updated — Modifying an approved package sends it back for review"));
     setEditing(null);
     load();
   };
@@ -228,20 +229,20 @@ export const VendorPackagesManager = ({
     if ((count ?? 0) > 0) {
       const { error } = await packagesService.archiveVendorPackage(p.id);
       if (error) { toast.error(error.message); return; }
-      toast.success("الباقة مرتبطة بحجوزات سابقة — تم أرشفتها وإخفاؤها عن العملاء");
+      toast.success(L("الباقة مرتبطة بحجوزات سابقة — تم أرشفتها وإخفاؤها عن العملاء", "Package linked to previous bookings — Archived and hidden from customers"));
       load();
       return;
     }
     const { error } = await packagesService.deleteVendorPackage(p.id);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم حذف الباقة");
+    toast.success(L("تم حذف الباقة", "Package deleted"));
     load();
   };
 
   const restorePackage = async (p: Pkg) => {
     const { error } = await packagesService.restoreVendorPackage(p.id);
     if (error) { toast.error(error.message); return; }
-    toast.success("تمت استعادة الباقة — فعّلها لتظهر للعملاء");
+    toast.success(L("تمت استعادة الباقة — فعّلها لتظهر للعملاء", "Package restored — activate to show to customers"));
     load();
   };
 
@@ -286,9 +287,9 @@ export const VendorPackagesManager = ({
 
   const validOffer = (f: OfferForm) => {
     const pct = offerPct(f);
-    if (Number.isNaN(pct) || pct === 0) { toast.error("أدخل نسبة الخصم أو سعر العرض"); return false; }
-    if (!f.start_date || !f.end_date) { toast.error("حدد بداية ونهاية العرض"); return false; }
-    if (f.end_date < f.start_date) { toast.error("تاريخ النهاية قبل البداية"); return false; }
+    if (Number.isNaN(pct) || pct === 0) { toast.error(L("أدخل نسبة الخصم أو سعر العرض", "Enter discount percentage or offer price")); return false; }
+    if (!f.start_date || !f.end_date) { toast.error(L("حدد بداية ونهاية العرض", "Set offer start and end dates")); return false; }
+    if (f.end_date < f.start_date) { toast.error(L("تاريخ النهاية قبل البداية", "End date is before start date")); return false; }
     return true;
   };
 
@@ -301,7 +302,7 @@ export const VendorPackagesManager = ({
       ...offerPatch(offer),
     } as never);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم تفعيل العرض الموسمي");
+    toast.success(L("تم تفعيل العرض الموسمي", "Seasonal offer activated"));
     setOffer(EMPTY_OFFER);
     load();
   };
@@ -328,7 +329,7 @@ export const VendorPackagesManager = ({
     const { error } = await availabilityService.updatePricingRule(editingRule.id, offerPatch(ruleForm) as never);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم تحديث العرض");
+    toast.success(L("تم تحديث العرض", "Offer updated"));
     setEditingRule(null);
     load();
   };
@@ -341,28 +342,28 @@ export const VendorPackagesManager = ({
   const removeRule = async (id: string) => {
     const { error } = await availabilityService.deletePricingRule(id);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم حذف العرض");
+    toast.success(L("تم حذف العرض", "Offer deleted"));
     load();
   };
 
   const offerFields = (f: OfferForm, set: (v: OfferForm) => void) => (
     <>
-      <div><Label>اسم العرض</Label><Input value={f.label} onChange={(e) => set({ ...f, label: e.target.value })} className="mt-1.5" placeholder="عرض العيد" /></div>
+      <div><Label>{L("اسم العرض", "Offer name")}</Label><Input value={f.label} onChange={(e) => set({ ...f, label: e.target.value })} className="mt-1.5" placeholder={L("عرض العيد", "Eid Offer")} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <div><Label>السعر قبل العرض</Label><Input type="number" dir="ltr" value={f.old_price} onChange={(e) => set({ ...f, old_price: e.target.value })} className="mt-1.5" /></div>
-        <div><Label>سعر العرض</Label><Input type="number" dir="ltr" value={f.offer_price} onChange={(e) => set({ ...f, offer_price: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("السعر قبل العرض", "Price before offer")}</Label><Input type="number" dir="ltr" value={f.old_price} onChange={(e) => set({ ...f, old_price: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("سعر العرض", "Offer price")}</Label><Input type="number" dir="ltr" value={f.offer_price} onChange={(e) => set({ ...f, offer_price: e.target.value })} className="mt-1.5" /></div>
       </div>
       <div>
-        <Label>نسبة التعديل (%)</Label>
+        <Label>{L("نسبة التعديل (%)", "Adjustment percentage (%)")}</Label>
         <Input type="number" dir="ltr" value={f.adjustment_percent} onChange={(e) => set({ ...f, adjustment_percent: e.target.value })} className="mt-1.5" />
-        <p className="mt-1 text-[11px] text-muted-foreground">تُحسب تلقائياً من السعرين عند إدخالهما — أو أدخلها يدوياً (− للخصم، + للزيادة)</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{L("تُحسب تلقائياً من السعرين عند إدخالهما — أو أدخلها يدوياً (− للخصم، + للزيادة)", "Calculated automatically from both prices when entered — or enter manually (− for discount, + for increase)")}</p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <div><Label>من</Label><Input type="date" dir="ltr" value={f.start_date} onChange={(e) => set({ ...f, start_date: e.target.value })} className="mt-1.5" /></div>
-        <div><Label>إلى</Label><Input type="date" dir="ltr" value={f.end_date} onChange={(e) => set({ ...f, end_date: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("من", "From")}</Label><Input type="date" dir="ltr" value={f.start_date} onChange={(e) => set({ ...f, start_date: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("إلى", "To")}</Label><Input type="date" dir="ltr" value={f.end_date} onChange={(e) => set({ ...f, end_date: e.target.value })} className="mt-1.5" /></div>
       </div>
       <div>
-        <Label>القسم</Label>
+        <Label>{L("القسم", "Section")}</Label>
         <Select value={f.section} onValueChange={(v) => set({ ...f, section: v as Section })}>
           <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -370,17 +371,17 @@ export const VendorPackagesManager = ({
           </SelectContent>
         </Select>
       </div>
-      <div><Label>أيام التوفر</Label><DayPicker value={f.available_days} onChange={(v) => set({ ...f, available_days: v })} /></div>
-      <div><Label>الخدمات والشروط</Label><Textarea rows={2} value={f.terms} onChange={(e) => set({ ...f, terms: e.target.value })} className="mt-1.5" /></div>
-      <div><Label>رابط صورة العرض</Label><Input dir="ltr" value={f.image_url} onChange={(e) => set({ ...f, image_url: e.target.value })} className="mt-1.5" placeholder="https://" /></div>
+      <div><Label>{L("أيام التوفر", "Availability days")}</Label><DayPicker value={f.available_days} onChange={(v) => set({ ...f, available_days: v })} /></div>
+      <div><Label>{L("الخدمات والشروط", "Services and conditions")}</Label><Textarea rows={2} value={f.terms} onChange={(e) => set({ ...f, terms: e.target.value })} className="mt-1.5" /></div>
+      <div><Label>{L("رابط صورة العرض", "Offer image link")}</Label><Input dir="ltr" value={f.image_url} onChange={(e) => set({ ...f, image_url: e.target.value })} className="mt-1.5" placeholder="https://" /></div>
     </>
   );
 
   const pkgFields = (f: PkgForm, set: (v: PkgForm) => void) => (
     <>
-      <div><Label>اسم الباقة</Label><Input value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} className="mt-1.5" placeholder="باقة الزفاف الكاملة" /></div>
+      <div><Label>{L("اسم الباقة", "Package name")}</Label><Input value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} className="mt-1.5" placeholder={L("باقة الزفاف الكاملة", "Full Wedding Package")} /></div>
       <div>
-        <Label>الفئة</Label>
+        <Label>{L("الفئة", "Category")}</Label>
         <Select value={f.tier} onValueChange={(v) => set({ ...f, tier: v as Tier })}>
           <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -389,11 +390,11 @@ export const VendorPackagesManager = ({
         </Select>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <div><Label>السعر</Label><Input type="number" dir="ltr" value={f.price} onChange={(e) => set({ ...f, price: e.target.value })} className="mt-1.5" /></div>
-        <div><Label>المدة (ساعات)</Label><Input type="number" dir="ltr" value={f.duration_hours} onChange={(e) => set({ ...f, duration_hours: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("السعر", "Price")}</Label><Input type="number" dir="ltr" value={f.price} onChange={(e) => set({ ...f, price: e.target.value })} className="mt-1.5" /></div>
+        <div><Label>{L("المدة (ساعات)", "Duration (hours)")}</Label><Input type="number" dir="ltr" value={f.duration_hours} onChange={(e) => set({ ...f, duration_hours: e.target.value })} className="mt-1.5" /></div>
       </div>
       <div>
-        <Label>القسم</Label>
+        <Label>{L("القسم", "Section")}</Label>
         <Select value={f.section} onValueChange={(v) => set({ ...f, section: v as Section })}>
           <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -401,14 +402,14 @@ export const VendorPackagesManager = ({
           </SelectContent>
         </Select>
       </div>
-      <div><Label>أيام التوفر</Label><DayPicker value={f.available_days} onChange={(v) => set({ ...f, available_days: v })} /></div>
-      <div><Label>الوصف</Label><Textarea rows={2} value={f.description} onChange={(e) => set({ ...f, description: e.target.value })} className="mt-1.5" /></div>
+      <div><Label>{L("أيام التوفر", "Availability days")}</Label><DayPicker value={f.available_days} onChange={(v) => set({ ...f, available_days: v })} /></div>
+      <div><Label>{L("الوصف", "Description")}</Label><Textarea rows={2} value={f.description} onChange={(e) => set({ ...f, description: e.target.value })} className="mt-1.5" /></div>
       <div>
-        <Label>المحتويات (سطر لكل عنصر)</Label>
-        <Textarea rows={4} value={f.includes} onChange={(e) => set({ ...f, includes: e.target.value })} className="mt-1.5" placeholder={"قاعة كاملة\nبوفيه ٢٠٠ شخص\nتنسيق ورد"} />
+        <Label>{L("المحتويات (سطر لكل عنصر)", "Contents (one item per line)")}</Label>
+        <Textarea rows={4} value={f.includes} onChange={(e) => set({ ...f, includes: e.target.value })} className="mt-1.5" placeholder={L("قاعة كاملة\nبوفيه ٢٠٠ شخص\nتنسيق ورد", "Full hall\\n200-person buffet\\nFlower arrangement")} />
       </div>
-      <div><Label>سياسة الإلغاء</Label><Textarea rows={2} value={f.cancellation_policy} onChange={(e) => set({ ...f, cancellation_policy: e.target.value })} className="mt-1.5" placeholder="إلغاء مجاني قبل ١٤ يوماً" /></div>
-      <div><Label>رابط صورة الباقة</Label><Input dir="ltr" value={f.image_url} onChange={(e) => set({ ...f, image_url: e.target.value })} className="mt-1.5" placeholder="https://" /></div>
+      <div><Label>{L("سياسة الإلغاء", "Cancellation policy")}</Label><Textarea rows={2} value={f.cancellation_policy} onChange={(e) => set({ ...f, cancellation_policy: e.target.value })} className="mt-1.5" placeholder={L("إلغاء مجاني قبل ١٤ يوماً", "Free cancellation 14 days in advance")} /></div>
+      <div><Label>{L("رابط صورة الباقة", "Package image link")}</Label><Input dir="ltr" value={f.image_url} onChange={(e) => set({ ...f, image_url: e.target.value })} className="mt-1.5" placeholder="https://" /></div>
     </>
   );
 
@@ -417,10 +418,10 @@ export const VendorPackagesManager = ({
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <h3 className="mb-4 flex items-center gap-2 font-black">
-            <Package className="h-4 w-4 text-primary" /> باقاتي
+            <Package className="h-4 w-4 text-primary" /> {L("باقاتي", "My Packages")}
           </h3>
           {packages.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">لا توجد باقات بعد — أضف أول باقة من النموذج.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{L("لا توجد باقات بعد — أضف أول باقة من النموذج.", "No packages yet — add your first package using the form.")}</p>
           ) : (
             <div className="space-y-3">
               {packages.map((p, i) => (
@@ -439,34 +440,34 @@ export const VendorPackagesManager = ({
                           </span>
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground">
-                          {fmt(Number(p.price))} · {p.includes.length} عنصر
-                          {p.duration_hours ? ` · ${p.duration_hours} ساعة` : ""}
+                          {fmt(Number(p.price))} · {p.includes.length} {L("عنصر", "item")}
+                          {p.duration_hours ? L(` · ${p.duration_hours} ساعة`, ` · ${p.duration_hours} hours`) : ""}
                           {` · ${daysLabel(p.available_days ?? [])}`}
                         </div>
                         {p.description && <div className="mt-1 text-xs text-muted-foreground">{p.description}</div>}
-                        {p.cancellation_policy && <div className="mt-1 text-xs text-muted-foreground">سياسة الإلغاء: {p.cancellation_policy}</div>}
+                        {p.cancellation_policy && <div className="mt-1 text-xs text-muted-foreground">{L("سياسة الإلغاء:", "Cancellation policy:")} {p.cancellation_policy}</div>}
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           <Badge variant="secondary" className="text-[10px]">{APPROVAL[p.approval_status] ?? p.approval_status}</Badge>
-                          {p.archived && <Badge variant="outline" className="text-[10px]">مؤرشفة</Badge>}
+                          {p.archived && <Badge variant="outline" className="text-[10px]">{L("مؤرشفة", "Archived")}</Badge>}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="تحريك لأعلى">
+                      <Button variant="ghost" size="sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={L("تحريك لأعلى", "Move up")}>
                         <ArrowUp className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => move(i, 1)} disabled={i === packages.length - 1} aria-label="تحريك لأسفل">
+                      <Button variant="ghost" size="sm" onClick={() => move(i, 1)} disabled={i === packages.length - 1} aria-label={L("تحريك لأسفل", "Move down")}>
                         <ArrowDown className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(p)} aria-label="تعديل">
+                      <Button variant="ghost" size="sm" onClick={() => openEdit(p)} aria-label={L("تعديل", "Edit")}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                       {p.archived ? (
-                        <Button variant="ghost" size="sm" onClick={() => restorePackage(p)} aria-label="استعادة">
+                        <Button variant="ghost" size="sm" onClick={() => restorePackage(p)} aria-label={L("استعادة", "Restore")}>
                           <RotateCcw className="h-4 w-4" />
                         </Button>
                       ) : (
-                        <Button variant="ghost" size="sm" onClick={() => removePackage(p)} className="text-destructive hover:bg-destructive/10" aria-label="حذف">
+                        <Button variant="ghost" size="sm" onClick={() => removePackage(p)} className="text-destructive hover:bg-destructive/10" aria-label={L("حذف", "Delete")}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       )}
@@ -479,10 +480,10 @@ export const VendorPackagesManager = ({
         </Card>
 
         <Card className="h-fit p-5">
-          <h3 className="mb-4 font-black">إضافة باقة</h3>
+          <h3 className="mb-4 font-black">{L("إضافة باقة", "Add package")}</h3>
           <div className="space-y-3">
             {pkgFields(form, setForm)}
-            <Button onClick={addPackage} disabled={saving} className="w-full"><Plus className="ml-2 h-4 w-4" /> إضافة الباقة</Button>
+            <Button onClick={addPackage} disabled={saving} className="w-full"><Plus className="ml-2 h-4 w-4" /> {L("إضافة الباقة", "Add Package")}</Button>
           </div>
         </Card>
       </div>
@@ -490,10 +491,10 @@ export const VendorPackagesManager = ({
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <h3 className="mb-4 flex items-center gap-2 font-black">
-            <Tag className="h-4 w-4 text-primary" /> العروض الموسمية
+            <Tag className="h-4 w-4 text-primary" /> {L("العروض الموسمية", "Seasonal Offers")}
           </h3>
           {rules.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">لا توجد عروض بعد.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{L("لا توجد عروض بعد.", "No offers yet.")}</p>
           ) : (
             <div className="space-y-3">
               {rules.map((r) => {
@@ -504,7 +505,7 @@ export const VendorPackagesManager = ({
                       <Switch checked={r.active} onCheckedChange={() => toggleRule(r)} />
                       <div>
                         <div className="text-sm font-bold">
-                          {r.label || (r.rule_type === "weekend" ? "نهاية الأسبوع" : r.rule_type === "weekday" ? "أيام الأسبوع" : "عرض موسمي")}
+                          {r.label || (r.rule_type === "weekend" ? L("نهاية الأسبوع", "Weekend") : r.rule_type === "weekday" ? L("أيام الأسبوع", "Weekdays") : L("عرض موسمي", "Seasonal offer"))}
                           <span className="ms-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-black text-primary-deep">
                             {r.adjustment_percent > 0 ? "+" : ""}{r.adjustment_percent}%
                           </span>
@@ -513,8 +514,8 @@ export const VendorPackagesManager = ({
                           </span>
                         </div>
                         <div className="mt-0.5 text-xs text-muted-foreground">
-                          {r.old_price ? `قبل: ${fmt(Number(r.old_price))} · ` : ""}
-                          السعر بعد التعديل: {fmt(Number(adjusted))}
+                          {r.old_price ? L(`قبل: ${fmt(Number(r.old_price))} · `, `Before: ${fmt(Number(r.old_price))} · `) : ""}
+                          {L("السعر بعد التعديل:", "Price after adjustment:")} {fmt(Number(adjusted))}
                           {r.start_date && ` · من ${r.start_date}`}{r.end_date && ` إلى ${r.end_date}`}
                           {` · ${daysLabel(r.available_days ?? [])}`}
                         </div>
@@ -522,10 +523,10 @@ export const VendorPackagesManager = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => openRuleEdit(r)} aria-label="تعديل العرض">
+                      <Button variant="ghost" size="sm" onClick={() => openRuleEdit(r)} aria-label={L("تعديل العرض", "Edit Offer")}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => removeRule(r.id)} className="text-destructive hover:bg-destructive/10" aria-label="حذف العرض">
+                      <Button variant="ghost" size="sm" onClick={() => removeRule(r.id)} className="text-destructive hover:bg-destructive/10" aria-label={L("حذف العرض", "Delete Offer")}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -537,10 +538,10 @@ export const VendorPackagesManager = ({
         </Card>
 
         <Card className="h-fit p-5">
-          <h3 className="mb-4 font-black">عرض موسمي جديد</h3>
+          <h3 className="mb-4 font-black">{L("عرض موسمي جديد", "New seasonal offer")}</h3>
           <div className="space-y-3">
             {offerFields(offer, setOffer)}
-            <Button onClick={addOffer} className="w-full"><Plus className="ml-2 h-4 w-4" /> تفعيل العرض</Button>
+            <Button onClick={addOffer} className="w-full"><Plus className="ml-2 h-4 w-4" /> {L("تفعيل العرض", "Activate offer")}</Button>
           </div>
         </Card>
       </div>
@@ -548,7 +549,7 @@ export const VendorPackagesManager = ({
       {userId && (
         <Card className="p-5">
           <h3 className="mb-4 flex items-center gap-2 font-black">
-            <Images className="h-4 w-4 text-primary" /> صور وفيديو الباقات
+            <Images className="h-4 w-4 text-primary" /> {L("صور وفيديو الباقات", "Package photos and videos")}
           </h3>
           <VendorPortfolioManager vendorId={vendorId} userId={userId} />
         </Card>
@@ -556,22 +557,22 @@ export const VendorPackagesManager = ({
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto">
-          <DialogHeader><DialogTitle>تعديل الباقة</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{L("تعديل الباقة", "Edit Package")}</DialogTitle></DialogHeader>
           <div className="space-y-3">{pkgFields(editForm, setEditForm)}</div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditing(null)}>إلغاء</Button>
-            <Button onClick={saveEdit} disabled={saving}>حفظ التعديل</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)}>{L("إلغاء", "Cancel")}</Button>
+            <Button onClick={saveEdit} disabled={saving}>{L("حفظ التعديل", "Save Changes")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editingRule} onOpenChange={(v) => !v && setEditingRule(null)}>
         <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto">
-          <DialogHeader><DialogTitle>تعديل العرض الموسمي</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{L("تعديل العرض الموسمي", "Edit Seasonal Offer")}</DialogTitle></DialogHeader>
           <div className="space-y-3">{offerFields(ruleForm, setRuleForm)}</div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditingRule(null)}>إلغاء</Button>
-            <Button onClick={saveRuleEdit} disabled={saving}>حفظ التعديل</Button>
+            <Button variant="ghost" onClick={() => setEditingRule(null)}>{L("إلغاء", "Cancel")}</Button>
+            <Button onClick={saveRuleEdit} disabled={saving}>{L("حفظ التعديل", "Save Changes")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

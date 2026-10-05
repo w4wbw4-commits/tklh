@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { motion } from "framer-motion";
 import { Target, LayoutDashboard, ShieldCheck, TrendingUp, Sparkles, UserPlus, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -43,7 +44,7 @@ export const PartnerHero = ({ onCtaClick, isAuthenticated }: PartnerHeroProps) =
           {/* Premium Partner Badge */}
           <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-primary-deep/90 px-5 py-2 text-xs font-bold uppercase tracking-[0.3em] text-primary-foreground shadow-[0_4px_20px_-4px_hsl(var(--gold)/0.4)] backdrop-blur">
             <Crown className="h-3.5 w-3.5" strokeWidth={1.8} />
-            {t("vendor.partnerHero.badge", { defaultValue: isRtl ? "بوابة الشركاء الحصرية" : "Exclusive Partner Portal" })}
+            {t("vendor.partnerHero.badge", { defaultValue: isRtl ? L("بوابة الشركاء الحصرية", "Exclusive Partner Portal") : "Exclusive Partner Portal" })}
           </span>
           <h1
             className="mt-6 text-balance text-4xl font-bold leading-tight sm:text-5xl md:text-6xl"
@@ -99,7 +100,7 @@ export const PartnerHero = ({ onCtaClick, isAuthenticated }: PartnerHeroProps) =
               className="h-14 rounded-full bg-primary-deep px-12 text-base text-primary-foreground shadow-luxury hover:bg-primary"
             >
               <Sparkles className="me-2 h-4 w-4" />
-              {t("vendor.partnerHero.ctaAuthed", { defaultValue: isRtl ? "أكمل ملف قاعتك" : "Complete your profile" })}
+              {t("vendor.partnerHero.ctaAuthed", { defaultValue: isRtl ? L("أكمل ملف قاعتك", "Complete your venue profile") : "Complete your profile" })}
             </Button>
           ) : (
             <div className="flex w-full max-w-2xl flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
@@ -110,7 +111,7 @@ export const PartnerHero = ({ onCtaClick, isAuthenticated }: PartnerHeroProps) =
                 className="h-14 flex-1 rounded-full border-2 border-primary bg-primary px-8 text-base font-bold text-primary-foreground shadow-[0_8px_24px_-6px_hsl(var(--gold)/0.55)] transition-all hover:scale-[1.02] hover:bg-primary/90 sm:flex-none sm:px-10"
               >
                 <UserPlus className="me-2 h-5 w-5" />
-                {isRtl ? "سجل كمزود خدمة" : "Join as a vendor"}
+                {isRtl ? L("سجل كمزود خدمة", "Register as a service provider") : "Join as a vendor"}
               </Button>
             </div>
           )}

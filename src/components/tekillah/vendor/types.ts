@@ -1,17 +1,18 @@
+import { L } from "@/i18n/bilingual";
 export const CATEGORY_LABELS: Record<string, string> = {
-  hall: "قاعة",
-  catering: "ضيافة",
-  photography: "تصوير",
-  dj: "DJ وصوت",
-  decor: "تنسيق وديكور",
-  cars: "سيارات",
-  beauty: "تجميل وكوافيرة",
+  hall: L("قاعة", "Venue"),
+  catering: L("ضيافة", "Catering"),
+  photography: L("تصوير", "Photography"),
+  dj: L("DJ وصوت", "DJ & Sound"),
+  decor: L("تنسيق وديكور", "Coordination & Decor"),
+  cars: L("سيارات", "Vehicles"),
+  beauty: L("تجميل وكوافيرة", "Beauty & Hairdresser"),
 };
 
 export const TIER_LABELS: Record<string, string> = {
-  basic: "كلاسيك",
-  premium: "بريميوم",
-  royal: "رويال",
+  basic: L("كلاسيك", "Classic"),
+  premium: L("بريميوم", "Premium"),
+  royal: L("رويال", "Royal"),
 };
 
 export type ApprovalStatus = "pending_approval" | "approved" | "rejected";
@@ -83,14 +84,14 @@ import {
 } from "lucide-react";
 
 export const VENUE_EXTRA_SERVICES = [
-  { key: "lighting", label: "إضاءة", icon: Lightbulb },
-  { key: "buffet", label: "بوفيه", icon: Utensils },
-  { key: "sound", label: "صوتيات", icon: Speaker },
-  { key: "catering_meat", label: "ذبائح", icon: Beef },
-  { key: "kosha", label: "كوشة", icon: Crown },
-  { key: "coordinator", label: "منسق", icon: UserCog },
-  { key: "wifi", label: "واي فاي", icon: Wifi },
-  { key: "parking", label: "مواقف", icon: ParkingSquare },
+  { key: "lighting", label: L("إضاءة", "Lighting"), icon: Lightbulb },
+  { key: "buffet", label: L("بوفيه", "Buffet"), icon: Utensils },
+  { key: "sound", label: L("صوتيات", "Sound System"), icon: Speaker },
+  { key: "catering_meat", label: L("ذبائح", "Sacrifice Animals"), icon: Beef },
+  { key: "kosha", label: L("كوشة", "Bridal Stage"), icon: Crown },
+  { key: "coordinator", label: L("منسق", "Coordinator"), icon: UserCog },
+  { key: "wifi", label: L("واي فاي", "Wi-Fi"), icon: Wifi },
+  { key: "parking", label: L("مواقف", "Parking"), icon: ParkingSquare },
 ] as const;
 
 export type VenueExtraServiceKey = (typeof VENUE_EXTRA_SERVICES)[number]["key"];

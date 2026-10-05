@@ -31,7 +31,7 @@ type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
 
 const ACTIVE = ["pending", "confirmed", "completed"];
 
-const monthLabel = (d: Date) => d.toLocaleDateString("ar-SA", { month: "short" });
+const monthLabel = (d: Date) => d.toLocaleDateString(L("ar-SA", "en-US"), { month: "short" });
 
 const PartnerOverview = () => {
   const { vendor, loading, user } = usePartnerVendor();
@@ -190,7 +190,7 @@ const PartnerOverview = () => {
   return (
     <PortalLayout>
       <PortalHeader
-        title={vendor ? `أهلاً ${vendor.business_name}` : L("النظرة العامة", "Overview")}
+        title={vendor ? L(`أهلاً ${vendor.business_name}`, `Hello, ${vendor.business_name}`) : L("النظرة العامة", "Overview")}
         subtitle={serviceWording(vendor?.category).overviewSubtitle}
         badge={L("لوحة الشريك", "Partner Dashboard")}
       />
@@ -213,7 +213,7 @@ const PartnerOverview = () => {
             <Kpi
               label={L("تقييم العملاء", "Customer Reviews")}
               value={rating.count ? rating.avg.toFixed(1) : "—"}
-              trend={rating.count ? `${rating.count} تقييم` : L("لا تقييمات بعد", "No reviews yet")}
+              trend={rating.count ? L(`${rating.count} تقييم`, `${rating.count} reviews`) : L("لا تقييمات بعد", "No reviews yet")}
               soft
             />
           </div>
@@ -298,7 +298,7 @@ const PartnerOverview = () => {
                   <h3 className="font-black">{L(L("حالة الحجوزات", "Booking status"), "Booking status")}</h3>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date().toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}
+                  {new Date().toLocaleDateString(L("ar-SA", "en-US"), { month: "long", year: "numeric" })}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-7 gap-1.5" dir={L("rtl", "ltr")}>
@@ -452,7 +452,7 @@ const PartnerOverview = () => {
             <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="font-black text-primary">
-                  {manageDate ? `إدارة حجز يوم ${manageDate}` : L("إدارة الحجز", "Manage Booking")}
+                  {manageDate ? L(`إدارة حجز يوم ${manageDate}`, `Manage booking for ${manageDate}`) : L("إدارة الحجز", "Manage Booking")}
                 </DialogTitle>
               </DialogHeader>
               {vendor && manageDate && (

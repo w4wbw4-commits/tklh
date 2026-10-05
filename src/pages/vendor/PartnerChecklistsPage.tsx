@@ -90,9 +90,9 @@ const PartnerChecklistsPage = () => {
               {bookings.map((b) => (
                 <button key={b.id} onClick={() => setSelected(b.id)}
                   className={`w-full rounded-xl border p-3 text-right transition-colors ${selected === b.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted/40 hover:border-primary/40"}`}>
-                  <div className="text-sm font-bold">حجز #{b.id.slice(0, 6)}</div>
+                  <div className="text-sm font-bold">{L("حجز #", "Booking #")}{b.id.slice(0, 6)}</div>
                   <div className={`mt-0.5 text-xs ${selected === b.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                    {new Date(b.event_date).toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long" })}
+                    {new Date(b.event_date).toLocaleDateString(L("ar-SA", "en-US"), { weekday: "long", day: "numeric", month: "long" })}
                   </div>
                 </button>
               ))}

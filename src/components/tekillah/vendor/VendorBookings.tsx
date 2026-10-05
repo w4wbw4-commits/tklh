@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { EventSchedule } from "@/components/tekillah/EventSchedule";
 import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
@@ -29,15 +30,23 @@ import type { UnifiedBooking } from "@/domain/bookings/feed";
 type BookingRow = UnifiedBooking;
 
 const SECTION_LABEL: Record<string, string> = {
-  men: "قسم الرجال",
-  women: "قسم النساء",
-  both: "القسمان معاً",
+  men: L("قسم الرجال", "Men's Section"),
+  women: L("قسم النساء", "Women's Section"),
+  both: L("القسمان معاً", "Both Sections Together"),
 };
 
 const sectionBadgeFor = (section: BookingRow["booking_section"]) => {
   if (section === "men") return "border-booking-men bg-booking-men text-booking-men-foreground";
   if (section === "women") return "border-booking-women bg-booking-women text-booking-women-foreground";
   return "border-booking-both bg-booking-both text-booking-both-foreground";
+};
+
+const REASON_EN: Record<string, string> = {
+  "طلب العميل الإلغاء": "Customer requested cancellation",
+  "تعارض في التاريخ": "Date conflict",
+  "عدم اكتمال الدفع": "Incomplete payment",
+  "ظرف طارئ لدى المزود": "Vendor emergency",
+  "سبب آخر": "Other reason",
 };
 
 const CANCEL_REASONS = [
@@ -104,7 +113,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const submitCancel = async () => {
     if (!cancelTarget) return;
     if (!finalReason) {
-      toast.error("يجب إدخال سبب الإلغاء");
+      toast.error(L("يجب إدخال سبب الإلغاء", "Cancellation reason is required"));
       return;
     }
     setActing(cancelTarget.id);
@@ -119,7 +128,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
       toast.error(error.message);
       return;
     }
-    toast.success(cancelMode === "cancel" ? "تم إلغاء الحجز وإعادة التاريخ متاحاً" : "تم رفض الطلب وتحرير التاريخ");
+    toast.success(cancelMode === "cancel" ? L("تم إلغاء الحجز وإعادة التاريخ متاحاً", "Booking cancelled and date made available") : L("تم رفض الطلب وتحرير التاريخ", "Request rejected and date freed"));
     setCancelTarget(null);
     setTab("completed");
     load();
@@ -172,15 +181,15 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                 <div className="text-[11px] text-foreground/55">{b.package_label ?? "—"}</div>
                 {b.source === "manual" && (
                   <div className="text-[11px] text-foreground/55">
-                    {b.customer_name || "بدون اسم"}
-                    {b.invoice_number ? ` · فاتورة ${b.invoice_number}` : ""}
+                    {b.customer_name || L("بدون اسم", "Unnamed")}
+                    {b.invoice_number ? L(` · فاتورة ${b.invoice_number}`, ` · Invoice ${b.invoice_number}`) : ""}
                   </div>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {b.source === "manual" && (
                   <Badge variant="outline" className="rounded-full border-primary/30 text-[10px] text-primary">
-                    حجز يدوي
+                    {L("حجز يدوي", "Manual Booking")}
                   </Badge>
                 )}
                 {b.booking_section && (
@@ -193,10 +202,10 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
             </div>
             {(b.status === "cancelled" || b.status === "rejected") && b.cancellation_reason && (
               <div className="mt-3 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-[11px] text-foreground/70">
-                <span className="font-bold text-destructive">سبب الإلغاء: </span>
+                <span className="font-bold text-destructive">{L("سبب الإلغاء:", "Cancellation Reason:")} </span>
                 {b.cancellation_reason}
                 <span className="ms-2 text-foreground/50">
-                  ({b.cancelled_by_role === "customer" ? "بواسطة العميل" : b.cancelled_by_role === "admin" ? "بواسطة الإدارة" : "بواسطة مزود الخدمة"}
+                  ({b.cancelled_by_role === "customer" ? L("بواسطة العميل", "By customer") : b.cancelled_by_role === "admin" ? L("بواسطة الإدارة", "By management") : L("بواسطة مزود الخدمة", "By service provider")}
                   {b.cancelled_at ? ` · ${fmtDate(b.cancelled_at)}` : ""})
                 </span>
               </div>
@@ -208,7 +217,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
             </div>
             {b.source !== "manual" && b.event_id && (b.status === "pending" || b.status === "confirmed") && (
               <details className="mt-3">
-                <summary className="cursor-pointer text-xs font-semibold text-primary">جدول يوم المناسبة مع باقي المزودين</summary>
+                <summary className="cursor-pointer text-xs font-semibold text-primary">{L("جدول يوم المناسبة مع باقي المزودين", "Event day schedule with other providers")}</summary>
                 <div className="mt-2"><EventSchedule eventId={b.event_id} vendorId={vendorId} bookingId={b.id} compact /></div>
               </details>
             )}
@@ -220,7 +229,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                   onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.event_date}`)}
                   className="rounded-full border-primary/40 text-primary hover:bg-primary/10"
                 >
-                  <CalendarDays className="me-1 h-4 w-4" /> إدارة اليوم في التقويم
+                  <CalendarDays className="me-1 h-4 w-4" /> {L("إدارة اليوم في التقويم", "Manage day in calendar")}
                 </Button>
               </div>
             )}
@@ -264,7 +273,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                   disabled={acting === b.id}
                   className="rounded-full border-destructive/30 text-destructive hover:bg-destructive/10"
                 >
-                  <Ban className="me-1 h-4 w-4" /> إلغاء الحجز
+                  <Ban className="me-1 h-4 w-4" /> {L("إلغاء الحجز", "Cancel Booking")}
                 </Button>
               </div>
             )}
@@ -329,17 +338,17 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
       <Dialog open={!!cancelTarget} onOpenChange={(o) => !o && setCancelTarget(null)}>
         <DialogContent dir="rtl" className="sm:max-w-md">
           <DialogHeader className="text-start">
-            <DialogTitle>{cancelMode === "cancel" ? "إلغاء الحجز" : "رفض الطلب"}</DialogTitle>
+            <DialogTitle>{cancelMode === "cancel" ? L("إلغاء الحجز", "Cancel Booking") : L("رفض الطلب", "Reject Request")}</DialogTitle>
             <DialogDescription>
               {cancelTarget?.booking_section
-                ? `سيعود ${SECTION_LABEL[cancelTarget.booking_section] ?? ""} متاحاً في ${fmtDate(cancelTarget.event_date)}.`
-                : "سيعود هذا التاريخ متاحاً للعملاء فوراً."}{" "}
-              لن يُحذف الحجز — تبقى بياناته محفوظة في السجل.
+                ? L(`سيعود ${SECTION_LABEL[cancelTarget.booking_section] ?? ""} متاحاً في ${fmtDate(cancelTarget.event_date)}.`, `${SECTION_LABEL[cancelTarget.booking_section] ?? ""} will be available again on ${fmtDate(cancelTarget.event_date)}.`)
+                : L("سيعود هذا التاريخ متاحاً للعملاء فوراً.", "This date will be immediately available to customers.")}{" "}
+              {L("لن يُحذف الحجز — تبقى بياناته محفوظة في السجل.", "The booking will not be deleted — its data remains saved in the record.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label className="mb-2 block text-xs font-bold">سبب الإلغاء (إلزامي)</Label>
+              <Label className="mb-2 block text-xs font-bold">{L("سبب الإلغاء (إلزامي)", "Cancellation reason (mandatory)")}</Label>
               <div className="grid gap-2">
                 {CANCEL_REASONS.map((r) => (
                   <button
@@ -352,7 +361,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                         : "border-border text-foreground/70 hover:border-primary/40"
                     }`}
                   >
-                    {r}
+                    {L(r, REASON_EN[r] ?? r)}
                   </button>
                 ))}
               </div>
@@ -361,7 +370,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               <Textarea
                 value={reasonText}
                 onChange={(e) => setReasonText(e.target.value)}
-                placeholder="اكتب السبب بالتفصيل"
+                placeholder={L("اكتب السبب بالتفصيل", "Write the reason in detail")}
                 rows={3}
               />
             )}
@@ -373,10 +382,10 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
               className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {acting === cancelTarget?.id && <Loader2 className="me-1 h-4 w-4 animate-spin" />}
-              {cancelMode === "cancel" ? "تأكيد الإلغاء" : "تأكيد الرفض"}
+              {cancelMode === "cancel" ? L("تأكيد الإلغاء", "Confirm Cancellation") : L("تأكيد الرفض", "Confirm Rejection")}
             </Button>
             <Button variant="outline" className="rounded-full" onClick={() => setCancelTarget(null)}>
-              تراجع
+              {L("تراجع", "Go back")}
             </Button>
           </DialogFooter>
         </DialogContent>

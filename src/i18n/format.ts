@@ -28,7 +28,7 @@ export const fmtDate = (
 // Hijri (Umm al-Qura) date with Arabic month names and Latin digits.
 export const fmtHijriLong = (d: string | number | Date) => {
   const date = d instanceof Date ? d : new Date(d);
-  return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", {
+  return new Intl.DateTimeFormat(i18n.language?.startsWith("ar") ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "en-US-u-ca-islamic-umalqura", {
     day: "numeric",
     month: "long",
     year: "numeric",
