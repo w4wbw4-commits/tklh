@@ -112,7 +112,7 @@ export const ServiceTagsInput = ({
                 className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-background px-2.5 py-1 font-arabic text-[11px] text-foreground/80 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
               >
                 <Plus className="h-3 w-3" />
-                {s.value}
+                {L(s.value, s.secondary ?? s.value)}
               </button>
             ))}
           </div>
