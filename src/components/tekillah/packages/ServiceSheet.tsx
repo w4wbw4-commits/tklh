@@ -13,7 +13,7 @@ import { DecorChoice } from "@/components/tekillah/decor/DecorChoice";
 export function Stepper({ label, value, step = 1, min = 0, onChange }: { label: string; value: number; step?: number; min?: number; onChange: (n: number) => void }) {
   return <div className="pkg-stepper"><Button size="icon" variant="ghost" aria-label={`تقليل ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Minus /></Button><output aria-label={label}>{num(value)}</output><Button size="icon" variant="ghost" aria-label={`زيادة ${label}`} onClick={() => onChange(value + step)}><Plus /></Button></div>;
 }
-export function ServiceSheet({ service, onClose, openGallery }: { service: Service | null; onClose: () => void; openGallery: (images: GalleryImage[], start: number) => void }) {
+export function ServiceSheet({ service, onClose, onDone, openGallery }: { service: Service | null; onClose: () => void; onDone?: () => void; openGallery: (images: GalleryImage[], start: number) => void }) {
   const { tier, state, setState, engine, preview } = usePackage();
   const [filter, setFilter] = useState("all");
   if (!service) return null;
@@ -34,6 +34,6 @@ export function ServiceSheet({ service, onClose, openGallery }: { service: Servi
       {extras(service, state.event).map(x => { const q = state.quantities[x.key] ?? x.quantity; const enabled = !x.optional || !!state.selections._ex[x.key]; return <div className="pkg-extra-row" key={x.key}><div><strong>{x.name}</strong><p>{x.description}</p><small>{num(x.unit)} ر.س {x.adjustable ? "للوحدة" : ""}</small></div><div className="pkg-extra-controls">{x.optional && <Switch aria-label={x.name} checked={enabled} onCheckedChange={on => setState(s => ({ ...s, selections: { ...s.selections, _ex: { ...s.selections._ex, [x.key]: on } }, modified: true }))} />}{x.adjustable && <Stepper label={x.name} min={1} value={q} onChange={n => quantity(x.key, n)} />}<strong className="pkg-gold">{num(enabled ? q * x.unit : 0)} ر.س</strong></div></div>; })}
       {service === "cars" && <div className="pkg-car-note">تنسيق السيارات حسب موعدك واحتياجك مع منسق تكله. لا يُضاف سعر قبل تأكيد التفاصيل.</div>}
       <Button variant="link" className="pkg-remove-service" onClick={() => { setState(s => ({ ...s, services: s.services.filter(x => x !== service), modified: true })); onClose(); }}>إزالة {SERVICE_NAMES[service]} من الباقة</Button>
-    </div><footer className="pkg-sheet-footer"><div>{SERVICE_NAMES[service]}: <strong>{num(svcTotal(service, state))} ر.س</strong><small>إجمالي الباقة {num(grand(state))} ر.س</small></div><Button onClick={onClose}>تم</Button></footer>
+    </div><footer className="pkg-sheet-footer"><div>{SERVICE_NAMES[service]}: <strong>{num(svcTotal(service, state))} ر.س</strong><small>إجمالي الباقة {num(grand(state))} ر.س</small></div><Button onClick={onDone ?? onClose}>تم</Button></footer>
   </Dialog.Content></Dialog.Portal></Dialog.Root>;
 }

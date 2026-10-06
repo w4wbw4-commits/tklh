@@ -22,3 +22,7 @@
 .engine-dot.decor-color-gray{background:var(--decor-gray);}
 .engine-dot.decor-color-nude{background:var(--decor-nude);}
 .engine-dot.decor-color-olive{background:var(--decor-olive);}
+
+@media(min-width:1001px){.engine-wizard .pkg-detail-layout{grid-template-columns:minmax(0,1fr) 320px}.engine-wizard .pkg-summary{position:sticky;top:100px;align-self:start}}
+@media(max-width:700px){.engine-wizard{padding-bottom:95px}}
+.engine-wizard .pkg-tier-tabs{border-radius:8px}.engine-wizard .pkg-mobile-bar{z-index:45}

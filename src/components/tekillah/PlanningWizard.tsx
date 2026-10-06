@@ -20,7 +20,6 @@ import {
   type VisionBlockGroup,
 } from "./wizard/StepVisionPaths";
 import type { VisionRef } from "./wizard/VisionReferences";
-import { StepComingSoon } from "./wizard/StepComingSoon";
 import { EngineOverlay } from "./wizard/EngineOverlay";
 import { StepPackage } from "./wizard/StepPackage";
 import { usePackage } from "./packages/PackageContext";
@@ -42,8 +41,8 @@ const VENDOR_CATEGORY_TO_SERVICE: Record<string, string> = {
 
 /**
  * Tklh planning journey — 4 steps, one single destination.
- * details → services → vision → coming soon + interest form.
- * No prices are ever shown in any step, by design.
+ * details → services → vision → catalog package.
+ * The first three steps preserve the existing content.
  */
 export const PlanningWizard = () => {
   const { t, i18n } = useTranslation();
