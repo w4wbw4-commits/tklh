@@ -10,7 +10,8 @@ export function requestTicket() {
 export async function submitPackageRequest(name: string, phone: string, tier: Tier, state: PackageState) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const ticket = requestTicket();
-    const { error } = await db.from("package_requests").insert({ ticket, name: name.trim(), phone, tier, event_date: state.event.date, men: state.event.men, women: state.event.women, selections: { ...state.selections, services: state.services, quantities: state.quantities, event_type: state.event.type } as Json, total: grand(state) });
+    const selections: Json = { ...state.selections, studio: state.selections.studio ? { ...state.selections.studio } : undefined, decorCall: state.selections.decorCall ? { ...state.selections.decorCall } : undefined, services: state.services, quantities: state.quantities, event_type: state.event.type };
+    const { error } = await db.from("package_requests").insert({ ticket, name: name.trim(), phone, tier, event_date: state.event.date, men: state.event.men, women: state.event.women, selections, total: grand(state) });
     if (!error) return ticket;
     if (error.code !== "23505") throw error;
   }
