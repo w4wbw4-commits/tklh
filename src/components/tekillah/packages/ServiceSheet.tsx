@@ -7,22 +7,23 @@ import { assetUrl } from "@/data/tklhCatalog";
 import { SERVICE_NAMES, SLOT_NAMES, SVC_SLOTS, OPTIONAL_SLOTS, TIER_NAMES, tierPick, optionsFor, slotLine, extras, grand, svcTotal, num, type Service, type Slot, type GalleryImage } from "@/lib/tklhPackages";
 import { usePackage } from "./PackageContext";
 import { TempPhotoDot } from "./PackageGallery";
+import { localSummary } from "@/lib/matching/understanding";
 import { DecorChoice } from "@/components/tekillah/decor/DecorChoice";
 
 export function Stepper({ label, value, step = 1, min = 0, onChange }: { label: string; value: number; step?: number; min?: number; onChange: (n: number) => void }) {
   return <div className="pkg-stepper"><Button size="icon" variant="ghost" aria-label={`تقليل ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Minus /></Button><output aria-label={label}>{num(value)}</output><Button size="icon" variant="ghost" aria-label={`زيادة ${label}`} onClick={() => onChange(value + step)}><Plus /></Button></div>;
 }
-export function ServiceSheet({ service, onClose, openGallery }: { service: Service | null; onClose: () => void; openGallery: (images: GalleryImage[], start: number) => void }) {
-  const { tier, state, setState } = usePackage();
+export function ServiceSheet({ service, onClose, onDone, openGallery }: { service: Service | null; onClose: () => void; onDone?: () => void; openGallery: (images: GalleryImage[], start: number) => void }) {
+  const { tier, state, setState, engine, preview } = usePackage();
   const [filter, setFilter] = useState("all");
   if (!service) return null;
-  const recommendation = tierPick(tier, state.event);
+  const recommendation = preview(tier).selections;
   const pick = (slot: Slot, id: string | null) => setState(s => ({ ...s, selections: { ...s.selections, [slot]: id }, modified: true }));
   const quantity = (key: string, value: number) => setState(s => ({ ...s, quantities: { ...s.quantities, [key]: value }, modified: true }));
   const current = SVC_SLOTS[service].map(sl => slotLine(sl, state)).filter(Boolean);
   return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}><Dialog.Portal><Dialog.Overlay className="pkg-modal-overlay" /><Dialog.Content className="pkg-service-sheet pkg-scope" dir="rtl"><header className="pkg-sheet-header"><span className="pkg-kicker">باقة {TIER_NAMES[tier]}</span><Dialog.Title>{SERVICE_NAMES[service]}</Dialog.Title><Dialog.Description>{current.map(o => o?.name).join(" · ") || "اختر الخدمة المناسبة لليلتك"}</Dialog.Description><Button size="icon" variant="ghost" className="pkg-sheet-close" aria-label="إغلاق الخدمة" onClick={onClose}><X /></Button></header>
     <div className="pkg-sheet-scroll">{service === "decor" && <DecorChoice />}<h3>اختيارك الحالي</h3><div className="pkg-current-picks">{current.map(o => o && <div key={o.id}>{o.img ? <div className="pkg-current-photo"><img src={assetUrl(o.img)} alt={o.name} />{o.temp && <TempPhotoDot />}</div> : <Package size={32} />}<strong>{o.name}</strong>{o.photos && <Button variant="link" onClick={() => openGallery(o.photos?.map(path => ({ path, title: o.name, description: o.description, group: "hall", temp: o.temp })) ?? [], 0)}>صور القاعة ({o.photos.length})</Button>}</div>)}</div>
-      <h3>الخيارات</h3><p className="pkg-reason">ليش اخترناه لك: {service === "hall" ? "قاعة تناسب عدد ضيوفك وتاريخ ليلتك ضمن مستوى الباقة." : service === "decor" ? "قطع متناسقة تكمل تفاصيل ليلتك ضمن مستوى الباقة." : "تغطية متكاملة لليلتك مع خيارات واضحة تقدر تبدّلها."}</p>
+      <h3>الخيارات</h3><p className="pkg-reason">{engine?.active ? "اخترناه على كلامك: " : "ليش اخترناه لك: "}{engine?.active ? (engine.why[service] || `${localSummary(engine)}${service === "decor" ? ". المدخل والطاولة على نفس ألوان الكوشة" : ""}`) : service === "hall" ? "قاعة تناسب عدد ضيوفك وتاريخ ليلتك ضمن مستوى الباقة." : service === "decor" ? "قطع متناسقة تكمل تفاصيل ليلتك ضمن مستوى الباقة." : "تغطية متكاملة لليلتك مع خيارات واضحة تقدر تبدّلها."}</p>
       {SVC_SLOTS[service].map(slot => { const currentCost = slotLine(slot, state)?.cost ?? 0; let options = optionsFor(slot, state); if (slot === "kosha") options = options.filter(o => filter === "all" || (filter === "featured" ? o.featured : o.cls === filter));
         return <section className="pkg-slot-options" key={slot}><h4>{SLOT_NAMES[slot]}</h4>{slot === "kosha" && <div className="pkg-filter-tabs">{[{ id: "all", title: "الكل" }, { id: "featured", title: "المختارة" }, { id: "A", title: "كبيرة" }, { id: "B", title: "مع ديكور" }, { id: "C", title: "بسيطة" }].map(f => <Button key={f.id} size="sm" variant={filter === f.id ? "default" : "ghost"} onClick={() => setFilter(f.id)}>{f.title}</Button>)}</div>}
           <div className="pkg-options-row">{OPTIONAL_SLOTS.includes(slot) && <Button variant="ghost" className={`pkg-option none ${!state.selections[slot] ? "selected" : ""}`} onClick={() => pick(slot, null)}><Minus size={32} /><strong>بدون</strong><span className="pkg-difference lower">{currentCost ? `أقل بـ ${num(currentCost)}` : "اختيارك"}</span></Button>}
@@ -33,6 +34,6 @@ export function ServiceSheet({ service, onClose, openGallery }: { service: Servi
       {extras(service, state.event).map(x => { const q = state.quantities[x.key] ?? x.quantity; const enabled = !x.optional || !!state.selections._ex[x.key]; return <div className="pkg-extra-row" key={x.key}><div><strong>{x.name}</strong><p>{x.description}</p><small>{num(x.unit)} ر.س {x.adjustable ? "للوحدة" : ""}</small></div><div className="pkg-extra-controls">{x.optional && <Switch aria-label={x.name} checked={enabled} onCheckedChange={on => setState(s => ({ ...s, selections: { ...s.selections, _ex: { ...s.selections._ex, [x.key]: on } }, modified: true }))} />}{x.adjustable && <Stepper label={x.name} min={1} value={q} onChange={n => quantity(x.key, n)} />}<strong className="pkg-gold">{num(enabled ? q * x.unit : 0)} ر.س</strong></div></div>; })}
       {service === "cars" && <div className="pkg-car-note">تنسيق السيارات حسب موعدك واحتياجك مع منسق تكله. لا يُضاف سعر قبل تأكيد التفاصيل.</div>}
       <Button variant="link" className="pkg-remove-service" onClick={() => { setState(s => ({ ...s, services: s.services.filter(x => x !== service), modified: true })); onClose(); }}>إزالة {SERVICE_NAMES[service]} من الباقة</Button>
-    </div><footer className="pkg-sheet-footer"><div>{SERVICE_NAMES[service]}: <strong>{num(svcTotal(service, state))} ر.س</strong><small>إجمالي الباقة {num(grand(state))} ر.س</small></div><Button onClick={onClose}>تم</Button></footer>
+    </div><footer className="pkg-sheet-footer"><div>{SERVICE_NAMES[service]}: <strong>{num(svcTotal(service, state))} ر.س</strong><small>إجمالي الباقة {num(grand(state))} ر.س</small></div><Button onClick={onDone ?? onClose}>تم</Button></footer>
   </Dialog.Content></Dialog.Portal></Dialog.Root>;
 }
