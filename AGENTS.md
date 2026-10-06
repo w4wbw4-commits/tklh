@@ -1,2 +1,5 @@
 
 - Partner portal text uses `L(ar, en)` from `src/i18n/bilingual.ts`, and the page reloads on language change in the partner portal — so module-level labels re-evaluate in the new language.
+- Catalog package pricing is a pure typed module with a separate shared context initialized from the existing pending-plan snapshot; keep the wizard unchanged for phase 1.
+- Catalog request submissions use a domain service and insert-only guest access; only server-validated admins can read requests, and all amounts remain preliminary until coordinator confirmation.
+- Catalog package styling is scoped to the added experience using global semantic tokens and dedicated fonts so existing content and typography stay unchanged.

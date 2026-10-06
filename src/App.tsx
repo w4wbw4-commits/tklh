@@ -17,6 +17,7 @@ import { resolveShell } from "./apps/shell";
 import { customerRoutes } from "./apps/customer/routes";
 import { partnerRoutes } from "./apps/partner/routes";
 import { adminRoutes, adminAuthRoutes } from "./apps/admin/routes";
+import { PackageProvider } from "@/components/tekillah/packages/PackageContext";
 
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
 
@@ -102,6 +103,7 @@ const AppRoutes = () => {
       <QueryClientProvider client={queryClient}>
         <HelmetProvider>
           <BrowserRouter>
+            <PackageProvider>
             <AuthProvider>
               <RouteAwareTheme>
                 <TooltipProvider>
@@ -114,6 +116,7 @@ const AppRoutes = () => {
                 </TooltipProvider>
               </RouteAwareTheme>
             </AuthProvider>
+            </PackageProvider>
           </BrowserRouter>
         </HelmetProvider>
       </QueryClientProvider>
