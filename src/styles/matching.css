@@ -4,3 +4,21 @@
 @keyframes engine-pulse{50%{box-shadow:0 0 0 5px hsl(var(--package-gold)/.13)}}
 @media(max-width:480px){.engine-strip{padding:14px}.engine-dialog{padding:22px}.engine-steps>div{font-size:13px}.engine-wizard .pkg-container{padding:0 14px}.engine-wizard h1{font-size:24px}.engine-wizard .pkg-service-body{padding:12px}.engine-wizard .pkg-service-grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){.engine-steps .current span{animation:none}}
+
+.engine-dot.decor-color-white{background:var(--decor-white);}
+.engine-dot.decor-color-beige{background:var(--decor-beige);}
+.engine-dot.decor-color-pink{background:var(--decor-pink);}
+.engine-dot.decor-color-blush{background:var(--decor-blush);}
+.engine-dot.decor-color-fuchsia{background:var(--decor-fuchsia);}
+.engine-dot.decor-color-red{background:var(--decor-red);}
+.engine-dot.decor-color-peach{background:var(--decor-peach);}
+.engine-dot.decor-color-purple{background:var(--decor-purple);}
+.engine-dot.decor-color-blue{background:var(--decor-blue);}
+.engine-dot.decor-color-green{background:var(--decor-green);}
+.engine-dot.decor-color-sage{background:var(--decor-sage);}
+.engine-dot.decor-color-gold{background:var(--decor-gold);}
+.engine-dot.decor-color-black{background:var(--decor-black);}
+.engine-dot.decor-color-wood{background:var(--decor-wood);}
+.engine-dot.decor-color-gray{background:var(--decor-gray);}
+.engine-dot.decor-color-nude{background:var(--decor-nude);}
+.engine-dot.decor-color-olive{background:var(--decor-olive);}

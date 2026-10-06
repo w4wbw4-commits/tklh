@@ -143,7 +143,7 @@ export const StepVisionPaths = ({
           >
             <div className="space-y-2">
               <Label className="font-arabic text-base font-semibold text-foreground">
-                {isAr ? "كيف تتخيل مناسبتك؟" : "How do you imagine your event?"}
+                {isAr ? "كيف تتخيل مناسبتك؟" : "How do you imagine your event?"} <small className="engine-badge">{isAr ? "محرك تكله" : "Tklh engine"}</small>
               </Label>
               <Textarea
                 value={vision}
