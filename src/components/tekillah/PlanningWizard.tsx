@@ -159,7 +159,7 @@ export const PlanningWizard = () => {
   const skipEngine = async () => {
     const serial = engineSerial.current;
     engineAbort.current?.abort();
-    const quick = quickRef.current ?? await quickReady.current;
+    const quick = quickRef.current;
     finishEngine(quick, serial);
   };
   const goToFinal = async () => {
@@ -176,6 +176,7 @@ export const PlanningWizard = () => {
     const serial=++engineSerial.current;engineEvent.current=event;engineServices.current=services;quickRef.current=null;
     const controller=new AbortController();engineAbort.current=controller;setMatching(true);
     const quickUnderstandingFallback = parseText([vision,...chips].filter(Boolean).join("، "));
+    quickRef.current=quickUnderstandingFallback;
     quickReady.current=quickUnderstanding([vision,...chips].filter(Boolean).join("، "),image);
     engineTimer.current=setTimeout(()=>{ finishEngine(quickRef.current ?? quickUnderstandingFallback,serial); },25000);
     try {
