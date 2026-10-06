@@ -1,0 +1,18 @@
+import { db } from "@/domain/client";
+import type { Json } from "@/integrations/supabase/types";
+import { grand, type PackageState, type Tier } from "@/lib/tklhPackages";
+
+export function requestTicket() {
+  const bytes = new Uint32Array(1);
+  crypto.getRandomValues(bytes);
+  return `TK-${String(new Date().getFullYear()).slice(-2)}-${bytes[0].toString(36).toUpperCase().padStart(4, "0").slice(-4)}`;
+}
+export async function submitPackageRequest(name: string, phone: string, tier: Tier, state: PackageState) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ticket = requestTicket();
+    const { error } = await db.from("package_requests").insert({ ticket, name: name.trim(), phone, tier, event_date: state.event.date, men: state.event.men, women: state.event.women, selections: { ...state.selections, services: state.services, quantities: state.quantities, event_type: state.event.type } as Json, total: grand(state) });
+    if (!error) return ticket;
+    if (error.code !== "23505") throw error;
+  }
+  throw new Error("تعذّر حفظ الطلب، حاول مرة أخرى.");
+}
