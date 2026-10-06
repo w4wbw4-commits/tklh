@@ -20,6 +20,6 @@ describe("Decor studio", () => {
     state.selections.studio = defaultStudio(state.selections.kosha ?? "K-H20");
     expect(grand(state)).toBe(total);
     expect(studioText(state.selections.studio)).toContain("كنب بيج");
-    expect(decodeURIComponent(whatsappUrl(state))).toContain("تصوري:");
+    expect(decodeURIComponent(whatsappUrl("basic", state))).toContain("تصوري:");
   });
 });
