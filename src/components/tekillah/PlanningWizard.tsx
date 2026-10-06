@@ -25,7 +25,7 @@ import { EngineOverlay } from "./wizard/EngineOverlay";
 import { StepPackage } from "./wizard/StepPackage";
 import { usePackage } from "./packages/PackageContext";
 import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
-import type { Engine } from "@/lib/matching/understanding";
+import { parseText, type Engine } from "@/lib/matching/understanding";
 import type { Service, EventDetails } from "@/lib/tklhPackages";
 import { WizardVisual } from "./wizard/WizardVisual";
 import {
@@ -175,8 +175,9 @@ export const PlanningWizard = () => {
     if (!vision.trim() && !chips.length && !image) { applyEngine(null,event,services);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
     const serial=++engineSerial.current;engineEvent.current=event;engineServices.current=services;quickRef.current=null;
     const controller=new AbortController();engineAbort.current=controller;setMatching(true);
+    const quickUnderstandingFallback = parseText([vision,...chips].filter(Boolean).join("، "));
     quickReady.current=quickUnderstanding([vision,...chips].filter(Boolean).join("، "),image);
-    engineTimer.current=setTimeout(()=>{ void skipEngine(); },25000);
+    engineTimer.current=setTimeout(()=>{ finishEngine(quickRef.current ?? quickUnderstandingFallback,serial); },25000);
     try {
       const quick=await quickReady.current;quickRef.current=quick;
       if(serial!==engineSerial.current||controller.signal.aborted)return;

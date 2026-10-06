@@ -67,7 +67,7 @@ const NEG = new Set(["بدون","مابي","مانبي","ماابي","مااحب
 function negated(toks: string[], i: number){ for (let j = i - 1; j >= Math.max(0, i - 3); j--){ const t = toks[j];
     if (t === "|" || ["بس","لكن","بل","اما"].includes(t)) return false; if (NEG.has(t)) return true;
     if (t === "ما" && toks[j+1] && /^(ابي|احب|نبي|ودي|بغيت|نبغى|ابغى|يعجبني|اريد|نريد|نحب|ابغي)/.test(toks[j+1])) return true; } return false; }
-const NUMW: Record<string,number> = {"عشرين":20,"ثلاثين":30,"اربعين":40,"خمسين":50,"ستين":60,"سبعين":70,"ثمانين":80,"تسعين":90,"ميه":100,"مايه":100,"ميتين":200,"ثلاثميه":300,"اربعميه":400,"خمسميه":500};
+const NUMW: Record<string,number> = {"واحد":1,"ثلاثه":3,"اربعه":4,"خمسه":5,"سته":6,"سبعه":7,"ثمانيه":8,"تسعه":9,"عشره":10,"عشرين":20,"ثلاثين":30,"اربعين":40,"خمسين":50,"ستين":60,"سبعين":70,"ثمانين":80,"تسعين":90,"ميه":100,"مايه":100,"ميتين":200,"ثلاثميه":300,"اربعميه":400,"خمسميه":500};
 const DAYW: Record<string,number> = {"الاحد":0,"احد":0,"الاثنين":1,"اثنين":1,"الثلاثا":2,"الثلاثاء":2,"ثلاثا":2,"الاربعا":3,"الاربعاء":3,"اربعا":3,"الخميس":4,"خميس":4,"الجمعه":5,"جمعه":5,"السبت":6,"سبت":6};
 export function parseText(text: string, E: Engine = emptyE()){
   const toks = NORM(text).replace(/(^|\s)(و|ب)(دي ?جي|dj)/g, "$1$2 $3").replace(/[،,.;؛!؟?\n\r()\-–:]+/g, " | ").split(/\s+/).filter(Boolean);
@@ -91,9 +91,9 @@ export function parseText(text: string, E: Engine = emptyE()){
   const isG = (t: string) => variants(t).some(v => /^(ضيف|ضيوف|شخص|اشخاص|نفر|معزوم|معازيم|مدعو|مدعوين)/.test(v));
   toks.forEach((tok0, i) => { const tok = tok0.replace(/^و(?=\d)/, ""); let n = /^\d+(\.\d+)?k?$/.test(tok) ? parseFloat(tok) * (/k$/.test(tok) ? 1000 : 1) : NUMW[tok]; if (n == null || isNaN(n)) return;
     const nx = toks[i+1] || "", pv = toks[i-1] || "";
-    if (/^(الف|الاف|ك|الفين)$/.test(nx)) n *= 1000;
+    if (/^(الف|الاف|ك)$/.test(nx)) n *= 1000;
     if (isM(nx)) E.men = n; else if (isW(nx)) E.women = n; else if (isG(nx)) E.total = n; else if (isM(pv) && n < 2000) E.men = n; else if (isW(pv) && n < 2000) E.women = n; else if (isG(pv) && n < 2000) E.total = n;
-    else if (n >= 5000) E.budgetMax = n; });
+    else if (n >= 3000) E.budgetMax = n; });
   if (/(^|\s)(الف|الفين)(\s|$)/.test(toks.join(" ")) && !E.budgetMax){ const m = toks.join(" ").match(/(\d+)\s+(?:الف|الاف)/); if (m) E.budgetMax = +m[1] * 1000; }
   toks.forEach((tok, i) => { variants(tok).forEach(v => { if (DAYW[v] != null && !negated(toks, i)) E.day = DAYW[v]; }); });
   E.text = text; E.active = hasSignals(E); return E; }
