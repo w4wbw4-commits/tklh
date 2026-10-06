@@ -605,6 +605,30 @@ export type Database = {
         }
         Relationships: []
       }
+      matching_gateway_guard: {
+        Row: {
+          blocked_message: string | null
+          blocked_status: number | null
+          calls: number
+          id: string
+          window_start: string
+        }
+        Insert: {
+          blocked_message?: string | null
+          blocked_status?: number | null
+          calls?: number
+          id: string
+          window_start?: string
+        }
+        Update: {
+          blocked_message?: string | null
+          blocked_status?: number | null
+          calls?: number
+          id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -2074,6 +2098,7 @@ export type Database = {
         Returns: boolean
       }
       can_view_event_schedule: { Args: { _event_id: string }; Returns: boolean }
+      claim_matching_request: { Args: { _id: string }; Returns: boolean }
       compute_payment_split: {
         Args: { _amount: number }
         Returns: {
