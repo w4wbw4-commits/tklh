@@ -18,7 +18,7 @@ export function ServiceSheet({ service, onClose, onDone, openGallery }: { servic
   const [filter, setFilter] = useState("all");
   if (!service) return null;
   const recommendation = preview(tier).selections;
-  const pick = (slot: Slot, id: string | null) => setState(s => ({ ...s, selections: { ...s.selections, [slot]: id }, modified: true }));
+  const pick = (slot: Slot, id: string | null) => setState(s => ({ ...s, selections: { ...s.selections, [slot]: id, ...(slot === "kosha" && s.selections.kosha !== id ? { studio: undefined } : {}) }, modified: true }));
   const quantity = (key: string, value: number) => setState(s => ({ ...s, quantities: { ...s.quantities, [key]: value }, modified: true }));
   const current = SVC_SLOTS[service].map(sl => slotLine(sl, state)).filter(Boolean);
   return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}><Dialog.Portal><Dialog.Overlay className="pkg-modal-overlay" /><Dialog.Content className="pkg-service-sheet pkg-scope" dir="rtl"><header className="pkg-sheet-header"><span className="pkg-kicker">باقة {TIER_NAMES[tier]}</span><Dialog.Title>{SERVICE_NAMES[service]}</Dialog.Title><Dialog.Description>{current.map(o => o?.name).join(" · ") || "اختر الخدمة المناسبة لليلتك"}</Dialog.Description><Button size="icon" variant="ghost" className="pkg-sheet-close" aria-label="إغلاق الخدمة" onClick={onClose}><X /></Button></header>

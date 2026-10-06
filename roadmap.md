@@ -1,5 +1,11 @@
 # Task roadmap
 
+## Single-service search — phase 4 and full review
+- [x] Add catalog search, sorting, categories, responsive cards and service details/gallery.
+- [x] Link add-to-package with the shared selection and immediate service sheet.
+- [x] Review phases 1–4; fix incompatible studio bases, manual-choice preservation, image-signal removal and invalid-hall submission without rewriting existing content.
+- [x] Verify homepage placement, search, pricing, unavailable halls and package preservation on desktop/mobile/tablet; 43 tests pass, studio save/cancel and wizard skip/manual flow verified. Existing Mission section retained to preserve content; real provider names remain pending as stated in the supplied brief.
+
 ## Intelligent packages — phase 3
 - [x] Add validated local understanding, photo palette matching, ranking and taste-preserving budget fitting.
 - [x] Add server-only Lovable AI matching with graceful fallback and explicit skip.

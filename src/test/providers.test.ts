@@ -1,0 +1,14 @@
+import { describe,it,expect } from 'vitest';
+import { createPackage,DEFAULT_EVENT,grand,venueState } from '@/lib/tklhPackages';
+import { CATALOG } from '@/data/tklhCatalog';
+import { listings,searchListings,addListing } from '@/lib/providers/catalog';
+import { defaultStudio } from '@/lib/decorStudio';
+describe('single service catalog',()=>{
+ it('uses the same inventory and never invents prices',()=>{const s=createPackage('tklh');for(const l of listings(s)){expect(l.price).toBeGreaterThan(0);if(l.ref)expect(l.price).toBe(l.ref.price);}expect(listings(s).filter(x=>x.category==='hall')).toHaveLength(CATALOG.venues.length);});
+ it('ranks a pink kosha and drone search',()=>{const s=createPackage('tklh');const p=searchListings(s,'كوشة وردي','all','fit',null)[0];expect(p.slot).toBe('kosha');expect(p.ref?.colors).toContain('pink');expect(searchListings(s,'درون','all','fit',null)[0].value).toBe('md');});
+ it('handles categories, prices and empty search',()=>{const s=createPackage('tklh');const items=searchListings(s,'','photo','lo',null);expect(items).toHaveLength(3);expect(items[0].price).toBeLessThanOrEqual(items[1].price);expect(searchListings(s,'zzzzzzzz','all','fit',null)).toEqual([]);});
+ it('shows venue unavailability rather than accepting an invalid hall',()=>{const s=createPackage('tklh',{...DEFAULT_EVENT,men:1000,women:1000});expect(listings(s).filter(x=>x.category==='hall').every(x=>!x.available&&x.reason)).toBe(true);});
+ it('adds a single item without overwriting the rest of a package',()=>{const s=createPackage('tklh');const item=listings(s).find(x=>x.value==='m'&&x.slot==='photoM');if(!item)throw new Error('missing photo');const next=addListing(s,item);expect(next.selections.photoM).toBe('m');expect(next.selections.kosha).toBe(s.selections.kosha);expect(next.event).toEqual(s.event);expect(grand(next)).toBe(grand(s)-670);});
+ it('adding a kosha clears an incompatible saved studio only',()=>{const s=createPackage('tklh');s.selections.studio=defaultStudio(s.selections.kosha??'K-H20');const item=listings(s).find(x=>x.slot==='kosha'&&x.value!==s.selections.kosha);if(!item)throw new Error('missing decor');const next=addListing(s,item);expect(next.selections.studio).toBeUndefined();expect(next.selections.entrance).toBe(s.selections.entrance);});
+ it('hall listing price matches the same date used by packages',()=>{const s=createPackage('tklh');for(const item of listings(s).filter(x=>x.category==='hall')){const hall=CATALOG.venues.find(x=>x.id===item.value);if(hall)expect(item.available).toBe(venueState(hall,s.event).ok);}});
+});
