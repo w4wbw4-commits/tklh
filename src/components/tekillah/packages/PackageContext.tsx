@@ -16,8 +16,9 @@ export function PackageProvider({ children }: { children: ReactNode }) {
   const [shared, setShared] = useState(initialState);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(shared)); } catch { /* private browsing */ } }, [shared]);
   const setState = (updater: (previous: PackageState) => PackageState) => setShared(prev => ({ ...prev, state: updater(prev.state) }));
-  const selectTier = (tier: Tier) => setShared(prev => prev.tier === tier ? prev : ({ tier, state: createPackage(tier, prev.state.event) }));
-  const changeEvent = (patch: Partial<EventDetails>) => setShared(prev => { const event = { ...prev.state.event, ...patch }; return { ...prev, state: { ...prev.state, event, selections: tierPick(prev.tier, event), quantities: {}, modified: false } }; });
+  const keepDecor = (next: PackageState, previous: PackageState): PackageState => ({ ...next, modified: !!previous.selections.studio, selections: { ...next.selections, ...(previous.selections.studio ? { studio: previous.selections.studio, kosha: previous.selections.studio.base } : {}), decorCall: previous.selections.decorCall, decorMode: previous.selections.decorMode } });
+  const selectTier = (tier: Tier) => setShared(prev => prev.tier === tier ? prev : ({ tier, state: keepDecor(createPackage(tier, prev.state.event), prev.state) }));
+  const changeEvent = (patch: Partial<EventDetails>) => setShared(prev => { const event = { ...prev.state.event, ...patch }; return { ...prev, state: keepDecor({ ...prev.state, event, selections: tierPick(prev.tier, event), quantities: {}, modified: false }, prev.state) }; });
   return <Context.Provider value={{ ...shared, setState, selectTier, changeEvent }}>{children}</Context.Provider>;
 }
 export function usePackage() { const context = useContext(Context); if (!context) throw new Error("PackageProvider is required"); return context; }

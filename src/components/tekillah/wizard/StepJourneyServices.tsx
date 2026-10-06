@@ -3,6 +3,7 @@ import * as Icons from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, type EventTypeKey } from "./journeyData";
+import { DecorChoice } from "@/components/tekillah/decor/DecorChoice";
 
 interface Props {
   eventType: EventTypeKey;
@@ -65,6 +66,8 @@ export const StepJourneyServices = ({ eventType, selected, toggle }: Props) => {
           );
         })}
       </div>
+
+      {selected.some(key => key === "decor" || key.endsWith("_decor")) && <DecorChoice />}
 
       <p className="mt-5 font-arabic text-base font-bold text-[hsl(var(--gold))]">
         {isAr

@@ -1,4 +1,5 @@
 import { CATALOG, type Venue } from "@/data/tklhCatalog";
+import { studioText, type Studio, type DecorCall } from "@/lib/decorStudio";
 
 export const TIERS = ["basic", "tklh", "premium"] as const;
 export type Tier = typeof TIERS[number];
@@ -14,7 +15,7 @@ export const SLOT_NAMES: Record<Slot, string> = { hall: "القاعة", entrance
 export const OPTIONAL_SLOTS: Slot[] = ["terrace", "photoM", "photoW", "band", "dj", "vip"];
 export interface EventDetails { date: string; men: number; women: number; type: string }
 export const DEFAULT_EVENT: EventDetails = { date: "2026-11-19", men: 100, women: 100, type: "زواج" };
-export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean> };
+export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; studio?: Studio; decorCall?: DecorCall; decorMode?: "call" | "studio" };
 export interface PackageState { event: EventDetails; selections: Selections; services: Service[]; quantities: Record<string, number>; modified: boolean }
 export interface Option { id: string; name: string; description: string; cost: number; img?: string; photos?: string[]; temp?: boolean; available?: boolean; reason?: string; cls?: string; featured?: boolean }
 export interface Extra { key: string; name: string; description: string; unit: number; quantity: number; adjustable?: boolean; optional?: boolean }
@@ -97,6 +98,6 @@ export function galleryImages(state: PackageState): GalleryImage[] {
 }
 export function whatsappUrl(tier: Tier, state: PackageState, ticket?: string) {
   const lines = ORDER.filter(s => state.services.includes(s)).map(s => `${SERVICE_NAMES[s]}: ${SVC_SLOTS[s].map(sl => slotLine(sl, state)?.name).filter(Boolean).join(" / ")} · ${num(svcTotal(s, state))} ر.س`);
-  const text = [`باقة ${TIER_NAMES[tier]}${ticket ? ` · ${ticket}` : ""}`, `التاريخ: ${state.event.date}`, `${state.event.men} رجل + ${state.event.women} امرأة`, ...lines, `الإجمالي: ${num(grand(state))} ر.س`].join("\n");
+  const text = [`باقة ${TIER_NAMES[tier]}${ticket ? ` · ${ticket}` : ""}`, `التاريخ: ${state.event.date}`, `${state.event.men} رجل + ${state.event.women} امرأة`, ...lines, ...(state.selections.studio ? [`تصوري: ${studioText(state.selections.studio)}`, ...(state.selections.studio.notes ? [`ملاحظاتي: ${state.selections.studio.notes}`] : [])] : []), ...(state.selections.decorCall ? [`مكالمة مع منسق: ${state.selections.decorCall.slot}`] : []), `الإجمالي: ${num(grand(state))} ر.س`].join("\n");
   return `https://wa.me/966564343704?text=${encodeURIComponent(text)}`;
 }

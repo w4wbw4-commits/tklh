@@ -290,6 +290,41 @@ export type Database = {
           },
         ]
       }
+      decor_call_requests: {
+        Row: {
+          created_at: string
+          id: string
+          link_token: string
+          package_request_id: string | null
+          phone: string
+          slot: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link_token: string
+          package_request_id?: string | null
+          phone: string
+          slot: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link_token?: string
+          package_request_id?: string | null
+          phone?: string
+          slot?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "decor_call_requests_package_request_id_fkey"
+            columns: ["package_request_id"]
+            isOneToOne: false
+            referencedRelation: "package_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_requests: {
         Row: {
           booking_id: string
