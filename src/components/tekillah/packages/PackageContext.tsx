@@ -12,17 +12,17 @@ function initialState(): SharedState {
 }
 interface ContextValue extends SharedState {setState:(updater:(s:PackageState)=>PackageState)=>void;selectTier:(tier:Tier)=>void;changeEvent:(patch:Partial<EventDetails>)=>void;applyEngine:(E:Engine|null,event:EventDetails,services?:PackageState["services"],manual?:boolean)=>EventDetails;removeSignal:(signal:Signal)=>void;clearEngine:()=>void;preview:(tier:Tier)=>PackageState}
 const Context=createContext<ContextValue|null>(null);
-const keepDecor=(next:PackageState,previous:PackageState):PackageState=>({...next,modified:!!previous.selections.studio,selections:{...next.selections,...(previous.selections.studio?{studio:previous.selections.studio,kosha:previous.selections.studio.base}:{}),decorCall:previous.selections.decorCall,decorMode:previous.selections.decorMode}});
+const keepDecor=(next:PackageState,previous:PackageState):PackageState=>({...next,modified:next.modified||!!previous.selections.studio,selections:{...next.selections,...(previous.selections.studio?{studio:previous.selections.studio,kosha:previous.selections.studio.base}:{}),decorCall:previous.selections.decorCall,decorMode:previous.selections.decorMode}});
 export function PackageProvider({children}:{children:ReactNode}){
  const [shared,setShared]=useState(initialState);
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(shared));}catch{/* private browser */}},[shared]);
  const setState=(updater:(s:PackageState)=>PackageState)=>setShared(p=>({...p,state:updater(p.state)}));
- const make=(p:SharedState,tier:Tier,event=p.state.event)=>{const next=computePackage(tier,event,p.engine,p.state.services);if(p.manual)next.selections={...p.state.selections};return keepDecor(next,p.state);};
+  const make=(p:SharedState,tier:Tier,event=p.state.event)=>{const next=computePackage(tier,event,p.engine,p.state.services);if(p.manual){next.selections={...p.state.selections};next.quantities={...p.state.quantities};next.modified=p.state.modified;}return keepDecor(next,p.state);};
  const selectTier=(tier:Tier)=>setShared(p=>p.tier===tier?p:{...p,tier,state:make(p,tier)});
  const changeEvent=(patch:Partial<EventDetails>)=>setShared(p=>({...p,state:make(p,p.tier,{...p.state.event,...patch})}));
  const applyEngine=(engine:Engine|null,event:EventDetails,services?:PackageState["services"],manual=false)=>{const ev=engine?applyEvent(engine,event):event;const tier=manual?"basic":suggestTier(engine,ev,services);setShared(p=>{const next=computePackage(tier,ev,engine,services);if(manual)next.selections=emptySelections();return{tier,state:keepDecor(next,p.state),engine,manual};});return ev;};
- const removeSignal=(signal:Signal)=>setShared(p=>{if(!p.engine)return p;const engine=dropSignal(p.engine,signal);return{...p,engine,state:keepDecor(computePackage(p.tier,p.state.event,engine,p.state.services),p.state)};});
- const clearEngine=()=>setShared(p=>({...p,engine:null,state:keepDecor(computePackage(p.tier,p.state.event,null,p.state.services),p.state)}));
+  const removeSignal=(signal:Signal)=>setShared(p=>{if(!p.engine)return p;const engine=dropSignal(p.engine,signal);return{...p,engine,state:p.manual?p.state:keepDecor(computePackage(p.tier,p.state.event,engine,p.state.services),p.state)};});
+  const clearEngine=()=>setShared(p=>({...p,engine:null,state:p.manual?p.state:keepDecor(computePackage(p.tier,p.state.event,null,p.state.services),p.state)}));
  const preview=(tier:Tier)=>computePackage(tier,shared.state.event,shared.engine,shared.state.services);
  return <Context.Provider value={{...shared,setState,selectTier,changeEvent,applyEngine,removeSignal,clearEngine,preview}}>{children}</Context.Provider>;
 }
