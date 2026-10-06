@@ -21,7 +21,12 @@ import {
 } from "./wizard/StepVisionPaths";
 import type { VisionRef } from "./wizard/VisionReferences";
 import { StepComingSoon } from "./wizard/StepComingSoon";
-import { MatchingOverlay } from "./wizard/MatchingOverlay";
+import { EngineOverlay } from "./wizard/EngineOverlay";
+import { StepPackage } from "./wizard/StepPackage";
+import { usePackage } from "./packages/PackageContext";
+import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
+import type { Engine } from "@/lib/matching/understanding";
+import type { Service, EventDetails } from "@/lib/tklhPackages";
 import { WizardVisual } from "./wizard/WizardVisual";
 import {
   CATEGORIES, EVENT_TYPES, type EventTypeKey,
@@ -46,6 +51,15 @@ export const PlanningWizard = () => {
 
   const [step, setStep] = useState(0);
   const [matching, setMatching] = useState(false);
+  const { applyEngine } = usePackage();
+  const engineAbort = useRef<AbortController | null>(null);
+  const engineSerial = useRef(0);
+  const quickRef = useRef<Engine | null>(null);
+  const quickReady = useRef<Promise<Engine> | null>(null);
+  const engineEvent = useRef<EventDetails | null>(null);
+  const engineServices = useRef<Service[]>([]);
+  const engineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { engineSerial.current++; engineAbort.current?.abort(); if (engineTimer.current) clearTimeout(engineTimer.current); }, []);
 
   // Step 1
   const [eventType, setEventType] = useState<EventTypeKey | "">("");
@@ -131,8 +145,47 @@ export const PlanningWizard = () => {
     ? ""
     : (isAr ? "المطلوب: " : "Required: ") + missing.join(isAr ? "، " : ", ");
 
-  const goToFinal = () => {
-    setMatching(true);
+  const updateWizardEvent = (event: EventDetails) => {
+    setDate(event.date); setMenGuests(event.men); setWomenGuests(event.women); setGuests(event.men + event.women); setSplitGuests(true);
+    const found = EVENT_TYPES.find(e => e.ar === event.type); if (found) setEventType(found.key);
+  };
+  const finishEngine = (E: Engine | null, serial: number) => {
+    if (serial !== engineSerial.current || !engineEvent.current) return;
+    engineSerial.current++;
+    if (engineTimer.current) clearTimeout(engineTimer.current);
+    const event = applyEngine(E, engineEvent.current, engineServices.current);
+    updateWizardEvent(event); setMatching(false); setStep(3); requestAnimationFrame(scrollFormIntoView);
+  };
+  const skipEngine = async () => {
+    const serial = engineSerial.current;
+    engineAbort.current?.abort();
+    const quick = quickRef.current ?? await quickReady.current;
+    finishEngine(quick, serial);
+  };
+  const goToFinal = async () => {
+    const serviceMap: Record<string, Service> = {hall:"hall",decor:"decor",dinner:"dinner",hospitality:"hosp",photography:"photo",band:"band",audio:"sound",cars:"cars"};
+    const services = [...new Set(selected.map(s => serviceMap[s]).filter((s): s is Service => !!s))];
+    const event: EventDetails = {date, men:splitGuests?menGuests:Math.ceil(guests/2), women:splitGuests?womenGuests:Math.floor(guests/2), type:eventType === "other"?"مناسبة أخرى":eventDef?.ar??"زواج"};
+    if (visionPath === "self") { applyEngine(null,event,services,true);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
+    const chips = Object.entries(blocks).map(([group,value]) => {
+      const map: Record<string,string> = {hall:"قاعة",resort:"منتجع",resthouse:"فنادق",lamb_feast:"ذبايحنا",classic:"كلاسيكي",modern:"مودرن بسيط",heritage:"تراثي"};
+      return value ? map[value] ?? `${group}: ${value}` : "";
+    }).filter(Boolean);
+    const image = visionRefs.find(r=>r.kind==="file"&&/\.(png|jpe?g|webp)$/i.test(r.name))?.url;
+    if (!vision.trim() && !chips.length && !image) { applyEngine(null,event,services);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
+    const serial=++engineSerial.current;engineEvent.current=event;engineServices.current=services;quickRef.current=null;
+    const controller=new AbortController();engineAbort.current=controller;setMatching(true);
+    quickReady.current=quickUnderstanding([vision,...chips].filter(Boolean).join("، "),image);
+    engineTimer.current=setTimeout(()=>{ void skipEngine(); },25000);
+    try {
+      const quick=await quickReady.current;quickRef.current=quick;
+      if(serial!==engineSerial.current||controller.signal.aborted)return;
+      const enhanced=await enhanceUnderstanding(quick,event,chips,controller.signal);finishEngine(enhanced,serial);
+    } catch (error) {
+      if(serial!==engineSerial.current)return;
+      if(!controller.signal.aborted)toast.error(error instanceof Error?error.message:"تعذر المحرك؛ نكمل بالقراءة السريعة.");
+      finishEngine(quickRef.current,serial);
+    }
   };
 
   const next = () => {
@@ -195,7 +248,7 @@ export const PlanningWizard = () => {
     isAr ? "تفاصيل المناسبة" : "Event details",
     isAr ? "اختيار الخدمات" : "Services",
     isAr ? "ارسم رؤيتك" : "Your vision",
-    isAr ? "قريبًا" : "Coming soon",
+    isAr ? "باقتك" : "Your package",
   ];
   const stepIcons = [SketchIconInvitation, SketchIconServices, SketchIconPalette, SketchIconHandshake];
 
@@ -238,18 +291,7 @@ export const PlanningWizard = () => {
           )}
         </motion.div>
 
-        <AnimatePresence>
-          {matching && (
-            <MatchingOverlay
-              key="matching"
-              onDone={() => {
-                setMatching(false);
-                setStep(3);
-                requestAnimationFrame(scrollFormIntoView);
-              }}
-            />
-          )}
-        </AnimatePresence>
+        <EngineOverlay open={matching} hasImage={visionRefs.some(r=>r.kind==="file"&&/\.(png|jpe?g|webp)$/i.test(r.name))} onSkip={() => { void skipEngine(); }} />
 
         <div className="mx-auto mt-10 max-w-3xl lg:hidden">
           <WizardVisual step={step} variant="header" />
@@ -303,9 +345,9 @@ export const PlanningWizard = () => {
 
         <div
           ref={formAnchorRef}
-          className="mt-10 grid gap-0 overflow-hidden rounded-3xl border border-border bg-card shadow-luxury lg:grid-cols-[minmax(0,340px),1fr]"
+          className={step === 3 ? "mt-10 min-w-0" : "mt-10 grid gap-0 overflow-hidden rounded-3xl border border-border bg-card shadow-luxury lg:grid-cols-[minmax(0,340px),1fr]"}
         >
-          <WizardVisual step={step} variant="side" />
+          {step < 3 && <WizardVisual step={step} variant="side" />}
 
           <div className="flex min-w-0 flex-col">
             <div className="relative flex-1 overflow-hidden">
@@ -349,7 +391,7 @@ export const PlanningWizard = () => {
                     setVisionRefs={setVisionRefs}
                   />
                 )}
-                {step === 3 && <StepComingSoon summary={summary} payload={payload} />}
+                {step === 3 && <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} />}
               </AnimatePresence>
             </div>
 
