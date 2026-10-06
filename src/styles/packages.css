@@ -237,6 +237,7 @@
 .pkg-thumbnail.active { border: 2px solid hsl(var(--package-gold)); }
 .pkg-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
 .pkg-scope.pkg-request-dialog { width: min(460px,calc(100% - 24px)); background: hsl(var(--package-paper)); max-height: 90dvh; overflow-y: auto; z-index: 60; opacity: 1; }
+.pkg-request-dialog > button { right: auto; left: 16px; }
 .pkg-request-dialog form { display: grid; gap: 10px; }
 .pkg-request-dialog label { font-size: 14px; }
 .pkg-request-dialog form > button { margin-top: 10px; }
