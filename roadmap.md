@@ -1,10 +1,10 @@
 # Task roadmap
 
 ## Catalog packages — phase 1
-- [ ] Add exact catalog, pricing and shared package state without editing wizard.
-- [ ] Add three homepage cards, package page, service sheet and full gallery.
-- [ ] Save package requests securely and display confirmation/payment schedule.
-- [ ] Verify prices, interactions, photos and 390px layout.
+- [x] Add exact catalog, pricing and shared package state without editing wizard.
+- [x] Add three homepage cards, package page, service sheet and full gallery.
+- [x] Save package requests securely and display confirmation/payment schedule.
+- [x] Verify prices, interactions, all 83 photo paths and 390px layout; test request confirmation with a local mock only.
 
 - [x] Swap Navbar logo to left and menu button to right.
 - [x] Add login/logout button to the site menu sheet with auth wiring.
