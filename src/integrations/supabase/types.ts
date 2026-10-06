@@ -600,6 +600,48 @@ export type Database = {
         }
         Relationships: []
       }
+      package_requests: {
+        Row: {
+          created_at: string
+          event_date: string
+          id: string
+          men: number
+          name: string
+          phone: string
+          selections: Json
+          ticket: string
+          tier: string
+          total: number
+          women: number
+        }
+        Insert: {
+          created_at?: string
+          event_date: string
+          id?: string
+          men: number
+          name: string
+          phone: string
+          selections: Json
+          ticket: string
+          tier: string
+          total: number
+          women: number
+        }
+        Update: {
+          created_at?: string
+          event_date?: string
+          id?: string
+          men?: number
+          name?: string
+          phone?: string
+          selections?: Json
+          ticket?: string
+          tier?: string
+          total?: number
+          women?: number
+        }
+        Relationships: []
+      }
       packages: {
         Row: {
           active: boolean
