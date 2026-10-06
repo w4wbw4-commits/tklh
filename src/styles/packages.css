@@ -3,28 +3,28 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/__l5e/assets-v1/ccdae10d-1b19-47a4-a49b-280f2c547a9b/package-reem-kufi0.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/ccdae10d-1b19-47a4-a49b-280f2c547a9b/package-reem-kufi0.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Reem Kufi';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/__l5e/assets-v1/e6ed8137-3a58-4f78-95b9-a84ba2625782/package-reem-kufi1.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/e6ed8137-3a58-4f78-95b9-a84ba2625782/package-reem-kufi1.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Reem Kufi';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/__l5e/assets-v1/00707cd0-d0c2-4915-b605-0f3f37345d43/package-reem-kufi2.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/00707cd0-d0c2-4915-b605-0f3f37345d43/package-reem-kufi2.woff2) format('woff2');
 }
 @font-face {
   font-family: 'Reem Kufi';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/__l5e/assets-v1/a173e9f4-8994-4251-a968-e08d7ea247eb/package-reem-kufi3.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/a173e9f4-8994-4251-a968-e08d7ea247eb/package-reem-kufi3.woff2) format('woff2');
 }
 
 @font-face {
@@ -32,28 +32,28 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/__l5e/assets-v1/43704755-c340-49a1-9d9f-3bcc0e93298c/package-ibm-plex0.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/43704755-c340-49a1-9d9f-3bcc0e93298c/package-ibm-plex0.woff2) format('woff2');
 }
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/__l5e/assets-v1/465b9e52-890c-4358-b2a6-e5a4235ccfdf/package-ibm-plex1.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/465b9e52-890c-4358-b2a6-e5a4235ccfdf/package-ibm-plex1.woff2) format('woff2');
 }
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/__l5e/assets-v1/020b9f8f-0e3b-4641-95dd-776fbc42764d/package-ibm-plex2.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/020b9f8f-0e3b-4641-95dd-776fbc42764d/package-ibm-plex2.woff2) format('woff2');
 }
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/__l5e/assets-v1/cab3d9f5-7279-491e-8b26-b66f5fa109c2/package-ibm-plex3.woff2) format('truetype');
+  src: url(/__l5e/assets-v1/cab3d9f5-7279-491e-8b26-b66f5fa109c2/package-ibm-plex3.woff2) format('woff2');
 }
 
 .pkg-scope { font-family: 'IBM Plex Sans Arabic', sans-serif; color: hsl(var(--green)); letter-spacing: 0; }
@@ -139,7 +139,7 @@
 .pkg-service-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .pkg-service-card { display: flex; flex-direction: column; justify-content: start; padding: 0; height: auto; width: 100%; min-width: 0; border: 1px solid hsl(var(--package-gold) / .4); border-radius: 8px; overflow: hidden; white-space: normal; text-align: right; gap: 0; }
 .pkg-service-photo { position: relative; height: 132px; width: 100%; display: grid; place-items: center; background: hsl(var(--package-gold) / .08); }
-.pkg-service-photo > img { width: 100%; height: 100%; object-fit: cover; }
+.pkg-service-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pkg-service-photo > svg { width: 44px; height: 44px; color: hsl(var(--package-gold)); stroke-width: 1.2; }
 .pkg-service-photo .pkg-pick-badge { position: absolute; bottom: 8px; right: 8px; }
 .pkg-service-body { padding: 13px; width: 100%; }
@@ -236,7 +236,7 @@
 .pkg-thumbnail { position: relative; flex-shrink: 0; width: 80px; height: 64px; padding: 0; border: 1px solid hsl(var(--package-paper) / .3); overflow: hidden; }
 .pkg-thumbnail.active { border: 2px solid hsl(var(--package-gold)); }
 .pkg-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
-.pkg-request-dialog { width: min(460px,calc(100% - 24px)); }
+.pkg-scope.pkg-request-dialog { width: min(460px,calc(100% - 24px)); background: hsl(var(--package-paper)); max-height: 90dvh; overflow-y: auto; z-index: 60; opacity: 1; }
 .pkg-request-dialog form { display: grid; gap: 10px; }
 .pkg-request-dialog label { font-size: 14px; }
 .pkg-request-dialog form > button { margin-top: 10px; }
