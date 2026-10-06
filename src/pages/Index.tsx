@@ -9,6 +9,7 @@ import { Preloader } from "@/components/tekillah/Preloader";
 import { WhatsAppFab } from "@/components/tekillah/WhatsAppFab";
 import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
+import { HomePackages } from "@/components/tekillah/packages/HomePackages";
 
 
 
@@ -78,6 +79,7 @@ const Index = () => {
       <ScrollProgress />
       <Navbar />
       <Hero />
+      <HomePackages />
 
 
       <LazyVisible minHeight="50vh" fallback={<SectionSkeleton minHeight="50vh" />}>

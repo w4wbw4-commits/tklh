@@ -108,6 +108,13 @@
     --gold: 39 32% 48%;                 /* #A08553 */
     --gold-soft: 39 30% 60%;
     --wine: 348 33% 21%;                /* #46232A */
+    --package-lightbox: 147 38% 6%;
+    --package-overlay: 155 41% 9%;
+    --package-feature: 151 43% 15%;
+    --package-paper: 42 42% 91%;
+    --package-gold: 39 32% 48%;
+    --package-wine: 348 33% 21%;
+    --package-shadow: 0 12px 40px hsl(var(--green-deep) / 0.14);
     --brown: 27 23% 18%;                /* #3A2E24 secondary text on cream */
     --brown-soft: 27 18% 30%;
 
