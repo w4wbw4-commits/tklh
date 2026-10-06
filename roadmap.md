@@ -1,5 +1,11 @@
 # Task roadmap
 
+## Intelligent packages — phase 3
+- [ ] Add validated local understanding, photo palette matching, ranking and taste-preserving budget fitting.
+- [ ] Add server-only Lovable AI matching with graceful fallback and explicit skip.
+- [ ] Add wizard package step and editable understanding strip across package views.
+- [ ] Verify reference phrases, all tiers, wizard paths and live AI response.
+
 ## Decor experience — phase 2
 - [x] Add shared decor vision, reference SVG and coordinator call requests with secure linking.
 - [x] Add DecorChoice, coordinator dialog and live decor studio without replacing existing content.
