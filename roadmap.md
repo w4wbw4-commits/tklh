@@ -1,5 +1,11 @@
 # Task roadmap
 
+## Decor experience — phase 2
+- [ ] Add shared decor vision, reference SVG and coordinator call requests with secure linking.
+- [ ] Add DecorChoice, coordinator dialog and live decor studio without replacing existing content.
+- [ ] Integrate service sheet, wizard services, summary, WhatsApp and receipt timeline.
+- [ ] Verify nested dialogs, pricing, persistence and 390px layout.
+
 ## Catalog packages — phase 1
 - [x] Add exact catalog, pricing and shared package state without editing wizard.
 - [x] Add three homepage cards, package page, service sheet and full gallery.
