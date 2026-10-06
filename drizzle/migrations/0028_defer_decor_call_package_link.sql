@@ -1,0 +1,1 @@
+ALTER TABLE public.decor_call_requests ALTER CONSTRAINT decor_call_requests_package_request_id_fkey DEFERRABLE INITIALLY DEFERRED;
