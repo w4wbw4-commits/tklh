@@ -1,0 +1,58 @@
+@font-face {
+  font-family: 'Reem Kufi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/ccdae10d-1b19-47a4-a49b-280f2c547a9b/package-reem-kufi0.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Reem Kufi';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/e6ed8137-3a58-4f78-95b9-a84ba2625782/package-reem-kufi1.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Reem Kufi';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/00707cd0-d0c2-4915-b605-0f3f37345d43/package-reem-kufi2.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Reem Kufi';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/a173e9f4-8994-4251-a968-e08d7ea247eb/package-reem-kufi3.woff2) format('truetype');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/43704755-c340-49a1-9d9f-3bcc0e93298c/package-ibm-plex0.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/465b9e52-890c-4358-b2a6-e5a4235ccfdf/package-ibm-plex1.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/020b9f8f-0e3b-4641-95dd-776fbc42764d/package-ibm-plex2.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/__l5e/assets-v1/cab3d9f5-7279-491e-8b26-b66f5fa109c2/package-ibm-plex3.woff2) format('truetype');
+}
+
