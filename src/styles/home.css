@@ -248,10 +248,9 @@ html[lang="en"] .customer-home .font-serif {
 @media (prefers-reduced-motion: reduce) { .hero-dust, .hero-scroll span { animation: none; } }
 
 /* ---- Cinematic night continues below the hero --------------------------- */
-.customer-home section[data-navbar-theme],
+.customer-home section[data-navbar-theme]:not(.night-native):not(.hero-night),
 .customer-home .pkg-home,
-.customer-home .pv-section,
-.customer-home footer {
+.customer-home .pv-section {
   --night: 150 30% 6%;
   --night-raised: 150 32% 9%;
   --night-ink: 42 38% 91%;
@@ -288,7 +287,7 @@ html[lang="en"] .customer-home .font-serif {
   color: hsl(var(--night-ink));
   position: relative;
 }
-.customer-home section[data-navbar-theme="dark"]:not(.hero-night),
+.customer-home section[data-navbar-theme="dark"]:not(.hero-night):not(.night-native),
 .customer-home .home-section-alt,
 .customer-home #speed + section,
 .customer-home .pkg-home,
@@ -343,3 +342,4 @@ html[lang="en"] .customer-home .font-serif {
 .customer-home .pkg-home-card.recommended :where(h3, p, small, span, div) { color: hsl(42 38% 91%); }
 .customer-home .pkg-home-card.recommended .pkg-kicker { color: hsl(39 40% 62%); }
 .customer-home .pkg-chips span { border-color: hsl(39 40% 58% / 0.4); color: hsl(42 30% 85%); }
+.customer-home .night-native { background-color: hsl(150 30% 6%) !important; }
