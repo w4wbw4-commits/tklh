@@ -87,7 +87,7 @@ export const Mission = () => {
   return (
     <section
       id="mission"
-      data-navbar-theme="light"
+      data-navbar-theme="dark"
       dir={isAr ? "rtl" : "ltr"}
        className="bg-paper relative overflow-hidden px-5 py-20 sm:px-8 sm:py-32"
     >

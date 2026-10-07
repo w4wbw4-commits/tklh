@@ -246,3 +246,96 @@ html[lang="en"] .customer-home .font-serif {
 }
 @keyframes hero-scroll { 0%,100% { transform: scaleY(.4); transform-origin: top; } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .hero-dust, .hero-scroll span { animation: none; } }
+
+/* ---- Cinematic night continues below the hero --------------------------- */
+.customer-home section[data-navbar-theme],
+.customer-home .pkg-home,
+.customer-home .pv-section,
+.customer-home footer {
+  --night: 150 30% 6%;
+  --night-raised: 150 32% 9%;
+  --night-ink: 42 38% 91%;
+  --night-muted: 42 18% 72%;
+  --night-gold: 39 40% 62%;
+  --cream: var(--night);
+  --background: var(--night);
+  --foreground: var(--night-ink);
+  --green: var(--night-ink);
+  --green-deep: var(--night);
+  --green-mid: var(--night-ink);
+  --brown: var(--night-muted);
+  --brown-soft: var(--night-muted);
+  --text-muted: var(--night-muted);
+  --wine: var(--night-gold);
+  --gold: var(--night-gold);
+  --primary: var(--night-gold);
+  --primary-foreground: 149 43% 10%;
+  --border: 39 32% 48% / 0.3;
+  --muted: var(--night-raised);
+  --muted-foreground: var(--night-muted);
+  --card: var(--night-raised);
+  --card-foreground: var(--night-ink);
+  --accent: 149 43% 15%;
+  --accent-foreground: var(--night-ink);
+  --home-canvas: var(--night);
+  --home-surface: var(--night-raised);
+  --home-surface-raised: var(--night-raised);
+  --home-ink: var(--night-ink);
+  --home-muted: var(--night-muted);
+  --package-paper: var(--night);
+  --package-gold: var(--night-gold);
+  --package-feature: 149 43% 15%;
+  color: hsl(var(--night-ink));
+  position: relative;
+}
+.customer-home section[data-navbar-theme="dark"]:not(.hero-night),
+.customer-home .home-section-alt,
+.customer-home #speed + section,
+.customer-home .pkg-home,
+.customer-home .pv-section {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, hsl(149 43% 15% / 0.55), transparent 70%),
+    hsl(var(--night)) !important;
+  background-image: radial-gradient(ellipse 70% 50% at 50% 0%, hsl(149 43% 15% / 0.55), transparent 70%) !important;
+  border-top: 1px solid hsl(39 40% 58% / 0.22);
+}
+.customer-home footer.bg-velvet { background: hsl(150 30% 4%); border-top: 1px solid hsl(39 40% 58% / 0.35); }
+.customer-home section[data-navbar-theme="dark"]:not(.hero-night) p { color: hsl(var(--night-muted)); }
+
+/* Glass cards */
+.customer-home .pkg-home-card,
+.customer-home .pv-card,
+.customer-home #speed li > div {
+  background: hsl(149 43% 15% / 0.22) !important;
+  border: 1px solid hsl(39 40% 58% / 0.35) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px -25px hsl(150 30% 2% / 0.9);
+  transition: transform .5s, box-shadow .5s, border-color .5s;
+}
+.customer-home .pkg-home-card:hover,
+.customer-home .pv-card:hover {
+  border-color: hsl(39 40% 62% / 0.7) !important;
+  box-shadow: 0 26px 60px -24px hsl(39 40% 50% / 0.35);
+}
+.customer-home .pkg-home-card.recommended {
+  background: linear-gradient(160deg, hsl(149 43% 17% / 0.75), hsl(150 30% 8% / 0.6)) !important;
+  border-color: hsl(39 40% 62% / 0.8) !important;
+  box-shadow: 0 0 0 1px hsl(39 40% 62% / 0.25), 0 30px 70px -25px hsl(39 40% 55% / 0.45);
+}
+.customer-home .pkg-open.featured,
+.customer-home .pkg-open {
+  background: linear-gradient(135deg, hsl(39 32% 52%), hsl(39 40% 64%)) !important;
+  color: hsl(149 43% 10%) !important;
+}
+.customer-home .pv-search,
+.customer-home .pv-detail { background: hsl(150 32% 9% / 0.9); }
+.customer-home .pv-search input::placeholder { color: hsl(var(--night-muted)); }
+.customer-home .pv-search select option { background: hsl(150 32% 9%); }
+.customer-home .pv-image { background: hsl(150 32% 9%); }
+.customer-home .hero-night-grade {
+  background:
+    radial-gradient(ellipse at 50% 45%, hsl(150 30% 5% / 0.35), hsl(150 30% 5% / 0.82) 70%),
+    linear-gradient(180deg, hsl(150 43% 8% / 0.75) 0%, hsl(150 43% 8% / 0.25) 40%, hsl(150 30% 6%) 100%);
+}
+.customer-home { background-color: hsl(150 30% 6%); }
