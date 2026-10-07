@@ -198,3 +198,51 @@ html[lang="en"] .customer-home .font-serif {
     line-height: 1.28;
   }
 }
+/* ---- Cinematic night hero ---------------------------------------------- */
+.customer-home section.hero-night { background-color: hsl(150 30% 5%); }
+.hero-night-grade {
+  background:
+    radial-gradient(ellipse at 50% 45%, hsl(150 30% 5% / 0.35), hsl(150 30% 5% / 0.82) 70%),
+    linear-gradient(180deg, hsl(150 43% 8% / 0.75) 0%, hsl(150 43% 8% / 0.25) 40%, hsl(var(--home-canvas)) 100%);
+}
+.customer-home .hero-night .hero-cream { color: hsl(42 38% 91%); text-shadow: 0 2px 24px hsl(150 30% 4% / 0.6); }
+.customer-home .hero-night p.hero-muted { color: hsl(42 25% 84% / 0.85); }
+.customer-home .hero-night .hero-gold { color: hsl(39 40% 62%); }
+.hero-gold-line { background: linear-gradient(90deg, transparent, hsl(39 40% 58%), transparent); }
+.hero-cta-primary {
+  min-height: 3.25rem;
+  background: linear-gradient(135deg, hsl(39 32% 52%), hsl(39 40% 64%));
+  color: hsl(149 43% 12%);
+  box-shadow: 0 10px 40px -10px hsl(39 40% 55% / 0.7);
+  transition: transform .5s, box-shadow .5s;
+}
+.hero-cta-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 50px -10px hsl(39 40% 60% / 0.9); }
+.hero-cta-glass {
+  min-height: 3.25rem;
+  color: hsl(42 38% 91%);
+  background: hsl(149 43% 15% / 0.35);
+  border: 1px solid hsl(39 32% 58% / 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background .5s;
+}
+.hero-cta-glass:hover { background: hsl(149 43% 15% / 0.6); }
+.hero-dust {
+  position: absolute; border-radius: 9999px;
+  background: hsl(39 60% 72%);
+  box-shadow: 0 0 6px hsl(39 60% 70% / 0.9);
+  opacity: 0; animation: hero-dust linear infinite;
+}
+@keyframes hero-dust {
+  0% { transform: translate(0, 20px); opacity: 0; }
+  20% { opacity: .8; }
+  80% { opacity: .5; }
+  100% { transform: translate(18px, -90px); opacity: 0; }
+}
+.hero-scroll span {
+  display: block; width: 1px; height: 44px;
+  background: linear-gradient(180deg, hsl(39 40% 62%), transparent);
+  animation: hero-scroll 2.4s ease-in-out infinite;
+}
+@keyframes hero-scroll { 0%,100% { transform: scaleY(.4); transform-origin: top; } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .hero-dust, .hero-scroll span { animation: none; } }
