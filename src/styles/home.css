@@ -339,3 +339,7 @@ html[lang="en"] .customer-home .font-serif {
     linear-gradient(180deg, hsl(150 43% 8% / 0.75) 0%, hsl(150 43% 8% / 0.25) 40%, hsl(150 30% 6%) 100%);
 }
 .customer-home { background-color: hsl(150 30% 6%); }
+.customer-home .pkg-home-card.recommended,
+.customer-home .pkg-home-card.recommended :where(h3, p, small, span, div) { color: hsl(42 38% 91%); }
+.customer-home .pkg-home-card.recommended .pkg-kicker { color: hsl(39 40% 62%); }
+.customer-home .pkg-chips span { border-color: hsl(39 40% 58% / 0.4); color: hsl(42 30% 85%); }
