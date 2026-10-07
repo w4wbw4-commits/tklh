@@ -68,7 +68,7 @@ export const BehindStory = () => {
   const steps = t("speed.behind.steps", { returnObjects: true }) as Step[];
 
   return (
-    <section data-navbar-theme="dark" className="relative bg-cream px-5 py-16 sm:px-8 lg:py-24">
+    <section className="relative bg-cream px-5 py-16 sm:px-8 lg:py-24">
       <div className="mx-auto max-w-4xl">
         <Reveal>
           <h2 className="font-display mb-10 text-right text-2xl font-black leading-[1.3] text-green sm:mb-14 sm:text-4xl">

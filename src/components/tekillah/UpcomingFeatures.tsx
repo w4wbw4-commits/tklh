@@ -49,7 +49,7 @@ export const UpcomingFeatures = () => {
     <section
       data-navbar-theme="dark"
       dir={dir}
-      className="night-native relative overflow-hidden px-4 py-14 sm:px-8 sm:py-24"
+      className="relative overflow-hidden px-4 py-14 sm:px-8 sm:py-24"
       style={{ backgroundColor: "hsl(var(--green-deep))", color: "hsl(var(--cream))" }}
     >
       <span
