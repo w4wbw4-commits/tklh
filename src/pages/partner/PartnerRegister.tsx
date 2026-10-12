@@ -319,9 +319,15 @@ const PartnerRegister = () => {
             <PhoneField
               id="pr-phone"
               value={formatSaudiLocal(phoneLocal)}
-              onChange={setPhoneLocal}
+              onChange={(v) => {
+                setPhoneLocal(v);
+                if (phoneError && normalizeSaudiPhone(v)) setPhoneError(null);
+              }}
               disabled={codeSent}
             />
+            {phoneError ? (
+              <p className="text-sm font-semibold text-destructive">{phoneError}</p>
+            ) : null}
           </div>
 
           {!codeSent ? (
