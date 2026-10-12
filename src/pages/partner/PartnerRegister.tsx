@@ -77,6 +77,7 @@ const PartnerRegister = () => {
   // Step 1 = full application. Step 2 = account (phone + password + code).
   const [step, setStep] = useState<1 | 2>(1);
   const [phoneLocal, setPhoneLocal] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [notDelivered, setNotDelivered] = useState(false);
