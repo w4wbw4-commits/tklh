@@ -121,9 +121,10 @@ const PartnerRegister = () => {
   const sendCode = async () => {
     const phone = normalizeSaudiPhone(phoneLocal);
     if (!phone) {
-      toast.error(L("أدخل رقم جوال سعودي صحيح (5XXXXXXXX)", "Enter a valid Saudi mobile number (5XXXXXXXX)"));
+      setPhoneError(L("الرقم غير صحيح — أدخل رقم جوال سعودي من 9 أرقام يبدأ بـ 5 (مثال: 5X XXX XXXX)", "Invalid number — enter a 9-digit Saudi mobile starting with 5 (e.g. 5X XXX XXXX)"));
       return;
     }
+    setPhoneError(null);
     setBusy(true);
     try {
       const res = await partnerService.sendPartnerCode(phone, "register");
