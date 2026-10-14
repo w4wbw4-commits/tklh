@@ -31,6 +31,7 @@ const SERVICES: { value: ServiceType; label: string }[] = [
   { value: "decor", label: L("تنسيق وديكور", "Coordination and decor") },
   { value: "cars", label: L("سيارات وتنقل", "Cars & Transport") },
   { value: "beauty", label: L("تجميل وكوافيرة", "Beauty & Hairdresser") },
+  { value: "other", label: L("أخرى", "Other") },
 ];
 
 /** Only these categories can be rented per section (matches availability rules). */
@@ -103,6 +104,7 @@ const PartnerRegister = () => {
   const [tiktok, setTiktok] = useState("");
   const [website, setWebsite] = useState("");
   const [services, setServices] = useState("");
+  const [otherService, setOtherService] = useState("");
   const [areas, setAreas] = useState("");
   const [startingPrice, setStartingPrice] = useState("");
   const [supportsMen, setSupportsMen] = useState(false);
@@ -174,6 +176,10 @@ const PartnerRegister = () => {
       toast.error(L("اختر نوع النشاط", "Select Activity Type"));
       return null;
     }
+    if (service === "other" && otherService.trim().length < 2) {
+      toast.error(L("اكتب اسم الخدمة التي تقدمها", "Enter the name of the service you offer"));
+      return null;
+    }
     const parsed = applicationSchema.safeParse({
       full_name: fullName, business_name: businessName, email, city, address, description, vat_number: vat,
     });
@@ -222,7 +228,8 @@ const PartnerRegister = () => {
       },
       gallery_urls: galleryUrls,
       portfolio_urls: galleryUrls,
-      services: splitList(services),
+      services: service === "other" ? [otherService.trim(), ...splitList(services)].slice(0, 30) : splitList(services),
+      notes: service === "other" ? L(`الخدمة: ${otherService.trim()}`, `Service: ${otherService.trim()}`) : null,
       service_areas: splitList(areas),
       starting_price: startingPrice ? Number(startingPrice) : null,
       supports_men: showSections ? supportsMen : false,
@@ -402,6 +409,16 @@ const PartnerRegister = () => {
                   ))}
                 </SelectContent>
               </Select>
+              {service === "other" && (
+                <Input
+                  id="ap-other"
+                  value={otherService}
+                  onChange={(e) => setOtherService(e.target.value)}
+                  maxLength={80}
+                  placeholder={L("اكتب اسم الخدمة التي تقدمها", "Enter the service you offer")}
+                  className="h-12 rounded-xl"
+                />
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="ap-city">{L(L("المدينة *", "City *"), "City *")}</Label>

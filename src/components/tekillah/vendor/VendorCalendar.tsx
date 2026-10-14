@@ -18,12 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
+  Dialog as Sheet,
+  DialogContent as SheetContent,
+  DialogHeader as SheetHeader,
+  DialogTitle as SheetTitle,
+  DialogDescription as SheetDescription,
+} from "@/components/ui/dialog";
 import {
   Loader2,
   Ban,
@@ -1089,7 +1089,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
       {/* Day editor sheet */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md" dir="rtl">
+        <SheetContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-3xl" dir={L("rtl", "ltr")}>
           <SheetHeader className="text-start">
             <SheetTitle className="flex items-center gap-2 font-arabic text-xl">
               <CalendarDays className="h-5 w-5 text-primary" />
@@ -1241,7 +1241,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className={hourly ? "grid grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
                   <div>
                     <Label htmlFor="cust-phone" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
                       <Phone className="h-3.5 w-3.5" /> {L("الجوال", "Mobile")}
@@ -1256,9 +1256,10 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       disabled={isPlatformBooking}
                     />
                   </div>
+                  {hourly && (
                   <div>
                     <Label htmlFor="event-time" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
-                      <Clock className="h-3.5 w-3.5" /> {L("وقت المناسبة", "Event time")}
+                      <Clock className="h-3.5 w-3.5" /> {L("وقت البداية", "Start time")}
                     </Label>
                     <Input
                       id="event-time"
@@ -1269,6 +1270,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       disabled={isPlatformBooking}
                     />
                   </div>
+                  )}
                 </div>
 
                 {hourly && (
