@@ -218,6 +218,13 @@
       "when": 1791995400793,
       "tag": "0030_vendor_category_other",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1791998072260,
+      "tag": "0031_migration",
+      "breakpoints": true
     }
   ]
 }

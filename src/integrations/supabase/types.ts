@@ -2152,6 +2152,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_booking_payment: {
+        Args: {
+          _amount: number
+          _booking_id: string
+          _method: Database["public"]["Enums"]["payment_method"]
+          _reference?: string
+        }
+        Returns: string
+      }
       refresh_booking_availability: {
         Args: { _event_date: string; _vendor_id: string }
         Returns: undefined
