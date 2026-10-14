@@ -31,6 +31,7 @@ const SERVICES: { value: ServiceType; label: string }[] = [
   { value: "decor", label: L("تنسيق وديكور", "Coordination and decor") },
   { value: "cars", label: L("سيارات وتنقل", "Cars & Transport") },
   { value: "beauty", label: L("تجميل وكوافيرة", "Beauty & Hairdresser") },
+  { value: "other", label: L("أخرى", "Other") },
 ];
 
 /** Only these categories can be rented per section (matches availability rules). */
@@ -103,6 +104,7 @@ const PartnerRegister = () => {
   const [tiktok, setTiktok] = useState("");
   const [website, setWebsite] = useState("");
   const [services, setServices] = useState("");
+  const [otherService, setOtherService] = useState("");
   const [areas, setAreas] = useState("");
   const [startingPrice, setStartingPrice] = useState("");
   const [supportsMen, setSupportsMen] = useState(false);
@@ -172,6 +174,10 @@ const PartnerRegister = () => {
   const validateForm = () => {
     if (!service) {
       toast.error(L("اختر نوع النشاط", "Select Activity Type"));
+      return null;
+    }
+    if (service === "other" && otherService.trim().length < 2) {
+      toast.error(L("اكتب اسم الخدمة التي تقدمها", "Enter the name of the service you offer"));
       return null;
     }
     const parsed = applicationSchema.safeParse({
