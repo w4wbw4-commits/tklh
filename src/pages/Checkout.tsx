@@ -95,28 +95,15 @@ const Checkout = () => {
     }
     setSubmitting(true);
     await recordTermsAcceptance(user.id, "booking", booking.id);
-    const { error } = await paymentsService.create({
-      booking_id: booking.id,
-      customer_id: user.id,
-      vendor_id: booking.vendor_id,
-      amount: split.amount,
-      vat_amount: split.vat,
-      platform_fee: split.platformFee,
-      vendor_net: split.vendorNet,
-      total_charged: split.total,
-      method,
-      status: "held",
-      reference: `MOCK-${Date.now()}`,
-    });
-    // The booking's paid amount and its invoice are updated server-side by the
-    // payment trigger — the customer never writes to the booking directly.
+    // Payments are recorded only by a trusted server path (payment gateway or
+    // the vendor/admin confirming receipt) — the browser never writes them.
     setSubmitting(false);
-    if (error) {
-      toast.error(t("checkout.payFailed"));
-      return;
-    }
-    toast.success(t("checkout.paySuccess"));
-    navigate(`/success?booking=${booking.id}`);
+    toast.info(
+      isAr
+        ? "الدفع الإلكتروني سيتفعّل قريبًا. سيتواصل معك فريق تِكله لإتمام السداد، وتتحدث حالة الدفع بعد استلامه."
+        : "Online payment is coming soon. The TKLH team will contact you to complete payment; status updates once it's received.",
+    );
+    navigate("/dashboard");
   };
 
   if (authLoading || loading) {
