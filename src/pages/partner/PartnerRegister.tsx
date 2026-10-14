@@ -228,7 +228,8 @@ const PartnerRegister = () => {
       },
       gallery_urls: galleryUrls,
       portfolio_urls: galleryUrls,
-      services: splitList(services),
+      services: service === "other" ? [otherService.trim(), ...splitList(services)].slice(0, 30) : splitList(services),
+      notes: service === "other" ? L(`الخدمة: ${otherService.trim()}`, `Service: ${otherService.trim()}`) : null,
       service_areas: splitList(areas),
       starting_price: startingPrice ? Number(startingPrice) : null,
       supports_men: showSections ? supportsMen : false,
@@ -408,6 +409,16 @@ const PartnerRegister = () => {
                   ))}
                 </SelectContent>
               </Select>
+              {service === "other" && (
+                <Input
+                  id="ap-other"
+                  value={otherService}
+                  onChange={(e) => setOtherService(e.target.value)}
+                  maxLength={80}
+                  placeholder={L("اكتب اسم الخدمة التي تقدمها", "Enter the service you offer")}
+                  className="h-12 rounded-xl"
+                />
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="ap-city">{L(L("المدينة *", "City *"), "City *")}</Label>
