@@ -432,7 +432,7 @@ const PartnerRegister = () => {
 
           <details className="group space-y-5 rounded-2xl border border-border p-4">
             <summary className="cursor-pointer font-arabic text-sm font-semibold text-primary-deep">
-              {L("بيانات إضافية (اختياري — يمكنك إكمالها لاحقًا)", "Additional details (optional — can be completed later)")}
+              {L("بيانات إضافية يمكنك إكمالها لاحقا", "Additional details you can complete later")}
             </summary>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
