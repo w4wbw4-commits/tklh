@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import f01 from "@/assets/cinematic/f01.webp";
 import f02 from "@/assets/cinematic/f02.webp";
 import f03 from "@/assets/cinematic/f03.webp";
@@ -29,7 +29,30 @@ export const CinematicEntrance = () => {
     return sessionStorage.getItem(SKIP_KEY) !== "1";
   });
 
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // Progress measured directly from the section's position (robust on iOS
+  // Safari and independent of layout shifts from lazy sections below).
+  const p = useMotionValue(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      p.set(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [enabled, p]);
 
   // Stage A — entrance through the arches (0–30%)
   const a1Op = useTransform(p, [0, 0.12, 0.16], [1, 1, 0]);
