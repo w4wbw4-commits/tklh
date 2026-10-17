@@ -6,7 +6,6 @@ import { Hero } from "@/components/tekillah/Hero";
 import { ScrollProgress } from "@/components/tekillah/ScrollProgress";
 import { LazyVisible } from "@/components/tekillah/LazyVisible";
 import { Preloader } from "@/components/tekillah/Preloader";
-import { CinematicEntrance } from "@/components/tekillah/CinematicEntrance";
 import { WhatsAppFab } from "@/components/tekillah/WhatsAppFab";
 import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
@@ -79,7 +78,6 @@ const Index = () => {
         canonical="https://tklh.sa/"
       />
       <ScrollProgress />
-      <CinematicEntrance />
       <Navbar />
       <Hero />
       <HomePackages />
