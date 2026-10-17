@@ -1,54 +1,71 @@
-# Cinematic Scroll Entrance — Final Royal Chair Scene
+# Cinematic Scroll Entrance — Revised Plan (Final Royal Chair Scene)
 
-## Notes before starting
-- No earlier version of this entrance plan was found in the project, so this plan covers the whole journey (arches + aisle + new final scene).
-- The "second uploaded reference image" (the chair) is not attached to this message. Please attach it again when approving so the chair matches it exactly.
+## Before starting
+- The two reference images (arch/aisle scene and royal chair) are not attached to this conversation. Please re-attach both when approving. Production starts only once they are available.
+- Only the homepage (`tklh.sa`) gets the entrance. The homepage, booking flow, dashboards, sign-in, database, branding and routes stay exactly as they are.
 
-## Experience overview
+## Storyboard
 
 ```text
-Scroll 0%  ──────────────────────────────────────────────────────────── 100%
- [A] Arches & white aisle   [B] Studio transition   [C] Chair approach   [D] Hold   [E] Curtains part -> homepage
-   0–45%                      45–60%                  60–80%               80–88%     88–100%
+Scroll:  0%        20%        45%        60%         80%      88%            100%
+         |--- 1 ---|---- 2 ----|--- 3 ----|---- 4 -----|-- 4h --|----- 5 ------|
 ```
 
-- A: Camera moves forward through olive-green fabric arches over a glossy white aisle (unchanged from the original idea).
-- B: Passing the last arch, the outdoor setting fades into a soft ivory-white studio: white floor, soft shadows, gentle cinematic light. No trees, garden or outdoor scenery.
-- C: Olive-green draped curtains appear behind and around the chair; the camera glides straight forward along the chair's central axis. No rotation, no side view, no moving behind it.
-- D: The camera stops at a framed distance: whole chair visible top to bottom, perfectly centered and symmetrical, curtains framing both sides, white background visible in the middle. Holds briefly.
-- E: The two curtain sides slowly part left and right, controlled by scroll, revealing the existing homepage behind them. No black fade, no hard cut.
+1. Initial entrance (0–20%)
+   Wide frontal view down a glossy white aisle. First olive-green fabric arch fills the frame; soft daylight; slow forward push.
+2. Through the fabric arches (20–45%)
+   Camera glides straight forward under successive arches; fabric edges pass the frame; aisle reflections grow; motion steady and centered.
+3. Transition into the white studio (45–60%)
+   Passing the last arch, outdoor elements dissolve into soft ivory light. Floor becomes matte white; background becomes clean ivory. Any trees, flowers, garden removed entirely by 60%.
+4. Full frontal royal chair (60–80%, hold 80–88%)
+   Olive curtains rise into view framing both sides; the chair appears dead-center. Camera advances on the chair's exact center axis and stops with the full chair visible: whole round backrest, gold frame, velvet seat, all four legs, with clear margin above and below. White background visible in the center. Hold with gentle curtain breeze.
+5. Curtains open to the homepage (88–100%)
+   Front curtain layers gather and draw outward left and right with natural folds bunching; back layers follow slightly later; the homepage appears behind. Chair recedes softly with the studio layer — no black screen, no hard cut.
 
-## Final frame (mandatory)
-One royal chair — round backrest, deep emerald velvet, ornate antique-gold carved frame and legs — fully visible, front-facing, horizontally centered, surrounded by sculptural flowing olive-green curtains, on a clean ivory-white background.
+Before any build work, I will generate one still image per storyboard frame (5 frames) from your references for you to approve visually.
 
-## Approach
-Real-time 3D cannot convincingly reproduce velvet, gold carving and silk folds on phones, so the scene is built as photoreal imagery driven by scroll:
+## Asset production plan
+1. Reference lock: the chair reference becomes the master. A clean front-facing chair cut-out is prepared from it (edits only, no redesign) and reused in every chair frame, so shape, carving, emerald velvet and gold tone never drift.
+2. Keyframes: generate the 5 storyboard stills at the same aspect ratio and camera height, same lens look, same light direction (soft top-left key, warm fill). The arch reference guides frames 1–2; frames 3–5 compose the locked chair into the studio.
+3. Final frame built in layers: (a) ivory background + white floor + soft contact shadow, (b) chair cut-out, (c) back curtain layer, (d) front curtain layer — left and right separately.
+4. Motion: camera-path video clips generated between consecutive keyframes (start frame = previous keyframe, guided by the next), then joined. Frame 4 is pinned exactly to the approved final still so the ending matches 1:1.
+5. Continuity checks: colour-match all clips to one palette (ivory, olive, emerald, antique gold); visual comparison of chair frames against the master; reject and regenerate any clip where the chair rotates, crops or changes.
+6. Curtain motion assets: short looping breeze clip for the hold, plus a curtain-opening sequence rendered as frames with real fold bunching (not a flat slide).
 
-1. Generate high-quality keyframe images for each stage (arch, aisle, studio, chair approach, final frame), using the chair reference for the chair.
-2. Produce a short cinematic camera-path video from those keyframes, then convert it into an image sequence that scrubs frame-by-frame with scroll (forward and backward).
-3. The final frame is split into layers: background + chair, left curtain, right curtain. The curtain layers move outward on scroll with a gentle sway, revealing the homepage underneath.
-4. A subtle continuous breeze motion is applied to the curtain layers during the hold.
+## Curtain opening (realistic, not flat panels)
+- 3 depth layers per side (front, middle, back), each moving at a different speed and slight delay for parallax.
+- Opening frames come from a generated fabric-opening sequence, so folds compress and gather naturally as curtains draw aside.
+- On top of that, a light distortion pass bends the curtain edge and adds a small sway, driven by scroll speed.
+- Chair and studio stay sharp and unobstructed throughout; curtains never cross in front of the chair before opening.
 
-## What stays the same
-- Homepage content, sections, routes, booking flow, partner/admin portals, branding and fonts — untouched.
-- The entrance only wraps the homepage (`tklh.sa`), not partner or admin domains.
+## Performance strategy (mobile first)
+- Device-based frame sets: desktop ~120 frames at 1920w, tablet ~90 at 1280w, phone ~60 at 828w (portrait crop of the same composition, chair still fully visible); chosen by screen size and pixel density.
+- Progressive loading: first frame + low-res placeholder load immediately; then frames load in a coarse-to-fine order (every 8th, then every 4th, then all), so scrubbing works early and gets smoother.
+- Only a window of frames around the current position is decoded and kept in memory; far frames are released. Hard memory cap on phones.
+- Network/device fallback: slow connection, data-saver, or low-memory phones get a short version — final chair still + curtain opening only.
+- Reduced-motion users: final chair still, then a simple curtain fade-open, or direct homepage.
+- Nothing downloads for visitors who skip or have already seen the intro (remembered per visitor, with a replay option).
 
-## Accessibility and performance
-- "Skip intro" button visible at all times; shown once per visitor (remembered), with option to replay.
-- Reduced-motion users see the final frame and a simple curtain opening, or go straight to the homepage.
-- Mobile gets a lighter frame set; frames load progressively so the first frame appears fast.
-- Search engines and link previews still read the real homepage.
+## Scroll behaviour
+- Fully reversible: scrolling up plays the journey backward at any point until the curtains finish opening.
+- Once fully open, the entrance area collapses and the page is anchored so the homepage top stays exactly in place — no jump.
+- "Skip intro" always visible; it smoothly jumps to the open state without a jump in the page.
 
 ## Technical details
-- New `CinematicEntrance` component mounted above `Hero` in `src/pages/Index.tsx`; homepage renders normally beneath it.
-- Sticky full-screen canvas inside a tall scroll container; scroll progress (framer-motion `useScroll`) maps to frame index and stage.
-- Frames as WebP in `src/assets/entrance/` (desktop ~120 frames, mobile ~60); curtain halves as transparent PNG layers.
-- Curtain parting via CSS transforms (translateX + slight skew/rotate) tied to progress 0.88–1.0; container unmounts after completion and scroll position resets to the homepage top.
-- Existing Preloader shortened or merged so the two intros do not stack.
-- Assets: images via image generation; camera-path video via video generation, then extracted to frames with ffmpeg.
+- New self-contained `CinematicEntrance` component mounted before `Hero` in `src/pages/Index.tsx`; no other files' behaviour changes. Existing Preloader is suppressed while the entrance runs so two intros don't stack.
+- Sticky full-screen canvas inside a tall scroll container; framer-motion `useScroll` maps progress to frame index and stage.
+- Frame cache: ring buffer with `createImageBitmap`, released via `bitmap.close()` outside the window; `IntersectionObserver` + `requestIdleCallback` for staged loading; `navigator.connection` / `deviceMemory` for fallbacks.
+- Curtain layers: WebP with alpha per layer; WebGL displacement shader (lightweight, falls back to CSS transforms if WebGL unavailable).
+- Completion: measured height removed with `scrollTo` compensation in the same frame to prevent layout shift.
+- Assets under `src/assets/entrance/` (desktop/tablet/phone folders). Frames extracted with ffmpeg.
+
+## Approval steps
+1. You approve this plan.
+2. I produce the 5 storyboard stills from your references; you approve them.
+3. Then motion assets and implementation.
 
 ## Acceptance
-- Scrolling plays the journey smoothly in both directions.
-- Final frame matches the mandatory composition with no cropping of the chair.
-- Curtains open to reveal the unchanged homepage.
-- Skip and reduced-motion paths work; no new build errors.
+- Final frame: one fully visible, centered, front-facing royal chair, olive sculptural curtains, ivory-white background and floor, no outdoor elements.
+- Smooth, reversible scroll playback; natural curtain opening; no scroll jump.
+- Works smoothly on mid-range phones; fallbacks in place.
+- Homepage and everything else unchanged; no new build errors.
