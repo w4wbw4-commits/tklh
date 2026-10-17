@@ -178,3 +178,5 @@
 - [x] 3 Customer bookings update live with a toast when the provider confirms/declines.
 - [x] 4 Hourly trades (photography, cars, DJ) no longer lock the whole day; halls/catering/decor keep sections (migration 0021).
 - [x] 5 Partner gets a notification when admin releases a payment.
+- [ ] Cinematic entrance Gate 2: layer decomposition of 04-v8 + pullback preview clip + logo-on-#F1EBDD still → present for approval (no site changes)
+- [ ] Gate 3 (after approval): CinematicEntrance integration above Hero in Index.tsx
