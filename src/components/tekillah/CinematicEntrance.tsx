@@ -66,9 +66,12 @@ export const CinematicEntrance = () => {
   const skip = () => {
     sessionStorage.setItem(SKIP_KEY, "1");
     const el = ref.current;
-    const top = el ? el.offsetTop + el.offsetHeight : 0;
+    // Land exactly where the homepage begins, then drop the intro section
+    // and compensate its height so nothing jumps.
+    const end = el ? el.offsetTop + el.offsetHeight : 0;
+    window.scrollTo({ top: end, behavior: "auto" });
     setEnabled(false);
-    requestAnimationFrame(() => window.scrollTo({ top: Math.max(0, top - (el?.offsetHeight ?? 0)), behavior: "auto" }));
+    setTimeout(() => window.scrollTo({ top: 0, behavior: "auto" }), 0);
   };
 
   return (
