@@ -26,10 +26,19 @@ export const MIN_PEPPER_LENGTH = 32;
  * brute-force the 10^6 code space.
  */
 export async function hashCode(pepper: string, salt: string, purpose: string, phone: string, code: string): Promise<string> {
+  return hmacHex(pepper, `v2|${salt}|${purpose}|${phone}|${code}`);
+}
+
+/**
+ * HMAC-SHA256(pepper, message) as lowercase hex. Callers MUST domain-separate
+ * the message with a fixed prefix ("v2|", "net-v1|", "tag-v1|") so one value
+ * can never be replayed as another.
+ */
+export async function hmacHex(pepper: string, message: string): Promise<string> {
   if (pepper.length < MIN_PEPPER_LENGTH) throw new Error("pepper_too_short");
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(pepper), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`v2|${salt}|${purpose}|${phone}|${code}`));
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
   return hex(new Uint8Array(mac));
 }
