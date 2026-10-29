@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Environment, Lightformer, RoundedBox, ContactShadows } from "@react-three/drei";
-import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping, SMAA } from "@react-three/postprocessing";
+import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping, SMAA, BrightnessContrast } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { RGBELoader } from "three-stdlib";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -562,6 +562,8 @@ function Post() {
       {/* threshold above any lit white surface: only flames (emissive ×3) glow, no milky haze */}
       <Bloom luminanceThreshold={2.4} luminanceSmoothing={0.3} intensity={0.7} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      {/* a touch of photographic contrast so white-on-white decor keeps its depth */}
+      <BrightnessContrast brightness={-0.02} contrast={0.12} />
       <Vignette offset={0.32} darkness={0.42} />
       <SMAA />
     </EffectComposer>
