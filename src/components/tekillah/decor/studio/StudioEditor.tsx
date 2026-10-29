@@ -28,12 +28,12 @@ class ThreeBoundary extends Component<{ onError: () => void; children: ReactNode
 }
 
 const TAB_FOR: Record<string, StudioTab> = { stage: "stage", backdrop: "backdrop", sofa: "sofa" };
-function tabForSelection(d: DesignV2, id: string): StudioTab {
+function tabForSelection(d: DesignV2, id: string): StudioTab | null {
   if (TAB_FOR[id]) return TAB_FOR[id];
   if (d.arches.some(a => a.id === id)) return "backdrop";
   if (d.props.some(p => p.id === id)) return "sofa";
   if (d.flowers.groups.some(g => g.id === id)) return "flowers";
-  return "stage";
+  return null; // e.g. an object added in this same click — keep the current tab
 }
 
 function download(name: string, data: Blob) {
@@ -92,7 +92,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
   useEffect(() => { onChange?.(d); }, [d, onChange]);
   useEffect(() => { if (!status) return; const t = setTimeout(() => setStatus(""), 3800); return () => clearTimeout(t); }, [status]);
 
-  const select = useCallback((id: string | null) => { setSelected(id); if (id) setTab(tabForSelection(d, id)); }, [d]);
+  const select = useCallback((id: string | null) => { setSelected(id); const t = id ? tabForSelection(d, id) : null; if (t) setTab(t); }, [d]);
   const api: PanelApi = {
     design: d, originalBase, selected,
     update: (fn, coalesce) => dispatch({ type: "apply", update: fn, coalesce }),
@@ -170,7 +170,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
               <Scene2D ref={svgRef} design={d} interactive selected={selected} onSelect={select} onCommit={commit} warnIds={warnIds} className="ks-svg" />
             )}
             <span className="ks-label">{label3d ? "معاينة ثلاثية الأبعاد أولية · نماذج مبسّطة" : "رسم توضيحي"}</span>
-            {selected && <span className="ks-selected">محدد: {selected === "stage" ? "المسرح" : selected === "backdrop" ? "الخلفية" : selected === "sofa" ? "الكنب" : TABS.find(t => t.id === tabForSelection(d, selected))?.label}<Button type="button" size="icon" variant="ghost" aria-label="إلغاء التحديد" onClick={() => setSelected(null)}><X size={14} /></Button></span>}
+            {selected && <span className="ks-selected">محدد: {selected === "stage" ? "المسرح" : selected === "backdrop" ? "الخلفية" : selected === "sofa" ? "الكنب" : TABS.find(t => t.id === (tabForSelection(d, selected) ?? tab))?.label}<Button type="button" size="icon" variant="ghost" aria-label="إلغاء التحديد" onClick={() => setSelected(null)}><X size={14} /></Button></span>}
           </div>
           <p className="ks-help">{view === "2d" ? "اضغطي على أي قطعة لتعديلها، واسحبيها لمكان ثاني. بالكيبورد: Tab للتنقل، الأسهم للتحريك، وShift مع الأسهم للمقاس." : "اسحبي لتدوير الكاميرا، وكبّري بالعجلة أو بإصبعين. اضغطي على أي قطعة لتعديلها."}</p>
           {issues.length > 0 && <ul className="ks-issues" aria-live="polite">{issues.slice(0, 5).map((i, k) => <li key={k} className={i.level}><AlertTriangle size={14} />{i.message}<Button type="button" variant="link" size="sm" onClick={() => select(i.objectId)}>حدديها</Button></li>)}</ul>}
