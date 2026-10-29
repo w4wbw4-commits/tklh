@@ -4,6 +4,14 @@ import marbleAsset from "@/assets/textures/marble_01-tint.jpg.asset.json";
 import velvetAsset from "@/assets/textures/velour_velvet-tint.jpg.asset.json";
 import satinAsset from "@/assets/textures/crepe_satin-tint.jpg.asset.json";
 import woodAsset from "@/assets/textures/wood_floor-tint.jpg.asset.json";
+import marbleNor from "@/assets/textures/marble_01_nor_gl_1k.jpg.asset.json";
+import marbleRough from "@/assets/textures/marble_01_rough_1k.jpg.asset.json";
+import velvetNor from "@/assets/textures/velour_velvet_nor_gl_1k.jpg.asset.json";
+import velvetRough from "@/assets/textures/velour_velvet_rough_1k.jpg.asset.json";
+import satinNor from "@/assets/textures/crepe_satin_nor_gl_1k.jpg.asset.json";
+import satinRough from "@/assets/textures/crepe_satin_rough_1k.jpg.asset.json";
+import woodNor from "@/assets/textures/wood_floor_nor_gl_1k.jpg.asset.json";
+import woodRough from "@/assets/textures/wood_floor_rough_1k.jpg.asset.json";
 
 const cache = new Map<string, THREE.Texture>();
 
@@ -45,33 +53,47 @@ export const fabricTexture = () => canvasTexture("fabric", 128, (g, s) => {
   for (let i = 0; i < s; i += 2) { g.fillStyle = `rgba(0,0,0,${0.02 + R() * 0.03})`; g.fillRect(i, 0, 1, s); g.fillRect(0, i, s, 1); }
 }, [6, 6]);
 
-// ---------- CC0 photo textures (Poly Haven), self-hosted, grey-scale so the chosen colour tints them ----------
+// ---------- CC0 PBR maps (Poly Haven), self-hosted. Colour maps are grey-scale so the chosen colour tints them. ----------
 
 export const PHOTO_TEXTURES = {
-  marble: { url: marbleAsset.url, repeat: [3, 2] as [number, number] },
-  velvet: { url: velvetAsset.url, repeat: [2, 2] as [number, number] },
-  satin: { url: satinAsset.url, repeat: [3, 3] as [number, number] },
-  wood: { url: woodAsset.url, repeat: [3, 2] as [number, number] },
+  marble: { url: marbleAsset.url, normal: marbleNor.url, rough: marbleRough.url, repeat: [3, 2] as [number, number] },
+  velvet: { url: velvetAsset.url, normal: velvetNor.url, rough: velvetRough.url, repeat: [2, 2] as [number, number] },
+  satin: { url: satinAsset.url, normal: satinNor.url, rough: satinRough.url, repeat: [3, 3] as [number, number] },
+  wood: { url: woodAsset.url, normal: woodNor.url, rough: woodRough.url, repeat: [3, 2] as [number, number] },
 };
 export type PhotoKey = keyof typeof PHOTO_TEXTURES;
+export type MapKind = "map" | "normal" | "rough";
+export interface PbrSet { map: THREE.Texture | null; normal: THREE.Texture | null; rough: THREE.Texture | null }
 
-const photos = new Map<PhotoKey, THREE.Texture | "loading" | "failed">();
-const waiters = new Map<PhotoKey, Set<() => void>>();
+const photos = new Map<string, THREE.Texture | "loading" | "failed">();
+const waiters = new Map<string, Set<() => void>>();
 
 /** Non-suspending load: returns the texture once ready, otherwise null (procedural fallback stays). */
-export function photoTexture(key: PhotoKey, onReady: () => void): THREE.Texture | null {
-  const s = photos.get(key);
+function loadMap(key: PhotoKey, kind: MapKind, onReady: () => void): THREE.Texture | null {
+  const id = `${key}:${kind}`;
+  const s = photos.get(id);
   if (s instanceof THREE.Texture) return s;
   if (s === "failed") return null;
-  if (!waiters.has(key)) waiters.set(key, new Set());
-  waiters.get(key)!.add(onReady);
+  if (!waiters.has(id)) waiters.set(id, new Set());
+  waiters.get(id)!.add(onReady);
   if (!s) {
-    photos.set(key, "loading");
-    const { url, repeat } = PHOTO_TEXTURES[key];
+    photos.set(id, "loading");
+    const def = PHOTO_TEXTURES[key];
+    const url = kind === "map" ? def.url : kind === "normal" ? def.normal : def.rough;
     new THREE.TextureLoader().load(url, t => {
-      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-      photos.set(key, t); waiters.get(key)?.forEach(f => f()); waiters.delete(key);
-    }, undefined, () => { photos.set(key, "failed"); waiters.delete(key); });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...def.repeat); t.anisotropy = 8;
+      // only colour data is sRGB; normal/roughness are linear data
+      t.colorSpace = kind === "map" ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      photos.set(id, t); waiters.get(id)?.forEach(f => f()); waiters.delete(id);
+    }, undefined, () => { photos.set(id, "failed"); waiters.delete(id); });
   }
   return null;
+}
+
+export function photoTexture(key: PhotoKey, onReady: () => void): THREE.Texture | null {
+  return loadMap(key, "map", onReady);
+}
+
+export function pbrTextures(key: PhotoKey, onReady: () => void): PbrSet {
+  return { map: loadMap(key, "map", onReady), normal: loadMap(key, "normal", onReady), rough: loadMap(key, "rough", onReady) };
 }

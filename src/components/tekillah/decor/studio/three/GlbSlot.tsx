@@ -30,7 +30,7 @@ function load(src: GlbSource, url: string) {
   Promise.race([fetchChecked(src, url), timeout])
     .then(buf => new Promise<THREE.Group>((res, rej) => {
       const loader = new GLTFLoader();
-      loader.setMeshoptDecoder(typeof MeshoptDecoder === "function" ? (MeshoptDecoder as unknown as () => unknown)() as never : MeshoptDecoder as never);
+      loader.setMeshoptDecoder(MeshoptDecoder() as never);
       loader.parse(buf, "", g => res(g.scene), rej);
     }))
     .then(scene => {
