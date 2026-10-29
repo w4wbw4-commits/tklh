@@ -5,6 +5,7 @@ import {
 } from "../../functions/_shared/otp-v2/http.ts";
 import { generateCode, generateSalt, hashCode } from "../../functions/_shared/otp-v2/crypto.ts";
 import { createSmsProvider, disabledSms, sendWithTimeout, type SmsProvider } from "../../functions/_shared/otp-v2/sms.ts";
+import { NOTICE_BODY, smsBody } from "../../functions/_shared/otp-v2/flows.ts";
 
 const post = (body: string, headers: Record<string, string> = { "content-type": "application/json" }) =>
   new Request("http://x/fn", { method: "POST", body, headers });
@@ -105,7 +106,6 @@ describe("sms adapter", () => {
 
 // Phase 1B: SMS cost. Arabic text is UCS-2 (70 chars in one part, 67 per part
 // when concatenated). The code SMS must stay in ONE part; the notice in two.
-import { NOTICE_BODY, smsBody } from "../../functions/_shared/otp-v2/flows.ts";
 describe("Phase 1B: SMS segment budget", () => {
   const parts = (s: string) => (s.length <= 70 ? 1 : Math.ceil(s.length / 67));
   it("code SMS is one UCS-2 part; notice SMS at most two; neither contains a 6-digit code except the code SMS", () => {
