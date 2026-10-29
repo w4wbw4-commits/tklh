@@ -125,6 +125,10 @@ export function rebase(d: DesignV2, baseId: string): DesignV2 {
  */
 export function resolveDesign(v1: Studio, v2: unknown): DesignV2 {
   const parsed = parseDesign(v2);
-  if (parsed && parsed.baseKosha === v1.base && JSON.stringify(toV1(parsed)) === JSON.stringify(v1)) return parsed;
+  if (parsed && parsed.baseKosha === v1.base && sameStudio(toV1(parsed), v1)) return parsed;
   return fromV1(v1, parsed?.id);
+}
+
+export function sameStudio(a: Studio, b: Studio) {
+  return a.base === b.base && a.sofa === b.sofa && a.back === b.back && a.spread === b.spread && a.density === b.density && a.sofaPos === b.sofaPos && a.light === b.light && a.notes === b.notes && a.flowers.length === b.flowers.length && a.flowers.every((c, i) => c === b.flowers[i]);
 }
