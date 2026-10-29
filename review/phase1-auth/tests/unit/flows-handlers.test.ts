@@ -102,7 +102,7 @@ describe("flows: session and recovery", () => {
     const auth = stubAuth();
     const store = stubStore({ verify: vi.fn(async () => ({ outcome: "verified" as const, accountId: null, attemptsRemaining: 5 })) });
     await customerSignIn(deps({ auth, store }), { challengeId: CID, phone: PHONE, code: "123456", displayName: null, contactEmail: null, net: NET });
-    expect(auth.createPhoneUser).toHaveBeenCalledWith("966512345678@phone.tekillah.app", { displayName: PHONE, phone: PHONE });
+    expect(auth.createPhoneUser).toHaveBeenCalledWith("966512345678@phone.tklh.sa", { displayName: PHONE, phone: PHONE });
   });
   it("session token failure after consumption -> session_unavailable, no password fallback", async () => {
     const auth = stubAuth({ sessionTokenHash: vi.fn(async () => null) });

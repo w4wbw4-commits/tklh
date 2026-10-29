@@ -340,9 +340,10 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
   // ------------------------------------------- OPEN server: worst-case config
   it("OPEN server, 001 rule: a squatter's public sign-up on the victim's synthetic email IS adopted (pre-hijack)", async () => {
     const victim = nextPhone(); const attackerPw = PW();
-    const r = await client(O).signUp({ email: syntheticEmail(victim), password: attackerPw });
+    const legacy = `${victim.slice(1)}@phone.tekillah.app`; // the 001 rule only knows the legacy domain
+    const r = await client(O).signUp({ email: legacy, password: attackerPw });
     expect(r.error).toBeNull();
-    const squat = (await O.db`select id, email_confirmed_at from auth.users where email = ${syntheticEmail(victim)}`)[0];
+    const squat = (await O.db`select id, email_confirmed_at from auth.users where email = ${legacy}`)[0];
     expect(squat.email_confirmed_at).not.toBeNull(); // auto-confirm
     expect((await O.rpc.rpc("otp_v2_account_for_phone", { _phone: victim })).data).toBe(squat.id); // 001 adopts
   });
