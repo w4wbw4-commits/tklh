@@ -102,3 +102,16 @@ describe("sms adapter", () => {
     expect(await sendWithTimeout(disabledSms, "+966512345678", "b")).toEqual({ status: "rejected" });
   });
 });
+
+// Phase 1B: SMS cost. Arabic text is UCS-2 (70 chars in one part, 67 per part
+// when concatenated). The code SMS must stay in ONE part; the notice in two.
+import { NOTICE_BODY, smsBody } from "../../functions/_shared/otp-v2/flows.ts";
+describe("Phase 1B: SMS segment budget", () => {
+  const parts = (s: string) => (s.length <= 70 ? 1 : Math.ceil(s.length / 67));
+  it("code SMS is one UCS-2 part; notice SMS at most two; neither contains a 6-digit code except the code SMS", () => {
+    expect(parts(smsBody("123456"))).toBe(1);
+    expect(parts(NOTICE_BODY)).toBeLessThanOrEqual(2);
+    expect(NOTICE_BODY).not.toMatch(/\d{6}/);
+  });
+});
+

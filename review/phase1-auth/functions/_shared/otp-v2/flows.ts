@@ -36,11 +36,11 @@ export type StartResult =
   | { kind: "cooldown" | "rate_limited"; retryAfterSeconds: number }
   | { kind: "sms_unavailable" };
 
-const smsBody = (code: string) => `رمز التحقق من تِكلّه: ${code}\nTKLH code: ${code}`;
+export const smsBody = (code: string) => `رمز التحقق من تِكلّه: ${code}\nTKLH code: ${code}`;
 /** No code inside: the legitimate owner learns how to sign in; a prober learns nothing. */
 export const NOTICE_BODY =
-  "رقمك مسجّل لدى تِكلّه بالفعل. سجّل الدخول بكلمة المرور أو استخدم «نسيت كلمة المرور».\n" +
-  "This number already has a TKLH account. Sign in with your password or use \"Forgot password\".";
+  "رقمك مسجّل في تِكلّه. ادخل بكلمة المرور أو «نسيت كلمة المرور».\n" +
+  "Already registered: sign in or use Forgot password.";
 
 export const otpReady = (d: Pick<FlowDeps, "sms" | "pepper">) =>
   d.sms.enabled && typeof d.pepper === "string" && d.pepper.length >= MIN_PEPPER_LENGTH;

@@ -87,8 +87,8 @@ $$;
 -- Network check. Order: host -> network -> phone+host -> global; stops at the
 -- first denial so blocked traffic does not consume the shared budgets.
 -- Limits (tunable, documented in PHASE1B_REPORT.md):
---   send   : host 10/h, network 40/h, phone+host 3/h, global 300/10min,
---            unknown-address shared bucket 30/h
+--   send   : host 10/h, network 40/h, phone+host 3/h, global 300/10min and
+--            2000/day (SMS cost ceiling), unknown-address shared bucket 30/h
 --   verify : host 30/10min, network 120/10min, phone+host 10/10min,
 --            unknown-address shared bucket 60/10min
 -- ---------------------------------------------------------------------------
@@ -125,12 +125,14 @@ BEGIN
         ARRAY['send_ip',       _ip_hash,  '3600', '10'],
         ARRAY['send_net',      _net_hash, '3600', '40'],
         ARRAY['send_phone_ip', v_combo,   '3600', '3'],
-        ARRAY['send_global',   'global',  '600',  '300']];
+        ARRAY['send_global',   'global',  '600',  '300'],
+        ARRAY['send_global_day', 'global', '86400', '2000']];
     ELSE
       v_checks := ARRAY[
         ARRAY['send_unknown',  _ip_hash,  '3600', '30'],
         ARRAY['send_phone_ip', v_combo,   '3600', '3'],
-        ARRAY['send_global',   'global',  '600',  '300']];
+        ARRAY['send_global',   'global',  '600',  '300'],
+        ARRAY['send_global_day', 'global', '86400', '2000']];
     END IF;
   ELSE
     IF _ip_known THEN
