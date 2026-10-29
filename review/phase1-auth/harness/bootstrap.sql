@@ -20,12 +20,36 @@ CREATE TABLE IF NOT EXISTS auth.users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email text,
   deleted_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Columns read by 002's trusted-identity rule (same names/types as the real auth schema).
+  -- Defaults model an identity created by the v2 service (confirmed + marker).
+  email_confirmed_at timestamptz DEFAULT now(),
+  banned_until timestamptz,
+  raw_app_meta_data jsonb DEFAULT '{"tklh_identity":"phone_v2"}'::jsonb
 );
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
+$$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 -- Mirrors the real uniqueness of identity emails.
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_key ON auth.users (email);
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+-- Minimal role model as observed live (enum values, table, has_role definition).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'app_role') THEN
+    CREATE TYPE public.app_role AS ENUM ('customer', 'vendor', 'admin');
+  END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS public.user_roles (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role public.app_role NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, role)
+);
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $$ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role) $$;
 
 -- Legacy table exactly as observed in the live schema (columns/defaults/nullability).
 CREATE TABLE IF NOT EXISTS public.phone_otp_challenges (
