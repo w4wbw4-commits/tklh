@@ -137,7 +137,11 @@ describe.skipIf(!enabled)("Phase 1B: network limits + trusted identity on isolat
     const e = await h.admin`select count(*)::int n from public.otp_v2_security_events
                             where (ip_tag is not null and ip_tag !~ '^[0-9a-f]{12}$') or (phone_tag is not null and phone_tag !~ '^[0-9a-f]{12}$')`;
     expect(e[0].n).toBe(0);
-    const leak = await h.admin`select count(*)::int n from public.otp_v2_rate_buckets where key_hash like '%9665%'`;
+    // Look for the actual 12-digit numbers used (a bare '%9665%' pattern also matches
+    // random hex digests by chance — that made this check flaky, ~1 in 3 runs).
+    const leak = await h.admin`select count(*)::int n from public.otp_v2_rate_buckets b
+                               where exists (select 1 from public.phone_otp_challenges c
+                                              where position(substr(c.phone, 2) in b.key_hash) > 0)`;
     expect(leak[0].n).toBe(0);
   });
 
