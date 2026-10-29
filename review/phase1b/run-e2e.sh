@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE PGSSLROOTCERT PGSSLCERT PGSSLKEY PGOPTIONS
 PGP="${PGP:-54331}"
-pg_isready -h 127.0.0.1 -p "$PGP" -q 2>/dev/null || bash "$ROOT/review/phase1-auth/harness/start-local-postgres.sh" 17 "$PGP" >/dev/null
+(exec 3<>"/dev/tcp/127.0.0.1/$PGP") 2>/dev/null || bash "$ROOT/review/phase1-auth/harness/start-local-postgres.sh" 17 "$PGP" >/dev/null
 bash "$HERE/harness/start-local-gotrue.sh" "$PGP" 9998 gotrue_e2e false true > /tmp/review-e2e-strict.env
 bash "$HERE/harness/start-local-gotrue.sh" "$PGP" 9997 gotrue_e2e_open true false > /tmp/review-e2e-open.env
 set -a
