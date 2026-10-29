@@ -1,5 +1,5 @@
 // REVIEW-ONLY candidate (P0). Target: supabase/functions/_shared/identity-domain-migrate.ts
-// "<digits>@phone.tekillah.app" -> "<digits>@phone.tklh.sa" through the auth
+// Renames legacy phone identities "<digits>@phone.tekillah.app" -> "<digits>@phone.tklh.sa" through the auth
 // admin API. User IDs never change, so every foreign key (bookings, payments,
 // invoices, roles, profiles, vendors…) is preserved by construction.
 //
