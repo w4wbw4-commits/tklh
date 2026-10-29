@@ -177,14 +177,17 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
     expect(d.auth.tokenCalls).toBe(1);
   });
 
-  it("duplicate prevention: 8 concurrent creates of one identity -> exactly 1 account (real error-code mapping)", async () => {
+  it("duplicate prevention: 8 concurrent creates of one identity -> exactly 1 account; real error contract recorded", async () => {
     const a = realAuth(S); const phone = nextPhone();
     const r = await Promise.all(Array.from({ length: 8 }, () => a.createPhoneUser(syntheticEmail(phone), { displayName: phone, phone })));
     console.log("CONCURRENT_CREATE_KINDS", JSON.stringify(r.map((x) => x.kind)));
     const raw = await S.admin.createUser({ email: syntheticEmail(phone), email_confirm: true });
     console.log("DUPLICATE_CREATE_ERROR", JSON.stringify({ code: raw.error?.code, status: raw.error?.status }));
+    // Observed contract: exactly one wins; concurrent losers get a generic 500 (mapped to "error"),
+    // a later sequential duplicate gets 422 email_exists. flows.ts handles both by re-resolving.
     expect(r.filter((x) => x.kind === "created")).toHaveLength(1);
-    expect(r.filter((x) => x.kind === "exists")).toHaveLength(7);
+    expect(r.filter((x) => x.kind !== "created").every((x) => x.kind === "error" || x.kind === "exists")).toBe(true);
+    expect([raw.error?.code, raw.error?.status]).toEqual(["email_exists", 422]);
     const n = await S.db`select count(*)::int n from auth.users where email = ${syntheticEmail(phone)}`;
     expect(n[0].n).toBe(1);
   });

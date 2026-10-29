@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPhoneOtpHandler } from "../../functions/phone-otp/handler.ts";
 import { createPartnerAuthHandler } from "../../functions/partner-auth/handler.ts";
-import { customerSignIn, partnerReset, startChallenge, type FlowDeps } from "../../functions/_shared/otp-v2/flows.ts";
+import { customerSignIn, partnerRegister, partnerReset, startChallenge, type FlowDeps } from "../../functions/_shared/otp-v2/flows.ts";
 import type { AuthAdmin, OtpStore, Profiles } from "../../functions/_shared/otp-v2/ports.ts";
 import type { SmsProvider } from "../../functions/_shared/otp-v2/sms.ts";
 import { testNet } from "../helpers/net.ts";
@@ -246,5 +246,19 @@ describe("Phase 1B: network guard, notice, identity conflict, timing", () => {
     expect(logs).not.toContain("198.51.100.77");
     expect(logs).toMatch(/"ip":"[0-9a-f]{12}"/);
     spy.mockRestore();
+  });
+  it("concurrent-duplicate loser (generic create error) adopts the trusted account instead of failing", async () => {
+    const auth = stubAuth({ createPhoneUser: vi.fn(async () => ({ kind: "error" as const })) });
+    const store = stubStore({
+      verify: vi.fn(async () => ({ outcome: "verified" as const, accountId: null, attemptsRemaining: 5 })),
+      accountForPhone: vi.fn(async () => "acc-race-winner"),
+    });
+    const r = await customerSignIn(deps({ auth, store }), { challengeId: CID, phone: PHONE, code: "123456", displayName: null, contactEmail: null, net: NET });
+    expect(r.kind).toBe("ok");
+    expect(store.securityEvent).not.toHaveBeenCalledWith("identity_conflict", expect.anything(), expect.anything());
+    const reg = await partnerRegister(deps({ auth, store }), { challengeId: CID, phone: PHONE, code: "123456", password: "abcd1234", net: NET });
+    expect(reg.kind).toBe("account_exists");
+    const none = stubStore({ verify: store.verify, accountForPhone: vi.fn(async () => null) });
+    expect((await partnerRegister(deps({ auth, store: none }), { challengeId: CID, phone: PHONE, code: "123456", password: "abcd1234", net: NET })).kind).toBe("unavailable");
   });
 });

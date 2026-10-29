@@ -131,12 +131,17 @@ export async function customerSignIn(
   if (!accountId) {
     const created = await d.auth.createPhoneUser(email, { displayName: input.displayName ?? input.phone, phone: input.phone });
     if (created.kind === "created") accountId = created.id;
-    else if (created.kind === "exists") accountId = await d.store.accountForPhone(input.phone); // race: created concurrently
+    // "exists": sequential duplicate (422 email_exists). "error": observed on the
+    // real auth server (2.180.0) for CONCURRENT duplicates — losers get 500
+    // unexpected_failure, not email_exists. Both re-resolve through the trusted rule.
+    else if (created.kind === "exists" || created.kind === "error") accountId = await d.store.accountForPhone(input.phone);
     else return { kind: "session_unavailable" };
     if (!accountId) {
       // The synthetic email is taken by an identity this service did not
       // create (or that is unconfirmed/banned). Never adopt it.
-      await d.store.securityEvent("identity_conflict", input.net.tag, await phoneTag(d.pepper as string, input.phone));
+      if (created.kind === "exists") {
+        await d.store.securityEvent("identity_conflict", input.net.tag, await phoneTag(d.pepper as string, input.phone));
+      }
       return { kind: "session_unavailable" };
     }
   }
@@ -178,7 +183,10 @@ export async function partnerRegister(d: FlowDeps, input: PartnerInput): Promise
   });
   if (created.kind === "exists") return { kind: "account_exists" }; // unique email = race-safe identity
   if (created.kind === "weak_password") return { kind: "weak_password" };
-  if (created.kind === "error") return { kind: "unavailable" };
+  if (created.kind === "error") {
+    // Concurrent-duplicate losers surface as a generic error on the real auth server.
+    return (await d.store.accountForPhone(input.phone)) ? { kind: "account_exists" } : { kind: "unavailable" };
+  }
   await d.profiles.save(created.id, { phone: input.phone });
   return { kind: "ok" }; // NO vendor role: granted only by admin approval.
 }
