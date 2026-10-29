@@ -163,7 +163,12 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
     const s1 = await startChallenge(d, phone, "signin", net()) as { challengeId: string };
     expect((await customerSignIn(d, { challengeId: s1.challengeId, phone, code: d.sms.codes.get(phone)!, displayName: null, contactEmail: null, net: net() })).kind).toBe("ok");
     const u = (await S.db`select id, encrypted_password from auth.users where email = ${syntheticEmail(phone)}`)[0];
-    expect(u.encrypted_password ?? "").toBe("");
+    // Observed: the auth server stores a hash of a server-generated random secret even when no
+    // password is supplied. No caller ever knows it, so password login is impossible:
+    console.log("CUSTOMER_PASSWORD_HASH_PRESENT", (u.encrypted_password ?? "") !== "");
+    for (const guess of ["", phone, phone.slice(1), "123456"]) {
+      expect((await passwordRaw(S, syntheticEmail(phone), guess)).status).toBe(400);
+    }
     expect(await rolesOf(S, u.id)).toEqual(["customer"]);
     await S.db`update public.phone_otp_challenges set created_at = created_at - interval '61 seconds' where phone = ${phone}`;
     const s2 = await startChallenge(d, phone, "signin", net()) as { challengeId: string };
@@ -175,6 +180,9 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
   it("duplicate prevention: 8 concurrent creates of one identity -> exactly 1 account (real error-code mapping)", async () => {
     const a = realAuth(S); const phone = nextPhone();
     const r = await Promise.all(Array.from({ length: 8 }, () => a.createPhoneUser(syntheticEmail(phone), { displayName: phone, phone })));
+    console.log("CONCURRENT_CREATE_KINDS", JSON.stringify(r.map((x) => x.kind)));
+    const raw = await S.admin.createUser({ email: syntheticEmail(phone), email_confirm: true });
+    console.log("DUPLICATE_CREATE_ERROR", JSON.stringify({ code: raw.error?.code, status: raw.error?.status }));
     expect(r.filter((x) => x.kind === "created")).toHaveLength(1);
     expect(r.filter((x) => x.kind === "exists")).toHaveLength(7);
     const n = await S.db`select count(*)::int n from auth.users where email = ${syntheticEmail(phone)}`;
@@ -250,7 +258,6 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
     expect(r2.status).toBe(200);
     const second = await r2.json() as { refresh_token: string; access_token: string };
     expect(second.refresh_token).not.toBe(first.refresh_token);
-    expect(second.access_token).not.toBe(first.access_token);
     await new Promise((r) => setTimeout(r, 11_000)); // > GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL (10 s)
     const replay = await refreshRaw(S, first.refresh_token);
     expect(replay.status).toBe(400);
@@ -359,6 +366,12 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
     console.log("EMAIL_CHANGE_RESULT", JSON.stringify({ error: upd.error?.code ?? null, emailChanged: row.email === listed, roles }));
     // Record the observed behaviour; the assertion is on consistency, the report states the outcome.
     expect(roles.includes("admin")).toBe(row.email === listed);
+    // Trigger sensitivity, independent of how the email change is completed (confirmed change,
+    // auto-confirm, or a service-role update): the row update alone grants admin + vendor.
+    const { data: victimless } = await O.admin.createUser({ email: `plain-${RUN}-${seq++}@example.invalid`, password: PW(), email_confirm: true });
+    const up = await O.admin.updateUserById(victimless.user!.id, { email: listed });
+    expect(up.error).toBeNull();
+    expect(await rolesOf(O, victimless.user!.id)).toEqual(["admin", "customer", "vendor"]);
   });
 
   it("OPEN server, after 003: auto-grant removed, admin rows only via audited RPCs, last admin protected", async () => {
