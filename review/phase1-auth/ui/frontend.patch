@@ -1,0 +1,569 @@
+--- a/src/lib/phone.ts
++++ b/src/lib/phone.ts
+@@ -29,25 +29,37 @@
+   return `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
+ };
+ 
++/** Server error code (e.g. "sms_unavailable", "resend_cooldown"); never contains secrets. */
++export class OtpError extends Error {
++  constructor(public readonly code: string, public readonly retryAfterSeconds?: number) {
++    super(code);
++  }
++}
++
+ const invokeOtp = async <T>(body: Record<string, unknown>): Promise<T> => {
+   const { data, error } = await functionsService.invokePhoneOtp(body);
+-  if (error) throw error;
++  if (error) {
++    const ctx = (error as { context?: { json?: () => Promise<{ error?: string; retryAfterSeconds?: number }> } }).context;
++    const parsed = ctx?.json ? await ctx.json().catch(() => null) : null;
++    throw new OtpError(parsed?.error ?? "otp_failed", parsed?.retryAfterSeconds);
++  }
+   const payload = data as (T & { error?: string }) | null;
+-  if (!payload || payload.error) throw new Error(payload?.error ?? "otp_failed");
++  if (!payload || payload.error) throw new OtpError(payload?.error ?? "otp_failed");
+   return payload as T;
+ };
+ 
+-/**
+- * Ask the server to issue a code. Returns the code only while SMS delivery is
+- * not configured (the server decides via `PHONE_OTP_DEV_ECHO`).
+- */
+-export const requestOtp = async (phoneE164: string): Promise<{ devCode?: string }> =>
+-  invokeOtp<{ ok: true; devCode?: string }>({ action: "send", phone: phoneE164 });
++export interface OtpChallenge {
++  challengeId: string;
++  resendAfterSeconds: number;
++}
++
++/** Ask the server to send a code by SMS. The code itself never reaches the browser. */
++export const requestOtp = async (phoneE164: string): Promise<OtpChallenge> =>
++  invokeOtp<{ ok: true } & OtpChallenge>({ action: "send", phone: phoneE164 });
+ 
+ export interface VerifyOtpResult {
+-  userId: string;
+-  email: string;
+-  password: string;
++  /** Single-use session credential: exchange immediately, never store or log. */
++  tokenHash: string;
+   /** True when the account still lacks a real name or a contact email. */
+   needsProfile: boolean;
+   displayName: string | null;
+@@ -55,12 +67,13 @@
+ }
+ 
+ /**
+- * Verify the code server-side. On success the server provisions the account and
+- * returns single-use credentials for the immediate sign-in, plus whether the
+- * profile (name + email) still has to be collected.
++ * Verify the code server-side. On success the server provisions the account (if
++ * new) and returns a single-use session token hash — no password is created,
++ * changed or returned — plus whether the profile still has to be collected.
+  */
+-export const verifyOtpAndGetCredentials = async (
++export const verifyOtpForSession = async (
+   phoneE164: string,
++  challengeId: string,
+   code: string,
+   displayName?: string | null,
+   contactEmail?: string | null,
+@@ -68,6 +81,7 @@
+   invokeOtp<{ ok: true } & VerifyOtpResult>({
+     action: "verify",
+     phone: phoneE164,
++    challengeId,
+     code: code.trim(),
+     ...(displayName ? { displayName } : {}),
+     ...(contactEmail ? { contactEmail } : {}),
+--- a/src/domain/auth/service.ts
++++ b/src/domain/auth/service.ts
+@@ -12,6 +12,10 @@
+ export const signInWithPassword = (email: string, password: string) =>
+   db.auth.signInWithPassword({ email, password });
+ 
++/** Exchanges the single-use token hash from phone-otp for a session. */
++export const signInWithTokenHash = (tokenHash: string) =>
++  db.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
++
+ export const signUpWithPassword = (
+   email: string,
+   password: string,
+--- a/src/pages/Auth.tsx
++++ b/src/pages/Auth.tsx
+@@ -21,8 +21,9 @@
+   formatSaudiLocal,
+   normalizeSaudiPhone,
+   phoneToSyntheticEmail,
++  OtpError,
+   requestOtp,
+-  verifyOtpAndGetCredentials,
++  verifyOtpForSession,
+ } from "@/lib/phone";
+ import { upsertCustomerLead } from "@/lib/leads";
+ import { isPendingPlanReady, loadPendingPlan } from "@/lib/pendingPlan";
+@@ -53,6 +54,7 @@
+   const [stage, setStage] = useState<Stage>("choice");
+   const [localInput, setLocalInput] = useState("");
+   const [phoneE164, setPhoneE164] = useState<string | null>(null);
++  const [challengeId, setChallengeId] = useState<string | null>(null);
+   const [otp, setOtp] = useState("");
+   const [submitting, setSubmitting] = useState(false);
+   const [resendCooldown, setResendCooldown] = useState(0);
+@@ -82,22 +84,18 @@
+     return () => clearTimeout(id);
+   }, [resendCooldown]);
+ 
+-  const showDevCodeToast = (code?: string) => {
+-    if (!code) {
+-      toast.success(t("auth.phone.codeSentDevDesc"));
+-      return;
++  const notifySendError = (e: unknown) => {
++    const err = e instanceof OtpError ? e : null;
++    if (err?.code === "resend_cooldown") {
++      if (err.retryAfterSeconds) setResendCooldown(err.retryAfterSeconds);
++      toast.error(t("auth.phone.errors.resendWait", { seconds: err.retryAfterSeconds ?? 60 }));
++    } else if (err?.code === "rate_limited") {
++      toast.error(t("auth.phone.errors.rateLimited"));
++    } else if (err?.code === "sms_unavailable") {
++      toast.error(t("auth.phone.errors.smsUnavailable"));
++    } else {
++      toast.error(t("auth.phone.errors.sendFailed"));
+     }
+-    toast.success(t("auth.phone.codeSentDev", { code }), {
+-      duration: 12000,
+-      description: t("auth.phone.codeSentDevDesc"),
+-      action: {
+-        label: t("auth.phone.copyCode"),
+-        onClick: () => {
+-          navigator.clipboard?.writeText(code).catch(() => {});
+-          toast.success(t("auth.phone.codeCopied"));
+-        },
+-      },
+-    });
+   };
+ 
+   const handleSendCode = async (e: React.FormEvent) => {
+@@ -109,23 +107,24 @@
+     }
+     setSubmitting(true);
+     try {
+-      const { devCode } = await requestOtp(normalized);
++      const sent = await requestOtp(normalized);
+       setPhoneE164(normalized);
++      setChallengeId(sent.challengeId);
+       setStage("otp");
+-      setResendCooldown(30);
++      setResendCooldown(sent.resendAfterSeconds || 60);
+       setOtp("");
+       setOtpError(null);
+       setOtpVerified(false);
+-      showDevCodeToast(devCode);
+-    } catch {
+-      toast.error(t("auth.phone.errors.sendFailed"));
++      toast.success(t("auth.phone.codeSent"));
++    } catch (err) {
++      notifySendError(err);
+     } finally {
+       setSubmitting(false);
+     }
+   };
+ 
+   const handleVerify = async (codeOverride?: string) => {
+-    if (!phoneE164 || verifyInFlightRef.current) return;
++    if (!phoneE164 || !challengeId || verifyInFlightRef.current) return;
+     const code = codeOverride ?? otp;
+     setOtpError(null);
+     setOtpVerified(false);
+@@ -139,17 +138,18 @@
+     setSubmitting(true);
+ 
+     try {
+-      // The code is validated on the server; it also returns single-use
+-      // credentials for the immediate sign-in.
+-      const { userId, email, password, needsProfile, displayName, contactEmail: savedEmail } =
+-        await verifyOtpAndGetCredentials(phoneE164, code);
++      // The code is validated on the server, which returns a single-use
++      // session token hash (no password is created, changed or returned).
++      const { tokenHash, needsProfile, displayName, contactEmail: savedEmail } =
++        await verifyOtpForSession(phoneE164, challengeId, code);
+       setOtpVerified(true);
+       if (needsProfile) holdForProfileRef.current = true;
+ 
+-      const { data: signInData, error: signInError } = await authService.signInWithPassword(email, password);
+-      if (signInError || !signInData.user) throw signInError ?? new Error("Sign-in failed");
++      const { data: signInData, error: signInError } = await authService.signInWithTokenHash(tokenHash);
++      if (signInError || !signInData.user) throw new OtpError("session_unavailable");
+ 
+-      const uid = userId ?? signInData.user.id;
++      const email = phoneToSyntheticEmail(phoneE164);
++      const uid = signInData.user.id;
+       setSignedUserId(uid);
+ 
+       upsertCustomerLead({
+@@ -177,10 +177,21 @@
+       toast.success(t("auth.phone.verified"));
+       const dest = computeRedirect(email, phoneE164);
+       setTimeout(() => navigate(dest, { replace: true }), 250);
+-    } catch {
++    } catch (err) {
+       holdForProfileRef.current = false;
+       setOtpVerified(false);
+-      setOtpError(t("auth.phone.errors.codeInvalid"));
++      const errCode = err instanceof OtpError ? err.code : "";
++      if (errCode === "session_unavailable") {
++        // The code was already used; a new one is required.
++        setChallengeId(null);
++        setOtp("");
++        setOtpError(t("auth.phone.errors.authFailed"));
++      } else if (errCode === "too_many_attempts") {
++        setChallengeId(null);
++        setOtpError(t("auth.phone.errors.tooManyAttempts"));
++      } else {
++        setOtpError(t("auth.phone.errors.codeInvalid"));
++      }
+     } finally {
+       setSubmitting(false);
+       verifyInFlightRef.current = false;
+@@ -241,14 +252,15 @@
+     if (!phoneE164 || resendCooldown > 0) return;
+     setSubmitting(true);
+     try {
+-      const { devCode } = await requestOtp(phoneE164);
+-      setResendCooldown(30);
++      const sent = await requestOtp(phoneE164);
++      setChallengeId(sent.challengeId);
++      setResendCooldown(sent.resendAfterSeconds || 60);
+       setOtp("");
+       setOtpError(null);
+       setOtpVerified(false);
+-      showDevCodeToast(devCode);
+-    } catch {
+-      toast.error(t("auth.phone.errors.sendFailed"));
++      toast.success(t("auth.phone.codeSent"));
++    } catch (err) {
++      notifySendError(err);
+     } finally {
+       setSubmitting(false);
+     }
+--- a/src/domain/partner/service.ts
++++ b/src/domain/partner/service.ts
+@@ -31,25 +31,23 @@
+ 
+ export interface CodeDelivery {
+   ok: true;
+-  /** True only when a real SMS provider accepted the message. */
+-  delivered: boolean;
+-  smsConfigured: boolean;
+-  /** Present only while no SMS provider is connected (development fallback). */
+-  devCode?: string;
++  /** Binds the code to this request; send it back with the code. */
++  challengeId: string;
++  resendAfterSeconds: number;
+ }
+ 
+ export const sendPartnerCode = (phoneE164: string, purpose: "register" | "reset") =>
+   invoke<CodeDelivery>({ action: "send-code", phone: phoneE164, purpose });
+ 
+ /** Creates the auth account only. No vendor role, no vendor profile. */
+-export const registerPartnerAccount = (phoneE164: string, code: string, password: string) =>
+-  invoke<{ ok: true; userId: string; email: string }>({
+-    action: "register", phone: phoneE164, code, password,
++export const registerPartnerAccount = (phoneE164: string, challengeId: string, code: string, password: string) =>
++  invoke<{ ok: true }>({
++    action: "register", phone: phoneE164, challengeId, code, password,
+   });
+ 
+-export const resetPartnerPassword = (phoneE164: string, code: string, password: string) =>
+-  invoke<{ ok: true; userId: string; email: string }>({
+-    action: "reset-password", phone: phoneE164, code, password,
++export const resetPartnerPassword = (phoneE164: string, challengeId: string, code: string, password: string) =>
++  invoke<{ ok: true }>({
++    action: "reset-password", phone: phoneE164, challengeId, code, password,
+   });
+ 
+ /** Phone + password sign-in (phone maps to the account's synthetic email). */
+--- a/src/pages/partner/PartnerRegister.tsx
++++ b/src/pages/partner/PartnerRegister.tsx
+@@ -16,7 +16,6 @@
+ } from "@/components/ui/select";
+ import { PasswordInput } from "@/components/tekillah/PasswordInput";
+ import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
+-import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
+ import { formatSaudiLocal, normalizeSaudiPhone, phoneToSyntheticEmail } from "@/lib/phone";
+ import type { Database } from "@/integrations/supabase/types";
+ 
+@@ -69,6 +68,10 @@
+     code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
+     weak_password: L("كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا", "Password must be at least 8 characters and include a letter and a number"),
+     pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
++    sms_unavailable: L("خدمة الرسائل غير متاحة حاليًا، حاول لاحقًا", "SMS service is unavailable right now, try again later"),
++    resend_cooldown: L("انتظر دقيقة قبل طلب رمز جديد", "Wait a minute before requesting a new code"),
++    too_many_attempts: L("محاولات كثيرة، اطلب رمزًا جديدًا", "Too many attempts, request a new code"),
++    unavailable: L("تعذر إكمال العملية الآن، اطلب رمزًا جديدًا وحاول مرة أخرى", "Could not complete now, request a new code and try again"),
+   })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
+ 
+ const PartnerRegister = () => {
+@@ -81,8 +84,7 @@
+   const [phoneError, setPhoneError] = useState<string | null>(null);
+   const [code, setCode] = useState("");
+   const [codeSent, setCodeSent] = useState(false);
+-  const [notDelivered, setNotDelivered] = useState(false);
+-  const [devCode, setDevCode] = useState<string | null>(null);
++  const [challengeId, setChallengeId] = useState<string | null>(null);
+   const [password, setPassword] = useState("");
+   const [showPass, setShowPass] = useState(false);
+   const [busy, setBusy] = useState(false);
+@@ -130,14 +132,10 @@
+     setBusy(true);
+     try {
+       const res = await partnerService.sendPartnerCode(phone, "register");
+-      setNotDelivered(!res.delivered);
+-      setDevCode(res.devCode ?? null);
++      setChallengeId(res.challengeId);
++      setCode("");
+       setCodeSent(true);
+-      if (res.delivered) toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
+-      else if (res.devCode) {
+-        setCode(res.devCode);
+-        toast.info(L("رمزك المؤقت معروض في الصفحة", "Your temporary code is displayed on the page"));
+-      }
++      toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
+     } catch (e) {
+       toast.error(errorText((e as Error).message));
+     } finally {
+@@ -147,7 +145,7 @@
+ 
+   const createAccount = async () => {
+     const phone = normalizeSaudiPhone(phoneLocal);
+-    if (!phone) return;
++    if (!phone || !challengeId) return;
+     const parsed = accountSchema.safeParse({ password });
+     if (!parsed.success) {
+       toast.error(parsed.error.issues[0]?.message ?? L("كلمة مرور غير صالحة", "Invalid password"));
+@@ -155,11 +153,11 @@
+     }
+     setBusy(true);
+     try {
+-      const res = await partnerService.registerPartnerAccount(phone, code.trim(), password);
+-      const { error } = await partnerService.signInWithPhonePassword(phone, password);
+-      if (error) throw new Error("unexpected_error");
++      await partnerService.registerPartnerAccount(phone, challengeId, code.trim(), password);
++      const { data: signedIn, error } = await partnerService.signInWithPhonePassword(phone, password);
++      if (error || !signedIn.user) throw new Error("unexpected_error");
+       try {
+-        await doSubmit(res.userId, phone);
++        await doSubmit(signedIn.user.id, phone);
+       } catch {
+         toast.error(L("تم إنشاء الحساب لكن تعذر إرسال الطلب، حاول مرة أخرى", "Account created but failed to send request, please try again"));
+         setStep(1);
+@@ -349,8 +347,6 @@
+             </Button>
+           ) : (
+             <>
+-              {notDelivered ? <TempOtpNotice code={devCode} /> : null}
+-
+               <div className="space-y-2">
+                 <Label htmlFor="pr-code">{L(L("رمز التحقق", "Verification Code"), "Verification Code")}</Label>
+                 <Input
+--- a/src/pages/partner/PartnerForgotPassword.tsx
++++ b/src/pages/partner/PartnerForgotPassword.tsx
+@@ -9,7 +9,6 @@
+ import { Label } from "@/components/ui/label";
+ import { PasswordInput } from "@/components/tekillah/PasswordInput";
+ import { PartnerAuthShell, PhoneField } from "@/components/tekillah/vendor/PartnerAuthShell";
+-import { TempOtpNotice } from "@/components/tekillah/vendor/TempOtpNotice";
+ import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
+ 
+ const errorText = (code: string) =>
+@@ -20,6 +19,10 @@
+     code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
+     weak_password: L("كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا", "Password must be at least 8 characters and include a letter and a number"),
+     pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
++    sms_unavailable: L("خدمة الرسائل غير متاحة حاليًا، حاول لاحقًا", "SMS service is unavailable right now, try again later"),
++    resend_cooldown: L("انتظر دقيقة قبل طلب رمز جديد", "Wait a minute before requesting a new code"),
++    too_many_attempts: L("محاولات كثيرة، اطلب رمزًا جديدًا", "Too many attempts, request a new code"),
++    unavailable: L("تعذر إكمال العملية الآن، اطلب رمزًا جديدًا وحاول مرة أخرى", "Could not complete now, request a new code and try again"),
+   })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
+ 
+ /**
+@@ -35,8 +38,7 @@
+   const [password, setPassword] = useState("");
+   const [show, setShow] = useState(false);
+   const [busy, setBusy] = useState(false);
+-  const [notDelivered, setNotDelivered] = useState(false);
+-  const [devCode, setDevCode] = useState<string | null>(null);
++  const [challengeId, setChallengeId] = useState<string | null>(null);
+ 
+   const sendCode = async () => {
+     const phone = normalizeSaudiPhone(phoneLocal);
+@@ -47,14 +49,11 @@
+     setBusy(true);
+     try {
+       const res = await partnerService.sendPartnerCode(phone, "reset");
+-      setNotDelivered(!res.delivered);
+-      setDevCode(res.devCode ?? null);
++      setChallengeId(res.challengeId);
++      setCode("");
+       setStage("code");
+-      if (res.delivered) toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
+-      else if (res.devCode) {
+-        setCode(res.devCode);
+-        toast.info(L("رمزك المؤقت معروض في الصفحة", "Your temporary code is displayed on the page"));
+-      }
++      // Generic on purpose: the same message whether or not an account exists.
++      toast.success(L("إذا كان الرقم مسجّلًا لدينا فسيصلك رمز تحقق برسالة نصية", "If this number is registered, you will receive a verification code by SMS"));
+     } catch (e) {
+       toast.error(errorText((e as Error).message));
+     } finally {
+@@ -64,10 +63,10 @@
+ 
+   const submit = async () => {
+     const phone = normalizeSaudiPhone(phoneLocal);
+-    if (!phone) return;
++    if (!phone || !challengeId) return;
+     setBusy(true);
+     try {
+-      await partnerService.resetPartnerPassword(phone, code.trim(), password);
++      await partnerService.resetPartnerPassword(phone, challengeId, code.trim(), password);
+       const { error } = await partnerService.signInWithPhonePassword(phone, password);
+       if (error) {
+         toast.success(L("تم تحديث كلمة المرور، سجّل الدخول الآن", "Password updated, log in now"));
+@@ -119,8 +118,6 @@
+         </>
+       ) : (
+         <>
+-          {notDelivered ? <TempOtpNotice code={devCode} /> : null}
+-
+           <div className="space-y-2">
+             <Label htmlFor="pf-code">{L(L("رمز التحقق", "Verification Code"), "Verification Code")}</Label>
+             <Input
+--- a/src/i18n/locales/en.json
++++ b/src/i18n/locales/en.json
+@@ -653,10 +653,6 @@
+       "verified": "Phone verified — welcome!",
+       "savingPlan": "Saving your plan…",
+       "savingPlanHint": "Taking you to order confirmation & payment",
+-      "codeSentDev": "Demo code: {{code}}",
+-      "codeSentDevDesc": "Auto-fills on mobile, or tap Copy and paste below.",
+-      "copyCode": "Copy code",
+-      "codeCopied": "Code copied",
+       "legal": "By continuing you agree to TKLH's Terms of Service and Privacy Policy.",
+       "errors": {
+         "invalid": "Please enter a valid Saudi mobile number (e.g. 5X XXX XXXX).",
+@@ -666,7 +662,11 @@
+         "authFailed": "We couldn't sign you in. Please try again.",
+         "nameRequired": "Please enter your full name.",
+         "emailRequired": "Please enter a valid email address.",
+-        "profileFailed": "Could not save your details. Please try again."
++        "profileFailed": "Could not save your details. Please try again.",
++        "smsUnavailable": "SMS service is unavailable right now. Please try again later.",
++        "rateLimited": "Too many codes requested. Please try again in an hour.",
++        "resendWait": "Please wait {{seconds}}s before requesting a new code.",
++        "tooManyAttempts": "Too many attempts. Please request a new code."
+       },
+       "profileTitle": "Complete your details",
+       "profileSubtitle": "We just need your name and email once to finish your account.",
+@@ -675,7 +675,8 @@
+       "emailLabel": "Email address",
+       "emailPlaceholder": "name@example.com",
+       "saveProfile": "Save and continue",
+-      "profileSaved": "Your details were saved"
++      "profileSaved": "Your details were saved",
++      "codeSent": "We sent a 6-digit code by SMS."
+     }
+   },
+   "whatsapp": {
+--- a/src/i18n/locales/ar.json
++++ b/src/i18n/locales/ar.json
+@@ -657,10 +657,6 @@
+       "verified": "تم التحقق من الرقم — أهلاً بكِ!",
+       "savingPlan": "جارٍ حفظ خطتك…",
+       "savingPlanHint": "ننقلك إلى صفحة تأكيد الطلب وإتمام الدفع",
+-      "codeSentDev": "رمز تجريبي: {{code}}",
+-      "codeSentDevDesc": "يُملأ تلقائياً على الجوال، أو انسخه والصقه في الخانات.",
+-      "copyCode": "نسخ الرمز",
+-      "codeCopied": "تم نسخ الرمز",
+       "legal": "بمتابعتك فإنك توافق على شروط الخدمة وسياسة الخصوصية الخاصة بـ تِكله.",
+       "errors": {
+         "invalid": "أدخل رقم جوال سعودي صحيح (مثال: 5X XXX XXXX).",
+@@ -670,7 +666,11 @@
+         "authFailed": "تعذر تسجيل دخولك. حاول مرة أخرى.",
+         "nameRequired": "الاسم مطلوب (حرفان على الأقل).",
+         "emailRequired": "أدخل بريداً إلكترونياً صحيحاً.",
+-        "profileFailed": "تعذر حفظ بياناتك. حاول مجدداً."
++        "profileFailed": "تعذر حفظ بياناتك. حاول مجدداً.",
++        "smsUnavailable": "خدمة الرسائل غير متاحة حاليًا. حاول لاحقًا.",
++        "rateLimited": "طلبت رموزًا كثيرة. حاول بعد ساعة.",
++        "resendWait": "انتظر {{seconds}} ثانية قبل طلب رمز جديد.",
++        "tooManyAttempts": "محاولات كثيرة. اطلب رمزًا جديدًا."
+       },
+       "profileTitle": "أكمل بياناتك",
+       "profileSubtitle": "نحتاج اسمك وبريدك الإلكتروني مرة واحدة فقط لتوثيق حسابك.",
+@@ -679,7 +679,8 @@
+       "emailLabel": "البريد الإلكتروني",
+       "emailPlaceholder": "name@example.com",
+       "saveProfile": "حفظ ومتابعة",
+-      "profileSaved": "تم حفظ بياناتك"
++      "profileSaved": "تم حفظ بياناتك",
++      "codeSent": "أرسلنا رمزًا من 6 أرقام برسالة نصية."
+     }
+   },
+   "whatsapp": {
+diff --git a/src/components/tekillah/vendor/TempOtpNotice.tsx b/src/components/tekillah/vendor/TempOtpNotice.tsx
+deleted file mode 100644
+--- a/src/components/tekillah/vendor/TempOtpNotice.tsx
++++ /dev/null
+@@ -1,53 +0,0 @@
+-import { L } from "@/i18n/bilingual";
+-import { useState } from "react";
+-import { Check, Copy, MessageSquareWarning } from "lucide-react";
+-
+-/**
+- * Shown when no SMS provider is connected yet: the verification code cannot be
+- * delivered by message, so it is displayed here as a temporary code. Replaced
+- * automatically by real SMS delivery once a provider is wired in _shared/sms.ts.
+- */
+-export const TempOtpNotice = ({ code }: { code: string | null }) => {
+-  const [copied, setCopied] = useState(false);
+-
+-  const copy = async () => {
+-    if (!code) return;
+-    try {
+-      await navigator.clipboard.writeText(code);
+-      setCopied(true);
+-      setTimeout(() => setCopied(false), 2000);
+-    } catch {
+-      /* clipboard unavailable — the code is visible on screen anyway */
+-    }
+-  };
+-
+-  return (
+-    <div className="space-y-3 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+-      <div className="flex gap-3 text-sm leading-relaxed text-foreground/80">
+-        <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+-        <p>
+-          {L("خدمة الرسائل النصية غير مربوطة بعد، لذلك نعرض لك رمزًا مؤقتًا هنا مباشرة.", "SMS service is not yet connected, so we are showing you a temporary code here directly.")}
+-          {code ? L(" استخدمه الآن، وسيصل الرمز برسالة نصية تلقائيًا بعد ربط الخدمة.", " Use it now, and the code will be sent via SMS automatically after the service is connected.") : L(" تواصل مع فريق تِكله لإكمال استعادة كلمة المرور.", " Contact Tekillah team to complete password recovery.")}
+-        </p>
+-      </div>
+-
+-      {code ? (
+-        <div className="flex items-center justify-between gap-3 rounded-xl border border-gold/40 bg-background/70 px-4 py-3">
+-          <span dir="ltr" className="text-2xl font-bold tracking-[0.35em] text-primary-deep">
+-            {code}
+-          </span>
+-          <button
+-            type="button"
+-            onClick={copy}
+-            className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1.5 text-xs font-semibold text-primary-deep transition hover:bg-gold/15"
+-          >
+-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+-            {copied ? L("تم النسخ", "Copied") : L("نسخ الرمز", "Copy Code")}
+-          </button>
+-        </div>
+-      ) : null}
+-    </div>
+-  );
+-};
+-
+-export default TempOtpNotice;

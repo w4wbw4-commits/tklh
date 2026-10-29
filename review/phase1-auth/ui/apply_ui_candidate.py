@@ -388,12 +388,16 @@ NEW_KEYS = {
 }
 for lang, keys in NEW_KEYS.items():
     p = root / f"src/i18n/locales/{lang}.json"
-    data = json.loads(p.read_text())
+    original = p.read_text()
+    data = json.loads(original)
     phone = data["auth"]["phone"]
     for k in ("codeSentDev", "codeSentDevDesc", "copyCode", "codeCopied"):
         phone.pop(k, None)
     phone["codeSent"] = keys["codeSent"]
     phone["errors"].update(keys["errors"])
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + ("\n" if original.endswith("\n") else ""))
+
+# The temporary-code notice exists only to display server-echoed codes.
+(root / "src/components/tekillah/vendor/TempOtpNotice.tsx").unlink()
 
 print("ui candidate applied to", root)
