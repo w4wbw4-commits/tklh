@@ -5,13 +5,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, Environment, Lightformer, RoundedBox } from "@react-three/drei";
+import { OrbitControls, Environment, Lightformer, RoundedBox, ContactShadows } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { layoutScene, archPoint, type DesignV2, type SceneLayout, type FlowerLayout, type ArchLayout, type Bloom } from "@/lib/decor";
 import type { ColorKey } from "@/lib/decorStudio";
 import { decorColor, tokenColor } from "./three/tokens";
 import { FLOWER_GEOMETRY, leafGeometry } from "./three/geometries";
-import { woodTexture, marbleTexture, fabricTexture, photoTexture, type PhotoKey } from "./three/textures";
+import { woodTexture, marbleTexture, fabricTexture, pbrTextures, type PhotoKey, type PbrSet } from "./three/textures";
+import { GlbSlot } from "./three/GlbSlot";
 
 export type CameraView = "front" | "angled" | "top";
 export interface Scene3DProps {
@@ -30,29 +31,35 @@ type Ctx = { H: number; D: number };
 const toWorld = (c: Ctx, x: number, y: number, z: number): [number, number, number] => [x * M, (c.H + y) * M, (c.D / 2 - z) * M];
 
 /** CC0 photo texture when it has loaded; the procedural map stays as the fallback. */
-function usePhoto(key: PhotoKey | null): THREE.Texture | null {
+const NO_PBR: PbrSet = { map: null, normal: null, rough: null };
+function usePbr(key: PhotoKey | null): PbrSet {
   const [, bump] = useState(0);
   const invalidate = useThree(s => s.invalidate);
-  return key ? photoTexture(key, () => { bump(n => n + 1); invalidate(); }) : null;
+  return key ? pbrTextures(key, () => { bump(n => n + 1); invalidate(); }) : NO_PBR;
 }
+/** Normal + roughness detail; normalScale kept subtle so fabric reads as weave, not as relief. */
+const detail = (p: PbrSet, n = 0.6) => (p.normal ? { normalMap: p.normal, normalScale: new THREE.Vector2(n, n) } : {});
+const roughMap = (p: PbrSet) => (p.rough ? { roughnessMap: p.rough } : {});
 
 const PHOTO_FOR: Partial<Record<string, PhotoKey>> = { velvet: "velvet", satin: "satin", wood: "wood" };
 
 function useMat(kind: "velvet" | "linen" | "leather" | "satin" | "fabric" | "wood" | "metal" | "paint", color: THREE.Color) {
-  const photo = usePhoto(PHOTO_FOR[kind] ?? null);
+  const pbr = usePbr(PHOTO_FOR[kind] ?? null);
+  const photo = pbr.map;
   return useMemo(() => {
     const base = { color } as THREE.MeshPhysicalMaterialParameters;
     switch (kind) {
-      case "velvet": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.82, sheen: 1, sheenRoughness: 0.45, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.45), map: photo });
+      case "velvet": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 1, sheenRoughness: 0.4, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.4), map: photo, ...detail(pbr, 0.5), ...roughMap(pbr) });
       case "linen": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.96, map: fabricTexture() });
       case "leather": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-      case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.32, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1), map: photo });
+      case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.38, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1), map: photo, ...detail(pbr, 0.4) });
       case "fabric": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 0.5, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), map: fabricTexture() });
-      case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.65, map: photo ?? woodTexture() });
-      case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.45, envMapIntensity: 1.8 });
+      case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.75, map: photo ?? woodTexture(), ...detail(pbr, 0.5), ...roughMap(pbr) });
+      // subdued brushed brass: fully metallic, medium roughness, colour pulled toward a muted tone
+      case "metal": return new THREE.MeshStandardMaterial({ color: color.clone().lerp(new THREE.Color(0.45, 0.4, 0.33), 0.25), roughness: 0.42, metalness: 1, envMapIntensity: 1.1 });
       default: return new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
     }
-  }, [kind, color, photo]);
+  }, [kind, color, photo, pbr]);
 }
 
 function pick(id: string, onSelect: (id: string) => void) {
@@ -88,13 +95,14 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
   const { w: W, d: D, h: H, type, floor } = L.stage;
   const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6").clone().lerp(decorColor("wood"), 0.35);
-  const photo = usePhoto(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
+  const pbr = usePbr(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
+  const photo = pbr.map;
   const top = useMemo(() => {
-    if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.6, map: photo ?? woodTexture() });
-    if (floor === "marble") return new THREE.MeshPhysicalMaterial({ color: topColor, roughness: 0.15, clearcoat: 0.6, map: photo ?? marbleTexture() });
+    if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.7, map: photo ?? woodTexture(), ...detail(pbr, 0.5), ...roughMap(pbr) });
+    if (floor === "marble") return new THREE.MeshPhysicalMaterial({ color: topColor, roughness: 0.22, clearcoat: 0.35, clearcoatRoughness: 0.15, map: photo ?? marbleTexture(), ...detail(pbr, 0.3) });
     if (floor === "mirror") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.06, metalness: 0.95 });
     return new THREE.MeshStandardMaterial({ color: topColor, roughness: 1, map: fabricTexture() });
-  }, [floor, topColor, photo]);
+  }, [floor, topColor, photo, pbr]);
   const face = useMat("paint", tokenColor("--decor-scene-8"));
   const gold = useMat("metal", decorColor("gold"));
   const shape = useMemo(() => stageOutline(type, W, D), [type, W, D]);
@@ -197,7 +205,18 @@ function RoyalBack({ w, h, y, z, mat, gold }: { w: number; h: number; y: number;
   );
 }
 
-function Sofa({ L, c, onSelect }: { L: SceneLayout; c: Ctx; onSelect: (id: string) => void }) {
+function Sofa({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx; lowPower: boolean; onSelect: (id: string) => void }) {
+  const so = L.sofa;
+  const fp = useMemo(() => ({ w: so.w * M, d: so.d * M, h: so.h * M }), [so.w, so.d, so.h]);
+  const colors = useMemo(() => ({ primary: decorColor(so.color), metal: decorColor("gold") }), [so.color]);
+  return (
+    <group position={toWorld(c, so.x, 0, so.z)} {...pick("sofa", onSelect)}>
+      <GlbSlot slot="sofa" footprint={fp} colors={colors} lowPower={lowPower} fallback={<ProceduralSofa L={L} />} />
+    </group>
+  );
+}
+
+function ProceduralSofa({ L }: { L: SceneLayout }) {
   const so = L.sofa; const w = so.w * M, d = so.d * M, h = so.h * M;
   const mat = useMat(so.material, decorColor(so.color));
   const gold = useMat("metal", decorColor("gold"));
@@ -205,7 +224,7 @@ function Sofa({ L, c, onSelect }: { L: SceneLayout; c: Ctx; onSelect: (id: strin
   const seatH = 0.42, arm = so.shape === "modern" ? 0.1 : 0.2;
   const backH = h - seatH + 0.12;
   return (
-    <group position={toWorld(c, so.x, 0, so.z)} {...pick("sofa", onSelect)}>
+    <group>
       <RoundedBox args={[w - 0.04, 0.2, d - 0.1]} radius={so.shape === "modern" ? 0.02 : 0.06} position={[0, seatH - 0.1, 0.04]} material={mat} castShadow />
       <mesh position={[0, 0.16, 0.04]} material={mat} castShadow><boxGeometry args={[w - 0.1, 0.12, d - 0.16]} /></mesh>
       {so.shape === "curved" ? (
@@ -323,12 +342,15 @@ function Lights({ mode, lowPower, L }: { mode: SceneLayout["lighting"]; lowPower
   const key = mode === "neutral" ? white : mode === "ambient" ? peach : warm;
   const keyI = { warm: 2.2, neutral: 2.4, ambient: 0.9, accent: 0.7 }[mode];
   const hemiI = { warm: 1.2, neutral: 1.3, ambient: 1.45, accent: 0.45 }[mode];
-  const map = lowPower ? 512 : 1024;
+  const map = lowPower ? 1024 : 2048;
   const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.6, 0); return o; }, []);
   return (
     <>
       <hemisphereLight args={[white, tokenColor("--decor-scene-4"), hemiI]} />
-      <directionalLight position={[2.5, 6, 6]} intensity={keyI} color={key} castShadow shadow-mapSize-width={map} shadow-mapSize-height={map} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={6} shadow-camera-bottom={-3} shadow-bias={-0.0004} />
+      <directionalLight position={[2.5, 6, 6]} intensity={keyI} color={key} castShadow shadow-mapSize-width={map} shadow-mapSize-height={map} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={6} shadow-camera-bottom={-3} shadow-bias={-0.0003} shadow-normalBias={0.02} shadow-radius={lowPower ? 2 : 5} />
+      {/* soft fill from camera-left and a warm rim from behind so silhouettes separate from the backdrop */}
+      <directionalLight position={[-5, 3, 4]} intensity={keyI * 0.35} color={white} />
+      <directionalLight position={[0, 4, -5]} intensity={keyI * 0.45} color={warm} />
       {mode === "accent" && <>
         <primitive object={spotTarget} />
         {[-0.3, 0, 0.3].map(f => <spotLight key={f} position={[f * L.stage.w * M, 6, 3]} angle={0.32} penumbra={0.6} intensity={40} distance={14} color={warm} target={spotTarget} castShadow={!lowPower && f === 0} />)}
@@ -360,6 +382,38 @@ function ReadySignal({ onReady, onCanvas }: { onReady?: () => void; onCanvas?: (
   return null;
 }
 
+/** Calibrated exposure per lighting mode (ACES filmic). */
+const EXPOSURE: Record<SceneLayout["lighting"], number> = { warm: 0.95, neutral: 1, ambient: 1.05, accent: 0.9 };
+function Exposure({ mode }: { mode: SceneLayout["lighting"] }) {
+  const { gl, invalidate } = useThree(s => ({ gl: s.gl, invalidate: s.invalidate }));
+  useEffect(() => { gl.toneMappingExposure = EXPOSURE[mode]; invalidate(); }, [gl, mode, invalidate]);
+  return null;
+}
+
+/** Dev-only / ?debug3d=1: measured renderer numbers for the performance budget. */
+function Metrics() {
+  const gl = useThree(s => s.gl);
+  const scene = useThree(s => s.scene);
+  useEffect(() => {
+    const on = import.meta.env.DEV || new URLSearchParams(window.location.search).has("debug3d");
+    if (!on) return;
+    const w = window as unknown as { __studio3d?: () => unknown };
+    w.__studio3d = () => {
+      let meshes = 0, instances = 0; const tex = new Set<THREE.Texture>();
+      scene.traverse(o => {
+        const m = o as THREE.Mesh; if (!m.isMesh) return; meshes++;
+        if ((m as THREE.InstancedMesh).isInstancedMesh) instances += (m as THREE.InstancedMesh).count;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const mt of mats) for (const v of Object.values(mt)) if (v instanceof THREE.Texture) tex.add(v);
+      });
+      const texPx = [...tex].reduce((a, t) => { const i = t.image as { width?: number; height?: number } | undefined; return a + (i?.width ?? 0) * (i?.height ?? 0); }, 0);
+      return { ...gl.info.render, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, meshes, instances, textureMegapixels: +(texPx / 1e6).toFixed(2), estTextureMB: +((texPx * 4 * 1.33) / 1048576).toFixed(1), pixelRatio: gl.getPixelRatio() };
+    };
+    return () => { delete w.__studio3d; };
+  }, [gl, scene]);
+  return null;
+}
+
 export default function Scene3D({ design, selected, onSelect, camera, lowPower, reducedMotion, onCanvas, onReady }: Scene3DProps) {
   const L = useMemo(() => layoutScene(design, { bloomCap: lowPower ? 260 : 520 }), [design, lowPower]);
   const c = useMemo<Ctx>(() => ({ H: L.stage.h, D: L.stage.d }), [L.stage.h, L.stage.d]);
@@ -367,16 +421,18 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
   const floorColor = tokenColor("--decor-scene-4"), bg = tokenColor(L.lighting === "ambient" || L.lighting === "accent" ? "--decor-scene-3" : "--decor-scene-7");
   return (
     <Canvas
-      frameloop="demand" shadows dpr={lowPower ? [1, 1.25] : [1, 2]}
-      gl={{ preserveDrawingBuffer: true, antialias: !lowPower, powerPreference: lowPower ? "low-power" : "high-performance" }}
-      camera={{ fov: 38, near: 0.1, far: 60, position: [0, 1.9, 7] }}
+      frameloop="demand" shadows={{ type: THREE.PCFSoftShadowMap }} dpr={lowPower ? [1, 1.25] : [1, 2]}
+      gl={{ preserveDrawingBuffer: true, antialias: !lowPower, powerPreference: lowPower ? "low-power" : "high-performance", toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
+      onCreated={({ gl }) => { gl.toneMappingExposure = EXPOSURE[L.lighting]; }}
+      camera={{ fov: 34, near: 0.1, far: 60, position: [0, 1.9, 7] }}
       onPointerMissed={() => onSelect(null)}
       aria-label="معاينة ثلاثية الأبعاد أولية لتصوّرك"
     >
       <color attach="background" args={[bg]} />
       <fog attach="fog" args={[bg, 14, 30]} />
       <Lights mode={L.lighting} lowPower={lowPower} L={L} />
-      <Environment resolution={lowPower ? 32 : 64} frames={1}>
+      <Exposure mode={L.lighting} />
+      <Environment resolution={lowPower ? 64 : 256} frames={1}>
         <Lightformer intensity={2.4} position={[0, 5, 2]} scale={[10, 4, 1]} color={tokenColor("--decor-scene-12")} />
         <Lightformer intensity={1.2} position={[0, 2, 6]} scale={[12, 3, 1]} color={tokenColor("--decor-scene-11")} />
         <Lightformer intensity={0.8} position={[-5, 2, 1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} color={tokenColor("--decor-scene-11")} />
@@ -386,10 +442,13 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
       <Stage L={L} onSelect={select} />
       <Backdrop L={L} c={c} onSelect={select} />
       {L.arches.map(a => <ArchMesh key={a.id} a={a} c={c} onSelect={select} />)}
-      <Sofa L={L} c={c} onSelect={select} />
+      <Sofa L={L} c={c} lowPower={lowPower} onSelect={select} />
       {L.props.map(o => <PropMesh key={o.id} o={o} c={c} onSelect={select} />)}
       <FlowerInstances L={L} c={c} lowPower={lowPower} onSelect={select} />
+      <ContactShadows position={[0, L.stage.h * M + 0.004, 0]} scale={[L.stage.w * M * 1.1, L.stage.d * M * 1.4]} far={1.6} blur={2.4} opacity={0.55} resolution={lowPower ? 256 : 512} frames={1} />
+      <ContactShadows position={[0, 0.003, 0]} scale={[L.stage.w * M * 1.6, L.stage.d * M * 2]} far={1.2} blur={3} opacity={0.35} resolution={256} frames={1} />
       <SelectionRing L={L} c={c} selected={selected} />
+      <Metrics />
       <OrbitControls makeDefault enablePan={false} enableDamping={!reducedMotion} minDistance={2.2} maxDistance={16} maxPolarAngle={Math.PI / 2 - 0.05} />
       <CameraRig view={camera} L={L} />
       <ReadySignal onReady={onReady} onCanvas={onCanvas} />
