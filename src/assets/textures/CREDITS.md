@@ -11,8 +11,7 @@ customer's chosen colour tints them. Hosted through Lovable assets (pointer file
 | crepe_satin-tint.jpg | https://polyhaven.com/a/crepe_satin | colormass (photo), Rico Cilliers | CC0 |
 | wood_floor-tint.jpg | https://polyhaven.com/a/wood_floor | Dimitrios Savva | CC0 |
 
-No 3D models were added: the Kenney CC0 kits only download through an in-browser step, and their
-blocky low-poly style did not fit the stage. All 3D objects stay procedural and swappable through
+3D models and the hall HDRI are credited in `src/assets/models/CREDITS.md`; every 3D object goes through
 `src/components/tekillah/decor/studio/three/modelRegistry.ts`.
 
 ## PBR detail maps (added Oct 2026)

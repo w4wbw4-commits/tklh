@@ -169,7 +169,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
             ) : (
               <Scene2D ref={svgRef} design={d} interactive selected={selected} onSelect={select} onCommit={commit} warnIds={warnIds} className="ks-svg" />
             )}
-            <span className="ks-label">{label3d ? "معاينة ثلاثية الأبعاد أولية · نماذج مبسّطة" : "رسم توضيحي"}</span>
+            <span className="ks-label">{label3d ? "معاينة ثلاثية الأبعاد تقريبية · الصورة الحقيقية هي المرجع" : "رسم توضيحي"}</span>
             {selected && <span className="ks-selected">محدد: {selected === "stage" ? "المسرح" : selected === "backdrop" ? "الخلفية" : selected === "sofa" ? "الكنب" : TABS.find(t => t.id === (tabForSelection(d, selected) ?? tab))?.label}<Button type="button" size="icon" variant="ghost" aria-label="إلغاء التحديد" onClick={() => setSelected(null)}><X size={14} /></Button></span>}
           </div>
           <p className="ks-help">{view === "2d" ? "اضغطي على أي قطعة لتعديلها، واسحبيها لمكان ثاني. بالكيبورد: Tab للتنقل، الأسهم للتحريك، وShift مع الأسهم للمقاس." : "اسحبي لتدوير الكاميرا، وكبّري بالعجلة أو بإصبعين. اضغطي على أي قطعة لتعديلها."}</p>

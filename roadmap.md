@@ -8,7 +8,8 @@
 - [x] Phase 5 — free CC0 assets + swap-ready model slots + credits.
 - [x] Phase 6 — review/decor-studio/ partner inventory, design link, server pricing, partner review UI, isolated tests.
 - [x] Phase 7 — regression tests, 1280/390 screenshots, keyboard, reduced motion, bundle size; final report.
-- [ ] Premium 3D models (royal stage set, carved arch, real flower models, velvet/gold detail) — waits on purchase/commission approval.
+- [x] Realistic 3D benchmark (reference K-H10): CC0 scanned classic sofa, candelabra, vase; hall HDRI lighting; soft shadows, AO, filmic grade; pleated panels, draped curtains, moulded arches, petal-built flowers; before/after report.
+- [ ] Premium 3D models (curved/modern catalog sofas, carved arch, scanned flowers, baked drapery) — waits on purchase/commission approval.
 - [ ] Apply review/decor-studio candidates (inventory, design link, server quote, partner screen) — waits on separate approval; partners must enter inventory.
 
 ## Auth hardening — Phase 1B (review-only; nothing deployed)
