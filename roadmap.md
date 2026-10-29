@@ -1,5 +1,16 @@
 # Task roadmap
 
+## Kosha design studio (approved with modifications; frontend + review/ candidates only)
+- [x] Phase 1 — shared DesignV2 engine: cm layout, history (50), validation, presets, V1 migration, spec/export.
+- [x] Phase 2 — interactive 2D editor: layers, selection, drag/keyboard anchors, resize handles, overlap warnings, 4 flower shapes.
+- [x] Phase 3 — studio shell: /studio page + existing entry points, desktop split, mobile bottom sheet, toolbar, price split, save into existing request flow.
+- [x] Phase 4 — 3D preview (R3F 8): lazy, fallback, selection, materials, lighting, camera presets.
+- [x] Phase 5 — free CC0 assets + swap-ready model slots + credits.
+- [x] Phase 6 — review/decor-studio/ partner inventory, design link, server pricing, partner review UI, isolated tests.
+- [x] Phase 7 — regression tests, 1280/390 screenshots, keyboard, reduced motion, bundle size; final report.
+- [ ] Premium 3D models (royal stage set, carved arch, real flower models, velvet/gold detail) — waits on purchase/commission approval.
+- [ ] Apply review/decor-studio candidates (inventory, design link, server quote, partner screen) — waits on separate approval; partners must enter inventory.
+
 ## Auth hardening — Phase 1B (review-only; nothing deployed)
 - [x] Validate sessions on an isolated real auth server: binding, duplicates, persistence, refresh, logout, reset, role isolation.
 - [x] IP / network / phone+IP / global limits with privacy-safe digests and events (candidate 002).

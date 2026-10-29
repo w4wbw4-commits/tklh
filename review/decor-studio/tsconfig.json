@@ -1,0 +1,18 @@
+{
+  "//": "Review-only typecheck. The Deno entrypoint (functions/*/index.ts) is checked with `deno check`; ui/ is checked against the app with tsconfig.ui.json.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "include": ["core/**/*.ts", "tests/**/*.ts", "harness/**/*.ts", "vitest.config.ts", "vitest.integration.config.ts"]
+}

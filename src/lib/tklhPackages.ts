@@ -1,5 +1,6 @@
 import { CATALOG, type Venue } from "@/data/tklhCatalog";
 import { studioText, type Studio, type DecorCall } from "@/lib/decorStudio";
+import type { DesignV2 } from "@/lib/decor/schema";
 
 export const TIERS = ["basic", "tklh", "premium"] as const;
 export type Tier = typeof TIERS[number];
@@ -15,7 +16,7 @@ export const SLOT_NAMES: Record<Slot, string> = { hall: "القاعة", entrance
 export const OPTIONAL_SLOTS: Slot[] = ["terrace", "photoM", "photoW", "band", "dj", "vip"];
 export interface EventDetails { date: string; men: number; women: number; type: string }
 export const DEFAULT_EVENT: EventDetails = { date: "2026-11-19", men: 100, women: 100, type: "زواج" };
-export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; studio?: Studio; decorCall?: DecorCall; decorMode?: "call" | "studio" };
+export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; studio?: Studio; studioV2?: DesignV2; decorCall?: DecorCall; decorMode?: "call" | "studio" };
 export interface PackageState { event: EventDetails; selections: Selections; services: Service[]; quantities: Record<string, number>; modified: boolean }
 export interface Option { id: string; name: string; description: string; cost: number; img?: string; photos?: string[]; temp?: boolean; available?: boolean; reason?: string; cls?: string; featured?: boolean }
 export interface Extra { key: string; name: string; description: string; unit: number; quantity: number; adjustable?: boolean; optional?: boolean }
