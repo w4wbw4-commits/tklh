@@ -40,7 +40,7 @@ describe("clientAddress (trusted hop counting)", () => {
     expect(clientAddress(H({ "x-forwarded-for": "203.0.113.9" }), { trustedHops: 2, trustCfConnectingIp: false })).toBeNull();
     expect(clientAddress(H({ "x-forwarded-for": "1.1.1.1, not-an-ip" }), ONE)).toBeNull();
     expect(clientAddress(H({}), ONE)).toBeNull();
-    expect(clientAddress(H({ "x-forwarded-for": "1.1.1.1," + " ".repeat(3000) }), ONE)).toBeNull();
+    expect(clientAddress(H({ "x-forwarded-for": "1.1.1.1, ".repeat(300) + "1.1.1.1" }), ONE)).toBeNull(); // oversize header
   });
   it("CF-Connecting-IP and X-Real-IP are ignored unless explicitly trusted", () => {
     const h = H({ "cf-connecting-ip": "6.6.6.6", "x-real-ip": "6.6.6.6", "x-forwarded-for": "203.0.113.9" });
