@@ -57,5 +57,8 @@ export interface Profiles {
 
 /** Written into app_metadata (service-role only) for identities created by this service. */
 export const IDENTITY_MARKER = { tklh_identity: "phone_v2" } as const;
-export const SYNTHETIC_DOMAIN = "phone.tekillah.app";
+/** Official identity domain (P0 remediation): new identities are created only here. */
+export const SYNTHETIC_DOMAIN = "phone.tklh.sa";
+/** Legacy, uncontrolled domain: lookup only (SQL otp_v2_account_for_phone), never creation. */
+export const LEGACY_SYNTHETIC_DOMAIN = "phone.tekillah.app";
 export const syntheticEmail = (phoneE164: string) => `${phoneE164.slice(1)}@${SYNTHETIC_DOMAIN}`;

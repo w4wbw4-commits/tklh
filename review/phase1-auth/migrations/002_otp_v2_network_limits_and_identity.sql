@@ -196,19 +196,24 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Trusted identity binding (replaces the 001 definition).
 -- ---------------------------------------------------------------------------
+-- Both identity domains are searched (official phone.tklh.sa first-class,
+-- legacy phone.tekillah.app during/after the P0 rename). Two trusted
+-- identities for one phone is a conflict: return NULL, never pick one.
 CREATE OR REPLACE FUNCTION public.otp_v2_account_for_phone(_phone text)
 RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT u.id FROM auth.users u
-   WHERE _phone ~ '^\+9665[0-9]{8}$'
-     AND u.email = substr(_phone, 2) || '@phone.tekillah.app'
-     AND u.deleted_at IS NULL
-     AND u.email_confirmed_at IS NOT NULL
-     AND (u.banned_until IS NULL OR u.banned_until <= now())
-     AND (u.raw_app_meta_data ->> 'tklh_identity' = 'phone_v2'
-          OR u.created_at < (SELECT s.identity_cutoff FROM public.otp_v2_settings s WHERE s.id))
-   LIMIT 1
+  WITH trusted AS (
+    SELECT u.id FROM auth.users u
+     WHERE _phone ~ '^\+9665[0-9]{8}$'
+       AND u.email IN (substr(_phone, 2) || '@phone.tklh.sa', substr(_phone, 2) || '@phone.tekillah.app')
+       AND u.deleted_at IS NULL
+       AND u.email_confirmed_at IS NOT NULL
+       AND (u.banned_until IS NULL OR u.banned_until <= now())
+       AND (u.raw_app_meta_data ->> 'tklh_identity' = 'phone_v2'
+            OR u.created_at < (SELECT s.identity_cutoff FROM public.otp_v2_settings s WHERE s.id))
+  )
+  SELECT CASE WHEN (SELECT count(*) FROM trusted) = 1 THEN (SELECT id FROM trusted) END
 $$;
 
 -- ---------------------------------------------------------------------------

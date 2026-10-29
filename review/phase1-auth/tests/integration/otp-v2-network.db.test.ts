@@ -7,7 +7,7 @@ import { createHarness, type Harness } from "../../harness/db.ts";
 import { rpcStore } from "../../functions/_shared/otp-v2/adapters.ts";
 import { customerSignIn, startChallenge, type FlowDeps } from "../../functions/_shared/otp-v2/flows.ts";
 import { clientNet } from "../../functions/_shared/otp-v2/net.ts";
-import type { AuthAdmin, Profiles } from "../../functions/_shared/otp-v2/ports.ts";
+import { syntheticEmail, type AuthAdmin, type Profiles } from "../../functions/_shared/otp-v2/ports.ts";
 import type { SmsProvider } from "../../functions/_shared/otp-v2/sms.ts";
 import { sameNetwork, testNet } from "../helpers/net.ts";
 
@@ -150,7 +150,7 @@ describe.skipIf(!enabled)("Phase 1B: network limits + trusted identity on isolat
     ];
     for (const [label, sql] of cases) {
       const phone = nextPhone();
-      await h.admin.unsafe(sql, [phone.slice(1) + "@phone.tekillah.app"]);
+      await h.admin.unsafe(sql, [syntheticEmail(phone)]); // squatting the OFFICIAL identity the service would create
       const acct = await h.client.rpc("otp_v2_account_for_phone", { _phone: phone });
       expect(acct.data, label).toBeNull();
       const s = await startChallenge(d, phone, "signin", testNet()) as { challengeId: string };
@@ -191,6 +191,41 @@ describe.skipIf(!enabled)("Phase 1B: network limits + trusted identity on isolat
       expect(f.a).toBe(false);
       expect(f.u).toBe(false);
     }
+  });
+});
+
+describe.skipIf(!enabled)("P0: dual identity domain lookup on isolated PostgreSQL", () => {
+  beforeAll(async () => { h = await createHarness(); });
+  afterAll(async () => { if (h) await h.close(); });
+  const acct = async (phone: string) => (await h.client.rpc("otp_v2_account_for_phone", { _phone: phone })).data;
+
+  it("finds a trusted LEGACY identity (not yet renamed) and an OFFICIAL one", async () => {
+    const p1 = nextPhone(); const p2 = nextPhone();
+    const a = await h.admin`insert into auth.users (email) values (${p1.slice(1) + "@phone.tekillah.app"}) returning id`;
+    const b = await h.admin`insert into auth.users (email) values (${syntheticEmail(p2)}) returning id`;
+    expect(await acct(p1)).toBe(a[0].id);
+    expect(await acct(p2)).toBe(b[0].id);
+    expect(syntheticEmail(p2).endsWith("@phone.tklh.sa")).toBe(true);
+  });
+  it("two trusted identities for one phone (legacy + official) -> NULL; sign-in fails closed with identity_conflict", async () => {
+    const phone = nextPhone();
+    await h.admin`insert into auth.users (email) values (${phone.slice(1) + "@phone.tekillah.app"})`;
+    await h.admin`insert into auth.users (email) values (${syntheticEmail(phone)})`;
+    expect(await acct(phone)).toBeNull();
+    const d = deps();
+    const s = await startChallenge(d, phone, "signin", testNet()) as { challengeId: string };
+    const r = await customerSignIn(d, { challengeId: s.challengeId, phone, code: d.sms.codes.get(phone)!, displayName: null, contactEmail: null, net: testNet() });
+    expect(r.kind).toBe("session_unavailable");
+  });
+  it("a renamed identity keeps its bound challenge valid (same user id, new email)", async () => {
+    const phone = nextPhone(); const d = deps();
+    const u = await h.admin`insert into auth.users (email) values (${phone.slice(1) + "@phone.tekillah.app"}) returning id`;
+    const s = await startChallenge(d, phone, "signin", testNet()) as { challengeId: string };
+    await h.admin`update auth.users set email = ${syntheticEmail(phone)} where id = ${u[0].id}`; // the rename
+    const r = await customerSignIn(d, { challengeId: s.challengeId, phone, code: d.sms.codes.get(phone)!, displayName: null, contactEmail: null, net: testNet() });
+    expect(r.kind).toBe("ok");
+    const n = await h.admin`select count(*)::int n from auth.users where email in (${syntheticEmail(phone)}, ${phone.slice(1) + "@phone.tekillah.app"})`;
+    expect(n[0].n).toBe(1);
   });
 });
 
