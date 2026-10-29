@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 // local server: REVIEW_DB_URL must point at loopback (see harness/guard.ts).
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  cacheDir: "/tmp/review-phase1-auth-vite-cache", // keep generated cache out of the project
   test: {
     environment: "node",
     include: ["tests/integration/**/*.test.ts"],
