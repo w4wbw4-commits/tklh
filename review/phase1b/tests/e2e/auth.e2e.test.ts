@@ -252,20 +252,30 @@ describe.skipIf(!enabled)("Phase 1B e2e: real auth server + real database (loopb
     expect((await c2.getUser()).data.user?.id).toBe(signed.data.user!.id);
   });
 
-  it("refresh: rotation issues a new pair; replay of a rotated token after the reuse window revokes the whole family", async () => {
+  it("refresh: rotation; replayed tokens after the reuse window (observed 2.180.0 semantics)", async () => {
     const d = deps(S); const phone = nextPhone(); const password = PW();
     const s = await startChallenge(d, phone, "register", net()) as { challengeId: string };
     await partnerRegister(d, { challengeId: s.challengeId, phone, code: d.sms.codes.get(phone)!, password, net: net() });
-    const first = await (await passwordRaw(S, syntheticEmail(phone), password)).json() as { refresh_token: string; access_token: string };
-    const r2 = await refreshRaw(S, first.refresh_token);
+    const t1 = await (await passwordRaw(S, syntheticEmail(phone), password)).json() as { refresh_token: string };
+    const r2 = await refreshRaw(S, t1.refresh_token);
     expect(r2.status).toBe(200);
-    const second = await r2.json() as { refresh_token: string; access_token: string };
-    expect(second.refresh_token).not.toBe(first.refresh_token);
+    const t2 = await r2.json() as { refresh_token: string };
+    expect(t2.refresh_token).not.toBe(t1.refresh_token);
     await new Promise((r) => setTimeout(r, 11_000)); // > GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL (10 s)
-    const replay = await refreshRaw(S, first.refresh_token);
-    expect(replay.status).toBe(400);
-    const afterReplay = await refreshRaw(S, second.refresh_token);
-    expect(afterReplay.status).toBe(400); // family revoked: stolen-token replay kills the legitimate session too
+    // Direct parent of the ACTIVE token: still accepted, and it returns the active token (no new one).
+    const parent = await refreshRaw(S, t1.refresh_token);
+    const parentBody = await parent.json() as { refresh_token?: string };
+    expect(parent.status).toBe(200);
+    expect(parentBody.refresh_token).toBe(t2.refresh_token);
+    // After one more rotation, the old token is a grandparent: rejected as already used.
+    const t3 = await (await refreshRaw(S, t2.refresh_token)).json() as { refresh_token: string };
+    const grand = await refreshRaw(S, t1.refresh_token);
+    expect(grand.status).toBe(400);
+    expect(((await grand.json()) as { error_code?: string }).error_code).toBe("refresh_token_already_used");
+    // ...but the family is NOT revoked: the active token keeps working.
+    const active = await refreshRaw(S, t3.refresh_token);
+    console.log("REUSE_REVOKES_FAMILY", active.status !== 200);
+    expect(active.status).toBe(200);
   }, 40_000);
 
   it("logout: refresh token revoked, auth server rejects the access token; the JWT stays cryptographically valid until exp", async () => {
