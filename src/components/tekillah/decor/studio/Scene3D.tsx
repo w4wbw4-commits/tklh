@@ -77,8 +77,8 @@ function pick(id: string, onSelect: (id: string) => void) {
 
 // ---------- fabric surfaces ----------
 /** Hanging drapery: tight gathered folds at the heading, opening and deepening toward the floor. */
-function drapeGeometry(w: number, h: number, depth = 1, seed = 0) {
-  const sx = Math.min(360, Math.max(48, Math.round(w * 44))), sy = 22;
+function drapeGeometry(w: number, h: number, depth = 1, seed = 0, density = 44) {
+  const sx = Math.min(360, Math.max(48, Math.round(w * density))), sy = 22;
   const g = new THREE.PlaneGeometry(w, h, sx, sy);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -234,10 +234,10 @@ function Backdrop({ L, c, onSelect }: { L: SceneLayout; c: Ctx; onSelect: (id: s
 }
 
 /** The hall behind the kosha: backlit sheer curtains like the catalog photos. Decorative, not selectable. */
-function HallSurround({ L, c }: { L: SceneLayout; c: Ctx }) {
+function HallSurround({ L, c, lowPower }: { L: SceneLayout; c: Ctx; lowPower: boolean }) {
   const wHall = Math.max(16, L.stage.w * M * 2.2), hHall = 6;
   const z = (c.D / 2 - L.backdrop.z) * M - 1.4;
-  const geo = useMemo(() => drapeGeometry(wHall, hHall, 1.6, 2.1), [wHall]);
+  const geo = useMemo(() => drapeGeometry(wHall, hHall, 1.6, 2.1, lowPower ? 12 : 24), [wHall, lowPower]);
   useEffect(() => () => geo.dispose(), [geo]);
   const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: tokenColor("--decor-scene-10"), roughness: 0.9, sheen: 0.6, sheenColor: new THREE.Color(1, 1, 1), emissive: tokenColor("--decor-scene-11"), emissiveIntensity: 0.14, side: THREE.DoubleSide }), []);
   return <mesh geometry={geo} material={mat} position={[0, 0, z]} receiveShadow raycast={NO_RAYCAST} />;
@@ -616,7 +616,7 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
       <Lights mode={L.lighting} lowPower={lowPower} L={L} />
       <Exposure mode={L.lighting} />
       <VenueFloor onSelect={onSelect} />
-      <HallSurround L={L} c={c} />
+      <HallSurround L={L} c={c} lowPower={lowPower} />
       <Stage L={L} onSelect={select} />
       <Backdrop L={L} c={c} onSelect={select} />
       {L.arches.map(a => <ArchMesh key={a.id} a={a} c={c} onSelect={select} />)}

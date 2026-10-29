@@ -5,6 +5,7 @@
  */
 import sofaClassic from "@/assets/models/sofa-classic.glb.asset.json";
 import candelabra from "@/assets/models/candelabra.glb.asset.json";
+import candelabraLow from "@/assets/models/candelabra-low.glb.asset.json";
 import ceramicVase from "@/assets/models/ceramic-vase.glb.asset.json";
 
 export type ModelSlot =
@@ -58,8 +59,8 @@ export const MODEL_REGISTRY: Record<ModelSlot, ModelSource> = {
   "sofa-curved": { kind: "procedural" },
   "sofa-modern": { kind: "procedural" },
   arch: { kind: "procedural" },
-  /** Poly Haven "Brass Candleholders" (Tina) — only the tall five-arm candelabra is kept. */
-  candles: { kind: "glb", url: candelabra.url, units: "m", fit: "height", maxBytes: 1_200_000, license: POLY_HAVEN, credit: "Tina", source: "https://polyhaven.com/a/brass_candleholders" },
+  /** Poly Haven "Brass Candleholders" (Tina) — only the tall five-arm candelabra is kept (~32k tris; low: ~8k, 512 px). */
+  candles: { kind: "glb", url: candelabra.url, lowUrl: candelabraLow.url, units: "m", fit: "height", maxBytes: 1_200_000, license: POLY_HAVEN, credit: "Tina", source: "https://polyhaven.com/a/brass_candleholders" },
   lanterns: { kind: "procedural" },
   planters: { kind: "procedural" },
   pedestals: { kind: "procedural" },
