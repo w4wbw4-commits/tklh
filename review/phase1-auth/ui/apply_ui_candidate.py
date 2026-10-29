@@ -316,7 +316,9 @@ const PartnerRegister"""),
       setChallengeId(res.challengeId);
       setCode("");
       setCodeSent(true);
-      toast.success(L("أرسلنا رمز التحقق إلى جوالك", "We sent a verification code to your mobile"));
+      // Generic on purpose (Phase 1B): the same message whether or not the number is registered.
+      // An existing owner receives an SMS explaining how to sign in instead of a code.
+      toast.success(L("أرسلنا رسالة نصية إلى جوالك. إذا كان الرقم مسجّلًا لدينا فستوضح الرسالة طريقة الدخول.", "We sent an SMS to your mobile. If this number is already registered, the message explains how to sign in."));
     } catch (e) {"""),
 ("""    if (!phone) return;
     const parsed = accountSchema.safeParse({ password });""",
