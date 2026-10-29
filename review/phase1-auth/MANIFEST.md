@@ -3,7 +3,7 @@
 Nothing here is deployed, applied or imported by the app. Files under `supabase/functions/` auto-deploy on edit, so candidates live here instead.
 
 Run unit tests (mocked, no DB, no SMS):
-`bunx vitest run --dir review/phase1-auth --config /dev/null` or `bunx vitest run review/phase1-auth --root .` with include override (see below).
+`bunx vitest run --config review/phase1-auth/vitest.config.ts`
 
 ## Application order (only after explicit approval)
 1. SMS provider secrets set and provider returns an accepted message id. Without this, sign-in by phone code stops (fails closed).
