@@ -118,5 +118,3 @@ export function GlbSlot({ slot, footprint, colors, finish = "velvet", lowPower, 
   return <group scale={inst.fit.scale}><primitive object={inst.root} position={inst.fit.offset.map((v, i) => v / inst.fit.scale[i]) as [number, number, number]} /></group>;
 }
 
-/** True once a slot's GLB is on screen (used for the "simplified preview" badge). */
-export const slotIsReal = (slot: ModelSlot) => { const s = MODEL_REGISTRY[slot]; return s.kind === "glb" && cache.get(s.url)?.state === "ready"; };
