@@ -29,14 +29,14 @@ export interface PanelApi {
 
 const Badge = () => <span className="ks-badge" title={COORDINATOR_NOTE}>يؤكده المنسق</span>;
 
-function Choice<K extends string>({ title, values, value, onChange, base, disabled }: { title: string; values: Record<K, string>; value: K; onChange: (v: K) => void; base?: K; disabled?: (k: K) => boolean }) {
+function Choice<K extends string>({ title, values, value, onChange, base, badgeFor }: { title: string; values: Record<K, string>; value: K; onChange: (v: K) => void; base?: K; badgeFor?: (k: K) => boolean }) {
   return (
     <fieldset className="ks-field">
       <legend>{title}</legend>
       <div className="ks-chips">
         {(Object.keys(values) as K[]).map(k => (
-          <Button key={k} type="button" size="sm" variant={value === k ? "default" : "outline"} aria-pressed={value === k} disabled={disabled?.(k)} onClick={() => onChange(k)}>
-            {values[k]}{base !== undefined && k !== base && <Badge />}
+          <Button key={k} type="button" size="sm" variant={value === k ? "default" : "outline"} aria-pressed={value === k} onClick={() => onChange(k)}>
+            {values[k]}{(badgeFor ? badgeFor(k) : base !== undefined && k !== base) && <Badge />}
           </Button>
         ))}
       </div>
@@ -211,7 +211,7 @@ function LightTab({ api }: { api: PanelApi }) {
   const d = api.design;
   return (
     <>
-      <Choice title="الإضاءة" values={L_LIGHT} value={d.lighting.mode} base="warm" disabled={() => false} onChange={mode => api.update(x => ({ ...x, lighting: { mode } }))} />
+      <Choice title="الإضاءة" values={L_LIGHT} value={d.lighting.mode} badgeFor={k => k === "accent"} onChange={mode => api.update(x => ({ ...x, lighting: { mode } }))} />
       <p className="ks-note">الأبيض الدافئ والمحايد والمحيطية مشمولة. الإضاءة المركّزة: {COORDINATOR_NOTE}.</p>
       <label className="ks-field">ملاحظاتك للمنسق (اختياري)
         <Textarea maxLength={LIMITS.notes} value={d.notes} onChange={e => api.update(x => ({ ...x, notes: e.target.value }), "notes")} placeholder="مثلًا: أبي أسماءنا على لوحة المدخل، أو ورد منسدل من فوق" />
