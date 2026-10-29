@@ -2,7 +2,7 @@
  * Real 3D preview (procedural, preliminary). Draws the exact same layoutScene()
  * output as the 2D editor, converted from cm to metres.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Environment, Lightformer, RoundedBox } from "@react-three/drei";
@@ -11,7 +11,7 @@ import { layoutScene, archPoint, type DesignV2, type SceneLayout, type FlowerLay
 import type { ColorKey } from "@/lib/decorStudio";
 import { decorColor, tokenColor } from "./three/tokens";
 import { FLOWER_GEOMETRY, leafGeometry } from "./three/geometries";
-import { woodTexture, marbleTexture, fabricTexture } from "./three/textures";
+import { woodTexture, marbleTexture, fabricTexture, photoTexture, type PhotoKey } from "./three/textures";
 
 export type CameraView = "front" | "angled" | "top";
 export interface Scene3DProps {
@@ -29,20 +29,30 @@ const M = 0.01; // cm → m
 type Ctx = { H: number; D: number };
 const toWorld = (c: Ctx, x: number, y: number, z: number): [number, number, number] => [x * M, (c.H + y) * M, (c.D / 2 - z) * M];
 
+/** CC0 photo texture when it has loaded; the procedural map stays as the fallback. */
+function usePhoto(key: PhotoKey | null): THREE.Texture | null {
+  const [, bump] = useState(0);
+  const invalidate = useThree(s => s.invalidate);
+  return key ? photoTexture(key, () => { bump(n => n + 1); invalidate(); }) : null;
+}
+
+const PHOTO_FOR: Partial<Record<string, PhotoKey>> = { velvet: "velvet", satin: "satin", wood: "wood" };
+
 function useMat(kind: "velvet" | "linen" | "leather" | "satin" | "fabric" | "wood" | "metal" | "paint", color: THREE.Color) {
+  const photo = usePhoto(PHOTO_FOR[kind] ?? null);
   return useMemo(() => {
     const base = { color } as THREE.MeshPhysicalMaterialParameters;
     switch (kind) {
-      case "velvet": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.82, sheen: 1, sheenRoughness: 0.45, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.45) });
+      case "velvet": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.82, sheen: 1, sheenRoughness: 0.45, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.45), map: photo });
       case "linen": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.96, map: fabricTexture() });
       case "leather": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-      case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.32, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1) });
+      case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.32, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1), map: photo });
       case "fabric": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 0.5, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), map: fabricTexture() });
-      case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.65, map: woodTexture() });
+      case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.65, map: photo ?? woodTexture() });
       case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.45, envMapIntensity: 1.8 });
       default: return new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
     }
-  }, [kind, color]);
+  }, [kind, color, photo]);
 }
 
 function pick(id: string, onSelect: (id: string) => void) {
@@ -78,12 +88,13 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
   const { w: W, d: D, h: H, type, floor } = L.stage;
   const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6");
+  const photo = usePhoto(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
   const top = useMemo(() => {
-    if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.6, map: woodTexture() });
-    if (floor === "marble") return new THREE.MeshPhysicalMaterial({ color: topColor, roughness: 0.15, clearcoat: 0.6, map: marbleTexture() });
+    if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.6, map: photo ?? woodTexture() });
+    if (floor === "marble") return new THREE.MeshPhysicalMaterial({ color: topColor, roughness: 0.15, clearcoat: 0.6, map: photo ?? marbleTexture() });
     if (floor === "mirror") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.06, metalness: 0.95 });
     return new THREE.MeshStandardMaterial({ color: topColor, roughness: 1, map: fabricTexture() });
-  }, [floor, topColor]);
+  }, [floor, topColor, photo]);
   const face = useMat("paint", tokenColor("--decor-scene-8"));
   const gold = useMat("metal", decorColor("gold"));
   const shape = useMemo(() => stageOutline(type, W, D), [type, W, D]);

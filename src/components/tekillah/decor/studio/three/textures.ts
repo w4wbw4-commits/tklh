@@ -1,5 +1,9 @@
 /** Small procedural textures (canvas, generated once) so large surfaces never read as flat placeholders. */
 import * as THREE from "three";
+import marbleAsset from "@/assets/textures/marble_01-tint.jpg.asset.json";
+import velvetAsset from "@/assets/textures/velour_velvet-tint.jpg.asset.json";
+import satinAsset from "@/assets/textures/crepe_satin-tint.jpg.asset.json";
+import woodAsset from "@/assets/textures/wood_floor-tint.jpg.asset.json";
 
 const cache = new Map<string, THREE.Texture>();
 
@@ -40,3 +44,34 @@ export const fabricTexture = () => canvasTexture("fabric", 128, (g, s) => {
   g.fillStyle = "rgb(240,240,240)"; g.fillRect(0, 0, s, s);
   for (let i = 0; i < s; i += 2) { g.fillStyle = `rgba(0,0,0,${0.02 + R() * 0.03})`; g.fillRect(i, 0, 1, s); g.fillRect(0, i, s, 1); }
 }, [6, 6]);
+
+// ---------- CC0 photo textures (Poly Haven), self-hosted, grey-scale so the chosen colour tints them ----------
+
+export const PHOTO_TEXTURES = {
+  marble: { url: marbleAsset.url, repeat: [3, 2] as [number, number] },
+  velvet: { url: velvetAsset.url, repeat: [2, 2] as [number, number] },
+  satin: { url: satinAsset.url, repeat: [3, 3] as [number, number] },
+  wood: { url: woodAsset.url, repeat: [3, 2] as [number, number] },
+};
+export type PhotoKey = keyof typeof PHOTO_TEXTURES;
+
+const photos = new Map<PhotoKey, THREE.Texture | "loading" | "failed">();
+const waiters = new Map<PhotoKey, Set<() => void>>();
+
+/** Non-suspending load: returns the texture once ready, otherwise null (procedural fallback stays). */
+export function photoTexture(key: PhotoKey, onReady: () => void): THREE.Texture | null {
+  const s = photos.get(key);
+  if (s instanceof THREE.Texture) return s;
+  if (s === "failed") return null;
+  if (!waiters.has(key)) waiters.set(key, new Set());
+  waiters.get(key)!.add(onReady);
+  if (!s) {
+    photos.set(key, "loading");
+    const { url, repeat } = PHOTO_TEXTURES[key];
+    new THREE.TextureLoader().load(url, t => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      photos.set(key, t); waiters.get(key)?.forEach(f => f()); waiters.delete(key);
+    }, undefined, () => { photos.set(key, "failed"); waiters.delete(key); });
+  }
+  return null;
+}
