@@ -1,60 +1,120 @@
-# Phase 0 baseline and Phase 1 (OTP/auth hardening) safe workflow
+# TKLH Kosha Design Studio — Audit and Plan
 
-## Phase 0 results (read-only, run this turn)
-- Commit: `f3bfc092` (2026-10-17). `git status` clean — preview source = last commit.
-- Published vs source: published frontend not re-fetched this turn; earlier audit found published Checkout still contained the old MOCK flow. Unverified now.
-- Deployed function versions: not observable from the sandbox. Assume deployed = repo is UNPROVEN.
-- Migrations: repo has `supabase/migrations/*` (latest `20260925005200_...`) and drizzle `0030`, `0031`. Live schema includes `phone_otp_challenges` (no `purpose` column; RLS denies all client access).
-- Local checks: vitest 43/43 pass (exit 0); typecheck exit 0; eslint exit 1 (errors + warnings, 11 auto-fixable). Build not re-run this turn (last run exit 0).
-- Isolated DB: none available. No local Postgres/Supabase stack; the only DB is the shared Cloud instance serving preview AND production. No drafts DB provisioned. Integration tests against a real DB are therefore BLOCKED.
-- Backups: no backup/PITR evidence readable from the sandbox; unverified.
+Audit only. No code has been changed. Implementation starts after approval.
 
-## Deploy/apply behaviour (decisive)
-- `supabase/functions/**` — Lovable-managed functions deploy automatically on edit. Editing `phone-otp`, `partner-auth` or `_shared/*` = production deploy. FORBIDDEN in this mandate.
-- `supabase/migrations/**` and `drizzle/migrations/**` — not applied by file edit; only applied by the migration tool. Still kept out to avoid accidental application / byte-identical replay later.
-- `src/**` — reaches the preview immediately (shared backend), not the published site until Publish. Frontend auth UI edits would call current live functions; treat as non-isolated.
+## 1. What exists today (audit)
 
-## Safe workflow
-1. Create inert directory `review/phase1-auth/` (outside `supabase/`, `src/`, `drizzle/`), excluded from tsconfig/vite/vitest default includes:
-   - `functions/phone-otp.ts`, `functions/partner-auth.ts`, `functions/_shared/otp.ts`, `functions/_shared/sms.ts` (candidates, not imported anywhere)
-   - `migrations/001_otp_challenge_purpose_atomic.sql` (candidate, NOT applied)
-   - `tests/*.test.ts` — pure-logic unit tests with mocked Supabase admin client and mocked SMS, run explicitly via `bunx vitest run review/phase1-auth/tests`
-   - `MANIFEST.md` — exact target path per file, order, preconditions (SMS secrets set, frontend flow switched), rollback, and verification checklist for later approved application.
-2. No changes to `src/` auth UI in this phase (they would hit live functions); UI candidate diffs go in `review/phase1-auth/ui/` as patches.
-3. Report only unit-test results; label DB/integration behaviour as unverified.
+**Where it lives.** The "شكّلي تنسيقك" studio is a pop-up window, not its own page. It opens from the "اختاري وشكّلي" card on two screens: the planner step where the customer picks services (only once decor is picked), and the package page's decor sheet. Saved designs show up in the package summary, the receipt and the WhatsApp message.
 
-## Current issues to fix (from source this turn)
-- `phone-otp/index.ts:109-110` and `partner-auth/index.ts:107-112`: `PHONE_OTP_DEV_ECHO` defaults to "true" → `devCode` returned when no SMS provider.
-- `phone-otp/index.ts:153-222`: sets a random password on the user (`updateUserById`) and returns `password` to the browser.
-- `phone-otp/index.ts:155`: `listUsers()` unpaginated (first page only) → wrong/missing account match at scale; `partner-auth:78` single page of 1000.
-- Challenge consume is read-then-update (non-atomic): attempts race, double consume possible; no `purpose` binding (signin vs register vs reset share codes).
-- `_shared/sms.ts`: logs phone in plaintext when unconfigured; "delivered" not tied to provider acceptance.
-- `partner-auth` reset-password mutates password from OTP alone (keep, but bound to purpose=reset + account).
+**Design state.** There is one small object per design: base kosha, up to 3 flower colors, sofa color, backdrop color, flower spread (4 choices), density (3), sofa position (3), lighting (3) and notes. Changes stay in a draft until saved, and Cancel throws them away. Saving writes the design into the shared package and stores it in the browser. There is no undo/redo, no version number, no presets and no export.
 
-## Phase 1 candidate design
-- Fail closed: if SMS not configured or provider does not return an accepted status/message id → 503 `sms_unavailable`, no challenge kept, no code in any response. Remove dev echo entirely.
-- Challenge: add `purpose` (signin|register|reset) and `user_id` binding; hash with per-challenge salt; TTL 5 min; resend cooldown 60 s; max 3 sends/phone/hour; max 5 verify attempts.
-- Atomic consume via SECURITY DEFINER RPC `consume_phone_otp(_phone,_purpose,_code_hash)` using `UPDATE ... WHERE consumed_at IS NULL AND expires_at>now() AND attempts<5 RETURNING` (increment attempts in same statement), execute granted to service_role only.
-- Session without password mutation: after verify, `auth.admin.generateLink({type:'magiclink'})` → return only `hashed_token`; client calls `verifyOtp({type:'magiclink', token_hash})`. No password ever returned or changed.
-- Account lookup: paginated loop over `listUsers` (perPage 1000 until empty) via helper; prefer profile phone index lookup first.
-- Recovery compatibility: partner reset keeps password flow, requires purpose=reset challenge; customer accounts keep synthetic-email identity unchanged.
-- Admin role provenance: candidate migration replaces hardcoded phone list in `auto_grant_primary_admin` with no-op + audit note; admin grants only via explicit admin action (documented, not applied).
-- Logging: mask phones (last 2 digits), never log codes/tokens.
+**Visuals.**
+- The 25 kosha photos are real but fixed. Nothing in them can be edited, and they must never be recolored or generated (existing rule).
+- The live drawing is a flat 600×360 image, rebuilt as one block of text on every change. The backdrop shape follows the kosha's catalog tags (arches, wave, frames, otherwise curtains). Flowers are seeded circles, the sofa is drawn from rectangles, and candles or light strips appear when tagged. No single element can be selected, moved or styled on its own.
+- There is no 3D anywhere. Three.js is not installed.
 
-## Tests (unit, mocked, runnable now)
-- no `devCode`/`password` keys in any response, both functions
-- missing SMS config → 503 and no challenge persisted
-- provider non-accept → 503
-- wrong purpose code rejected; expired rejected; 6th attempt rejected; resend inside cooldown rejected
-- paginated lookup finds user on page 3
-- session response contains only token_hash, no password call made (`updateUserById` never invoked in signin)
+**Catalog and inventory.** The 25 kosha designs (1,220–6,080 SAR, classes A/B/C) live in a fixed list inside the app. That list has no partner link, dimensions, materials, flower types, quantities or availability. Partner packages in the database store only name, price and what's included. **No partner inventory of flowers, sofas, materials or stage sizes exists.**
 
-## Blockers
-- No isolated DB → atomic RPC and RLS cannot be integration-tested.
-- No SMS provider/secrets → real delivery path unverifiable; production would fail closed (customer/partner OTP sign-in stops working) once applied — needs your decision before application.
-- Deployed function versions and published frontend parity unverified.
+**Pricing.** The base kosha price is read from that fixed list in the browser. Colors and arrangement are included in the price, and full density is confirmed by a coordinator. The request total is still calculated in the browser (already flagged in the earlier audit).
 
-## Status (2026-10-29, review-only package delivered)
-- Candidates, SQL, frontend patch, harness and tests: `review/phase1-auth/` (see `REPORT.md`, `MANIFEST.md`). Nothing deployed, applied or published.
-- Isolated DB became available as a disposable local PostgreSQL (16.13 and 17.9); integration suite 18/18 on both.
-- Still blocked: SMS provider + `OTP_PEPPER` secret, validation of the token-hash session exchange on an isolated auth backend, per-IP cap decision, customer fallback while OTP is down. Admin role grants untouched (audit + prose proposal only).
+**Integrations.** A sent package request stores the design inside the request record. Guests can only create requests, and only admins can read them. There is no admin screen for these requests yet. Partners can't see any request or design, and designs aren't linked to bookings.
+
+## 2. Real features vs. prototypes
+
+| Item | Status after this plan |
+|---|---|
+| Shared design engine, undo/redo, presets, save/load, versioning, export | Real, fully working in the browser |
+| Interactive 2D scene with selectable layers | Real |
+| 3D scene | Real 3D, built from code-made shapes and **labeled as a prototype** until proper models exist |
+| Stage types, flower types, sofa materials, sizes | Visual only. Sent as a request; the coordinator confirms availability and price. No price change shown |
+| Partner sees design / inventory check / server price | **Not live.** Built as separate candidate code and tests only (no database change in production) |
+
+## 3. Studio layout
+
+- **Desktop:** full-screen studio. Large preview on the left, settings on the right (RTL), and a toolbar with a 2D/3D switch, camera views (front / angled / top), undo, redo, reset, presets, save, export and "طلب عرض سعر". The current entry cards stay exactly as they are.
+- **Mobile (390px):** preview at the top, settings in a bottom sheet with tabs (المسرح، الكنب، الورد، الخلفية، الإضاءة), large touch targets, and no sideways page scrolling.
+- The real kosha photo stays visible as "الأساس". Each drawing carries a clear label: "رسم توضيحي" (2D) or "تصوّر ثلاثي الأبعاد أولي" (3D).
+
+## 4. 2D approach
+
+- Rebuild the drawing as separate layers: floor, stage, backdrop, arches, curtains, flower groups, sofa, decorations, lighting.
+- Clicking or tabbing to an element selects it and opens its settings.
+- Moving is limited to set positions: the sofa moves on a rail that snaps to right/center/left, and flower groups stick to fixed anchor points with a size range.
+- With today's choices, the default look matches the current drawing.
+
+## 5. 3D approach
+
+- Loads only when the customer switches to 3D. If the device can't show 3D, it falls back to 2D with a message.
+- Stage variants for straight, circular, double arch, classic, modern and royal. Arches, panels, curtains with folds and geometric frames. Flowers are drawn in batches, with a distinct shape for rose, peony, hydrangea and baby's breath.
+- Realistic materials (velvet, linen, leather, gold metal, wood). Warm white, neutral white, soft ambient and stage accent lighting, with soft shadows.
+- Camera: orbit and zoom with limits, plus three preset views. Touch pinch and drag on phones.
+- The scene redraws only when something changes. Reduced-motion turns off camera animations, and image sharpness drops on weaker phones.
+
+## 6. Models and assets
+
+- **Free models (CC0, license checked first):** sofa, side chairs, candle holders and planters from the Kenney furniture kit or poly.pizza. These are simple low-poly shapes.
+- **Must be commissioned for premium quality:** a royal/classic stage set, a carved arch, real rose/peony/hydrangea models, and real velvet and gold textures. Until then these stay code-made shapes and carry the prototype label.
+- Free CC0 textures (fabric, wood, marble) from Poly Haven or ambientCG, kept small.
+
+## 7. Design data
+
+```text
+DesignV2 {
+  version: 2, baseKosha, presetId?
+  stage:    { type, width, depth, height, floor }
+  backdrop: { kind: curtains|panels|arches|geometric, color, material }
+  arches:   [{ style, color }]
+  sofa:     { shape, color, material, slot, scale }
+  flowers:  { groups: [{ type, colors[], density, anchor, scale }], symmetry }
+  lighting: { mode: warm|neutral|ambient|accent }
+  notes
+}
+```
+- One design object drives both 2D and 3D, so the two views can't drift apart.
+- Change history keeps the last 50 steps.
+- Every value is checked against allowed ranges.
+- Old saved designs open as version 2 automatically, and the current summary text and WhatsApp text keep working.
+- Presets come from the 25 real kosha designs (shape and colors taken from their tags).
+- Export gives a design sheet (text and JSON) plus a preview image.
+
+## 8. Customer and partner integration (candidate only)
+
+Prepared in the inert `review/` folder and never applied:
+- A designs table tied to a request ticket, readable by the customer, admins and the assigned partner only.
+- A per-partner decor inventory: item, type, material, colors, dimensions, quantity, price rule, availability.
+- A server function that checks the design against the partner's stock and returns the official price; the browser total is ignored.
+- A partner view of the design sheet (choices, quantities, colors, sizes, notes, preview).
+- Isolated tests for all of the above. Going live needs a separate approval, because it changes the database.
+
+## 9. Risks
+
+- 3D adds roughly 150–250 KB (compressed) of extra download. It loads only when the customer opens 3D.
+- Dense flowers on low-end phones: the number of flowers is capped and density lowers automatically.
+- Shadows and fabric look are the costliest effects, so mobile gets one light with soft shadows.
+- The sandbox has no GPU, so 3D looks, smoothness and touch feel have to be checked on real devices.
+
+## 10. Phases
+
+1. **Design engine:** version 2 data, change history, checks, presets, upgrade of old designs, export, tests.
+2. **Interactive 2D:** layered scene, selection, limited moving, keyboard access, visual match with today's drawing.
+3. **Studio layout:** desktop split, mobile bottom sheet, toolbar, save/reset/undo/redo, preview image, quote request through the existing request flow (no payment changes).
+4. **3D prototype:** lazy loading, fallback, stage/backdrop/flower/sofa shapes, materials, lighting, camera views.
+5. **Free models:** download, license check, credits file, swap in the sofa and props.
+6. **Partner and server candidates** in `review/` with isolated tests.
+7. **Checks:** tests, desktop and 390px screenshots, keyboard, reduced motion, and the existing studio tests still passing.
+
+Not touched in any phase: sign-in/OTP, admin rules, production database, payments, existing bookings, secrets, publishing.
+
+## Decisions needed
+
+1. New choices (stage types, flower types, materials, sizes) have no stock or prices yet. Show them as "يأكد المنسق التوفر والسعر", or hide them until partners add inventory?
+2. Keep the studio as a full-screen pop-up (current entry points stay), or also give it its own link such as `/studio`?
+3. Approve buying or commissioning premium models later, or stay with free models plus code-made shapes for now?
+
+## Technical details
+
+- React 18 project: `three`, `@react-three/fiber@^8.18`, `@react-three/drei@^9.122`, `@types/three`. The 3D canvas is lazy-imported inside the studio.
+- Engine in `src/lib/decor/` (pure TS, no React or three); `useReducer` history; the v1 `Studio` stays readable through `fromV1`/`toV1`, so `studioText`, `whatsappUrl` and `PackageContext.keepDecor` keep working.
+- The 2D view becomes React SVG components (no `dangerouslySetInnerHTML`); the 3D view uses `frameloop="demand"`, `InstancedMesh` flowers, a local `<Environment>` with Lightformers (no CDN HDR), and `data-scene-ready` for checks.
+- Mobile uses the existing `vaul` drawer; styling stays inside the `pkg-scope`/`decor-*` tokens.
+- Backend candidates live in `review/decor-studio/` with a PostgreSQL harness, following the existing staged-review rule.
