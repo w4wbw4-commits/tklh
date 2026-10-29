@@ -1,6 +1,6 @@
 import { Plus, Trash2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+import * as SliderPrimitive from "@radix-ui/react-slider";
 import { Textarea } from "@/components/ui/textarea";
 import { assetUrl } from "@/data/tklhCatalog";
 import { COL, type ColorKey } from "@/lib/decorStudio";
@@ -67,7 +67,10 @@ function Range({ label, value, range, step = 10, unit = "سم", onChange, pendin
   return (
     <div className="ks-range">
       <div><span>{label}{pending && <Badge />}</span><strong dir="ltr">{format ? format(value) : `${value} ${unit}`}</strong></div>
-      <Slider dir="ltr" min={range[0]} max={range[1]} step={step} value={[value]} onValueChange={([v]) => onChange(v)} aria-label={label} />
+      <SliderPrimitive.Root dir="ltr" className="relative flex w-full touch-none select-none items-center py-2" min={range[0]} max={range[1]} step={step} value={[value]} onValueChange={([v]) => onChange(v)}>
+        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary/80 border border-border/60"><SliderPrimitive.Range className="absolute h-full bg-primary" /></SliderPrimitive.Track>
+        <SliderPrimitive.Thumb aria-label={label} className="block h-6 w-6 rounded-full border-2 border-primary bg-background shadow-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2" />
+      </SliderPrimitive.Root>
     </div>
   );
 }
