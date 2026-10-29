@@ -215,9 +215,9 @@ export const Scene2D = forwardRef<SVGSVGElement, Scene2DProps>(function Scene2D(
 
   const startMove = (e: RPointerEvent, o: SceneObject) => {
     if (!interactive) return;
+    e.stopPropagation();
     onSelect?.(o.sourceId);
     if (!o.movable) return;
-    e.stopPropagation();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     setG({ kind: "move", id: o.sourceId, start: toSvg(e), delta: [0, 0], target: null });
   };
