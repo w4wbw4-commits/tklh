@@ -11,9 +11,10 @@ Inert: nothing under `review/` is imported, deployed or applied.
 | `migrations/005_identity_domain_display_data.sql` | migration (gate G8) | Rewrites copied synthetic emails in `vendor_applications` |
 | `live-patch/apply_live_dual_domain.py` | — (refuses the live tree) | Applies the minimal dual-domain change to a copy |
 | `live-patch/live-dual-domain.patch` | `phone-otp`, `partner-auth`, `src/lib/phone.ts`, `src/lib/admins.ts`, `src/domain/partner/service.ts`, 2 new shared files | Generated diff of the above |
-| `harness/smtp-sink.py` | — | Loopback mail sink for e2e (not run: approval refused) |
-| `run-e2e.sh`, `vitest.e2e.config.ts`, `tests/e2e/identity-domain.e2e.test.ts` | — | Real auth server + PostgreSQL + mail sink e2e (9 tests; BLOCKED) |
-| `vitest.config.ts`, `tests/unit/identity-domain.test.ts`, `tsconfig.json` | — | Unit tests (11) and typecheck |
+| `harness/smtp-sink.py` | — | Loopback mail sink for e2e |
+| `run-e2e.sh`, `vitest.e2e.config.ts`, `tests/e2e/identity-domain.e2e.test.ts` | — | Real auth server + PostgreSQL + mail sink e2e (9 tests; 9/9 passed) |
+| `vitest.config.ts`, `tests/unit/identity-domain.test.ts`, `tsconfig.json` | — | Unit tests (12) and typecheck |
+| `REPORT.md`, `FINAL_REPORT.md` | — | Plan, e2e results, OTP exposure assessment, production checklist |
 
 Changes to earlier review packages (still review-only):
 
