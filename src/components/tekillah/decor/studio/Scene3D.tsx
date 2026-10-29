@@ -239,7 +239,7 @@ function HallSurround({ L, c }: { L: SceneLayout; c: Ctx }) {
   const z = (c.D / 2 - L.backdrop.z) * M - 1.4;
   const geo = useMemo(() => drapeGeometry(wHall, hHall, 1.6, 2.1), [wHall]);
   useEffect(() => () => geo.dispose(), [geo]);
-  const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: tokenColor("--decor-scene-10"), roughness: 0.9, sheen: 0.6, sheenColor: new THREE.Color(1, 1, 1), emissive: tokenColor("--decor-scene-11"), emissiveIntensity: 0.28, side: THREE.DoubleSide }), []);
+  const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: tokenColor("--decor-scene-10"), roughness: 0.9, sheen: 0.6, sheenColor: new THREE.Color(1, 1, 1), emissive: tokenColor("--decor-scene-11"), emissiveIntensity: 0.14, side: THREE.DoubleSide }), []);
   return <mesh geometry={geo} material={mat} position={[0, 0, z]} receiveShadow raycast={NO_RAYCAST} />;
 }
 
@@ -488,12 +488,12 @@ function useHallHdr() {
   return hdrState instanceof THREE.DataTexture ? hdrState : null;
 }
 
-const ENV_I: Record<SceneLayout["lighting"], number> = { warm: 1.35, neutral: 1.5, ambient: 1.1, accent: 0.5 };
+const ENV_I: Record<SceneLayout["lighting"], number> = { warm: 1.0, neutral: 1.15, ambient: 0.85, accent: 0.4 };
 
 function Lights({ mode, lowPower, L }: { mode: SceneLayout["lighting"]; lowPower: boolean; L: SceneLayout }) {
   const warm = tokenColor("--decor-scene-11"), white = tokenColor("--decor-scene-12"), peach = tokenColor("--decor-scene-5");
   const key = mode === "neutral" ? white : mode === "ambient" ? peach : warm;
-  const keyI = { warm: 1.6, neutral: 1.8, ambient: 0.7, accent: 0.5 }[mode];
+  const keyI = { warm: 1.9, neutral: 2.0, ambient: 0.8, accent: 0.5 }[mode];
   const hemiI = { warm: 0.5, neutral: 0.55, ambient: 0.7, accent: 0.22 }[mode];
   const map = lowPower ? 1024 : 2048;
   const hdr = useHallHdr();
