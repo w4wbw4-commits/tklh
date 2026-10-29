@@ -21,9 +21,10 @@ P() { "$PSQL" -v ON_ERROR_STOP=1 -h 127.0.0.1 -p "$PGPORT_LOCAL" -U review "$@";
 if [ "$(P -d postgres -tAc "select count(*) from pg_namespace where nspname in ('supabase_migrations','drizzle')")" != "0" ]; then
   echo "target looks like a real project database — refusing" >&2; exit 1
 fi
-if [ "$(P -d postgres -tAc "select count(*) from pg_database where datname='$DB'")" = "0" ]; then
-  P -d postgres -c "create database $DB" >/dev/null
-fi
+# Fresh every start: stop a previous server on this port, recreate its database.
+if [ -f "$DIR/pid" ]; then kill "$(cat "$DIR/pid")" 2>/dev/null || true; sleep 0.5; fi
+P -d postgres -c "drop database if exists $DB with (force)" >/dev/null
+P -d postgres -c "create database $DB" >/dev/null
 P -d "$DB" -f "$(dirname "$0")/gotrue-roles.sql" >/dev/null
 
 SECRET="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48)"
