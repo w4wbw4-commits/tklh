@@ -87,7 +87,7 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
 
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
   const { w: W, d: D, h: H, type, floor } = L.stage;
-  const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6");
+  const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6").clone().lerp(decorColor("wood"), 0.35);
   const photo = usePhoto(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
   const top = useMemo(() => {
     if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.6, map: photo ?? woodTexture() });

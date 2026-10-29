@@ -7,9 +7,9 @@ customer's chosen colour tints them. Hosted through Lovable assets (pointer file
 | File | Source | Author | License |
 | --- | --- | --- | --- |
 | marble_01-tint.jpg | https://polyhaven.com/a/marble_01 | Rob Tuytel | CC0 |
-| velour_velvet-tint.jpg | https://polyhaven.com/a/velour_velvet | Poly Haven | CC0 |
-| crepe_satin-tint.jpg | https://polyhaven.com/a/crepe_satin | Poly Haven | CC0 |
-| wood_floor-tint.jpg | https://polyhaven.com/a/wood_floor | Poly Haven | CC0 |
+| velour_velvet-tint.jpg | https://polyhaven.com/a/velour_velvet | colormass (photo), Rico Cilliers | CC0 |
+| crepe_satin-tint.jpg | https://polyhaven.com/a/crepe_satin | colormass (photo), Rico Cilliers | CC0 |
+| wood_floor-tint.jpg | https://polyhaven.com/a/wood_floor | Dimitrios Savva | CC0 |
 
 No 3D models were added: the Kenney CC0 kits only download through an in-browser step, and their
 blocky low-poly style did not fit the stage. All 3D objects stay procedural and swappable through
