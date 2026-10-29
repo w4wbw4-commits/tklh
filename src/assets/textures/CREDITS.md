@@ -14,3 +14,7 @@ customer's chosen colour tints them. Hosted through Lovable assets (pointer file
 No 3D models were added: the Kenney CC0 kits only download through an in-browser step, and their
 blocky low-poly style did not fit the stage. All 3D objects stay procedural and swappable through
 `src/components/tekillah/decor/studio/three/modelRegistry.ts`.
+
+## PBR detail maps (added Oct 2026)
+Normal (OpenGL) and roughness maps for the same four Poly Haven materials, 1k JPG resized to 512 px,
+loaded as linear data: `*_nor_gl_1k.jpg`, `*_rough_1k.jpg`. Same authors, CC0.
