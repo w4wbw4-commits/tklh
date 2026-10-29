@@ -39,7 +39,7 @@ function useMat(kind: "velvet" | "linen" | "leather" | "satin" | "fabric" | "woo
       case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.32, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1) });
       case "fabric": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 0.5, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), map: fabricTexture() });
       case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.65, map: woodTexture() });
-      case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.6, envMapIntensity: 1.6 });
+      case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.45, envMapIntensity: 1.8 });
       default: return new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
     }
   }, [kind, color]);
@@ -164,6 +164,28 @@ function ArchMesh({ a, c, onSelect }: { a: ArchLayout; c: Ctx; onSelect: (id: st
 }
 
 // ---------- sofa ----------
+/** Crested royal back, the same silhouette as the 2D drawing, with a gold frame. */
+function RoyalBack({ w, h, y, z, mat, gold }: { w: number; h: number; y: number; z: number; mat: THREE.Material; gold: THREE.Material }) {
+  const { geo, frame } = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h * 0.62);
+    s.quadraticCurveTo(-w * 0.25, h * 0.86, 0, h); s.quadraticCurveTo(w * 0.25, h * 0.86, w / 2, h * 0.62);
+    s.lineTo(w / 2, 0); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 });
+    const pts = s.getPoints(40).map(p => new THREE.Vector3(p.x, p.y, 0));
+    const f = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.018, 6, true);
+    return { geo: g, frame: f };
+  }, [w, h]);
+  useEffect(() => () => { geo.dispose(); frame.dispose(); }, [geo, frame]);
+  return (
+    <group position={[0, y, z]}>
+      <mesh geometry={geo} material={mat} castShadow />
+      <mesh geometry={frame} material={gold} position={[0, 0, 0.165]} />
+      <mesh position={[0, h + 0.05, 0.08]} material={gold}><sphereGeometry args={[0.045, 12, 10]} /></mesh>
+    </group>
+  );
+}
+
 function Sofa({ L, c, onSelect }: { L: SceneLayout; c: Ctx; onSelect: (id: string) => void }) {
   const so = L.sofa; const w = so.w * M, d = so.d * M, h = so.h * M;
   const mat = useMat(so.material, decorColor(so.color));
@@ -181,9 +203,7 @@ function Sofa({ L, c, onSelect }: { L: SceneLayout; c: Ctx; onSelect: (id: strin
         </mesh>
       ) : so.shape === "royal" ? (
         <>
-          <RoundedBox args={[w - 0.16, backH, 0.14]} radius={0.05} position={[0, seatH + backH / 2 - 0.1, -d / 2 + 0.1]} material={mat} castShadow />
-          <mesh position={[0, seatH + backH - 0.08, -d / 2 + 0.1]} rotation={[0, 0, Math.PI / 2]} material={gold}><torusGeometry args={[0.16, 0.025, 8, 24, Math.PI]} /></mesh>
-          <mesh position={[0, seatH + backH / 2 - 0.1, -d / 2 + 0.03]} material={gold}><boxGeometry args={[w - 0.1, backH + 0.04, 0.03]} /></mesh>
+          <RoyalBack w={w - 0.16} h={backH} y={seatH - 0.1} z={-d / 2 + 0.03} mat={mat} gold={gold} />
         </>
       ) : (
         <RoundedBox args={[w - 0.16, backH * 0.82, 0.16]} radius={so.shape === "modern" ? 0.02 : 0.07} position={[0, seatH + backH * 0.41 - 0.1, -d / 2 + 0.12]} material={mat} castShadow />
