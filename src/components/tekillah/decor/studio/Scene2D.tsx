@@ -59,7 +59,7 @@ function StageShape({ L, pr }: { L: SceneLayout; pr: Proj }) {
   const top = { wood: "var(--decor-scene-6)", marble: "var(--decor-white)", carpet: "var(--decor-nude)", mirror: "var(--decor-gray)" }[L.stage.floor];
   const lines: JSX.Element[] = [];
   if (L.stage.floor === "wood") for (let y = yb + 6; y < yf; y += 7) lines.push(<line key={y} x1={xl} x2={xr} y1={y} y2={y} stroke="var(--decor-wood)" strokeOpacity=".22" strokeWidth=".8" />);
-  if (L.stage.floor === "marble") for (let i = 0; i < 6; i++) lines.push(<path key={i} d={`M${xl + (i + 0.3) * (xr - xl) / 6} ${yb} q14 ${(yf - yb) * 0.4} -6 ${yf - yb}`} stroke="var(--decor-gray)" strokeWidth=".9" fill="none" opacity=".7" />);
+  if (L.stage.floor === "marble") for (let i = 0; i < 9; i++) { const x = xl + (i + 0.4) * (xr - xl) / 9, y = yb + ((i * 37) % 10) / 10 * (yf - yb) * 0.6; lines.push(<path key={i} d={`M${x} ${y} q8 ${(yf - yb) * 0.2} 22 ${(yf - yb) * 0.25}`} stroke="var(--decor-gray)" strokeWidth=".6" fill="none" opacity=".45" />); }
   if (L.stage.floor === "mirror") for (let i = 0; i < 8; i++) lines.push(<line key={i} x1={xl + i * (xr - xl) / 8} y1={yf} x2={xl + i * (xr - xl) / 8 + 18} y2={yb} stroke="var(--decor-scene-12)" strokeOpacity=".6" strokeWidth="2" />);
   const faceFill = "var(--decor-scene-8)", edge = "var(--decor-stroke-0)";
   const type = L.stage.type;

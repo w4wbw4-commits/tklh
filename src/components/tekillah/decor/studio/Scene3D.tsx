@@ -39,7 +39,7 @@ function useMat(kind: "velvet" | "linen" | "leather" | "satin" | "fabric" | "woo
       case "satin": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.32, sheen: 0.8, sheenRoughness: 0.25, sheenColor: new THREE.Color(1, 1, 1) });
       case "fabric": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 0.5, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), map: fabricTexture() });
       case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.65, map: woodTexture() });
-      case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.28, metalness: 0.9 });
+      case "metal": return new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.6, envMapIntensity: 1.6 });
       default: return new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
     }
   }, [kind, color]);
@@ -218,6 +218,8 @@ function PropMesh({ o, c, onSelect }: { o: SceneLayout["props"][number]; c: Ctx;
 // ---------- flowers (instanced per type) ----------
 type BloomType = Bloom["type"];
 const TYPES: BloomType[] = ["rose", "peony", "hydrangea", "babyBreath"];
+/** Real arrangements overlap; slightly fuller blooms keep the same layout readable at 3D viewing distance. */
+const BLOOM_3D = 1.35;
 
 function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx; lowPower: boolean; onSelect: (id: string) => void }) {
   const invalidate = useThree(s => s.invalidate);
@@ -244,7 +246,7 @@ function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx;
       byType[t].forEach(({ b }, i) => {
         const [x, y, z] = toWorld(c, b.x, b.y, b.z);
         e.set(t === "hydrangea" || t === "babyBreath" ? -0.25 : -0.95, b.rot, 0); q.setFromEuler(e);
-        const r = b.r * M; s.set(r, r, r); p.set(x, y, z);
+        const r = b.r * M * BLOOM_3D; s.set(r, r, r); p.set(x, y, z);
         mesh.setMatrixAt(i, m.compose(p, q, s));
         mesh.setColorAt(i, decorColor(b.color as ColorKey));
       });
@@ -254,7 +256,7 @@ function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx;
     }
     const lm = leafRef.current;
     if (lm) {
-      leaves.forEach(({ l }, i) => { const [x, y, z] = toWorld(c, l.x, l.y, l.z); e.set(-0.3, l.rot, l.rot * 0.5); q.setFromEuler(e); const r = l.s * M; s.set(r, r, r); p.set(x, y, z); lm.setMatrixAt(i, m.compose(p, q, s)); });
+      leaves.forEach(({ l }, i) => { const [x, y, z] = toWorld(c, l.x, l.y, l.z); e.set(-0.3, l.rot, l.rot * 0.5); q.setFromEuler(e); const r = l.s * M * BLOOM_3D; s.set(r, r, r); p.set(x, y, z); lm.setMatrixAt(i, m.compose(p, q, s)); });
       lm.count = leaves.length; lm.instanceMatrix.needsUpdate = true; lm.computeBoundingSphere();
     }
     invalidate();
@@ -289,7 +291,7 @@ function Lights({ mode, lowPower, L }: { mode: SceneLayout["lighting"]; lowPower
   const warm = tokenColor("--decor-scene-11"), white = tokenColor("--decor-scene-12"), peach = tokenColor("--decor-scene-5");
   const key = mode === "neutral" ? white : mode === "ambient" ? peach : warm;
   const keyI = { warm: 2.2, neutral: 2.4, ambient: 0.9, accent: 0.7 }[mode];
-  const hemiI = { warm: 0.9, neutral: 1, ambient: 1.25, accent: 0.35 }[mode];
+  const hemiI = { warm: 1.2, neutral: 1.3, ambient: 1.45, accent: 0.45 }[mode];
   const map = lowPower ? 512 : 1024;
   const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.6, 0); return o; }, []);
   return (
@@ -305,8 +307,8 @@ function Lights({ mode, lowPower, L }: { mode: SceneLayout["lighting"]; lowPower
 }
 
 const CAM: Record<CameraView, (W: number, D: number, H: number) => { pos: [number, number, number]; target: [number, number, number] }> = {
-  front: (W, D, H) => ({ pos: [0, 1.9, (D / 2) * M + Math.max(4.4, W * M * 0.82)], target: [0, (H * M) + 1.25, 0] }),
-  angled: (W, D, H) => ({ pos: [Math.max(3.4, W * M * 0.55), 2.7, (D / 2) * M + Math.max(3.6, W * M * 0.6)], target: [0, H * M + 1.1, 0] }),
+  front: (W, D, H) => ({ pos: [0, 2.3, (D / 2) * M + Math.max(6, W * M * 1.08)], target: [0, H * M + 1.15, -0.4] }),
+  angled: (W, D, H) => ({ pos: [Math.max(4.2, W * M * 0.72), 3.3, (D / 2) * M + Math.max(4.6, W * M * 0.8)], target: [0, H * M + 0.9, -0.3] }),
   top: (W, D) => ({ pos: [0, Math.max(8, W * M * 1.25), (D / 2) * M + 0.8], target: [0, 0, 0] }),
 };
 
@@ -344,7 +346,8 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
       <fog attach="fog" args={[bg, 14, 30]} />
       <Lights mode={L.lighting} lowPower={lowPower} L={L} />
       <Environment resolution={lowPower ? 32 : 64} frames={1}>
-        <Lightformer intensity={1.6} position={[0, 5, 2]} scale={[10, 4, 1]} color={tokenColor("--decor-scene-12")} />
+        <Lightformer intensity={2.4} position={[0, 5, 2]} scale={[10, 4, 1]} color={tokenColor("--decor-scene-12")} />
+        <Lightformer intensity={1.2} position={[0, 2, 6]} scale={[12, 3, 1]} color={tokenColor("--decor-scene-11")} />
         <Lightformer intensity={0.8} position={[-5, 2, 1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} color={tokenColor("--decor-scene-11")} />
         <Lightformer intensity={0.6} position={[5, 2, 1]} rotation-y={-Math.PI / 2} scale={[10, 2, 1]} color={tokenColor("--decor-scene-5")} />
       </Environment>
