@@ -145,7 +145,12 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
   const { w: W, d: D, h: H, type, floor } = L.stage;
   const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6").clone().lerp(decorColor("wood"), 0.18);
-  const pbr = usePbr(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
+  const raw = usePbr(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
+  // extrude caps carry UVs in metres: one texture tile ≈ 2.4 m of planks / marble slab
+  const pbr = useMemo<PbrSet>(() => {
+    const k = 1 / 2.4, cl = (t: THREE.Texture | null) => { if (!t) return null; const x = t.clone(); x.repeat.set(k, k); x.needsUpdate = true; return x; };
+    return { map: cl(raw.map), normal: cl(raw.normal), rough: cl(raw.rough) };
+  }, [raw.map, raw.normal, raw.rough]);
   const photo = pbr.map;
   const top = useMemo(() => {
     if (floor === "wood") return new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.55, map: photo ?? woodTexture(), ...detail(pbr, 0.5), ...roughMap(pbr) });
