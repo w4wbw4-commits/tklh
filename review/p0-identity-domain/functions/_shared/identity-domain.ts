@@ -41,7 +41,7 @@ export function parseIdentityEmail(email: string | null | undefined): { phone: s
 // Paginated identity lookup over the auth admin API (both domains).
 // ---------------------------------------------------------------------------
 
-export interface AuthUserLite { id: string; email?: string | null }
+export interface AuthUserLite { id: string; email?: string | null; email_confirmed_at?: string | null }
 export interface UserLister {
   listUsers(params: { page: number; perPage: number }): PromiseLike<{
     data: { users: AuthUserLite[] } | null;

@@ -14,7 +14,8 @@ const P = "+966512345678";
 const L = (n: string) => `9665${n}@${LEGACY_IDENTITY_DOMAIN}`;
 const O = (n: string) => `9665${n}@${IDENTITY_DOMAIN}`;
 
-function fakeAdmin(users: AuthUserLite[]): AdminApi & { users: AuthUserLite[]; updates: number } {
+function fakeAdmin(input: AuthUserLite[]): AdminApi & { users: AuthUserLite[]; updates: number } {
+  const users = input.map((u) => ({ email_confirmed_at: "2026-01-01T00:00:00Z", ...u }));
   const a = {
     users, updates: 0,
     async listUsers({ page, perPage }: { page: number; perPage: number }) {
@@ -79,6 +80,12 @@ describe("migration plan / run", () => {
     expect(a.users.find((u) => u.id === "c")!.email).toBe(L("00000003")); // conflict untouched
     const again = await runMigration(a, { execute: true });
     expect([again.planned, again.migrated]).toEqual([0, 0]); // idempotent
+  });
+  it("unconfirmed legacy identities are reported, never renamed or confirmed", async () => {
+    const a = fakeAdmin([{ id: "u", email: L("00000010"), email_confirmed_at: null }, { id: "c", email: L("00000011") }]);
+    const r = await runMigration(a, { execute: true });
+    expect([r.planned, r.migrated, r.unconfirmed]).toEqual([1, 1, ["u"]]);
+    expect(a.users.find((x) => x.id === "u")!.email).toBe(L("00000010"));
   });
   it("records a failed rename (target claimed concurrently) instead of creating a duplicate", async () => {
     const a = fakeAdmin([{ id: "a", email: L("00000009") }]);

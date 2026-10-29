@@ -188,8 +188,11 @@ describe.skipIf(!enabled)("P0 identity domain: real auth server + mail sink (loo
       headers: { authorization: `Bearer ${tok}`, origin: "https://admin.tklh.sa", "content-type": "application/json" } }));
     expect((await call(nonAdmin.access_token, {})).status).toBe(403);
     const legacyCount = (await db`select count(*)::int n from auth.users where email like ${"%@" + LEGACY_IDENTITY_DOMAIN}`)[0].n;
-    const dry = await (await call(adminTok.access_token, {})).json() as { planned: number; conflicts: unknown[] };
-    expect(dry.planned).toBe(legacyCount - 1); // one unconfirmed-test identity aside, all legacy shapes are planned…
+    const dry = await (await call(adminTok.access_token, {})).json() as { planned: number; conflicts: unknown[]; unconfirmed: string[] };
+    // the unconfirmed identity from the earlier test is reported, never renamed (renaming would confirm it)
+    expect(dry.unconfirmed).toHaveLength(1);
+    expect(dry.conflicts).toEqual([]);
+    expect(dry.planned).toBe(legacyCount - 1);
     expect((await db`select count(*)::int n from auth.users where email like ${"%@" + LEGACY_IDENTITY_DOMAIN}`)[0].n).toBe(legacyCount);
     const mailsBefore = mails().length;
     const ex = await (await call(adminTok.access_token, { mode: "execute", confirm: CONFIRM_FORWARD })).json() as { migrated: number; failed: unknown[]; conflicts: unknown[] };
@@ -219,8 +222,12 @@ describe.skipIf(!enabled)("P0 identity domain: real auth server + mail sink (loo
     // idempotent re-run
     const again = await (await call(adminTok.access_token, { mode: "execute", confirm: CONFIRM_FORWARD })).json() as { planned: number };
     expect(again.planned).toBe(0);
-    // display data
+    // display data (005): only exact synthetic shapes are rewritten
+    await db.unsafe(`CREATE TABLE IF NOT EXISTS public.vendor_applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text)`);
+    await db`insert into public.vendor_applications (email) values (${legacyIdentityEmail(partner.phone)}), ('owner@example.invalid'), ('x@phone.tekillah.app')`;
     await db.unsafe(readFileSync(here("../../migrations/005_identity_domain_display_data.sql"), "utf8"));
+    expect((await db`select email from public.vendor_applications order by email`).map((r) => r.email))
+      .toEqual([identityEmail(partner.phone), "owner@example.invalid", "x@phone.tekillah.app"].sort());
   });
 
   it("AFTER: recovery for a legacy address sends nothing; for the official one it is addressed to phone.tklh.sa (null MX in production)", async () => {

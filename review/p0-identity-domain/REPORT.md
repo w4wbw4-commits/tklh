@@ -90,7 +90,7 @@ Why a subdomain and not `tklh.sa`: the apex receives real mail, so `9665…@tklh
 | G2 | Confirm hosted auth settings of §3.4 | screenshot / settings read |
 | **G3** | Apply `migrations/004_identity_domain_guard.sql` (drops the fixed-email admin auto-grant trigger; keeps all role rows) | `select count(*) from pg_trigger where tgname='trg_auto_grant_primary_admin'` = 0; admin count unchanged (5) |
 | G4 | Deploy the dual-domain patch (`live-patch/live-dual-domain.patch`): new identities only on `phone.tklh.sa`; lookups paginated on both domains, conflicts stop; partner login tries official then legacy | existing users still sign in (both portals); one test account created → on `phone.tklh.sa` |
-| G5 | Deploy `functions/identity-domain-migrate` (admin-only, dry-run default); run **dry-run** from an admin session | expected: `planned: 31, conflicts: [], nonSynthetic: 2` |
+| G5 | Deploy `functions/identity-domain-migrate` (admin-only, dry-run default); run **dry-run** from an admin session | expected: `planned: 31, conflicts: [], unconfirmed: [], nonSynthetic: 2` |
 | G6 | **Execute** with body `{"mode":"execute","confirm":"MIGRATE phone.tekillah.app TO phone.tklh.sa"}` | `migrated: 31, failed: []`; `select count(*) from auth.users where email like '%@phone.tekillah.app'` = 0 |
 | G7 | Verify: each admin signs in (password unchanged); partner login; customer code sign-in; admin pages load; role count unchanged | manual checklist |
 | G8 | Apply `migrations/005_identity_domain_display_data.sql` (rewrites copied synthetic emails in `vendor_applications`) | 0 rows matching legacy pattern |
@@ -103,6 +103,8 @@ Order G4 → G6 matters: the current live code finds accounts **only** on the le
 ---
 
 ## 5. Test results
+
+> **Superseded by `FINAL_REPORT.md` §2:** the e2e suite has since run — 9/9 passed after fixing an unconfirmed-identity defect.
 
 | Suite | Result |
 |---|---|
