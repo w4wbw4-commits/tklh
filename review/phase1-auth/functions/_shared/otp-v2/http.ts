@@ -97,6 +97,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const CODE_RE = /^\d{6}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,63}$/;
 // deno-lint-ignore no-control-regex
+// eslint-disable-next-line no-control-regex -- intentional: reject control/bidi characters
 const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
 
 export const reqPhone = (v: unknown): string => {
