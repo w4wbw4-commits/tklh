@@ -1,0 +1,27 @@
+{
+  "//": "Review-only typecheck. Deno entrypoints (functions/*/index.ts) use Deno globals and npm: specifiers and are checked with `deno check` instead (see README).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "functions/_shared/**/*.ts",
+    "functions/phone-otp/handler.ts",
+    "functions/partner-auth/handler.ts",
+    "tests/**/*.ts",
+    "harness/**/*.ts",
+    "vitest.config.ts",
+    "vitest.integration.config.ts"
+  ]
+}

@@ -53,3 +53,8 @@
 - No isolated DB → atomic RPC and RLS cannot be integration-tested.
 - No SMS provider/secrets → real delivery path unverifiable; production would fail closed (customer/partner OTP sign-in stops working) once applied — needs your decision before application.
 - Deployed function versions and published frontend parity unverified.
+
+## Status (2026-10-29, review-only package delivered)
+- Candidates, SQL, frontend patch, harness and tests: `review/phase1-auth/` (see `REPORT.md`, `MANIFEST.md`). Nothing deployed, applied or published.
+- Isolated DB became available as a disposable local PostgreSQL (16.13 and 17.9); integration suite 18/18 on both.
+- Still blocked: SMS provider + `OTP_PEPPER` secret, validation of the token-hash session exchange on an isolated auth backend, per-IP cap decision, customer fallback while OTP is down. Admin role grants untouched (audit + prose proposal only).
