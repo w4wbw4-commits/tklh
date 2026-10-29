@@ -252,7 +252,7 @@ describe.skipIf(!enabled)("P0 identity domain: real auth server + mail sink (loo
   it("concurrency: rename racing customer code sign-ins and partner logins -> one identity per phone, same user IDs", async () => {
     const users = await Promise.all(Array.from({ length: 8 }, () => legacyUser({ password: "Shared1234x" })));
     const d = deps();
-    const challenges = [];
+    const challenges: { challengeId: string }[] = [];
     for (const u of users) challenges.push(await startChallenge(d, u.phone, "signin", net()) as { challengeId: string });
     const signIn = (email: string, password: string) => passwordGrant(email, password).then((r) => ({ error: r.status === 200 ? null : { status: r.status } }));
     const [mig, ...rest] = await Promise.all([
