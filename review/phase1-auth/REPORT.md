@@ -1,5 +1,7 @@
 # Phase 0 baseline + Phase 1 review package — report (2026-10-29)
 
+> **Superseded in part by `PHASE1B_REPORT.md` (2026-10-29):** risks 4 (registration enumeration) and 5 (per-phone-only limits) below are addressed by candidate migration 002 and the updated flows; the admin proposal in section 8 is implemented as candidate migration 003.
+
 Scope: review-only. No deploy, no publish. No production schema, data, auth, role, password, or secret change. No SMS, email or payment calls. All database reads against the live backend were read-only catalog/count queries, and no PII was output.
 
 ## 1. Baseline (re-run in this turn, not reused)

@@ -143,9 +143,11 @@ type LogValue = string | number | boolean | null;
  * Structured log with an explicit allow-list of fields. Never pass codes,
  * hashes, salts, token hashes, passwords, raw errors or full phone numbers.
  */
-export function safeLog(fn: string, event: string, fields: { phone?: string; status?: number; outcome?: string; reason?: string } = {}) {
+export function safeLog(fn: string, event: string, fields: { phone?: string; status?: number; outcome?: string; reason?: string; ipTag?: string } = {}) {
   const out: Record<string, LogValue> = { fn, event };
   if (fields.phone) out.phone = maskPhone(fields.phone);
+  // Only a 12-hex HMAC tag of the network — never an address.
+  if (fields.ipTag && /^[0-9a-f]{12}$/.test(fields.ipTag)) out.ip = fields.ipTag;
   if (fields.status !== undefined) out.status = fields.status;
   if (fields.outcome) out.outcome = String(fields.outcome).slice(0, 40);
   if (fields.reason) out.reason = String(fields.reason).slice(0, 40);

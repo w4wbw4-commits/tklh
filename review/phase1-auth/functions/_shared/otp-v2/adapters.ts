@@ -4,7 +4,7 @@
 // client). The generateLink / verifyOtp(token_hash) contract is a CANDIDATE that
 // must be validated against the deployed auth version before application.
 
-import type { AuthAdmin, CreateUserResult, OtpStore, Profiles, Purpose, IssueOutcome, VerifyOutcome } from "./ports.ts";
+import { IDENTITY_MARKER, type AuthAdmin, type CreateUserResult, type OtpStore, type Profiles, type Purpose, type IssueOutcome, type VerifyOutcome } from "./ports.ts";
 
 type RpcResult = { data: unknown; error: { code?: string } | null };
 type AuthErr = { code?: string; status?: number } | null;
@@ -20,7 +20,7 @@ export interface ServiceClient extends ProfilesTable {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<RpcResult>;
   auth: {
     admin: {
-      createUser(a: { email: string; password?: string; email_confirm: boolean; user_metadata: Record<string, unknown> }): PromiseLike<{ data: { user: { id: string } | null }; error: AuthErr }>;
+      createUser(a: { email: string; password?: string; email_confirm: boolean; user_metadata: Record<string, unknown>; app_metadata?: Record<string, unknown> }): PromiseLike<{ data: { user: { id: string } | null }; error: AuthErr }>;
       generateLink(a: { type: "magiclink"; email: string }): PromiseLike<{ data: { properties?: { hashed_token?: string } | null } | null; error: AuthErr }>;
       updateUserById(id: string, a: { password: string }): PromiseLike<{ data: unknown; error: AuthErr }>;
     };
@@ -70,6 +70,23 @@ export function rpcStore(client: Pick<ServiceClient, "rpc">): OtpStore {
       const v = await call("otp_v2_account_for_phone", { _phone: phone }, "account");
       return typeof v === "string" ? v : null;
     },
+    async networkCheck(action, phone, net, phoneTag) {
+      const row = first(await call("otp_v2_network_check", {
+        _action: action, _phone: phone, _ip_hash: net.ipHash, _net_hash: net.netHash,
+        _ip_known: net.known, _phone_tag: phoneTag,
+      }, "network"));
+      if (!row) throw new StoreError("network");
+      return {
+        allowed: row.allowed === true,
+        scope: (row.scope as string | null) ?? null,
+        retryAfterSeconds: Number(row.retry_after_seconds ?? 60),
+      };
+    },
+    async securityEvent(event, ipTag, phoneTag) {
+      try {
+        await client.rpc("otp_v2_security_event", { _event: event, _ip_tag: ipTag, _phone_tag: phoneTag });
+      } catch { /* logging must never break auth */ }
+    },
   };
 }
 
@@ -84,6 +101,9 @@ export function supabaseAuthAdmin(client: Pick<ServiceClient, "auth">): AuthAdmi
           ...(opts.password ? { password: opts.password } : {}),
           email_confirm: true,
           user_metadata: { phone: opts.phone, display_name: opts.displayName },
+          // app_metadata is writable only with the service role; otp_v2_account_for_phone
+          // trusts post-cutoff identities only when this marker is present.
+          app_metadata: { ...IDENTITY_MARKER },
         });
         if (error) {
           if (error.code && EXISTS_CODES.has(error.code)) return { kind: "exists" };

@@ -7,7 +7,8 @@ import {
   readJsonObject, reqCode, reqPhone, reqUuid, safeLog,
 } from "../_shared/otp-v2/http.ts";
 import { StoreError } from "../_shared/otp-v2/adapters.ts";
-import { customerSignIn, startChallenge, type FlowDeps } from "../_shared/otp-v2/flows.ts";
+import { customerSignIn, padTo, startChallenge, type FlowDeps } from "../_shared/otp-v2/flows.ts";
+import { netForRequest } from "../_shared/otp-v2/net.ts";
 
 const FN = "phone-otp";
 
@@ -16,6 +17,7 @@ export function createPhoneOtpHandler(deps: FlowDeps) {
     const origin = req.headers.get("origin");
     if (req.method === "OPTIONS") return preflight(origin);
     if (origin !== null && !isAllowedOrigin(origin)) return jsonResponse({ error: "forbidden_origin" }, 403, null);
+    const started = Date.now();
 
     try {
       const raw = await readJsonObject(req);
@@ -24,8 +26,10 @@ export function createPhoneOtpHandler(deps: FlowDeps) {
       if (action === "send") {
         const b = onlyKeys(raw, ["action", "phone"] as const);
         const phone = reqPhone(b.phone);
-        const r = await startChallenge(deps, phone, "signin");
-        safeLog(FN, "send", { phone, outcome: r.kind });
+        const net = await netForRequest(req.headers, deps.forwarding, deps.pepper);
+        const r = await startChallenge(deps, phone, "signin", net);
+        await padTo(started, deps.minSendMs);
+        safeLog(FN, "send", { phone, outcome: r.kind, ipTag: net.tag });
         switch (r.kind) {
           case "ok": return jsonResponse({ ok: true, challengeId: r.challengeId, resendAfterSeconds: r.resendAfterSeconds }, 200, origin);
           case "cooldown": return jsonResponse({ error: "resend_cooldown", retryAfterSeconds: r.retryAfterSeconds }, 429, origin);
@@ -41,8 +45,9 @@ export function createPhoneOtpHandler(deps: FlowDeps) {
         const code = reqCode(b.code);
         const displayName = optName(b.displayName);
         const contactEmail = optEmail(b.contactEmail);
-        const r = await customerSignIn(deps, { challengeId, phone, code, displayName, contactEmail });
-        safeLog(FN, "verify", { phone, outcome: r.kind });
+        const net = await netForRequest(req.headers, deps.forwarding, deps.pepper);
+        const r = await customerSignIn(deps, { challengeId, phone, code, displayName, contactEmail, net });
+        safeLog(FN, "verify", { phone, outcome: r.kind, ipTag: net.tag });
         switch (r.kind) {
           case "ok":
             return jsonResponse({
@@ -51,6 +56,7 @@ export function createPhoneOtpHandler(deps: FlowDeps) {
             }, 200, origin);
           case "expired": return jsonResponse({ error: "code_expired" }, 400, origin);
           case "locked": return jsonResponse({ error: "too_many_attempts" }, 429, origin);
+          case "rate_limited": return jsonResponse({ error: "rate_limited" }, 429, origin);
           case "session_unavailable": return jsonResponse({ error: "session_unavailable" }, 503, origin);
           default: return jsonResponse({ error: "invalid_code" }, 400, origin);
         }
