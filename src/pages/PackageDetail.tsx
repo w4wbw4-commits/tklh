@@ -34,6 +34,13 @@ export default function PackageDetail() {
   }, [searchParams, setSearchParams]);
   const [lightbox, setLightbox] = useState<{ images: GalleryImage[]; start: number } | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
+  // "طلب عرض سعر" from the kosha studio lands here with ?request=1 and opens the existing request form
+  const [quoteAsked, setQuoteAsked] = useState(false);
+  useEffect(() => {
+    if (searchParams.get("request") !== "1") return;
+    setService(null); setQuoteAsked(true);
+    const next = new URLSearchParams(searchParams); next.delete("request"); setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const total = grand(state); const lastTotal = useRef(total); const [difference, setDifference] = useState(0);
   useEffect(() => { setDifference(total - lastTotal.current); lastTotal.current = total; const timer = setTimeout(() => setDifference(0), 2200); return () => clearTimeout(timer); }, [total]);
@@ -41,6 +48,7 @@ export default function PackageDetail() {
   const openGallery = (images: GalleryImage[], start: number) => setLightbox({ images, start });
   const hallInvalid = state.services.includes("hall") && (!hall || !venueState(hall, state.event).ok);
   const confirm = () => { if (!hallInvalid && total > 0) setRequestOpen(true); };
+  useEffect(() => { if (quoteAsked) { setQuoteAsked(false); confirm(); } }, [quoteAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!validTier) return <main className="pkg-scope pkg-page" dir="rtl"><h1>الباقة غير موجودة</h1><Button asChild><Link to="/#tklh-packages">كل الباقات</Link></Button></main>;
   if (receipt) { const amount = grand(receipt.state); const payments = paymentSchedule(amount); const steps = ["استلمنا", "نأكد التوفر خلال 24 ساعة", "العقد والعربون", "التجهيز والمتابعة", "ليلتك"];
     return <main className="pkg-scope pkg-page" dir="rtl"><SEO title="وصلنا طلب باقتك — تكله" description="متابعة طلب باقة تكله وتأكيد التوفر" /><div className="pkg-receipt pkg-container"><span className="pkg-kicker">TKLH · {receipt.ticket}</span><h1>وصلتنا باقتك يا {receipt.name}</h1><p>رقم طلبك <strong dir="ltr">{receipt.ticket}</strong></p><ol className="pkg-request-timeline">{steps.map((step, i) => <li key={step} className={i === 0 ? "done" : i === 1 ? "current" : ""}><span>{i === 0 ? <Check /> : i + 1}</span><strong>{step}</strong></li>)}</ol>{receipt.state.selections.studio && <div className="decor-receipt-note"><Check /> تصوّرك وصل المنسق</div>}{receipt.state.selections.decorCall && <div className="decor-receipt-note">مكالمة التنسيق · {receipt.state.selections.decorCall.slot}</div>}<h2>جدول الدفعات</h2><div className="pkg-payments"><div><span>العربون بعد التأكيد</span><strong>{num(payments.first)} ر.س</strong></div><div><span>قبل شهر · 60% من الباقي</span><strong>{num(payments.month)} ر.س</strong></div><div><span>قبل أسبوع · الدفعة الأخيرة</span><strong>{num(payments.week)} ر.س</strong></div></div><p>{NOTICE}</p><Button asChild><a href={whatsappUrl(receipt.tier, receipt.state, receipt.ticket)} target="_blank" rel="noreferrer">تواصل مع منسقك <ArrowLeft /></a></Button><Button asChild variant="ghost"><Link to="/#tklh-packages">كل الباقات</Link></Button></div></main>;

@@ -24,6 +24,7 @@ const ConferencesPage = lazyWithRetry(() => import("@/pages/seo/ConferencesPage.
 const Packages = lazyWithRetry(() => import("@/pages/Packages.tsx"));
 const PackageDetail = lazyWithRetry(() => import("@/pages/PackageDetail.tsx"));
 const Planner = lazyWithRetry(() => import("@/pages/Planner.tsx"));
+const Studio = lazyWithRetry(() => import("@/pages/Studio.tsx"));
 const About = lazyWithRetry(() => import("@/pages/About.tsx"));
 const VendorPublicPage = lazyWithRetry(() => import("@/pages/VendorPublicPage.tsx"));
 
@@ -50,6 +51,7 @@ export const customerRoutes = [
   <Route key="/packages" path="/packages" element={<Packages />} />,
   <Route key="/package" path="/package/:tier" element={<PackageDetail />} />,
   <Route key="/planner" path="/planner" element={<Planner />} />,
+  <Route key="/studio" path="/studio" element={<Studio />} />,
   <Route key="/about" path="/about" element={<About />} />,
   <Route key="/v" path="/v/:vendorId" element={<VendorPublicPage />} />,
 ];
