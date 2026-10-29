@@ -251,7 +251,8 @@ export const Scene2D = forwardRef<SVGSVGElement, Scene2DProps>(function Scene2D(
   };
   const onKey = (e: RKeyboardEvent, o: SceneObject) => {
     if (!interactive) return;
-    const dir = ({ ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" } as const)[e.key as "ArrowLeft"];
+    const keys: Record<string, "left" | "right" | "up" | "down"> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+    const dir = keys[e.key];
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(o.sourceId); return; }
     if (!dir) return;
     e.preventDefault();
