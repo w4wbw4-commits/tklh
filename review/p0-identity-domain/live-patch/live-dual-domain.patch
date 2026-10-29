@@ -1,0 +1,371 @@
+diff -ruN p0orig/src/domain/partner/service.ts p0copy/src/domain/partner/service.ts
+--- a/src/domain/partner/service.ts	2026-10-29 14:54:25.000000000 +0000
++++ b/src/domain/partner/service.ts	2026-10-29 15:40:05.637495250 +0000
+@@ -1,7 +1,7 @@
+ import { db } from "@/domain/client";
+ import * as authService from "@/domain/auth/service";
+ import * as storageService from "@/domain/storage/service";
+-import { phoneToSyntheticEmail } from "@/lib/phone";
++import { signInPhonePasswordDual } from "@/lib/identityDomain";
+ import type { Database } from "@/integrations/supabase/types";
+ 
+ // ---------------------------------------------------------------------------
+@@ -54,7 +54,9 @@
+ 
+ /** Phone + password sign-in (phone maps to the account's synthetic email). */
+ export const signInWithPhonePassword = (phoneE164: string, password: string) =>
+-  authService.signInWithPassword(phoneToSyntheticEmail(phoneE164), password);
++  // Migration window: official identity first, legacy fallback. Set to false once
++  // the rename is verified (zero legacy identities) — see P0 REPORT.md step 9.
++  signInPhonePasswordDual(authService.signInWithPassword, phoneE164, password, { legacyFallback: true });
+ 
+ // ---- Application record ---------------------------------------------------
+ 
+diff -ruN p0orig/src/lib/admins.ts p0copy/src/lib/admins.ts
+--- a/src/lib/admins.ts	2026-10-29 14:54:25.000000000 +0000
++++ b/src/lib/admins.ts	2026-10-29 15:40:05.637607240 +0000
+@@ -10,9 +10,11 @@
+   "+966544057854",
+ ];
+ 
+-export const PRIMARY_ADMIN_EMAILS = PRIMARY_ADMIN_PHONES.map(
+-  (p) => `${p.replace("+", "")}@phone.tekillah.app`,
+-);
++// UI hint only (authority is the database role). Both identity domains during the window.
++export const PRIMARY_ADMIN_EMAILS = PRIMARY_ADMIN_PHONES.flatMap((p) => [
++  `${p.replace("+", "")}@phone.tklh.sa`,
++  `${p.replace("+", "")}@phone.tekillah.app`,
++]);
+ 
+ /** True when the signed-in user is on the hardcoded admin allowlist. */
+ export const isAllowlistedAdmin = (user?: { email?: string | null; phone?: string | null } | null) =>
+diff -ruN p0orig/src/lib/identityDomain.ts p0copy/src/lib/identityDomain.ts
+--- a/src/lib/identityDomain.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/src/lib/identityDomain.ts	2026-10-29 15:40:05.636559733 +0000
+@@ -0,0 +1,105 @@
++// REVIEW-ONLY candidate (P0 identity-domain remediation).
++// Targets (same file, copied verbatim):
++//   supabase/functions/_shared/identity-domain.ts   (server functions; this file)
++//   src/lib/identityDomain.ts                       (frontend)
++//
++// Phone accounts are email identities "<digits>@<domain>". The legacy domain
++// is NOT controlled by the business; the official one is tklh.sa, and the
++// identity subdomain phone.tklh.sa must publish a null MX so no auth email can
++// ever be delivered for these identities.
++//
++// Runtime-neutral (no Deno / Node / browser globals beyond fetch types).
++
++export const IDENTITY_DOMAIN = "phone.tklh.sa";
++export const LEGACY_IDENTITY_DOMAIN = "phone.tekillah.app";
++
++const PHONE_RE = /^\+9665\d{8}$/;
++const SYNTHETIC_RE = /^(9665\d{8})@(phone\.tklh\.sa|phone\.tekillah\.app)$/;
++
++export const isSaudiMobile = (phoneE164: string) => PHONE_RE.test(phoneE164);
++
++/** Identity email on the official domain (the only domain new identities may use). */
++export function identityEmail(phoneE164: string): string {
++  if (!isSaudiMobile(phoneE164)) throw new Error("invalid_phone");
++  return `${phoneE164.slice(1)}@${IDENTITY_DOMAIN}`;
++}
++
++/** Legacy identity email — lookup / migration only, never for creation. */
++export function legacyIdentityEmail(phoneE164: string): string {
++  if (!isSaudiMobile(phoneE164)) throw new Error("invalid_phone");
++  return `${phoneE164.slice(1)}@${LEGACY_IDENTITY_DOMAIN}`;
++}
++
++/** Parses a synthetic identity email (either domain). Case-sensitive on purpose: identities are stored lowercase. */
++export function parseIdentityEmail(email: string | null | undefined): { phone: string; legacy: boolean } | null {
++  if (!email) return null;
++  const m = SYNTHETIC_RE.exec(email);
++  return m ? { phone: `+${m[1]}`, legacy: m[2] === LEGACY_IDENTITY_DOMAIN } : null;
++}
++
++// ---------------------------------------------------------------------------
++// Paginated identity lookup over the auth admin API (both domains).
++// ---------------------------------------------------------------------------
++
++export interface AuthUserLite { id: string; email?: string | null }
++export interface UserLister {
++  listUsers(params: { page: number; perPage: number }): PromiseLike<{
++    data: { users: AuthUserLite[] } | null;
++    error: unknown;
++  }>;
++}
++
++export type PhoneIdentity =
++  | { kind: "none" }
++  | { kind: "one"; userId: string; email: string; legacy: boolean }
++  /** Both a legacy and an official identity exist for one phone: never pick one silently. */
++  | { kind: "conflict"; userIds: string[] };
++
++const MAX_PAGES = 1000; // 1,000,000 users at perPage=1000 — hard stop against runaway loops
++
++/** Reads every page (the live functions previously read only the first page). */
++export async function listAllUsers(admin: UserLister, perPage = 1000): Promise<AuthUserLite[]> {
++  const all: AuthUserLite[] = [];
++  for (let page = 1; page <= MAX_PAGES; page++) {
++    const { data, error } = await admin.listUsers({ page, perPage });
++    if (error || !data) throw new Error("list_users_failed");
++    all.push(...data.users);
++    if (data.users.length < perPage) return all;
++  }
++  throw new Error("list_users_unbounded");
++}
++
++export async function findPhoneIdentity(admin: UserLister, phoneE164: string, perPage = 1000): Promise<PhoneIdentity> {
++  const official = identityEmail(phoneE164);
++  const legacy = legacyIdentityEmail(phoneE164);
++  const hits = (await listAllUsers(admin, perPage)).filter((u) => u.email === official || u.email === legacy);
++  if (hits.length === 0) return { kind: "none" };
++  if (hits.length > 1) return { kind: "conflict", userIds: hits.map((h) => h.id) };
++  return { kind: "one", userId: hits[0].id, email: hits[0].email as string, legacy: hits[0].email === legacy };
++}
++
++// ---------------------------------------------------------------------------
++// Partner phone+password sign-in during the migration window.
++// Official identity first; legacy only if the official one is rejected.
++// The caller always gets ONE generic outcome, whichever attempt failed.
++// ---------------------------------------------------------------------------
++
++type SignInResult = { error: { status?: number; code?: string } | null };
++
++/**
++ * Generic over the sign-in result so the frontend keeps the auth client's
++ * own return type. Returns the successful result, else the FIRST failure
++ * (never reveals which domain an account is on).
++ */
++export async function signInPhonePasswordDual<R extends SignInResult>(
++  signIn: (email: string, password: string) => PromiseLike<R>,
++  phoneE164: string, password: string, opts: { legacyFallback: boolean },
++): Promise<R> {
++  const first = await signIn(identityEmail(phoneE164), password);
++  if (!first.error || !opts.legacyFallback) return first;
++  // Only an "invalid credentials" rejection may fall back; rate limits / outages must not.
++  const invalid = first.error.status === 400 || first.error.code === "invalid_credentials";
++  if (!invalid) return first;
++  const second = await signIn(legacyIdentityEmail(phoneE164), password);
++  return second.error ? first : second;
++}
+diff -ruN p0orig/src/lib/phone.ts p0copy/src/lib/phone.ts
+--- a/src/lib/phone.ts	2026-10-29 14:54:25.000000000 +0000
++++ b/src/lib/phone.ts	2026-10-29 15:40:05.637345539 +0000
+@@ -76,7 +76,8 @@
+ 
+ // Synthetic email mapping is not secret — it is derived from the phone number
+ // and is also validated server-side.
+-const EMAIL_DOMAIN = "phone.tekillah.app";
++// Official identity domain (phone.tklh.sa, null MX). Legacy lookups live in identityDomain.ts.
++const EMAIL_DOMAIN = "phone.tklh.sa";
+ 
+ export const phoneToSyntheticEmail = (phoneE164: string): string =>
+   `${phoneE164.replace(/\D+/g, "")}@${EMAIL_DOMAIN}`;
+diff -ruN p0orig/supabase/functions/_shared/identity-domain.ts p0copy/supabase/functions/_shared/identity-domain.ts
+--- a/supabase/functions/_shared/identity-domain.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/supabase/functions/_shared/identity-domain.ts	2026-10-29 15:40:05.636325700 +0000
+@@ -0,0 +1,105 @@
++// REVIEW-ONLY candidate (P0 identity-domain remediation).
++// Targets (same file, copied verbatim):
++//   supabase/functions/_shared/identity-domain.ts   (server functions; this file)
++//   src/lib/identityDomain.ts                       (frontend)
++//
++// Phone accounts are email identities "<digits>@<domain>". The legacy domain
++// is NOT controlled by the business; the official one is tklh.sa, and the
++// identity subdomain phone.tklh.sa must publish a null MX so no auth email can
++// ever be delivered for these identities.
++//
++// Runtime-neutral (no Deno / Node / browser globals beyond fetch types).
++
++export const IDENTITY_DOMAIN = "phone.tklh.sa";
++export const LEGACY_IDENTITY_DOMAIN = "phone.tekillah.app";
++
++const PHONE_RE = /^\+9665\d{8}$/;
++const SYNTHETIC_RE = /^(9665\d{8})@(phone\.tklh\.sa|phone\.tekillah\.app)$/;
++
++export const isSaudiMobile = (phoneE164: string) => PHONE_RE.test(phoneE164);
++
++/** Identity email on the official domain (the only domain new identities may use). */
++export function identityEmail(phoneE164: string): string {
++  if (!isSaudiMobile(phoneE164)) throw new Error("invalid_phone");
++  return `${phoneE164.slice(1)}@${IDENTITY_DOMAIN}`;
++}
++
++/** Legacy identity email — lookup / migration only, never for creation. */
++export function legacyIdentityEmail(phoneE164: string): string {
++  if (!isSaudiMobile(phoneE164)) throw new Error("invalid_phone");
++  return `${phoneE164.slice(1)}@${LEGACY_IDENTITY_DOMAIN}`;
++}
++
++/** Parses a synthetic identity email (either domain). Case-sensitive on purpose: identities are stored lowercase. */
++export function parseIdentityEmail(email: string | null | undefined): { phone: string; legacy: boolean } | null {
++  if (!email) return null;
++  const m = SYNTHETIC_RE.exec(email);
++  return m ? { phone: `+${m[1]}`, legacy: m[2] === LEGACY_IDENTITY_DOMAIN } : null;
++}
++
++// ---------------------------------------------------------------------------
++// Paginated identity lookup over the auth admin API (both domains).
++// ---------------------------------------------------------------------------
++
++export interface AuthUserLite { id: string; email?: string | null }
++export interface UserLister {
++  listUsers(params: { page: number; perPage: number }): PromiseLike<{
++    data: { users: AuthUserLite[] } | null;
++    error: unknown;
++  }>;
++}
++
++export type PhoneIdentity =
++  | { kind: "none" }
++  | { kind: "one"; userId: string; email: string; legacy: boolean }
++  /** Both a legacy and an official identity exist for one phone: never pick one silently. */
++  | { kind: "conflict"; userIds: string[] };
++
++const MAX_PAGES = 1000; // 1,000,000 users at perPage=1000 — hard stop against runaway loops
++
++/** Reads every page (the live functions previously read only the first page). */
++export async function listAllUsers(admin: UserLister, perPage = 1000): Promise<AuthUserLite[]> {
++  const all: AuthUserLite[] = [];
++  for (let page = 1; page <= MAX_PAGES; page++) {
++    const { data, error } = await admin.listUsers({ page, perPage });
++    if (error || !data) throw new Error("list_users_failed");
++    all.push(...data.users);
++    if (data.users.length < perPage) return all;
++  }
++  throw new Error("list_users_unbounded");
++}
++
++export async function findPhoneIdentity(admin: UserLister, phoneE164: string, perPage = 1000): Promise<PhoneIdentity> {
++  const official = identityEmail(phoneE164);
++  const legacy = legacyIdentityEmail(phoneE164);
++  const hits = (await listAllUsers(admin, perPage)).filter((u) => u.email === official || u.email === legacy);
++  if (hits.length === 0) return { kind: "none" };
++  if (hits.length > 1) return { kind: "conflict", userIds: hits.map((h) => h.id) };
++  return { kind: "one", userId: hits[0].id, email: hits[0].email as string, legacy: hits[0].email === legacy };
++}
++
++// ---------------------------------------------------------------------------
++// Partner phone+password sign-in during the migration window.
++// Official identity first; legacy only if the official one is rejected.
++// The caller always gets ONE generic outcome, whichever attempt failed.
++// ---------------------------------------------------------------------------
++
++type SignInResult = { error: { status?: number; code?: string } | null };
++
++/**
++ * Generic over the sign-in result so the frontend keeps the auth client's
++ * own return type. Returns the successful result, else the FIRST failure
++ * (never reveals which domain an account is on).
++ */
++export async function signInPhonePasswordDual<R extends SignInResult>(
++  signIn: (email: string, password: string) => PromiseLike<R>,
++  phoneE164: string, password: string, opts: { legacyFallback: boolean },
++): Promise<R> {
++  const first = await signIn(identityEmail(phoneE164), password);
++  if (!first.error || !opts.legacyFallback) return first;
++  // Only an "invalid credentials" rejection may fall back; rate limits / outages must not.
++  const invalid = first.error.status === 400 || first.error.code === "invalid_credentials";
++  if (!invalid) return first;
++  const second = await signIn(legacyIdentityEmail(phoneE164), password);
++  return second.error ? first : second;
++}
+diff -ruN p0orig/supabase/functions/partner-auth/index.ts p0copy/supabase/functions/partner-auth/index.ts
+--- a/supabase/functions/partner-auth/index.ts	2026-10-29 14:54:25.000000000 +0000
++++ b/supabase/functions/partner-auth/index.ts	2026-10-29 15:40:05.637207635 +0000
+@@ -15,6 +15,7 @@
+ // and the code is returned only while PHONE_OTP_DEV_ECHO is not "false".
+ // ---------------------------------------------------------------------------
+ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
++import { findPhoneIdentity } from "../_shared/identity-domain.ts";
+ import { sendSms, smsConfigured } from "../_shared/sms.ts";
+ 
+ const corsHeaders = {
+@@ -22,7 +23,7 @@
+   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+ };
+ 
+-const EMAIL_DOMAIN = "@phone.tekillah.app";
++const EMAIL_DOMAIN = "@phone.tklh.sa"; // new identities only; lookups use both domains
+ const OTP_TTL_MS = 5 * 60 * 1000;
+ const MAX_VERIFY_ATTEMPTS = 5;
+ const SEND_LIMIT_PER_HOUR = 5;
+@@ -75,9 +76,12 @@
+     });
+ 
+     const findUser = async () => {
+-      const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
++      const found = await findPhoneIdentity(admin.auth.admin, phone);
++      if (found.kind === "conflict") throw new Error("identity_conflict");
++      if (found.kind === "none") return null;
++      const { data, error } = await admin.auth.admin.getUserById(found.userId);
+       if (error) throw error;
+-      return data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase()) ?? null;
++      return data.user;
+     };
+ 
+     // ------------------------------------------------------------ send-code --
+@@ -176,7 +180,7 @@
+       );
+       await consumeChallenge();
+       // Deliberately NO vendor role here — approval grants it.
+-      return json({ ok: true, userId: newUser.id, email });
++      return json({ ok: true, userId: newUser.id, email: newUser.email ?? email });
+     }
+ 
+     if (!user) return json({ error: "no_account" }, 404);
+@@ -191,7 +195,7 @@
+       throw updateError;
+     }
+     await consumeChallenge();
+-    return json({ ok: true, userId: user.id, email });
++    return json({ ok: true, userId: user.id, email: user.email ?? email });
+   } catch (error) {
+     console.error("partner-auth failed:", error);
+     return json({ error: "unexpected_error" }, 500);
+diff -ruN p0orig/supabase/functions/phone-otp/index.ts p0copy/supabase/functions/phone-otp/index.ts
+--- a/supabase/functions/phone-otp/index.ts	2026-10-29 14:54:25.000000000 +0000
++++ b/supabase/functions/phone-otp/index.ts	2026-10-29 15:40:05.636832202 +0000
+@@ -15,13 +15,14 @@
+ // provider is connected, send the code from here and disable the echo.
+ // ---------------------------------------------------------------------------
+ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
++import { findPhoneIdentity } from "../_shared/identity-domain.ts";
+ 
+ const corsHeaders = {
+   "Access-Control-Allow-Origin": "*",
+   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+ };
+ 
+-const EMAIL_DOMAIN = "@phone.tekillah.app";
++const EMAIL_DOMAIN = "@phone.tklh.sa"; // new identities only; lookups use both domains
+ const OTP_TTL_MS = 5 * 60 * 1000;
+ const MAX_VERIFY_ATTEMPTS = 5;
+ const SEND_LIMIT_PER_HOUR = 5;
+@@ -152,9 +153,14 @@
+ 
+     const password = randomPassword();
+ 
+-    const { data: usersData, error: listError } = await admin.auth.admin.listUsers();
+-    if (listError) throw listError;
+-    let user = usersData.users.find((entry) => entry.email?.toLowerCase() === email.toLowerCase()) ?? null;
++    const found = await findPhoneIdentity(admin.auth.admin, phone);
++    if (found.kind === "conflict") return json({ error: "Account needs review" }, 409);
++    let user = null as Awaited<ReturnType<typeof admin.auth.admin.getUserById>>["data"]["user"];
++    if (found.kind === "one") {
++      const { data: got, error: getError } = await admin.auth.admin.getUserById(found.userId);
++      if (getError) throw getError;
++      user = got.user;
++    }
+ 
+     // Existing profile (if any) decides whether the client must collect
+     // name + email before continuing.
+@@ -219,7 +225,7 @@
+     // lack a real name or a contact email for this account.
+     const needsProfile = !finalName || !finalEmail;
+ 
+-    return json({ ok: true, userId: user.id, email, password, needsProfile, displayName: finalName, contactEmail: finalEmail });
++    return json({ ok: true, userId: user.id, email: user.email ?? email, password, needsProfile, displayName: finalName, contactEmail: finalEmail });
+   } catch (error) {
+     console.error("phone-otp failed:", error);
+     return json({ error: "Unexpected error" }, 500);
