@@ -170,9 +170,9 @@ export const babyBreathGeometry = (detail: number) => once(`baby${detail}`, () =
 
 /** Leaf: a pointed blade folded along its midrib, slightly arched. */
 export const leafGeometry = () => once("leaf", () => {
+  // grows almost horizontally along +Z, centred on the origin like the old flattened sphere
   const a = petalGeometry({ len: 1.8, width: 0.42, tilt: 1.35, curl: 0.45, cup: -0.35, outline: "leaf", shade: [0.7, 1], segU: 2, segV: 5 });
-  a.translate(0, 0, 0);
-  a.rotateX(-Math.PI / 2 + 1.35); // lie along +Z like the old flattened sphere
+  a.translate(0, 0, -0.85);
   const g = clean(a); g.computeVertexNormals(); return g;
 });
 
