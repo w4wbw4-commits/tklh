@@ -1,6 +1,6 @@
 diff -ruN p0orig/src/domain/partner/service.ts p0copy/src/domain/partner/service.ts
 --- a/src/domain/partner/service.ts	2026-10-29 14:54:25.000000000 +0000
-+++ b/src/domain/partner/service.ts	2026-10-29 15:40:05.637495250 +0000
++++ b/src/domain/partner/service.ts	2026-10-29 15:59:40.107018676 +0000
 @@ -1,7 +1,7 @@
  import { db } from "@/domain/client";
  import * as authService from "@/domain/auth/service";
@@ -23,7 +23,7 @@ diff -ruN p0orig/src/domain/partner/service.ts p0copy/src/domain/partner/service
  
 diff -ruN p0orig/src/lib/admins.ts p0copy/src/lib/admins.ts
 --- a/src/lib/admins.ts	2026-10-29 14:54:25.000000000 +0000
-+++ b/src/lib/admins.ts	2026-10-29 15:40:05.637607240 +0000
++++ b/src/lib/admins.ts	2026-10-29 15:59:40.107146035 +0000
 @@ -10,9 +10,11 @@
    "+966544057854",
  ];
@@ -41,7 +41,7 @@ diff -ruN p0orig/src/lib/admins.ts p0copy/src/lib/admins.ts
  export const isAllowlistedAdmin = (user?: { email?: string | null; phone?: string | null } | null) =>
 diff -ruN p0orig/src/lib/identityDomain.ts p0copy/src/lib/identityDomain.ts
 --- a/src/lib/identityDomain.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/lib/identityDomain.ts	2026-10-29 15:40:05.636559733 +0000
++++ b/src/lib/identityDomain.ts	2026-10-29 15:59:40.106131961 +0000
 @@ -0,0 +1,105 @@
 +// REVIEW-ONLY candidate (P0 identity-domain remediation).
 +// Targets (same file, copied verbatim):
@@ -86,7 +86,7 @@ diff -ruN p0orig/src/lib/identityDomain.ts p0copy/src/lib/identityDomain.ts
 +// Paginated identity lookup over the auth admin API (both domains).
 +// ---------------------------------------------------------------------------
 +
-+export interface AuthUserLite { id: string; email?: string | null }
++export interface AuthUserLite { id: string; email?: string | null; email_confirmed_at?: string | null }
 +export interface UserLister {
 +  listUsers(params: { page: number; perPage: number }): PromiseLike<{
 +    data: { users: AuthUserLite[] } | null;
@@ -150,7 +150,7 @@ diff -ruN p0orig/src/lib/identityDomain.ts p0copy/src/lib/identityDomain.ts
 +}
 diff -ruN p0orig/src/lib/phone.ts p0copy/src/lib/phone.ts
 --- a/src/lib/phone.ts	2026-10-29 14:54:25.000000000 +0000
-+++ b/src/lib/phone.ts	2026-10-29 15:40:05.637345539 +0000
++++ b/src/lib/phone.ts	2026-10-29 15:59:40.106873342 +0000
 @@ -76,7 +76,8 @@
  
  // Synthetic email mapping is not secret — it is derived from the phone number
@@ -163,7 +163,7 @@ diff -ruN p0orig/src/lib/phone.ts p0copy/src/lib/phone.ts
    `${phoneE164.replace(/\D+/g, "")}@${EMAIL_DOMAIN}`;
 diff -ruN p0orig/supabase/functions/_shared/identity-domain.ts p0copy/supabase/functions/_shared/identity-domain.ts
 --- a/supabase/functions/_shared/identity-domain.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/supabase/functions/_shared/identity-domain.ts	2026-10-29 15:40:05.636325700 +0000
++++ b/supabase/functions/_shared/identity-domain.ts	2026-10-29 15:59:40.105895429 +0000
 @@ -0,0 +1,105 @@
 +// REVIEW-ONLY candidate (P0 identity-domain remediation).
 +// Targets (same file, copied verbatim):
@@ -208,7 +208,7 @@ diff -ruN p0orig/supabase/functions/_shared/identity-domain.ts p0copy/supabase/f
 +// Paginated identity lookup over the auth admin API (both domains).
 +// ---------------------------------------------------------------------------
 +
-+export interface AuthUserLite { id: string; email?: string | null }
++export interface AuthUserLite { id: string; email?: string | null; email_confirmed_at?: string | null }
 +export interface UserLister {
 +  listUsers(params: { page: number; perPage: number }): PromiseLike<{
 +    data: { users: AuthUserLite[] } | null;
@@ -272,7 +272,7 @@ diff -ruN p0orig/supabase/functions/_shared/identity-domain.ts p0copy/supabase/f
 +}
 diff -ruN p0orig/supabase/functions/partner-auth/index.ts p0copy/supabase/functions/partner-auth/index.ts
 --- a/supabase/functions/partner-auth/index.ts	2026-10-29 14:54:25.000000000 +0000
-+++ b/supabase/functions/partner-auth/index.ts	2026-10-29 15:40:05.637207635 +0000
++++ b/supabase/functions/partner-auth/index.ts	2026-10-29 15:59:40.106737390 +0000
 @@ -15,6 +15,7 @@
  // and the code is returned only while PHONE_OTP_DEV_ECHO is not "false".
  // ---------------------------------------------------------------------------
@@ -325,7 +325,7 @@ diff -ruN p0orig/supabase/functions/partner-auth/index.ts p0copy/supabase/functi
      return json({ error: "unexpected_error" }, 500);
 diff -ruN p0orig/supabase/functions/phone-otp/index.ts p0copy/supabase/functions/phone-otp/index.ts
 --- a/supabase/functions/phone-otp/index.ts	2026-10-29 14:54:25.000000000 +0000
-+++ b/supabase/functions/phone-otp/index.ts	2026-10-29 15:40:05.636832202 +0000
++++ b/supabase/functions/phone-otp/index.ts	2026-10-29 15:59:40.106367515 +0000
 @@ -15,13 +15,14 @@
  // provider is connected, send the code from here and disable the echo.
  // ---------------------------------------------------------------------------
