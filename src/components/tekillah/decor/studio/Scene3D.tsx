@@ -144,7 +144,7 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
 
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
   const { w: W, d: D, h: H, type, floor } = L.stage;
-  const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6").clone().lerp(decorColor("wood"), 0.35);
+  const topColor = floor === "marble" ? tokenColor("--decor-white") : floor === "carpet" ? tokenColor("--decor-nude") : floor === "mirror" ? tokenColor("--decor-gray") : tokenColor("--decor-scene-6").clone().lerp(decorColor("wood"), 0.18);
   const pbr = usePbr(floor === "wood" ? "wood" : floor === "marble" ? "marble" : null);
   const photo = pbr.map;
   const top = useMemo(() => {
@@ -382,7 +382,7 @@ function PropMesh({ o, c, lowPower, onSelect }: { o: SceneLayout["props"][number
 type BloomType = BloomT["type"];
 const TYPES: BloomType[] = ["rose", "peony", "hydrangea", "babyBreath"];
 /** Real arrangements overlap; slightly fuller blooms keep the same layout readable at 3D viewing distance. */
-const BLOOM_3D = 1.5;
+const BLOOM_3D = 1.75;
 
 function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx; lowPower: boolean; onSelect: (id: string) => void }) {
   const invalidate = useThree(s => s.invalidate);
@@ -410,7 +410,8 @@ function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx;
     peony: new THREE.MeshPhysicalMaterial({ roughness: 0.65, sheen: 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color(1, 1, 1), side: THREE.DoubleSide, vertexColors: true }),
     hydrangea: new THREE.MeshPhysicalMaterial({ roughness: 0.7, sheen: 0.4, sheenColor: new THREE.Color(1, 1, 1), side: THREE.DoubleSide, vertexColors: true }),
     babyBreath: new THREE.MeshStandardMaterial({ roughness: 0.8, vertexColors: true }),
-    leaf: new THREE.MeshPhysicalMaterial({ roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5, color: tokenColor("--decor-scene-1"), side: THREE.DoubleSide, vertexColors: true }),
+    // eucalyptus-like sage greenery, as in the catalog arrangements
+    leaf: new THREE.MeshPhysicalMaterial({ roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5, color: tokenColor("--decor-scene-1").clone().lerp(tokenColor("--decor-scene-12"), 0.25), side: THREE.DoubleSide, vertexColors: true }),
   }), []);
   const detailLvl = lowPower ? 0 : 1;
   useLayoutEffect(() => {
@@ -554,7 +555,8 @@ function Post() {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       <N8AO aoRadius={0.45} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />
-      <Bloom luminanceThreshold={1.1} luminanceSmoothing={0.2} intensity={0.55} mipmapBlur />
+      {/* threshold above any lit white surface: only flames (emissive ×3) glow, no milky haze */}
+      <Bloom luminanceThreshold={2.4} luminanceSmoothing={0.3} intensity={0.7} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette offset={0.32} darkness={0.42} />
       <SMAA />

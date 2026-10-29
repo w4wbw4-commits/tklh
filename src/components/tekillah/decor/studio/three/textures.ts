@@ -59,7 +59,7 @@ export const PHOTO_TEXTURES = {
   marble: { url: marbleAsset.url, normal: marbleNor.url, rough: marbleRough.url, repeat: [3, 2] as [number, number] },
   velvet: { url: velvetAsset.url, normal: velvetNor.url, rough: velvetRough.url, repeat: [2, 2] as [number, number] },
   satin: { url: satinAsset.url, normal: satinNor.url, rough: satinRough.url, repeat: [3, 3] as [number, number] },
-  wood: { url: woodAsset.url, normal: woodNor.url, rough: woodRough.url, repeat: [3, 2] as [number, number] },
+  wood: { url: woodAsset.url, normal: woodNor.url, rough: woodRough.url, repeat: [7, 3] as [number, number] },
 };
 export type PhotoKey = keyof typeof PHOTO_TEXTURES;
 export type MapKind = "map" | "normal" | "rough";
