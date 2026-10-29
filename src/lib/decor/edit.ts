@@ -78,8 +78,9 @@ export function stepAnchor(d: DesignV2, id: string, dir: "left" | "right" | "up"
 }
 
 /** Apply an edit only if it does not create a new error on the edited object. */
-export function tryEdit(d: DesignV2, next: DesignV2, id: string): { ok: true; design: DesignV2 } | { ok: false; message: string } {
+export interface EditResult { ok: boolean; design: DesignV2; message: string }
+export function tryEdit(d: DesignV2, next: DesignV2, id: string): EditResult {
   const before = new Set(errorsFor(validateDesign(d), id).map(e => e.message));
   const after = errorsFor(validateDesign(next), id).filter(e => !before.has(e.message));
-  return after.length ? { ok: false, message: after[0].message } : { ok: true, design: next };
+  return after.length ? { ok: false, design: d, message: after[0].message } : { ok: true, design: next, message: "" };
 }
