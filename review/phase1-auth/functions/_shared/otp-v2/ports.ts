@@ -43,7 +43,6 @@ export type CreateUserResult =
 export interface AuthAdmin {
   /** Creates the phone identity (synthetic email, confirmed). Password only for partners. */
   createPhoneUser(email: string, opts: { password?: string; displayName: string; phone: string }): Promise<CreateUserResult>;
-  /** Marker written into app_metadata (service-role only) for identities created by this service. */
   /** Short-lived single-use magic-link token hash for verifyOtp; null on failure. */
   sessionTokenHash(email: string): Promise<string | null>;
   /** Password RESET only (never on sign-in). */
@@ -56,6 +55,7 @@ export interface Profiles {
   save(userId: string, fields: { phone: string; displayName?: string; contactEmail?: string }): Promise<boolean>;
 }
 
+/** Written into app_metadata (service-role only) for identities created by this service. */
 export const IDENTITY_MARKER = { tklh_identity: "phone_v2" } as const;
 export const SYNTHETIC_DOMAIN = "phone.tekillah.app";
 export const syntheticEmail = (phoneE164: string) => `${phoneE164.slice(1)}@${SYNTHETIC_DOMAIN}`;
