@@ -65,7 +65,8 @@ export function petalGeometry(p: PetalSpec): THREE.BufferGeometry {
       if (p.ruffle) off += p.ruffle * w * Math.sin(u * 7.5 + v * 5) * v;
       pos.push(x, s.y + ny * off, s.z + nz * off);
       const k = shIn + (shOut - shIn) * Math.min(1, v * 1.25) * (1 - 0.12 * Math.abs(u));
-      col.push(k, k, k);
+      const throat = 1 - Math.min(1, v * 1.6); // 1 at the base
+      col.push(k, k * (1 - 0.03 * throat), k * (1 - 0.12 * throat));
     }
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -86,15 +87,16 @@ function place(g: THREE.BufferGeometry, azimuth: number, radius: number, y: numb
 /** Garden rose: tight spiral bud wrapped by progressively opening, cupped and curling petals. */
 export const roseGeometry = (detail: number) => once(`rose${detail}`, () => {
   const parts: THREE.BufferGeometry[] = [];
-  const n = detail > 0 ? 17 : 11, seg = detail > 0 ? { segU: 4, segV: 5 } : { segU: 3, segV: 3 };
+  const n = detail > 0 ? 22 : 12, seg = detail > 0 ? { segU: 4, segV: 5 } : { segU: 3, segV: 3 };
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1); // 0 = centre, 1 = outermost
     const g = petalGeometry({
-      len: 0.42 + 0.62 * t, width: 0.26 + 0.42 * t,
-      tilt: 0.08 + 0.95 * t ** 1.6, curl: 0.15 + 0.9 * t ** 2, cup: 0.9 - 0.45 * t,
-      shade: [0.5 + 0.12 * t, 0.86 + 0.14 * t], ...seg,
+      // a tight cone of furled petals in the middle, wide reflexed guard petals outside
+      len: 0.36 + 0.66 * t, width: 0.2 + 0.46 * t,
+      tilt: 0.04 + 1.05 * t ** 1.8, curl: 0.1 + 1.15 * t ** 2.2, cup: 1.15 - 0.6 * t,
+      shade: [0.36 + 0.2 * t, 0.8 + 0.2 * t], ...seg,
     });
-    parts.push(place(g, i * GOLDEN, 0.02 + 0.16 * t, -0.42 + 0.12 * (1 - t)));
+    parts.push(place(g, i * GOLDEN, 0.015 + 0.17 * t, -0.42 + 0.14 * (1 - t)));
   }
   const g = mergeGeometries(parts)!; g.computeVertexNormals(); return g;
 });
@@ -108,7 +110,7 @@ export const peonyGeometry = (detail: number) => once(`peony${detail}`, () => {
     const g = petalGeometry({
       len: 0.32 + 0.6 * t, width: 0.3 + 0.38 * t,
       tilt: 0.25 + 1.05 * t ** 1.3, curl: 0.3 + 0.4 * t, cup: 0.75, ruffle: 0.18 + 0.12 * (1 - t),
-      shade: [0.6, 0.95 + 0.05 * t], ...seg,
+      shade: [0.45, 0.92 + 0.08 * t], ...seg,
     });
     parts.push(place(g, i * GOLDEN * 1.02, 0.04 + 0.22 * t, -0.3 + 0.1 * (1 - t)));
   }

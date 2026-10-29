@@ -62,8 +62,8 @@ function roleMaterial(src: THREE.MeshStandardMaterial, role: MaterialRole, color
   if (role === "keep" || !color) return null;
   if (role === "metal") {
     const m = src.clone();
-    m.color = color.clone().lerp(new THREE.Color(0.86, 0.78, 0.6), 0.15);
-    m.metalness = 1; m.metalnessMap = null; m.roughness = 0.55; m.envMapIntensity = 1.4;
+    m.color = color.clone();
+    m.metalness = 1; m.metalnessMap = null; m.roughness = 0.42; m.envMapIntensity = 1.6;
     return m;
   }
   const f = FINISH[finish];
