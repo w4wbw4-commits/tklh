@@ -130,9 +130,8 @@ function stageOutline(type: SceneLayout["stage"]["type"], W: number, D: number):
 function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: number; D: number; mats: THREE.Material[] }) {
   const geo = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 32 });
-    g.rotateX(Math.PI / 2); // extrude downward along −y; shape y → +z (towards back)
-    g.translate(0, h, 0);
-    g.scale(1, 1, -1); // depth axis points to the back (−z in world)
+    // pure rotation (no mirroring, so face winding stays outward): extrusion → +y, shape depth → −z (back)
+    g.rotateX(-Math.PI / 2);
     g.translate(0, 0, (D / 2) * M);
     g.computeVertexNormals();
     return g;
