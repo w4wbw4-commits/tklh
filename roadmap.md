@@ -1,5 +1,18 @@
 # Task roadmap
 
+## Auth hardening — Phase 1B (review-only; nothing deployed)
+- [x] Validate sessions on an isolated real auth server: binding, duplicates, persistence, refresh, logout, reset, role isolation.
+- [x] IP / network / phone+IP / global limits with privacy-safe digests and events (candidate 002).
+- [x] Partner enumeration: generic register/reset sends, notice SMS, timing padding, pre-registration guard.
+- [x] Admin governance candidate (003 + rollback + admin UI patch), tested on the isolated auth server.
+- [x] Read-only migration ledger/drift comparison; SMS readiness; lint review; report.
+- [ ] Register tekillah.app with null MX — waits on business owner.
+- [ ] SMS provider, sender ID, secrets — waits on business owner.
+- [ ] Magic-link exchange validation on an isolated draft — platform blocks agent-run link minting; needs a person.
+- [ ] Read live auth settings and disable public sign-up — waits on owner.
+- [ ] Approve and apply 001+002, then 003 — waits on separate approvals.
+
+
 ## Single-service search — phase 4 and full review
 - [x] Add catalog search, sorting, categories, responsive cards and service details/gallery.
 - [x] Link add-to-package with the shared selection and immediate service sheet.
