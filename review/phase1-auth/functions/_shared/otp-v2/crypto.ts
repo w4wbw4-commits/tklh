@@ -3,7 +3,10 @@
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 
 /** Uniform 6-digit code via rejection sampling (no modulo bias). */
-export function generateCode(random: (buf: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
+type Fill = (buf: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer>;
+const fillRandom: Fill = (b) => { crypto.getRandomValues(b); return b; };
+
+export function generateCode(random: Fill = fillRandom): string {
   const limit = 4_294_967_296 - (4_294_967_296 % 1_000_000);
   for (;;) {
     const buf = random(new Uint8Array(4));

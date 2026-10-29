@@ -233,8 +233,8 @@ describe.skipIf(!enabled)("phone OTP v2 on isolated PostgreSQL", () => {
 
     const p2 = nextPhone(); const a = auth();
     const both = await Promise.all([
-      a.createPhoneUser(p2.slice(1) + "@phone.tekillah.app"),
-      a.createPhoneUser(p2.slice(1) + "@phone.tekillah.app"),
+      a.createPhoneUser(p2.slice(1) + "@phone.tekillah.app", { displayName: p2, phone: p2 }),
+      a.createPhoneUser(p2.slice(1) + "@phone.tekillah.app", { displayName: p2, phone: p2 }),
     ]);
     expect(both.map((x) => x.kind).sort()).toEqual(["created", "exists"]);
   });
