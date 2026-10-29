@@ -10,6 +10,9 @@
 //     phone, NEITHER account is touched and the pair is reported;
 //   * verifies every rename by reading the user back;
 //   * never sends email (admin update with email_confirm=true);
+//   * never CONFIRMS anything: unconfirmed identities are reported, not renamed
+//     (renaming with email_confirm=true would silently confirm them, and a
+//     confirmed identity is trusted by the OTP flows);
 //   * reports counts and user IDs only — no emails, no phone numbers.
 //
 // Rollback (official -> legacy) is refused unless the caller asserts the
@@ -34,6 +37,7 @@ export interface Plan {
   toMigrate: { userId: string; target: string }[];
   alreadyDone: number;
   conflicts: { phoneUserIds: string[] }[];
+  unconfirmed: string[];
   nonSynthetic: number;
   malformedSynthetic: number;
 }
@@ -45,7 +49,7 @@ export function planMigration(users: AuthUserLite[], direction: "forward" | "rol
   const from = direction === "forward" ? LEGACY_SUFFIX : OFFICIAL_SUFFIX;
   const to = direction === "forward" ? OFFICIAL_SUFFIX : LEGACY_SUFFIX;
   const byEmail = new Map(users.filter((u) => u.email).map((u) => [u.email as string, u]));
-  const plan: Plan = { direction, toMigrate: [], alreadyDone: 0, conflicts: [], nonSynthetic: 0, malformedSynthetic: 0 };
+  const plan: Plan = { direction, toMigrate: [], alreadyDone: 0, conflicts: [], unconfirmed: [], nonSynthetic: 0, malformedSynthetic: 0 };
   for (const u of users) {
     const email = u.email ?? "";
     const parsed = parseIdentityEmail(email);
@@ -55,6 +59,7 @@ export function planMigration(users: AuthUserLite[], direction: "forward" | "rol
       continue;
     }
     if (!email.endsWith(from)) { plan.alreadyDone++; continue; }
+    if (!u.email_confirmed_at) { plan.unconfirmed.push(u.id); continue; }
     const target = email.slice(0, -from.length) + to;
     const clash = byEmail.get(target);
     if (clash) { plan.conflicts.push({ phoneUserIds: [u.id, clash.id] }); continue; }
@@ -70,6 +75,7 @@ export interface RunResult {
   migrated: number;
   alreadyDone: number;
   conflicts: { phoneUserIds: string[] }[];
+  unconfirmed: string[];
   failed: { userId: string; reason: string }[];
   nonSynthetic: number;
   malformedSynthetic: number;
@@ -86,7 +92,7 @@ export async function runMigration(
   const plan = planMigration(await listAllUsers(admin, opts.perPage ?? 1000), direction);
   const result: RunResult = {
     mode: opts.execute ? "execute" : "dry-run", direction, planned: plan.toMigrate.length, migrated: 0,
-    alreadyDone: plan.alreadyDone, conflicts: plan.conflicts, failed: [],
+    alreadyDone: plan.alreadyDone, conflicts: plan.conflicts, unconfirmed: plan.unconfirmed, failed: [],
     nonSynthetic: plan.nonSynthetic, malformedSynthetic: plan.malformedSynthetic,
   };
   if (!opts.execute) return result;

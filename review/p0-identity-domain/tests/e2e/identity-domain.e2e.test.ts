@@ -188,8 +188,11 @@ describe.skipIf(!enabled)("P0 identity domain: real auth server + mail sink (loo
       headers: { authorization: `Bearer ${tok}`, origin: "https://admin.tklh.sa", "content-type": "application/json" } }));
     expect((await call(nonAdmin.access_token, {})).status).toBe(403);
     const legacyCount = (await db`select count(*)::int n from auth.users where email like ${"%@" + LEGACY_IDENTITY_DOMAIN}`)[0].n;
-    const dry = await (await call(adminTok.access_token, {})).json() as { planned: number; conflicts: unknown[] };
-    expect(dry.planned).toBe(legacyCount - 1); // one unconfirmed-test identity aside, all legacy shapes are planned…
+    const dry = await (await call(adminTok.access_token, {})).json() as { planned: number; conflicts: unknown[]; unconfirmed: string[] };
+    // the unconfirmed identity from the earlier test is reported, never renamed (renaming would confirm it)
+    expect(dry.unconfirmed).toHaveLength(1);
+    expect(dry.conflicts).toEqual([]);
+    expect(dry.planned).toBe(legacyCount - 1);
     expect((await db`select count(*)::int n from auth.users where email like ${"%@" + LEGACY_IDENTITY_DOMAIN}`)[0].n).toBe(legacyCount);
     const mailsBefore = mails().length;
     const ex = await (await call(adminTok.access_token, { mode: "execute", confirm: CONFIRM_FORWARD })).json() as { migrated: number; failed: unknown[]; conflicts: unknown[] };

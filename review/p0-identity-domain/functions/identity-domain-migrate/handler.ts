@@ -72,7 +72,7 @@ export function createMigrateHandler(deps: MigrateDeps) {
     try {
       const r = await runMigration(deps.admin, { execute, direction, legacyDomainControlledWithNullMx: deps.legacyDomainSafe });
       console.log(JSON.stringify({ fn: "identity-domain-migrate", mode: r.mode, direction: r.direction, planned: r.planned,
-        migrated: r.migrated, conflicts: r.conflicts.length, failed: r.failed.length }));
+        migrated: r.migrated, conflicts: r.conflicts.length, unconfirmed: r.unconfirmed.length, failed: r.failed.length }));
       return json({ ok: r.failed.length === 0 && r.conflicts.length === 0, ...r }, 200, origin);
     } catch {
       return json({ error: "migration_failed" }, 500, origin);
