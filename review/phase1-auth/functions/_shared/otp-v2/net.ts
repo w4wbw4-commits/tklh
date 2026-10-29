@@ -131,6 +131,13 @@ export async function clientNet(headers: Headers, policy: ForwardingPolicy, pepp
   return { ipHash, netHash, known: ip !== null, tag: ipHash.slice(0, 12) };
 }
 
+const ZERO = "0".repeat(64);
+/** Net context for a request; a placeholder when the pepper is unusable (flows then fail closed anyway). */
+export async function netForRequest(headers: Headers, policy: ForwardingPolicy | undefined, pepper: string | undefined): Promise<ClientNet> {
+  if (typeof pepper !== "string" || pepper.length < 32) return { ipHash: ZERO, netHash: ZERO, known: false, tag: ZERO.slice(0, 12) };
+  return clientNet(headers, policy ?? { trustedHops: 1, trustCfConnectingIp: false }, pepper);
+}
+
 /** 12-hex privacy tag for a phone number (logs / security events only). */
 export async function phoneTag(pepper: string, phone: string): Promise<string> {
   return (await hmacHex(pepper, `tag-v1|phone|${phone}`)).slice(0, 12);

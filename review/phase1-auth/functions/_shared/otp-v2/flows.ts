@@ -14,7 +14,7 @@
 //     privacy-safe identity_conflict event is recorded.
 
 import { generateCode, generateSalt, hashCode, MIN_PEPPER_LENGTH } from "./crypto.ts";
-import { phoneTag, type ClientNet } from "./net.ts";
+import { phoneTag, type ClientNet, type ForwardingPolicy } from "./net.ts";
 import { sendWithTimeout, type SmsProvider } from "./sms.ts";
 import { syntheticEmail, type AuthAdmin, type OtpStore, type Profiles, type Purpose } from "./ports.ts";
 
@@ -27,6 +27,8 @@ export interface FlowDeps {
   smsTimeoutMs?: number;
   /** Floor for send-code response time (ms) so "sent" vs "suppressed" is not timeable. */
   minSendMs?: number;
+  /** How to read the client address from proxy headers (net.ts). */
+  forwarding?: ForwardingPolicy;
 }
 
 export type StartResult =
