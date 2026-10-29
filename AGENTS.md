@@ -8,3 +8,4 @@
 - Intelligent package matching runs in a server-only Cloud function through the AI SDK Responses adapter; validated local parsing and catalog-only ranking remain the fallback, and the wizard shares package state without replacing its first three steps.
 - Matching gateway access denials are persisted server-side and guest requests are rate-limited before calling AI to prevent repeated billing.
 - Single-service search derives listings from the shared catalog and pricing functions; add-to-package updates shared state before navigation and uses a consumed service query parameter to open the corresponding sheet without resetting selections.
+- Backend candidates awaiting approval live in `review/` (inert, not deployed); files under `supabase/functions/` auto-deploy on edit, so never stage there.
