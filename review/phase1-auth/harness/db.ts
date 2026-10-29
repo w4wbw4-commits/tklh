@@ -60,9 +60,7 @@ export async function createHarness(): Promise<Harness> {
   const admin = postgres(at(), { max: 2, onnotice: () => {} });
   await admin.unsafe(readFileSync(here("./bootstrap.sql"), "utf8"));
   await admin.unsafe(readFileSync(here("../migrations/001_phone_otp_v2.sql"), "utf8"));
-  if (process.env.REVIEW_SKIP_002 !== "1") {
-    await admin.unsafe(readFileSync(here("../migrations/002_otp_v2_network_limits_and_identity.sql"), "utf8"));
-  }
+  await admin.unsafe(readFileSync(here("../migrations/002_otp_v2_network_limits_and_identity.sql"), "utf8"));
 
   const svc = postgres(at("svc_login"), { max: 24, onnotice: () => {} });
   const anon = postgres(at("anon_login"), { max: 1, onnotice: () => {} });
