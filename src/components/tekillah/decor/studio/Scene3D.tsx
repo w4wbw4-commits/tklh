@@ -56,7 +56,7 @@ function useMat(kind: "velvet" | "linen" | "leather" | "satin" | "fabric" | "woo
       case "fabric": return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.9, sheen: 0.5, sheenColor: color.clone().lerp(new THREE.Color(1, 1, 1), 0.5), map: fabricTexture() });
       case "wood": return new THREE.MeshStandardMaterial({ color, roughness: 0.75, map: photo ?? woodTexture(), ...detail(pbr, 0.5), ...roughMap(pbr) });
       // subdued brushed brass: fully metallic, medium roughness, colour pulled toward a muted tone
-      case "metal": return new THREE.MeshStandardMaterial({ color: color.clone().lerp(new THREE.Color(0.45, 0.4, 0.33), 0.25), roughness: 0.42, metalness: 1, envMapIntensity: 1.1 });
+      case "metal": return new THREE.MeshStandardMaterial({ color: color.clone().lerp(new THREE.Color(0.85, 0.78, 0.62), 0.2), roughness: 0.38, metalness: 1, envMapIntensity: 1.5 });
       default: return new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
     }
   }, [kind, color, photo, pbr]);
