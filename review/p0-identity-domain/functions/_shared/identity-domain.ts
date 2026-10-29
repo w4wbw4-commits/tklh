@@ -84,16 +84,22 @@ export async function findPhoneIdentity(admin: UserLister, phoneE164: string, pe
 // The caller always gets ONE generic outcome, whichever attempt failed.
 // ---------------------------------------------------------------------------
 
-export type PasswordSignIn = (email: string, password: string) => PromiseLike<{ error: { status?: number; code?: string } | null }>;
+type SignInResult = { error: { status?: number; code?: string } | null };
 
-export async function signInPhonePasswordDual(
-  signIn: PasswordSignIn, phoneE164: string, password: string, opts: { legacyFallback: boolean },
-): Promise<{ ok: true; domain: "official" | "legacy" } | { ok: false }> {
+/**
+ * Generic over the sign-in result so the frontend keeps the auth client's
+ * own return type. Returns the successful result, else the FIRST failure
+ * (never reveals which domain an account is on).
+ */
+export async function signInPhonePasswordDual<R extends SignInResult>(
+  signIn: (email: string, password: string) => PromiseLike<R>,
+  phoneE164: string, password: string, opts: { legacyFallback: boolean },
+): Promise<R> {
   const first = await signIn(identityEmail(phoneE164), password);
-  if (!first.error) return { ok: true, domain: "official" };
-  // Only an "invalid credentials" style rejection may fall back; rate limits / outages must not.
+  if (!first.error || !opts.legacyFallback) return first;
+  // Only an "invalid credentials" rejection may fall back; rate limits / outages must not.
   const invalid = first.error.status === 400 || first.error.code === "invalid_credentials";
-  if (!opts.legacyFallback || !invalid) return { ok: false };
+  if (!invalid) return first;
   const second = await signIn(legacyIdentityEmail(phoneE164), password);
-  return second.error ? { ok: false } : { ok: true, domain: "legacy" };
+  return second.error ? first : second;
 }
