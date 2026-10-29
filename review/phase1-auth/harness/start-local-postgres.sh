@@ -7,7 +7,7 @@
 set -euo pipefail
 VER="${1:-17}"; PORT="${2:-54330}"; DIR="/tmp/review-pg$VER"
 # Never inherit the managed project DB connection variables.
-unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
+unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE PGSSLROOTCERT PGSSLCERT PGSSLKEY PGOPTIONS
 
 PGBIN=$(nix shell "nixpkgs#postgresql_$VER" -c bash -c 'dirname "$(command -v initdb)"')
 # initdb refuses root; run as an unprivileged uid (sandbox: add a passwd entry if missing).
