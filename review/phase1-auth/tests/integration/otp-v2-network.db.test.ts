@@ -201,16 +201,16 @@ describe.skipIf(!enabled)("P0: dual identity domain lookup on isolated PostgreSQ
 
   it("finds a trusted LEGACY identity (not yet renamed) and an OFFICIAL one", async () => {
     const p1 = nextPhone(); const p2 = nextPhone();
-    const a = await h.admin`insert into auth.users (email) values (${p1.slice(1) + "@phone.tekillah.app"}) returning id`;
-    const b = await h.admin`insert into auth.users (email) values (${syntheticEmail(p2)}) returning id`;
+    const a = await h.admin`insert into auth.users (email, created_at) values (${p1.slice(1) + "@phone.tekillah.app"}, now() - interval '30 days') returning id`;
+    const b = await h.admin`insert into auth.users (email, raw_app_meta_data) values (${syntheticEmail(p2)}, '{"tklh_identity":"phone_v2"}') returning id`;
     expect(await acct(p1)).toBe(a[0].id);
     expect(await acct(p2)).toBe(b[0].id);
     expect(syntheticEmail(p2).endsWith("@phone.tklh.sa")).toBe(true);
   });
   it("two trusted identities for one phone (legacy + official) -> NULL; sign-in fails closed with identity_conflict", async () => {
     const phone = nextPhone();
-    await h.admin`insert into auth.users (email) values (${phone.slice(1) + "@phone.tekillah.app"})`;
-    await h.admin`insert into auth.users (email) values (${syntheticEmail(phone)})`;
+    await h.admin`insert into auth.users (email, created_at) values (${phone.slice(1) + "@phone.tekillah.app"}, now() - interval '30 days')`;
+    await h.admin`insert into auth.users (email, raw_app_meta_data) values (${syntheticEmail(phone)}, '{"tklh_identity":"phone_v2"}')`;
     expect(await acct(phone)).toBeNull();
     const d = deps();
     const s = await startChallenge(d, phone, "signin", testNet()) as { challengeId: string };
@@ -219,7 +219,7 @@ describe.skipIf(!enabled)("P0: dual identity domain lookup on isolated PostgreSQ
   });
   it("a renamed identity keeps its bound challenge valid (same user id, new email)", async () => {
     const phone = nextPhone(); const d = deps();
-    const u = await h.admin`insert into auth.users (email) values (${phone.slice(1) + "@phone.tekillah.app"}) returning id`;
+    const u = await h.admin`insert into auth.users (email, created_at) values (${phone.slice(1) + "@phone.tekillah.app"}, now() - interval '30 days') returning id`;
     const s = await startChallenge(d, phone, "signin", testNet()) as { challengeId: string };
     await h.admin`update auth.users set email = ${syntheticEmail(phone)} where id = ${u[0].id}`; // the rename
     const r = await customerSignIn(d, { challengeId: s.challengeId, phone, code: d.sms.codes.get(phone)!, displayName: null, contactEmail: null, net: testNet() });
