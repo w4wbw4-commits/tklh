@@ -117,7 +117,7 @@ BEGIN
 
   -- phone+host key: sha256 over the peppered host digest, so the stored key
   -- cannot be brute-forced back to a phone number without the server secret.
-  v_combo := encode(extensions_sha256(_phone || '|' || _ip_hash), 'hex');
+  v_combo := encode(public.otp_v2_sha256(_phone || '|' || _ip_hash), 'hex');
 
   IF _action = 'send' THEN
     IF _ip_known THEN
@@ -166,7 +166,7 @@ END
 $$;
 
 -- sha256 helper that works whether or not pgcrypto is installed (PG >= 11 core).
-CREATE OR REPLACE FUNCTION public.extensions_sha256(_s text)
+CREATE OR REPLACE FUNCTION public.otp_v2_sha256(_s text)
 RETURNS bytea LANGUAGE sql IMMUTABLE SET search_path = ''
 AS $$ SELECT pg_catalog.sha256(convert_to(_s, 'UTF8')) $$;
 
@@ -306,7 +306,7 @@ REVOKE ALL ON FUNCTION public.otp_v2_hit(text, text, integer, integer) FROM PUBL
 REVOKE ALL ON FUNCTION public.otp_v2_network_check(text, text, text, text, boolean, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.otp_v2_prune() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.otp_v2_security_event(text, text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.extensions_sha256(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.otp_v2_sha256(text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.otp_v2_account_for_phone(text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.otp_v2_issue(text, text, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.otp_v2_network_check(text, text, text, text, boolean, text) TO service_role;
