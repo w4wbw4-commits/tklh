@@ -596,7 +596,8 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
   const c = useMemo<Ctx>(() => ({ H: L.stage.h, D: L.stage.d }), [L.stage.h, L.stage.d]);
   const select = (id: string) => onSelect(id);
   const bg = tokenColor(L.lighting === "ambient" || L.lighting === "accent" ? "--decor-scene-3" : "--decor-scene-7");
-  const post = !lowPower;
+  // ?post3d=0 turns the post-processing off for A/B checks on a device
+  const post = !lowPower && (typeof window === "undefined" || new URLSearchParams(window.location.search).get("post3d") !== "0");
   return (
     <Canvas
       frameloop="demand" shadows={{ type: THREE.VSMShadowMap }} dpr={lowPower ? [1, 1.25] : [1, 2]}
