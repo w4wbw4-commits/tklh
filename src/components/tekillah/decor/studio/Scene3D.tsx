@@ -138,7 +138,8 @@ function Slab({ shape, h, y, D, mats }: { shape: THREE.Shape; h: number; y: numb
     return g;
   }, [shape, h, D]);
   useEffect(() => () => geo.dispose(), [geo]);
-  return <mesh geometry={geo} material={mats} position={[0, y, 0]} castShadow receiveShadow />;
+  // receive only: a self-shadowing slab darkens its own top under soft (VSM) shadows; contact shadows ground it
+  return <mesh geometry={geo} material={mats} position={[0, y, 0]} receiveShadow />;
 }
 
 function Stage({ L, onSelect }: { L: SceneLayout; onSelect: (id: string) => void }) {
@@ -381,7 +382,7 @@ function PropMesh({ o, c, lowPower, onSelect }: { o: SceneLayout["props"][number
 type BloomType = BloomT["type"];
 const TYPES: BloomType[] = ["rose", "peony", "hydrangea", "babyBreath"];
 /** Real arrangements overlap; slightly fuller blooms keep the same layout readable at 3D viewing distance. */
-const BLOOM_3D = 1.35;
+const BLOOM_3D = 1.5;
 
 function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx; lowPower: boolean; onSelect: (id: string) => void }) {
   const invalidate = useThree(s => s.invalidate);
@@ -390,7 +391,17 @@ function FlowerInstances({ L, c, lowPower, onSelect }: { L: SceneLayout; c: Ctx;
     for (const f of L.flowers) for (const b of f.blooms) out[b.type].push({ b, src: f.sourceId });
     return out;
   }, [L.flowers]);
-  const leaves = useMemo(() => L.flowers.flatMap(f => f.leaves.map(l => ({ l, src: f.sourceId }))), [L.flowers]);
+  const leaves = useMemo(() => {
+    const out = L.flowers.flatMap(f => f.leaves.map(l => ({ l, src: f.sourceId })));
+    if (lowPower) return out;
+    // filler greenery tucked behind every bloom, derived only from the shared layout so 2D and 3D cannot drift
+    for (const f of L.flowers) f.blooms.forEach((b, i) => {
+      if (b.type === "babyBreath") return;
+      const a = Math.sin(i * 12.9898 + b.x * 0.37) * Math.PI;
+      out.push({ l: { x: b.x + Math.cos(a) * b.r * 0.9, y: b.y - b.r * 0.2, z: b.z + b.r * 0.6, rot: a, s: b.r * 0.55 }, src: f.sourceId });
+    });
+    return out;
+  }, [L.flowers, lowPower]);
   const refs = useRef<Record<string, THREE.InstancedMesh | null>>({});
   const leafRef = useRef<THREE.InstancedMesh | null>(null);
   const mats = useMemo(() => ({
@@ -472,13 +483,13 @@ function useHallHdr() {
   return hdrState instanceof THREE.DataTexture ? hdrState : null;
 }
 
-const ENV_I: Record<SceneLayout["lighting"], number> = { warm: 0.85, neutral: 1, ambient: 0.7, accent: 0.35 };
+const ENV_I: Record<SceneLayout["lighting"], number> = { warm: 1.35, neutral: 1.5, ambient: 1.1, accent: 0.5 };
 
 function Lights({ mode, lowPower, L }: { mode: SceneLayout["lighting"]; lowPower: boolean; L: SceneLayout }) {
   const warm = tokenColor("--decor-scene-11"), white = tokenColor("--decor-scene-12"), peach = tokenColor("--decor-scene-5");
   const key = mode === "neutral" ? white : mode === "ambient" ? peach : warm;
   const keyI = { warm: 1.6, neutral: 1.8, ambient: 0.7, accent: 0.5 }[mode];
-  const hemiI = { warm: 0.35, neutral: 0.4, ambient: 0.55, accent: 0.18 }[mode];
+  const hemiI = { warm: 0.5, neutral: 0.55, ambient: 0.7, accent: 0.22 }[mode];
   const map = lowPower ? 1024 : 2048;
   const hdr = useHallHdr();
   const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.6, 0); return o; }, []);
