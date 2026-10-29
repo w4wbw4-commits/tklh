@@ -222,8 +222,12 @@ describe.skipIf(!enabled)("P0 identity domain: real auth server + mail sink (loo
     // idempotent re-run
     const again = await (await call(adminTok.access_token, { mode: "execute", confirm: CONFIRM_FORWARD })).json() as { planned: number };
     expect(again.planned).toBe(0);
-    // display data
+    // display data (005): only exact synthetic shapes are rewritten
+    await db.unsafe(`CREATE TABLE IF NOT EXISTS public.vendor_applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text)`);
+    await db`insert into public.vendor_applications (email) values (${legacyIdentityEmail(partner.phone)}), ('owner@example.invalid'), ('x@phone.tekillah.app')`;
     await db.unsafe(readFileSync(here("../../migrations/005_identity_domain_display_data.sql"), "utf8"));
+    expect((await db`select email from public.vendor_applications order by email`).map((r) => r.email))
+      .toEqual([identityEmail(partner.phone), "owner@example.invalid", "x@phone.tekillah.app"].sort());
   });
 
   it("AFTER: recovery for a legacy address sends nothing; for the official one it is addressed to phone.tklh.sa (null MX in production)", async () => {
