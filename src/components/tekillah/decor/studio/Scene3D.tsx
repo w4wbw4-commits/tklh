@@ -110,7 +110,7 @@ function pleatedGeometry(x0: number, x1: number, top: (x: number) => number, ske
 function topSampler(path: THREE.Path) {
   const pts = path.getPoints(240).sort((a, b) => a.x - b.x);
   return (x: number) => {
-    const i = pts.findIndex(p => p.x >= x); if (i <= 0) return pts[Math.max(0, i)].y;
+    const i = pts.findIndex(p => p.x >= x); if (i < 0) return pts[pts.length - 1].y; if (i === 0) return pts[0].y;
     const a = pts[i - 1], b = pts[i]; const t = (x - a.x) / Math.max(1e-6, b.x - a.x); return a.y + (b.y - a.y) * t;
   };
 }
