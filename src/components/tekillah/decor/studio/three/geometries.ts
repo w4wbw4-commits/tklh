@@ -120,14 +120,14 @@ export const peonyGeometry = (detail: number) => once(`peony${detail}`, () => {
 /** Hydrangea: a dome packed with four-petal florets. */
 export const hydrangeaGeometry = (detail: number) => once(`hydrangea${detail}`, () => {
   const parts: THREE.BufferGeometry[] = [];
-  const dome = new THREE.SphereGeometry(0.8, 10, 7); dome.scale(1, 0.85, 1); // closed, so no hollow underside shows
-  const dc = new Float32Array(dome.attributes.position.count * 3).fill(0.55);
+  const dome = new THREE.SphereGeometry(0.72, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.62); // hidden under the florets
+  const dc = new Float32Array(dome.attributes.position.count * 3).fill(0.42);
   dome.setAttribute("color", new THREE.BufferAttribute(dc, 3));
   parts.push(clean(dome));
   const n = detail > 0 ? 54 : 26;
   const up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < n; i++) {
-    const yy = 1 - (i / (n - 1)) * 0.9, r = Math.sqrt(1 - yy * yy), th = GOLDEN * i;
+    const yy = 1 - (i / (n - 1)) * 1.15, r = Math.sqrt(1 - yy * yy), th = GOLDEN * i; // florets wrap past the rim
     const p = new THREE.Vector3(Math.cos(th) * r, yy, Math.sin(th) * r).multiplyScalar(0.86);
     const floret: THREE.BufferGeometry[] = [];
     for (let k = 0; k < 4; k++) {
