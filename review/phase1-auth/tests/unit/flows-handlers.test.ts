@@ -167,7 +167,7 @@ describe("HTTP handlers", () => {
     expect(weak.status).toBe(400);
     expect(store.verify).not.toHaveBeenCalled();
     const store2 = stubStore({ verify: vi.fn(async () => ({ outcome: "verified" as const, accountId: null, attemptsRemaining: 5 })) });
-    const ok = await call(createPartnerAuthHandler(deps({ store: store2 })), { action: "register", phone: PHONE, challengeId: CID, code: "123456", password: "abcd1234", net: NET });
+    const ok = await call(createPartnerAuthHandler(deps({ store: store2 })), { action: "register", phone: PHONE, challengeId: CID, code: "123456", password: "abcd1234" });
     expect(ok.status).toBe(200);
     expect(await assertClean(ok)).toEqual({ ok: true });
   });
