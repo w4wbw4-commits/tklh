@@ -46,38 +46,40 @@ export function forwardingPolicy(env: Env): ForwardingPolicy {
   };
 }
 
+const hex4 = (n: number) => n.toString(16).padStart(4, "0");
+
 type Parsed = { v: 4; octets: number[] } | { v: 6; groups: number[] };
 
 const V4_RE = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 const V6_CHARS = /^[0-9a-fA-F:.]{2,45}$/;
 
-function parseV6(s: string): number[] | null {
-  if (!V6_CHARS.test(s) || s.split("::").length > 2) return null;
-  let tail: number[] = [];
-  let body = s;
+function parseV6(input: string): number[] | null {
+  if (!V6_CHARS.test(input)) return null;
+  let s = input;
   const lastColon = s.lastIndexOf(":");
-  if (s.slice(lastColon + 1).includes(".")) {
-    const m = V4_RE.exec(s.slice(lastColon + 1));
+  if (lastColon < 0) return null;
+  const last = s.slice(lastColon + 1);
+  if (last.includes(".")) {
+    // Embedded IPv4 tail (e.g. ::ffff:192.0.2.1) -> two hex groups.
+    const m = V4_RE.exec(last);
     if (!m) return null;
     const o = m.slice(1).map(Number);
-    tail = [(o[0] << 8) | o[1], (o[2] << 8) | o[3]];
-    body = s.slice(0, lastColon + 1) + (s.endsWith("::" + s.slice(lastColon + 1)) ? ":" : "");
-    if (body.endsWith(":") && !body.endsWith("::")) body = body.slice(0, -1);
+    s = s.slice(0, lastColon + 1) + hex4((o[0] << 8) | o[1]) + ":" + hex4((o[2] << 8) | o[3]);
   }
-  const want = 8 - tail.length;
-  const parseSide = (x: string) => (x === "" ? [] : x.split(":"));
+  if (s.split("::").length > 2) return null;
+  const side = (x: string) => (x === "" ? [] : x.split(":"));
   let groups: string[];
-  if (body.includes("::")) {
-    const [l, r] = body.split("::");
-    const left = parseSide(l), right = parseSide(r);
-    const fill = want - left.length - right.length;
+  if (s.includes("::")) {
+    const [l, r] = s.split("::");
+    const left = side(l), right = side(r);
+    const fill = 8 - left.length - right.length;
     if (fill < 1) return null;
-    groups = [...left, ...Array(fill).fill("0"), ...right];
+    groups = [...left, ...Array<string>(fill).fill("0"), ...right];
   } else {
-    groups = parseSide(body);
+    groups = side(s);
   }
-  if (groups.length !== want || groups.some((g) => !/^[0-9a-fA-F]{1,4}$/.test(g))) return null;
-  return [...groups.map((g) => parseInt(g, 16)), ...tail];
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-fA-F]{1,4}$/.test(g))) return null;
+  return groups.map((g) => parseInt(g, 16));
 }
 
 /** Strict parser: bare IPv4 / IPv6 (optionally [bracketed], optional port on IPv4). */
@@ -112,8 +114,6 @@ export function clientAddress(headers: Headers, policy: ForwardingPolicy): Parse
   if (entries.length < policy.trustedHops) return null;
   return parseIp(entries[entries.length - policy.trustedHops]);
 }
-
-const hex4 = (n: number) => n.toString(16).padStart(4, "0");
 
 /** Host / network keys: IPv4 /32 + /24; IPv6 /64 + /48. */
 export function networkKeys(ip: Parsed): { host: string; net: string } {
