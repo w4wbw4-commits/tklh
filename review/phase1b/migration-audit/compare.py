@@ -11,7 +11,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 root=sys.argv[1] if len(sys.argv)>1 else os.path.abspath(os.path.join(HERE,"../../.."))
 # --- drizzle: exact sha256 of file content, keyed by journal 'when'
 led={}
-for l in open("drizzle_ledger_snapshot.txt"):
+for l in open(os.path.join(HERE, "drizzle_ledger_snapshot.txt")):
     i,w,h=l.split(); led[int(w)]=(int(i),h)
 j=json.load(open(f"{root}/drizzle/migrations/meta/_journal.json"))
 print("DRIZZLE journal entries:",len(j["entries"]),"ledger rows:",len(led))
@@ -27,7 +27,7 @@ for w,(i,h) in sorted(led.items(),key=lambda x:x[1][0]):
 on_disk=sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{root}/drizzle/migrations/*.sql"))
 print(" sql files on disk:",len(on_disk),"not in journal:",[t for t in on_disk if t not in {e['tag'] for e in j['entries']}])
 # --- supabase: normalised md5 (strip whitespace and ;) vs file
-sl=[l.split() for l in open("supabase_ledger_snapshot.txt")]
+sl=[l.split() for l in open(os.path.join(HERE, "supabase_ledger_snapshot.txt"))]
 files=sorted(glob.glob(f"{root}/supabase/migrations/*.sql"))
 fh={}
 for p in files:
