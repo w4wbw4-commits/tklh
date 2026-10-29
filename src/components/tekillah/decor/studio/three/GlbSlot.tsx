@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
-import { GLTFLoader, DRACOLoader } from "three-stdlib";
+import { GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import { MODEL_REGISTRY, type ModelSlot, type GlbSource } from "./modelRegistry";
 import { fitModel, type Footprint } from "./glbFit";
 
@@ -30,7 +30,7 @@ function load(src: GlbSource, url: string) {
   Promise.race([fetchChecked(src, url), timeout])
     .then(buf => new Promise<THREE.Group>((res, rej) => {
       const loader = new GLTFLoader();
-      const draco = new DRACOLoader(); draco.setDecoderPath("/draco/"); loader.setDRACOLoader(draco);
+      loader.setMeshoptDecoder(typeof MeshoptDecoder === "function" ? (MeshoptDecoder as unknown as () => unknown)() as never : MeshoptDecoder as never);
       loader.parse(buf, "", g => res(g.scene), rej);
     }))
     .then(scene => {
