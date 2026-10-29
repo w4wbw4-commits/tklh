@@ -19,7 +19,7 @@ export interface FlowerLayout extends SceneObject { group: FlowerGroup; blooms: 
 export interface ArchLayout extends SceneObject { arch: Arch }
 export interface SceneLayout {
   stage: SceneObject & { type: DesignV2["stage"]["type"]; floor: DesignV2["stage"]["floor"] };
-  backdrop: SceneObject & { kind: DesignV2["backdrop"]["kind"]; color: ColorKey; material: DesignV2["backdrop"]["material"] };
+  backdrop: SceneObject & { backdropKind: DesignV2["backdrop"]["kind"]; color: ColorKey; material: DesignV2["backdrop"]["material"] };
   arches: ArchLayout[];
   sofa: SceneObject & { shape: DesignV2["sofa"]["shape"]; color: ColorKey; material: DesignV2["sofa"]["material"] };
   props: (SceneObject & { propKind: PropKind })[];
@@ -128,11 +128,7 @@ export function layoutScene(d: DesignV2, opts: { bloomCap?: number } = {}): Scen
   const W = d.stage.width, D = d.stage.depth, H = d.stage.height;
   const cap = opts.bloomCap ?? DEFAULT_BLOOM_CAP;
   const stage = { id: "stage", sourceId: "stage", kind: "stage" as const, label: "المسرح", x: 0, z: D / 2, w: W, d: D, h: H, mirrored: false, movable: false, resizable: true, type: d.stage.type, floor: d.stage.floor };
-  const backdrop = { id: "backdrop", sourceId: "backdrop", kind: "backdrop" as const, label: "الخلفية", x: 0, z: D, w: W * 0.95, d: 6, h: d.backdrop.height, mirrored: false, movable: false, resizable: true, kind2: undefined, color: d.backdrop.color, material: d.backdrop.material } as SceneLayout["backdrop"];
-  backdrop.kind = "backdrop"; (backdrop as SceneLayout["backdrop"]).kind = "backdrop";
-  const bd = { ...backdrop, kind: "backdrop" as const } as SceneLayout["backdrop"];
-  Object.assign(bd, { kind: "backdrop" });
-  const backdropKind = d.backdrop.kind;
+  const backdrop: SceneLayout["backdrop"] = { id: "backdrop", sourceId: "backdrop", kind: "backdrop", label: "الخلفية", x: 0, z: D, w: W * 0.95, d: 6, h: d.backdrop.height, mirrored: false, movable: false, resizable: true, backdropKind: d.backdrop.kind, color: d.backdrop.color, material: d.backdrop.material };
 
   const arches: ArchLayout[] = d.arches.map(a => {
     const p = archAnchorPos(d, a.anchor);
@@ -167,7 +163,7 @@ export function layoutScene(d: DesignV2, opts: { bloomCap?: number } = {}): Scen
     return { id: p.id, sourceId: p.g.id, kind: "flowers", label: L_FLOWER[p.g.type], ...box, mirrored: p.mirrored, movable: !p.mirrored, resizable: !p.mirrored, group: p.g, blooms, leaves, arch };
   });
   const bloomCount = flowers.reduce((s, f) => s + f.blooms.length, 0);
-  return { stage, backdrop: { ...bd, kind: "backdrop", color: d.backdrop.color, material: d.backdrop.material, ...{ backdropKind } } as SceneLayout["backdrop"] & { backdropKind: typeof backdropKind }, arches, sofa, props, flowers, lighting: d.lighting.mode, bloomCount, bloomCap: cap };
+  return { stage, backdrop, arches, sofa, props, flowers, lighting: d.lighting.mode, bloomCount, bloomCap: cap };
 }
 
 /** All selectable objects, painter-ordered from back to front. */
