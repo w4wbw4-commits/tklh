@@ -9,16 +9,19 @@ import type { AuthAdmin, CreateUserResult, OtpStore, Profiles, Purpose, IssueOut
 type RpcResult = { data: unknown; error: { code?: string } | null };
 type AuthErr = { code?: string; status?: number } | null;
 
-export interface ServiceClient {
-  rpc(fn: string, args: Record<string, unknown>): PromiseLike<RpcResult>;
+export interface ProfilesTable {
   from(table: "profiles"): {
     select(cols: string): { eq(col: string, v: string): { maybeSingle(): PromiseLike<{ data: { display_name: string | null; contact_email: string | null } | null; error: unknown }> } };
     upsert(row: Record<string, unknown>, opts: { onConflict: string }): PromiseLike<{ error: unknown }>;
   };
+}
+
+export interface ServiceClient extends ProfilesTable {
+  rpc(fn: string, args: Record<string, unknown>): PromiseLike<RpcResult>;
   auth: {
     admin: {
       createUser(a: { email: string; password?: string; email_confirm: boolean; user_metadata: Record<string, unknown> }): PromiseLike<{ data: { user: { id: string } | null }; error: AuthErr }>;
-      generateLink(a: { type: "magiclink"; email: string }): PromiseLike<{ data: { properties?: { hashed_token?: string } } | null; error: AuthErr }>;
+      generateLink(a: { type: "magiclink"; email: string }): PromiseLike<{ data: { properties?: { hashed_token?: string } | null } | null; error: AuthErr }>;
       updateUserById(id: string, a: { password: string }): PromiseLike<{ data: unknown; error: AuthErr }>;
     };
   };
