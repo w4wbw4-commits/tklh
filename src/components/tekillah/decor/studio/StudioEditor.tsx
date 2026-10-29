@@ -129,7 +129,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
   };
   const importFile = async (f: File | undefined) => {
     if (!f) return;
-    try { const parsed = parseDesign(JSON.parse(await f.text())?.design ?? JSON.parse(await f.text())); if (!parsed) throw new Error(); dispatch({ type: "load", design: parsed }); setStatus("حمّلنا التصميم"); }
+    try { const raw = JSON.parse(await f.text()); const parsed = parseDesign(raw?.design ?? raw); if (!parsed) throw new Error("invalid"); dispatch({ type: "load", design: parsed }); setStatus("حمّلنا التصميم"); }
     catch { setStatus("الملف مو تصميم تكله صالح"); }
     if (fileRef.current) fileRef.current.value = "";
   };
