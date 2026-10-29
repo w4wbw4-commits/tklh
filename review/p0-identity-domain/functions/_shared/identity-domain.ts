@@ -1,6 +1,6 @@
 // REVIEW-ONLY candidate (P0 identity-domain remediation).
 // Targets (same file, copied verbatim):
-//   supabase/functions/_shared/identity-domain.ts   (server functions)
+//   supabase/functions/_shared/identity-domain.ts   (server functions; this file)
 //   src/lib/identityDomain.ts                       (frontend)
 //
 // Phone accounts are email identities "<digits>@<domain>". The legacy domain
