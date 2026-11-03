@@ -17,7 +17,7 @@ interface PolicyRow {
   cancellation_policy: string | null;
   cancellation_policy_status: Status | null;
   cancellation_policy_notes: string | null;
-  cancellation_policy_submitted_at: string | null;
+  updated_at: string | null;
 }
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
@@ -97,8 +97,8 @@ export const AdminPolicyReview = () => {
                   <div className="text-xs text-muted-foreground">
                     {CATEGORY_LABELS[r.category] ?? r.category}
                     {r.city ? ` · ${r.city}` : ""}
-                    {r.cancellation_policy_submitted_at
-                      ? ` · قُدّمت ${new Date(r.cancellation_policy_submitted_at).toLocaleDateString("ar-SA")}`
+                    {r.updated_at
+                      ? ` · ${L("آخر تحديث", "Updated")} ${new Date(r.updated_at).toLocaleDateString("ar-SA")}`
                       : ""}
                   </div>
                 </div>

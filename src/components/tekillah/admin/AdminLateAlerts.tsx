@@ -48,7 +48,12 @@ export const AdminLateAlerts = () => {
       const { data: profs } = await usersService.listProfilesByIds(customerIds, "user_id, phone");
       phoneByUser = Object.fromEntries((profs ?? []).map((p) => [p.user_id, p.phone]));
     }
-    setRows(list.map((b) => ({ ...b, customer_phone: phoneByUser[b.customer_id] ?? null })));
+    const vendorPhones = await vendorsService.getVendorPhones(list.map((b) => b.vendor_id));
+    setRows(list.map((b) => ({
+      ...b,
+      vendor: b.vendor ? { ...b.vendor, phone: vendorPhones[b.vendor_id] ?? null } : null,
+      customer_phone: phoneByUser[b.customer_id] ?? null,
+    })));
     setLoading(false);
   };
 

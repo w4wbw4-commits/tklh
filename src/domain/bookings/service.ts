@@ -160,7 +160,7 @@ export const listPendingWithDetails = () =>
     .select(`
       id, status, total_price, paid_amount, event_id, vendor_id,
       package_id, platform_package_id, event_date, customer_id,
-      vendor:vendors(business_name, category, phone, user_id),
+      vendor:vendors(business_name, category, user_id),
       package:packages(name),
       platform_package:platform_packages(name),
       event:events(title, city, guest_count)
@@ -205,7 +205,7 @@ export const listTimelineForEvent = (eventId: string) =>
   db
     .from("bookings")
     .select(
-      "id, status, event_date, attendance_confirmed_at, vendor_id, vendor:vendors(business_name, category, phone), package:packages(name)",
+      "id, status, event_date, attendance_confirmed_at, vendor_id, vendor:vendors(business_name, category), package:packages(name)",
     )
     .eq("event_id", eventId)
     .order("event_date", { ascending: true });
@@ -295,7 +295,7 @@ export const subscribeAdminPending = (onChange: () => void) => {
 export const listConfirmedAwaitingAttendance = (uptoDate: string) =>
   db
     .from("bookings")
-    .select("id, event_date, attendance_confirmed_at, status, notes, customer_id, vendor:vendors(business_name, category, phone)")
+    .select("id, event_date, attendance_confirmed_at, status, notes, customer_id, vendor_id, vendor:vendors(business_name, category)")
     .eq("status", "confirmed")
     .is("attendance_confirmed_at", null)
     .lte("event_date", uptoDate)

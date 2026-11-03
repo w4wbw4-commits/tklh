@@ -90,12 +90,13 @@ export const AdminPendingBookings = () => {
       paid_amount: number | null; event_id: string | null; vendor_id: string;
       package_id: string | null; platform_package_id: string | null;
       event_date: string; customer_id: string;
-      vendor: { business_name: string; category: string; phone: string | null; user_id: string } | null;
+      vendor: { business_name: string; category: string; user_id: string } | null;
       package: { name: string } | null;
       platform_package: { name: string } | null;
       event: { title: string; city: string | null; guest_count: number | null } | null;
     };
     const list = (rows ?? []) as unknown as RawRow[];
+    const vendorPhones = await vendorsService.getVendorPhones(list.map((r) => r.vendor_id));
 
     // Lookup customer profiles in bulk
     const customerIds = Array.from(new Set(list.map((r) => r.customer_id)));
@@ -118,7 +119,7 @@ export const AdminPendingBookings = () => {
         total_price: r.total_price,
         vendor_id: r.vendor_id,
         package_id: r.package_id,
-        vendor: r.vendor,
+        vendor: r.vendor ? { ...r.vendor, phone: vendorPhones[r.vendor_id] ?? null } : null,
         package: r.package,
       };
       if (existing) {
