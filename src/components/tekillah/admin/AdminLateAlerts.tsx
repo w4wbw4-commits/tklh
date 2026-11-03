@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Phone, Loader2, Clock } from "lucide-react";
 import { motion } from "framer-motion";
-import { bookingsService, usersService } from "@/domain";
+import { bookingsService, usersService, vendorsService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { fmtDate, toLatinDigits } from "@/i18n/format";
@@ -17,6 +17,7 @@ interface LateBooking {
   status: string;
   notes: string | null;
   customer_id: string;
+  vendor_id: string;
   vendor: { business_name: string; category: string; phone: string | null } | null;
   customer_phone: string | null;
 }
