@@ -18,6 +18,16 @@ export const getVendorPrivate = async (vendorId: string) => {
   return Array.isArray(data) ? data[0] : data;
 };
 
+/**
+ * Partner phone numbers are revoked from direct reads; owners and admins get
+ * them through `get_vendor_private`. Returns vendor_id -> phone.
+ */
+export const getVendorPhones = async (vendorIds: string[]): Promise<Record<string, string | null>> => {
+  const ids = Array.from(new Set(vendorIds.filter(Boolean)));
+  const rows = await Promise.all(ids.map(async (id) => [id, (await getVendorPrivate(id))?.phone ?? null] as const));
+  return Object.fromEntries(rows);
+};
+
 /** Every vendor profile owned by this account (one account can run several). */
 export const listMyVendors = async (userId: string) => {
   const { data } = await db
@@ -270,9 +280,9 @@ export const listApprovedPublicVendorsByIds = (ids: string[]) =>
 export const listVendorPolicies = () =>
   db
     .from("vendors")
-    .select("id, business_name, category, city, cancellation_policy, cancellation_policy_status, cancellation_policy_notes, cancellation_policy_submitted_at, cancellation_policy_reviewed_at")
+    .select("id, business_name, category, city, cancellation_policy, cancellation_policy_status, cancellation_policy_notes, updated_at")
     .not("cancellation_policy_status", "is", null)
-    .order("cancellation_policy_submitted_at", { ascending: false });
+    .order("updated_at", { ascending: false });
 
 /** Admin: approve or reject a vendor's cancellation policy (DB trigger stamps reviewer). */
 export const reviewVendorPolicy = (id: string, status: "approved" | "rejected", notes: string | null) =>
