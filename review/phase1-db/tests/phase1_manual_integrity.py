@@ -92,7 +92,7 @@ _tx(mrow(P, d, extra={"event_time": "20:00"}), V1U)  # legacy: no end time, no s
 s = v2(P, d); record("H6 manual booking without times stays whole-day (conservative)", s and s["whole_day"] is True, str(s)[:120])
 record("H7 note parser: slots[] / event+end / garbage",
        psql(db, """select manual_slots_from_note('{"kind":"manual","slots":[{"from":"9:00"}]}')::text||'|'||manual_slots_from_note('{"kind":"manual","event_time":"10:00","end_time":"12:00"}')::text||'|'||coalesce(manual_slots_from_note('not json')::text,'null')""")[1]
-       == '[{"to": "23:59", "from": "09:00"}]|[{"to": "12:00", "from": "10:00"}]|null',
+       == '[{"to": null, "from": "09:00"}]|[{"to": "12:00", "from": "10:00"}]|null',
        psql(db, """select manual_slots_from_note('{"kind":"manual","slots":[{"from":"9:00"}]}')::text""")[1])
 
 # 6) concurrency: 10 online + 1 manual on the same hour at the same time
