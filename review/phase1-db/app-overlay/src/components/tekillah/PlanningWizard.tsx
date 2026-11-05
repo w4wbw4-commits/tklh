@@ -274,7 +274,7 @@ export const PlanningWizard = () => {
   // Phase 1 isolated: autosave of the whole journey (answers, progress, section, package + studio).
   const draftWizard = useMemo(() => ({
     step, eventType, customEventName, city, date, endDate, flexibleDate, guests, menGuests, womenGuests, splitGuests,
-    selected, pinnedVendorId, pinnedSection, visionPath, vision, blocks: blocks as Record<string, string | null>,
+    selected, pinnedVendorId, pinnedSection, visionPath, vision, blocks: blocks as unknown as Record<string, string | null>,
     visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
   }), [step, eventType, customEventName, city, date, endDate, flexibleDate, guests, menGuests, womenGuests, splitGuests, selected, pinnedVendorId, pinnedSection, visionPath, vision, blocks, visionRefs]);
   const draftPkg = useMemo(() => ({ tier: pkgCtx.tier, state: pkgCtx.state, manual: pkgCtx.manual }), [pkgCtx.tier, pkgCtx.state, pkgCtx.manual]);
