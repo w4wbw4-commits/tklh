@@ -11,7 +11,7 @@
 // The invoice is never deleted: pass its number and it is marked cancelled with the reason.
 // "فتح اليوم" for a pure closure keeps using setManualAvailability(status: null).
 import { supabase as db } from "@/integrations/supabase/client";
-const rpc = db.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+const rpc = db.rpc.bind(db) as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
 export const cancelManualBooking = (a: {
   vendorId: string; date: string; section?: "men" | "women" | null; slotFrom?: string | null;

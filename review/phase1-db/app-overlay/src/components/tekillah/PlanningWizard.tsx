@@ -33,6 +33,7 @@ import {
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
 import { useSearchParams } from "react-router-dom";
+import { CustomerDraftSync } from "@/lib/drafts/CustomerDraftSync";
 import { serviceAvailability, OFFER_LABEL, type Offer } from "@/domain/availability/scoped";
 
 const VENDOR_CATEGORY_TO_SERVICE: Record<string, string> = {
@@ -95,7 +96,10 @@ export const PlanningWizard = () => {
     let alive = true;
     (async () => {
       const { data } = await vendorsService.getPublicVendorPage(pinnedVendorId);
-      if (alive) setPinnedVendorName((data as { business_name?: string } | null)?.business_name ?? "");
+      if (alive) {
+        setPinnedVendorName((data as { business_name?: string } | null)?.business_name ?? "");
+        setPinnedCategory((data as { category?: string } | null)?.category ?? "");
+      }
     })();
     return () => { alive = false; };
   }, [pinnedVendorId]);
@@ -103,12 +107,19 @@ export const PlanningWizard = () => {
   // Phase 1: the pinned provider is a real vendor record, so its live availability for the chosen
   // date is read from the server (state only). The final request is validated again by the server.
   const [pinnedOffer, setPinnedOffer] = useState<Offer | null>(null);
+  // Venues serve men/women independently: the visitor picks the section here unless the provider
+  // page already passed one (?section=), so there is one section choice, never two.
+  const [pinnedCategory, setPinnedCategory] = useState("");
+  const presetSection = (["men", "women", "both"] as const).find((x) => x === searchParams.get("section")) ?? null;
+  const [pinnedSection, setPinnedSection] = useState<"men" | "women" | "both">(presetSection ?? "both");
+  const pinnedIsHall = pinnedCategory === "hall";
   useEffect(() => {
     if (!pinnedVendorId || !date) { setPinnedOffer(null); return; }
     let alive = true;
-    serviceAvailability(pinnedVendorId, null, { date }).then((r) => { if (alive) setPinnedOffer(r.state); });
+    serviceAvailability(pinnedVendorId, null, { date, section: pinnedIsHall ? pinnedSection : undefined })
+      .then((r) => { if (alive) setPinnedOffer(r.state); });
     return () => { alive = false; };
-  }, [pinnedVendorId, date]);
+  }, [pinnedVendorId, date, pinnedIsHall, pinnedSection]);
 
   // Step 3
   const [visionPath, setVisionPath] = useState<VisionPath>("team");
@@ -251,8 +262,9 @@ export const PlanningWizard = () => {
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
       preferredVendorId: preferredVendorId || null,
+      preferredVendorSection: preferredVendorId && pinnedIsHall ? pinnedSection : null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, pinnedIsHall, pinnedSection],
   );
 
 
@@ -269,6 +281,7 @@ export const PlanningWizard = () => {
 
   return (
     <section id="wizard" className="relative overflow-x-hidden bg-background py-20 sm:py-28">
+      <CustomerDraftSync />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -304,6 +317,19 @@ export const PlanningWizard = () => {
                   <X className="h-3 w-3" />
                 </button>
               </div>
+            </div>
+          )}
+          {pinnedVendorId && pinnedIsHall && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2" role="radiogroup" aria-label={isAr ? "القسم المطلوب" : "Requested section"}>
+              <span className="font-arabic text-xs text-muted-foreground">{isAr ? "القسم المطلوب:" : "Section:"}</span>
+              {([["men", isAr ? "قسم الرجال" : "Men"], ["women", isAr ? "قسم النساء" : "Women"], ["both", isAr ? "القاعة كاملة" : "Entire venue"]] as const).map(([k, label]) => (
+                <button key={k} type="button" role="radio" aria-checked={pinnedSection === k}
+                  disabled={!!presetSection && presetSection !== k}
+                  onClick={() => setPinnedSection(k)}
+                  className={`rounded-full border px-3 py-1 font-arabic text-xs transition-colors disabled:opacity-40 ${pinnedSection === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-secondary"}`}>
+                  {label}
+                </button>
+              ))}
             </div>
           )}
         </motion.div>

@@ -3,7 +3,7 @@
 // (isHourlyCategory) open a small "وقت البداية / وقت النهاية" dialog and call confirmHourlyBooking.
 // Partner calendar: a manual appointment with no end time shows "أضف وقت النهاية" -> setManualSlotEndTime.
 import { supabase as db } from "@/integrations/supabase/client";
-const rpc = db.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+const rpc = db.rpc.bind(db) as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
 export const confirmHourlyBooking = (bookingId: string, start: string, end: string) =>
   rpc("confirm_hourly_booking", { _booking_id: bookingId, _start: start, _end: end });

@@ -2,7 +2,7 @@
 //
 // src/domain/vendors/service.ts — REPLACE deleteVendorCascade with:
 import { supabase as db } from "@/integrations/supabase/client";
-const rpc = db.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+const rpc = db.rpc.bind(db) as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
 
 /** Suspend a partner: hidden from catalog, no new bookings, all history kept. Admin only (server-checked). */
 export const suspendVendor = (id: string, reason?: string) =>

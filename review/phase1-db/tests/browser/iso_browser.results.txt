@@ -17,14 +17,14 @@ PASS T4f same partner's decor service unaffected | ['available']
 PASS T4g closure hides women only on closure day | (['unavailable'], ['available'])
 PASS T2w planner pins the real provider (date entry step not driven) | badge visible; date-dependent state NOT TESTED in UI
 PASS T2c TKLH package page labels availability as pending coordinator confirmation | توفر القاعة والخدمات في تاريخك بانتظار تأكيد المنسق؛ خيارات الباقة غير مربوطة بتقويم مزود بعد.
-PASS T7a admin sees hall manual booking as partner manual source | ['قاعة تجريبية | hall | \tسجل التعديلات\t2030-03-12\t—\tإنشاء حجز/إغلاق يدوي\t—\t—\t2026-11-05 22:1', 'قاعة تجريبية | hall | \tحجز يدوي من الشريك\t2030-03-12\tالرجال\tمحجوز\tضيف يدوي تجريبي | +96650',
+PASS T7a admin sees hall manual booking as partner manual source | ['قاعة تجريبية | hall | \tسجل التعديلات\t2030-03-12\t—\tإنشاء حجز/إغلاق يدوي\t—\t—\t2026-11-05 22:3', 'قاعة تجريبية | hall | \tحجز يدوي من الشريك\t2030-03-12\tالرجال\tمحجوز\tضيف يدوي تجريبي | +96650',
 PASS T7b admin sees photo slot with its time | 
 PASS T7c closure listed as closure, not booking | 
 PASS T7d manual customer details visible to admin | 
 PASS T5 partner cancels manual booking (RPC) | (200, 'day_cleared')
 PASS T6 customer sees hall men available again | ['available']
 PASS T5b partner reschedules photo slot to 10:00-12:00; customer view follows | (200, ['available'], ['unavailable'])
-PASS T8 customer TKLH booking created via saved-plan restore | ('0', '1', 'http://127.0.0.1:8091/checkout/656f4010-3811-40a8-b508-284814f55070')
+PASS T8 customer TKLH booking created via saved-plan restore | ('0', '1', 'http://127.0.0.1:8091/checkout/c205ab4f-705b-44b3-aeec-311394b00dd4')
 PASS T9 admin sees platform booking with customer | ['قاعة تجريبية ٢ | باقة القاعة ٢ | \tحجز عبر تِكله\t2030-03-12\tالقاعة كاملة\tبانتظار\tعميل تجريبي | +96650']
 PASS T7e cancellation kept in history | 
 PASS T7f per-item counts (1 platform, 1 manual slot, 1 closure) | {'customer_booking': 'حجز عبر تِكله\n1', 'manual_booking': 'حجز يدوي من الشريك\n1', 'manual_closure': 'إغلاق تقويم\n1'}
