@@ -61,7 +61,7 @@ def scenarios(db):
     d="2029-01-23"; tx(db, manual(D,d))
     r=search(db,D,d,"both"); chk(db,"G decor manual -> search hidden", r=="hidden", r)
     r,o=booking_result(db, book(D,d,price=900)); chk(db,"G decor booking rejected", r=="rejected", o)
-    d="2029-01-24"; tx(db, manual(CAT,d,"men"))
+    d="2029-01-24"; ok0,o0=tx(db, manual(CAT,d,"men",who=V2U)); chk(db,'G catering partner saves men manual booking',ok0,o0)
     r=search(db,CAT,d,"women"); r2,o=booking_result(db, book(CAT,d,"'women'",price=800))
     chk(db,f"G catering men manual: search({r}) agrees with server({r2})", (r=="available")==(r2=="accepted"), o)
     d="2029-01-25"; tx(db, manual(P,d,slots=[{"from":"18:00","to":"20:00"}]))

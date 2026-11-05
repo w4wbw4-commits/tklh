@@ -20,6 +20,7 @@ FAIL [abase] E stale view (was available) -> server rejects confirm |
 FAIL [abase] F restored draft / old URL rejected | 
 PASS [abase] G decor manual -> search hidden | hidden
 FAIL [abase] G decor booking rejected | 
+PASS [abase] G catering partner saves men manual booking | 
 PASS [abase] G catering men manual: search(available) agrees with server(accepted) | 
 FAIL [abase] G photography 18-20 manual: free 14-16 still offered in search | hidden
 FAIL [abase] G photography overlapping 18:30-19:30 rejected by server | 
@@ -60,9 +61,10 @@ PASS [amig] E stale view (was available) -> server rejects confirm | ERROR:  dat
 PASS [amig] F restored draft / old URL rejected | ERROR:  date_held_manually: the partner holds this date/section
 PASS [amig] G decor manual -> search hidden | hidden
 PASS [amig] G decor booking rejected | ERROR:  date_held_manually: the partner holds this date/section
-PASS [amig] G catering men manual: search(available) agrees with server(accepted) | 
+PASS [amig] G catering partner saves men manual booking | 
+FAIL [amig] G catering men manual: search(available) agrees with server(rejected) | ERROR:  date_held_manually: the partner holds this date/section
 FAIL [amig] G photography 18-20 manual: free 14-16 still offered in search | hidden
 FAIL [amig] G photography overlapping 18:30-19:30 rejected by server | 
 PASS [amig] H men closure + women manual booking coexist | blocked|booked
 FAIL [amig] H deleting manual booking keeps men closure | row gone
-TOTAL 53/65
+TOTAL 54/67
