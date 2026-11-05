@@ -39,7 +39,7 @@ export function planManualCancel(row: CalendarRow, hourly: boolean): CancelStep[
     _invoice_number: m.invoice_number ?? (slots[0]?.invoice_number ?? null) } }];
 }
 
-const rpc = db.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+const rpc = db.rpc.bind(db) as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
 
 export async function cancelManualEntry(row: CalendarRow, hourly: boolean) {
   const steps = planManualCancel(row, hourly);

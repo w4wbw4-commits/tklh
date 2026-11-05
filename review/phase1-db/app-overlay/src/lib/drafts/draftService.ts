@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { DraftPayload, ServerDraft } from "./draftSync";
 
 type SaveRow = { status: "saved" | "conflict"; version: number; payload: DraftPayload; client_updated_at: string };
-const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) =>
+const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) =>
   Promise<{ data: SaveRow[] | null; error: { message: string } | null }>;
 const table = () => (supabase as unknown as { from: (t: string) => any }).from("customer_drafts");
 
