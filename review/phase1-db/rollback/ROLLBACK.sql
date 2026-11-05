@@ -1,5 +1,6 @@
 -- Reverse order. No step deletes business data.
 DROP FUNCTION IF EXISTS public.save_customer_draft(jsonb, integer, timestamptz);       -- 011
+DROP FUNCTION IF EXISTS public.admin_suspended_vendor_bookings();
 REVOKE SELECT (suspended_at, suspension_reason) ON public.vendors FROM authenticated;  -- 010
 DROP TRIGGER IF EXISTS trg_prevent_vendor_history_delete ON public.vendors;
 DROP FUNCTION IF EXISTS public.prevent_vendor_history_delete();
@@ -14,6 +15,11 @@ DROP TRIGGER IF EXISTS trg_prevent_double_booking_zz_manual_holds ON public.book
 DROP FUNCTION IF EXISTS public.booking_respects_manual_holds();
 DROP TRIGGER IF EXISTS trg_guard_manual_availability ON public.vendor_availability;
 DROP FUNCTION IF EXISTS public.guard_manual_availability();
+DROP FUNCTION IF EXISTS public.set_manual_availability(uuid, date, public.availability_status, public.availability_status, public.availability_status, text);
+DROP FUNCTION IF EXISTS public.manual_hold_conflicts_booking(uuid, date, public.availability_status, public.availability_status, public.availability_status);
+DROP FUNCTION IF EXISTS public.availability_covers(text, public.availability_status, public.availability_status, public.availability_status, text);
+-- vendor_availability.manual_*: keep (additive); before rollback, rows that merged a booking with a
+-- partner section hold keep showing both sections; the restored sync will rewrite them on the next booking change.
 DROP INDEX IF EXISTS uq_package_requests_client_request;          -- 008
 -- package_requests.client_request_id: keep column (additive), or DROP after approval
 DROP TABLE IF EXISTS public.customer_drafts;                       -- 008 (only drafts, never orders)

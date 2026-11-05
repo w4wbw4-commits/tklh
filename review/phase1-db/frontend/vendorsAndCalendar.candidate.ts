@@ -21,6 +21,13 @@ export const reactivateVendor = (id: string) =>
 //   (same position and styling; label switches on vendor.active).
 
 // src/domain/availability/service.ts — block/unblock never touch booking rows:
+/** Venues (and any day that may already carry a booking): one server call that merges the
+ *  partner's section hold with bookings in the other section. _status null lifts the hold. */
+export const setManualAvailability = (a: { vendorId: string; date: string; status: "blocked" | "pending" | "booked" | null;
+  men?: string | null; women?: string | null; note?: string | null }) =>
+  rpc("set_manual_availability", { _vendor_id: a.vendorId, _date: a.date, _status: a.status,
+    _men: a.men ?? null, _women: a.women ?? null, _note: a.note ?? null });
+
 /** INSERT, not upsert: a day already carrying a booking returns `availability_has_booking`. */
 export const block = (payload: { vendor_id: string; date: string; status: "blocked" | "pending" | "booked"; note?: string | null; men_status?: string | null; women_status?: string | null }) =>
   (db.from("vendor_availability") as any).insert({ ...payload, booking_id: null });
