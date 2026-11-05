@@ -205,3 +205,4 @@
 - [x] 5 Partner gets a notification when admin releases a payment.
 
 - [ ] Phase 1 DB integrity: revised plan awaiting approval (no DB/code changes until backup confirmed)
+- [ ] Phase 1 isolated tests: local PG harness (review/phase1-db), financial, manual cancel, concurrency, drafts, storage audit, report
