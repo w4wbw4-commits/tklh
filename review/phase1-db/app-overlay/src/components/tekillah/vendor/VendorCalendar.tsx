@@ -439,6 +439,12 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const addsHourlySlot = hourly && isBooking && prevHoldsEarly && !(prevMetaEarly?.slots ?? []).some((x) => x.from === form.event_time);
     const addsSecondSection = !hourly && isBooking && prevHoldsEarly && form.section !== "both" && !!prevSectionEarly && prevSectionEarly !== "both" && prevSectionEarly !== form.section;
     const addsNewBooking = addsHourlySlot || addsSecondSection;
+    // overlap is checked BEFORE any invoice is issued, so a refused interval leaves no orphan invoice
+    if (addsHourlySlot && !existingForPicked?.booking_id && (prevMetaEarly?.slots ?? []).some(
+      (x) => form.event_time < (x.to ?? "23:59") && (form.end_time || "23:59") > x.from)) {
+      toast.error(L("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر", "This time is already booked on the same day — choose another time"));
+      return;
+    }
     const alreadyInvoiced = !!prevMetaEarly?.invoice_number && !addsNewBooking;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
