@@ -39,7 +39,7 @@ EOF
 # Clean environment: the sandbox exports the hosted backend's VITE_* variables, which Vite would
 # otherwise prefer over .env. Only the local gateway values are passed.
 cd "$ISO/app" && setsid env -i PATH="$PATH" HOME=/tmp VITE_SUPABASE_URL=http://127.0.0.1:54400 \
-  VITE_SUPABASE_PUBLISHABLE_KEY="$ANON" VITE_SUPABASE_PROJECT_ID=isolated nohup npx vite --host 127.0.0.1 --port 8091 --strictPort > "$ISO/logs/vite.log" 2>&1 < /dev/null &
+  VITE_SUPABASE_PUBLISHABLE_KEY="$ANON" VITE_SUPABASE_PROJECT_ID=isolated nohup npx vite --host 127.0.0.1 --port 8091 --strictPort --force > "$ISO/logs/vite.log" 2>&1 < /dev/null &
 for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8091 >/dev/null && curl -sf http://127.0.0.1:54400/__iso/health >/dev/null && break; sleep 1; done
 curl -s http://127.0.0.1:54400/__iso/health; echo
 # isolation gate: the served client must not mention the hosted backend
