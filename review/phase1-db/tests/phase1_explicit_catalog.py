@@ -35,18 +35,21 @@ ok, o = psql(db, f"set role anon; select remove_manual_closure('{H}','{d}',NULL)
 record("E11 anon cannot call explicit actions", (not ok) and "permission denied" in o, o[:120])
 
 # --- 017: catalog mapping ---
-psql(db, f"update vendors set verified = true where id in ('{H}','{P}','{D}')", check=True)
-psql(db, f"update vendors set verified = false where id = '00000000-0000-0000-0000-0000000000a4'", check=True)
+V7, V8, V9 = "00000000-0000-0000-0000-0000000000e7", "00000000-0000-0000-0000-0000000000e8", "00000000-0000-0000-0000-0000000000e9"
+psql(db, f"""insert into vendors(id,user_id,business_name,category,weekday_price,weekend_price,approval_status,active,verified) values
+ ('{V7}','{V1U}','Map Hall','hall',1000,1200,'approved',true,true),('{V8}','{V1U}','Map Decor','decor',800,900,'approved',true,true),
+ ('{V9}','{V1U}','Unverified','decor',800,900,'approved',true,false)""", check=True)
+psql(db, f"insert into packages(id,vendor_id,name,price,active,approval_status,section) values ('00000000-0000-0000-0000-0000000000e1','{V7}','p',1000,true,'approved','both')", check=True)
 record("M0 migration creates NO mapping rows (no automatic assignment)", psql(db, "select count(*) from catalog_vendor_mappings")[1] == "0")
-ok, o = as_(V1U, f"select admin_link_catalog_item('venue:1','{H}',NULL,'partner','x')")
+ok, o = as_(V1U, f"select admin_link_catalog_item('venue:1','{V7}',NULL,'partner','x')")
 record("M1 non-admin cannot link", (not ok) and "not_authorized" in o, o[:100])
-ok, o = as_(ADM, f"select admin_link_catalog_item('venue:1','00000000-0000-0000-0000-0000000000a4',NULL,'partner','x')")
+ok, o = as_(ADM, f"select admin_link_catalog_item('venue:1','{V9}',NULL,'partner','x')")
 record("M2 unverified vendor rejected", (not ok) and "vendor_not_verified" in o, o[:100])
-ok, o = as_(ADM, "select admin_link_catalog_item('Hall One','" + H + "',NULL,'partner','x')")
+ok, o = as_(ADM, "select admin_link_catalog_item('Hall One','" + V7 + "',NULL,'partner','x')")
 record("M3 free-text/name item id rejected (explicit catalog ids only)", (not ok) and "check" in o.lower(), o[:100])
-ok, m1 = as_(ADM, f"select admin_link_catalog_item('venue:1','{H}',NULL,'partner','approved by ops')")
+ok, m1 = as_(ADM, f"select admin_link_catalog_item('venue:1','{V7}',NULL,'partner','approved by ops')")
 record("M4 admin links venue:1 to a verified vendor", ok and len(m1) == 36, m1[:80])
-ok, o = as_(ADM, f"select admin_link_catalog_item('decor:K-H1','{D}','00000000-0000-0000-0000-0000000000f1','platform','x')")
+ok, o = as_(ADM, f"select admin_link_catalog_item('decor:K-H1','{V8}','00000000-0000-0000-0000-0000000000e1','platform','x')")
 record("M5 package must belong to the vendor", (not ok) and "package_not_verified" in o, o[:100])
 pub = psql(db, "set role anon; select count(*)||'|'||string_agg(managed_by,',') from catalog_mappings_public()")[1]
 record("M6 public read lists the active mapping with managed_by", pub == "1|partner", pub)
@@ -56,26 +59,24 @@ ok, o = psql(db, "set role anon; select count(*) from catalog_vendor_mappings")
 record("M8 anon cannot read the mapping table", (not ok) and "permission denied" in o, o[:100])
 ok, o = as_(V1U, "select count(*) from catalog_vendor_mappings")
 record("M9 partner sees no mapping rows (admin-only RLS)", ok and o == "0", o)
-ok, m2 = as_(ADM, f"select admin_link_catalog_item('venue:1','00000000-0000-0000-0000-0000000000a5',NULL,'platform','reassign')")
-psql(db, "update vendors set verified = true where id = '00000000-0000-0000-0000-0000000000a5'")
-ok, m2 = as_(ADM, f"select admin_link_catalog_item('venue:1','00000000-0000-0000-0000-0000000000a5',NULL,'platform','reassign')")
+ok, m2 = as_(ADM, f"select admin_link_catalog_item('venue:1','{V8}',NULL,'platform','reassign')")
 hist = psql(db, f"select (select count(*) from catalog_vendor_mappings where catalog_item_id='venue:1')||'|'||(select count(*) from catalog_vendor_mappings where catalog_item_id='venue:1' and unlinked_at is null)||'|'||(select replaced_by::text from catalog_vendor_mappings where id='{m1}')")[1]
 record("M10 reassignment keeps the old row (closed, points to the new one)", ok and hist == f"2|1|{m2}", hist)
 ok, o = psql(db, f"delete from catalog_vendor_mappings where id='{m1}'")
 record("M11 history cannot be deleted (even by owner)", (not ok) and "append_only" in o, o[:100])
-ok, o = psql(db, f"update catalog_vendor_mappings set vendor_id='{P}' where id='{m2}'")
+ok, o = psql(db, f"update catalog_vendor_mappings set vendor_id='{V7}' where id='{m2}'")
 record("M12 an active mapping cannot be re-pointed in place", (not ok) and "append_only" in o, o[:100])
-psql(db, "update vendors set suspended_at = now() where id = '00000000-0000-0000-0000-0000000000a5'")
+psql(db, "update vendors set suspended_at = now() where id = '{V8}'")
 pub = psql(db, "set role anon; select count(*) from catalog_mappings_public()")[1]
 record("M13 suspended vendor's mapping disappears from public read (item back to pending)", pub == "0", pub)
-psql(db, "update vendors set suspended_at = null where id = '00000000-0000-0000-0000-0000000000a5'")
+psql(db, "update vendors set suspended_at = null where id = '{V8}'")
 ok, o = as_(ADM, "select admin_unlink_catalog_item('venue:1','')")
 record("M14 unlink requires a reason", (not ok) and "reason_required" in o, o[:100])
 ok, o = as_(ADM, "select admin_unlink_catalog_item('venue:1','vendor left')")
 act = psql(db, "select count(*) from catalog_vendor_mappings where catalog_item_id='venue:1' and unlinked_at is null")[1]
 tot = psql(db, "select count(*) from catalog_vendor_mappings")[1]
 record("M15 unlink closes the mapping and keeps history", ok and act == "0" and tot == "2", (act, tot))
-ok, o = psql(db, "delete from vendors where id = '00000000-0000-0000-0000-0000000000a5'")
+ok, o = psql(db, "delete from vendors where id = '{V8}'")
 record("M16 a vendor referenced by mapping history cannot be hard-deleted", not ok, o[:100])
 
 # --- rollback 017 / 016 keep business rows; mapping history exported first ---
