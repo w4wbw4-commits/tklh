@@ -160,12 +160,23 @@ async def main():
         await part.goto(f"{APP}/partner/calendar")
         item = part.get_by_role("listitem").filter(has_text="٢٠ مارس ٢٠٣٠")
         await expect(item).to_be_visible(timeout=25000)
-        await item.hover(); await item.get_by_role("button", name="حذف").click()
-        await expect(part.get_by_text("تم فتح التاريخ")).to_be_visible(timeout=15000)
+        await item.hover(); await item.get_by_role("button", name="خيارات الإلغاء").click()
+        d = part.get_by_role("dialog"); await expect(d).to_be_visible(timeout=15000)
+        nxt = d.get_by_role("button", name="التالي")
+        for _ in range(2):
+            if await nxt.count() and await nxt.is_visible(): await nxt.click()
+        acts = d.get_by_test_id("manual-entry-actions")
+        await expect(acts.get_by_role("button")).to_have_count(2, timeout=10000)
+        await acts.screenshot(path=str(SHOTS / "ui_explicit_choice.png"))
+        record("U3a both records on the day are offered as separate explicit actions",
+               await acts.get_by_role("button", name=re.compile("إلغاء الحجز اليدوي.*قسم الرجال")).count() == 1
+               and await acts.get_by_role("button", name=re.compile("إزالة الإغلاق.*قسم النساء")).count() == 1, await acts.inner_text())
+        await acts.get_by_role("button", name=re.compile("إلغاء الحجز اليدوي")).click()
+        await expect(part.get_by_text("أُلغي الحجز اليدوي")).to_be_visible(timeout=15000)
         calls = [(m, u.split("/rest/v1/")[-1].split("?")[0]) for m, u, _ in SEEN if "/rest/v1/" in u and m in ("POST", "DELETE", "PATCH")]
-        record("U3 calendar delete button calls cancel_manual_booking, never DELETE",
-               ("POST", "rpc/cancel_manual_booking") in calls and not any(m == "DELETE" for m, _ in calls), calls)
-        sent = next((json.loads(b) for m, u, b in SEEN if u.endswith("rpc/cancel_manual_booking")), {})
+        record("U3 explicit booking cancel calls cancel_manual_booking_entry, never DELETE",
+               ("POST", "rpc/cancel_manual_booking_entry") in calls and not any(m == "DELETE" for m, _ in calls), calls)
+        sent = next((json.loads(b) for m, u, b in SEEN if u.endswith("rpc/cancel_manual_booking_entry")), {})
         record("U3b request targets the men section + its invoice", sent.get("_section") == "men" and bool(sent.get("_invoice_number")), sent)
         record("U3c only the men booking was removed; women closure kept", row(HALL, UI_DAY) == "blocked/-/blocked", row(HALL, UI_DAY))
         inv_st = sql(f"select string_agg(status::text, ',') from vendor_invoices where invoice_number='{inv_no}'")
@@ -184,11 +195,11 @@ async def main():
         nxt = d.get_by_role("button", name="التالي")
         for _ in range(2):
             if await nxt.count() and await nxt.is_visible(): await nxt.click()
-        await d.get_by_role("button", name="حذف").click()
-        await expect(part.get_by_text("تم فتح اليوم")).to_be_visible(timeout=15000)
+        await d.get_by_test_id("manual-entry-actions").get_by_role("button", name=re.compile("إزالة الإغلاق")).click()
+        await expect(part.get_by_text("أُزيل الإغلاق")).to_be_visible(timeout=15000)
         calls = [(m, u.split("/rest/v1/")[-1].split("?")[0]) for m, u, _ in SEEN if "/rest/v1/" in u and m in ("POST", "DELETE", "PATCH")]
-        record("U4 sheet delete on a closure uses set_manual_availability, never DELETE",
-               ("POST", "rpc/set_manual_availability") in calls and not any(m == "DELETE" for m, _ in calls), calls)
+        record("U4 explicit closure removal calls remove_manual_closure, never DELETE",
+               ("POST", "rpc/remove_manual_closure") in calls and not any(m == "DELETE" for m, _ in calls), calls)
         w3 = await vendor_check(cust, HALL, UI_DAY, "women")
         record("U4b customer: women available after closure lifted; invoice still on record", w3 == ["available"] and sql(f"select count(*) from vendor_invoices where invoice_number='{inv_no}'") == "1", w3)
 
@@ -268,12 +279,17 @@ async def main():
 
         # ================= 4. customer draft recovery + conflict resolution =================
         sql(f"delete from customer_drafts where user_id='{CUST2}'")
-        a = dict(plan, city="Jeddah", date="2030-04-01"); a.pop("savedAt"); a.pop("version")
+        def wd(city, day, step=1):
+            return {"kind": "wizard_v1", "savedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "package": None,
+                    "wizard": {"step": step, "eventType": "wedding", "customEventName": "", "city": city, "date": day, "endDate": "", "flexibleDate": False,
+                               "guests": 100, "menGuests": 0, "womenGuests": 0, "splitGuests": False, "selected": ["hall"], "pinnedVendorId": "",
+                               "pinnedSection": "both", "visionPath": "team", "vision": "", "blocks": {}, "visionRefs": []}}
+        a = wd("Jeddah", "2030-04-01")
         s = api("customer2", "POST", "rpc/save_customer_draft", {"_payload": a, "_base_version": None, "_client_updated_at": "2030-01-01T00:00:00Z"})
         record("D0 setup: server draft saved from 'another device'", s[0] == 200 and s[1][0]["status"] == "saved", s[1] if s[0] != 200 else s[1][0]["version"])
         c2 = await signed_in(browser, "customer2")
-        local_b = dict(plan, city="Dammam", date="2030-05-01", savedAt=int(time.time() * 1000))
-        await c2.evaluate("p => { localStorage.setItem('tekillah_draft_plan', JSON.stringify(p)); localStorage.removeItem('tekillah_draft_sync'); }", local_b)
+        local_b = wd("Dammam", "2030-05-01")
+        await c2.evaluate("p => { localStorage.setItem('tklh_wizard_draft_v1', JSON.stringify(p)); localStorage.removeItem('tekillah_draft_sync'); }", local_b)
         await c2.goto(APP + "/planner")
         dlg = c2.get_by_role("dialog", name="لديك مسودتان مختلفتان")
         await expect(dlg).to_be_visible(timeout=25000)
@@ -281,17 +297,17 @@ async def main():
         record("D1 conflict dialog shown when this device and the account hold different drafts", True, "")
         await dlg.get_by_role("button", name="أكمل بمسودة الجهاز الآخر").click()
         await expect(dlg).to_be_hidden(timeout=10000)
-        lp = json.loads(await c2.evaluate("localStorage.getItem('tekillah_draft_plan')"))
+        lp = json.loads(await c2.evaluate("localStorage.getItem('tklh_wizard_draft_v1')"))["wizard"]
         record("D2 'other device' restores the account draft locally", lp.get("city") == "Jeddah" and lp.get("date") == "2030-04-01", (lp.get("city"), lp.get("date")))
-        local_c = dict(plan, city="Abha", date="2030-06-01", savedAt=int(time.time() * 1000))
-        await c2.evaluate("p => { localStorage.setItem('tekillah_draft_plan', JSON.stringify(p)); localStorage.removeItem('tekillah_draft_sync'); }", local_c)
+        local_c = wd("Abha", "2030-06-01")
+        await c2.evaluate("p => { localStorage.setItem('tklh_wizard_draft_v1', JSON.stringify(p)); localStorage.removeItem('tekillah_draft_sync'); }", local_c)
         await c2.goto(APP + "/planner")
         await expect(dlg).to_be_visible(timeout=25000)
         await dlg.get_by_role("button", name="أكمل بمسودة هذا الجهاز").click()
         await expect(dlg).to_be_hidden(timeout=10000)
         srv = ""
         for _ in range(20):
-            srv = sql(f"select version||'|'||(payload->>'city') from customer_drafts where user_id='{CUST2}'")
+            srv = sql(f"select version||'|'||(payload->'wizard'->>'city') from customer_drafts where user_id='{CUST2}'")
             if srv.endswith("Abha"): break
             await c2.wait_for_timeout(500)
         record("D3 'this device' saves the local draft to the account (version bumped, nothing lost silently)", srv.split("|")[-1] == "Abha" and int(srv.split("|")[0]) >= 2, srv)

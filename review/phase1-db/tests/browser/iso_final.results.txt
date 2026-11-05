@@ -1,0 +1,36 @@
+PASS ISO-G fail-closed gate (env, processes, PostgREST target, synthetic DB) | []
+PASS F-ISO served client module has no hosted-backend reference | 
+PASS H1 UI: first hourly booking 10:00-12:00 created with its invoice | ('[{"to": "12:00", "from": "10:00"}]', 'INV-202611-0001')
+PASS H2 UI: second interval 14:00-16:00 added on the same day (2 intervals, 2 invoices) | ('[{"to": "12:00", "from": "10:00"}, {"to": "16:00", "from": "14:00"}]', 'INV-202611-0002')
+PASS H3 UI: overlapping 11:00-13:00 rejected; intervals and invoices unchanged | ('[{"to": "12:00", "from": "10:00"}, {"to": "16:00", "from": "14:00"}]', '0|2|2')
+PASS H4 customer: overlapping times unavailable, the free gap 12:00-14:00 available | (['unavailable'], ['available'], ['unavailable'])
+PASS H5 UI: cancelling 10:00-12:00 sends only that slot + its invoice | {'_vendor_id': '00000000-0000-0000-0000-0000000000a7', '_date': '2030-04-10', '_section': None, '_slot_from': '10:00', '_invoice_number': 'INV-202611-0001', '_reason': 'إلغاء من تقويم الشريك'}
+PASS H5b the 14:00-16:00 interval and its invoice stay intact | ('[{"to": "16:00", "from": "14:00"}]', 'unpaid')
+PASS H5c the cancelled interval's invoice is kept and marked cancelled | cancelled
+PASS H6 customer: 10:00-12:00 available again, 14:00-16:00 still unavailable | (['available'], ['unavailable'])
+PASS L0 setup: legacy booking 18:00 with no end time | (201, '', '[{"to": null, "from": "18:00"}]')
+PASS L1 UI shows the legacy interval with 'end time not set' as its own record | 
+PASS L2 legacy open-ended interval blocks a later overlapping time (19:00-20:00 rejected) | [{"to": null, "from": "18:00"}]
+PASS L3 a non-overlapping earlier interval (15:00-17:00) is accepted next to the legacy one | [{"to": "17:00", "from": "15:00"}, {"to": null, "from": "18:00"}]
+PASS L4 cancelling the legacy interval removes only it; 15:00 stays | [{"to": "17:00", "from": "15:00"}]
+PASS L5 the shared legacy invoice is not silently cancelled with one slot (kept for review) | unpaid
+PASS H7 history: both cancellations logged; no invoice row deleted | ('2', '4')
+PASS A1 guest: choices saved automatically on this device | 2026-11-20
+PASS A2 guest: reload restores the wizard (date shown again, draft not overwritten by a blank) | ('التاريخ\n20/11/2026', 'التاريخ\n20/11/2026')
+PASS A3 guest draft moved to the account after sign-in (no conflict, version 1) | 1|2026-11-20|wedding
+PASS A4 second device restores the account draft (same date shown) | التاريخ
+20/11/2026
+PASS A5 edits on device 2 autosave after the debounce (newer version, new date) | 2|2026-11-21|wedding
+PASS A6 older device's save is refused: conflict shown, account keeps the newer version unchanged | ('2|2026-11-21|wedding', '2|2026-11-21|wedding')
+PASS A7 choosing 'other device' shows the newer draft on device 1 | 2026-11-21
+PASS A8 package selections + Kosha studio design restore on another device | (200, True)
+PASS A9 autosave created no bookings/requests; only the draft function was written | ('0', '0', ['rpc/has_role', 'rpc/save_customer_draft'])
+PASS M1 admin sees the catalog with every item unmapped (0 linked) | مربوط: 0 من 71
+PASS M1b only verified, approved, active vendors are offered (unverified test vendors hidden) | ['00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000a6']
+PASS M2 explicit link saved for exactly one item, marked partner-managed | venue:amaken
+PASS M3 reassignment keeps the previous link as closed history (2 rows, 1 active) | 
+PASS M4 unlink returns the item to pending; history rows kept | 
+PASS M5 partner cannot read mapping history | (200, [])
+PASS M6 partner cannot create a mapping | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': 'not_authorized'}")
+PASS F-ISO-7 zero requests toward the hosted backend | []
+SUMMARY 34/34

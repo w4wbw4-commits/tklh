@@ -1,4 +1,6 @@
 -- Reverse order. No step deletes business data.
+\i rollback/ROLLBACK_017.sql
+\i rollback/ROLLBACK_016.sql
 \i rollback/ROLLBACK_015.sql
 \i rollback/ROLLBACK_014.sql
 \i rollback/ROLLBACK_013.sql

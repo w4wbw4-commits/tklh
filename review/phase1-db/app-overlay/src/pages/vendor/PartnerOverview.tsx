@@ -1,5 +1,5 @@
 import { L } from "@/i18n/bilingual";
-import { cancelManualEntry } from "@/domain/availability/manualCancel";
+import { manualEntries, runManualEntry } from "@/domain/availability/manualCancel";
 import { db as supabaseDb } from "@/domain/client";
 import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
@@ -441,7 +441,10 @@ const PartnerOverview = () => {
                     // targeted cancel (keeps the other section, closures and invoice history)
                     const { data: av } = await supabaseDb.from("vendor_availability")
                       .select("vendor_id,date,status,note,men_status,women_status,booking_id").eq("id", manualId).maybeSingle();
-                    return av ? cancelManualEntry(av as never, isHourlyCategory(vendor?.category))
+                    // explicit: only a booking is cancelled here; several bookings -> the partner picks one
+                    const bookingsOnDay = av ? manualEntries(av as never).filter((e) => e.kind === "booking") : [];
+                    if (bookingsOnDay.length > 1) { setYearOpen(false); setManageDate(row.event_date); return { error: { message: L("اختر الحجز المطلوب من التقويم", "Choose the exact booking in the calendar") } }; }
+                    return bookingsOnDay[0] ? runManualEntry(bookingsOnDay[0])
                               : { error: { message: "manual_booking_not_found" } };
                   })()
                 : await bookingsService.cancel(row.id, reason, user?.id ?? null, "vendor");

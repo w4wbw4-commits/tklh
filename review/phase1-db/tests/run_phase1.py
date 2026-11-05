@@ -170,6 +170,7 @@ expect_ok(db, "first submission accepted", req)
 expect_err(db, "retry with same client_request_id -> duplicate rejected", req.replace("TK-27-AB12", "TK-27-CD34"), "uq_package_requests_client_request")
 
 exec(open(ROOT/'tests/phase1_drafts_rpc.py').read())
+exec(open(ROOT/'tests/phase1_explicit_catalog.py').read())
 
 # ---------------- 013 rollback / re-apply ----------------
 b13 = psql(db, "select (select count(*) from vendor_availability)||'|'||(select count(*) from bookings)||'|'||(select count(*) from vendor_invoices)")[1]

@@ -1,5 +1,5 @@
 import { L } from "@/i18n/bilingual";
-import { cancelManualEntry } from "@/domain/availability/manualCancel";
+import { manualEntries, runManualEntry, type ManualEntry } from "@/domain/availability/manualCancel";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
@@ -101,6 +101,8 @@ type ManualMeta = {
   text?: string;
   section?: ManualSection;
   invoice_number?: string;
+  /** Venues: invoice per section when men and women are booked separately. */
+  section_invoices?: Partial<Record<"men" | "women", string>>;
   event_type?: string;
   event_time?: string;
   /** Hourly trades: when the slot ends. */
@@ -429,7 +431,21 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     }
     const status = statusOverride ?? form.status;
     const isBooking = status !== "blocked";
-    const alreadyInvoiced = !!parseMeta(existingForPicked?.note ?? null)?.invoice_number;
+    // Phase 1: a NEW booking added to a day that already holds one (another hourly interval, or the
+    // other venue section) gets its own invoice, so cancelling one never touches the other's invoice.
+    const prevMetaEarly = parseMeta(existingForPicked?.note ?? null);
+    const prevHoldsEarly = !!existingForPicked && existingForPicked.status !== "blocked";
+    const prevSectionEarly = prevMetaEarly?.section ?? null;
+    const addsHourlySlot = hourly && isBooking && prevHoldsEarly && !(prevMetaEarly?.slots ?? []).some((x) => x.from === form.event_time);
+    const addsSecondSection = !hourly && isBooking && prevHoldsEarly && form.section !== "both" && !!prevSectionEarly && prevSectionEarly !== "both" && prevSectionEarly !== form.section;
+    const addsNewBooking = addsHourlySlot || addsSecondSection;
+    // overlap is checked BEFORE any invoice is issued, so a refused interval leaves no orphan invoice
+    if (addsHourlySlot && !existingForPicked?.booking_id && (prevMetaEarly?.slots ?? []).some(
+      (x) => form.event_time < (x.to ?? "23:59") && (form.end_time || "23:59") > x.from)) {
+      toast.error(L("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر", "This time is already booked on the same day — choose another time"));
+      return;
+    }
+    const alreadyInvoiced = !!prevMetaEarly?.invoice_number && !addsNewBooking;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
         toast.error(L("اسم العميل مطلوب لإصدار الفاتورة", "Customer name is required to issue invoice"));
@@ -469,7 +485,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     setSubmitting(true);
 
     // 1) Mandatory invoice first, so we can store its number on the day.
-    let invoiceNumber = parseMeta(existingForPicked?.note ?? null)?.invoice_number;
+    let invoiceNumber = addsNewBooking ? undefined : prevMetaEarly?.invoice_number;
     let issued: typeof lastInvoice = null;
     if (isBooking && !alreadyInvoiced) {
       const { data: numData } = await paymentsService.nextInvoiceNumber();
@@ -600,6 +616,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       // The day now holds both sides, so the whole day reads as "both".
       section: isBooking ? (isSecondSection ? "both" : form.section) : undefined,
       invoice_number: invoiceNumber,
+      // per-section invoices (venues): keeps each section's own invoice reference
+      section_invoices: !hourly && isBooking && form.section !== "both" ? {
+        ...(prevMeta?.section_invoices ?? (prevSection && prevSection !== "both" && prevMeta?.invoice_number && isSecondSection ? { [prevSection]: prevMeta.invoice_number } : {})),
+        ...(invoiceNumber ? { [form.section]: invoiceNumber } : {}),
+      } : undefined,
       event_type: isBooking ? form.event_type : undefined,
       event_time: isBooking ? form.event_time : undefined,
       end_time: isBooking && hourly ? form.end_time : undefined,
@@ -757,48 +778,34 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     doc.save(`${lastInvoice.invoice_number}.pdf`);
   };
 
-  // Delete an entry — only allowed for non-platform rows.
-  const remove = async () => {
+  // Explicit per-record action (Phase 1): the partner picks the exact booking or closure; nothing is inferred.
+  const runEntry = async (entry: ManualEntry) => {
     if (!existingForPicked) return;
     if (isPastDate(existingForPicked.date)) {
       toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
       return;
     }
-    if (isPlatformBooking) {
-      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
-      return;
-    }
     setSubmitting(true);
-    const { error } = await cancelManualEntry(existingForPicked, hourly);
+    const { error } = await runManualEntry(entry);
     setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(L("تم فتح اليوم", "Day opened"));
+    if (error) { toast.error(error.message); return; }
+    toast.success(entry.kind === "booking" ? L("أُلغي الحجز اليدوي", "Manual booking cancelled") : L("أُزيل الإغلاق", "Closure removed"));
     setSheetOpen(false);
     load();
   };
+  const entryLabel = (e: ManualEntry) => {
+    const sec = e.section === "men" ? L("قسم الرجال", "Men section") : e.section === "women" ? L("قسم النساء", "Women section") : null;
+    const slot = e.slot ? `${e.slot.from}–${e.slot.to ?? L("وقت النهاية غير محدد", "end time not set")}` : null;
+    return [sec, slot, e.customer, e.invoice].filter(Boolean).join(" · ");
+  };
+  const pickedEntries = existingForPicked ? manualEntries(existingForPicked) : [];
 
-  // Quick-block from list view
-  const removeById = async (id: string) => {
+  // List view: open the day so the partner chooses the exact record (never a blind delete).
+  const removeById = (id: string) => {
     const row = items.find((r) => r.id === id);
-    if (row && isPastDate(row.date)) {
-      toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
-      return;
-    }
-    if (row?.booking_id) {
-      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
-      return;
-    }
-    if (!row) return;
-    const { error } = await cancelManualEntry(row, hourly);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(L("تم فتح التاريخ", "Date opened"));
-    load();
+    if (!row || isPastDate(row.date) || row.booking_id) return;
+    const [y, m, d] = row.date.split("-").map(Number);
+    openDate(new Date(y, m - 1, d));
   };
 
   // Confirm a pending (محتمل) manual booking in one tap — flips the day and
@@ -1074,7 +1081,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             size="icon"
                             onClick={() => removeById(it.id)}
                             className="h-8 w-8 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
-                            aria-label={L("حذف", "Delete")}
+                            aria-label={L("خيارات الإلغاء", "Cancel options")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -1574,15 +1581,23 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               {wizard && (
                 <Button variant="ghost" onClick={() => setStep(2)}>{L("السابق", "Previous")}</Button>
               )}
-              {existingForPicked && !isPlatformBooking ? (
-                <Button
-                  variant="ghost"
-                  onClick={remove}
-                  disabled={submitting}
-                  className="text-destructive hover:bg-destructive/10"
-                >
-                  <Trash2 className="me-2 h-4 w-4" /> {L("حذف", "Delete")}
-                </Button>
+              {!isPlatformBooking && pickedEntries.length > 0 ? (
+                <div className="flex flex-col items-start gap-1" data-testid="manual-entry-actions">
+                  {pickedEntries.map((e) => (
+                    <Button
+                      key={e.key}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => runEntry(e)}
+                      disabled={submitting}
+                      className="h-auto py-1 text-start text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="me-2 h-4 w-4 shrink-0" />
+                      {e.kind === "booking" ? L("إلغاء الحجز اليدوي", "Cancel manual booking") : L("إزالة الإغلاق", "Remove closure")}
+                      {entryLabel(e) && <span className="ms-1 text-xs text-muted-foreground">({entryLabel(e)})</span>}
+                    </Button>
+                  ))}
+                </div>
               ) : (
                 <span />
               )}

@@ -33,3 +33,9 @@ INSERT INTO packages(id, vendor_id, name, price, active, approval_status, sectio
  ('00000000-0000-0000-0000-0000000000f3','00000000-0000-0000-0000-0000000000a3','تنسيق أساسي',800,true,'approved','both',NULL),
  ('00000000-0000-0000-0000-0000000000f4','00000000-0000-0000-0000-0000000000a4','ضيافة أساسية',700,true,'approved','both',NULL),
  ('00000000-0000-0000-0000-0000000000f5','00000000-0000-0000-0000-0000000000a6','باقة القاعة ٢',900,true,'approved','both',NULL);
+-- Hourly-only fake partner (Task 3): one photography vendor, so its calendar opens directly.
+INSERT INTO auth.users(id,email) VALUES ('00000000-0000-0000-0000-0000000000b3','v3@test.invalid') ON CONFLICT DO NOTHING;
+INSERT INTO profiles(user_id, display_name, phone) VALUES ('00000000-0000-0000-0000-0000000000b3','شريك تصوير تجريبي','+966500000203') ON CONFLICT DO NOTHING;
+INSERT INTO user_roles(user_id, role) VALUES ('00000000-0000-0000-0000-0000000000b3','vendor') ON CONFLICT DO NOTHING;
+INSERT INTO vendors(id,user_id,business_name,category,weekday_price,weekend_price,approval_status,active,verified,city)
+VALUES ('00000000-0000-0000-0000-0000000000a7','00000000-0000-0000-0000-0000000000b3','تصوير بالساعة تجريبي','photography',400,500,'approved',true,true,'الرياض');
