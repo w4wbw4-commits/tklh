@@ -5,7 +5,12 @@ set -euo pipefail
 unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE SUPABASE_DB_URL DATABASE_URL
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; PROJECT="$(cd "$ROOT/../.." && pwd)"
 ISO=/tmp/tklh-isolated; mkdir -p "$ISO/logs"
-pkill -f "postgrest $ISO" 2>/dev/null || true; pkill -f "harness/browser/gateway.ts" 2>/dev/null || true; pkill -f "vite.*8091" 2>/dev/null || true
+# stop previous isolated processes (matched by /proc cmdline; never by shell text)
+for p in $(ls /proc | grep -E '^[0-9]+$'); do
+  [ "$p" = "$$" ] && continue
+  c=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null) || continue
+  case "$c" in *"bin/postgrest $ISO/postgrest.conf"*|"bun "*"harness/browser/gateway.ts"*|*"vite --host 127.0.0.1 --port 8091"*) kill "$p" 2>/dev/null || true;; esac
+done; sleep 1
 SECRET=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48); echo "$SECRET" > "$ISO/jwt.secret"
 cat > "$ISO/postgrest.conf" <<EOF
 db-uri = "postgres://authenticator@127.0.0.1:54331/browser"
@@ -38,5 +43,5 @@ cd "$ISO/app" && setsid env -i PATH="$PATH" HOME=/tmp VITE_SUPABASE_URL=http://1
 for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8091 >/dev/null && curl -sf http://127.0.0.1:54400/__iso/health >/dev/null && break; sleep 1; done
 curl -s http://127.0.0.1:54400/__iso/health; echo
 # isolation gate: the served client must not mention the hosted backend
-if curl -s http://127.0.0.1:8091/src/integrations/supabase/client.ts | grep -q "supabase.co"; then echo "ISOLATION FAILED: hosted backend URL in app copy"; pkill -f "vite --host 127.0.0.1 --port 8091"; exit 1; fi
+if curl -s http://127.0.0.1:8091/src/integrations/supabase/client.ts | grep -q "supabase.co"; then echo "ISOLATION FAILED: hosted backend URL in app copy"; exit 1; fi
 echo "isolation gate OK"
