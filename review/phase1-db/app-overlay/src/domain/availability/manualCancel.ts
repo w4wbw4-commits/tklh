@@ -24,7 +24,9 @@ export function planManualCancel(row: CalendarRow, hourly: boolean): CancelStep[
   if (row.booking_id) return []; // platform booking — cancelled from orders only
   const m = meta(row.note);
   const base = { _vendor_id: row.vendor_id, _date: row.date, _reason: REASON };
-  if (!m) {
+  const holdsBooking = [row.status, row.men_status, row.women_status].some((s) => s === "booked" || s === "pending");
+  if (!m || !holdsBooking) {
+    // closure only (no booked/pending section): lift the hold; nothing to cancel or invoice
     return [{ fn: "set_manual_availability", args: { _vendor_id: row.vendor_id, _date: row.date, _status: null, _men: null, _women: null, _note: null } }];
   }
   const slots: Array<{ from: string; invoice_number?: string }> = Array.isArray(m.slots) ? m.slots : [];
