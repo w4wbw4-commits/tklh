@@ -29,7 +29,7 @@ BEGIN
     RETURN QUERY SELECT 'pending_confirmation'::text, 'date_required'::text; RETURN;
   END IF;
   IF p.id IS NOT NULL AND cardinality(p.available_days) > 0 AND NOT
-     (ARRAY['sun','mon','tue','wed','thu','fri','sat'][extract(dow from _date)::int + 1] = ANY(p.available_days)) THEN
+     ((ARRAY['sun','mon','tue','wed','thu','fri','sat'])[extract(dow from _date)::int + 1] = ANY(p.available_days)) THEN
     RETURN QUERY SELECT 'unavailable'::text, 'service_day'::text; RETURN;
   END IF;
   SELECT * INTO d FROM public.availability_for_dates_v2(_date, _date) WHERE vendor_id = _vendor_id;
