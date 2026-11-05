@@ -311,7 +311,7 @@ export const PlanningWizard = () => {
   return (
     <section id="wizard" className="relative overflow-x-hidden bg-background py-20 sm:py-28">
       <DraftConflictDialog conflict={draft.conflict} onChoose={(k) => { void draft.resolveConflict(k); }} />
-      {draftLabel && <p data-testid="draft-status" role="status" className="sr-only">{draftLabel}</p>}
+      {draftLabel && <p data-testid="draft-status" role="status" className="mx-auto mb-2 max-w-6xl px-4 text-xs text-muted-foreground sm:px-6">{draftLabel}</p>}
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
