@@ -24,12 +24,8 @@ import {
   CalendarRange,
 } from "lucide-react";
 import { vendorsService, availabilityService } from "@/domain";
-import {
-  indexByVendor,
-  isSectionAvailable,
-  type AvailabilityDay,
-  type SectionKey,
-} from "@/domain/availability/rules";
+import { type SectionKey } from "@/domain/availability/rules";
+import { searchDays, vendorOffer, OFFER_LABEL, type Offer } from "@/domain/availability/scoped";
 
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -69,6 +65,8 @@ export interface VendorOption {
   completed_bookings: number;
   packages: { id: string; name: string; tier: string; price: number; description: string | null }[];
   media: MediaItem[];
+  /** Scoped availability for the chosen date/section (isolated Phase 1 integration). */
+  availability?: Offer;
 }
 
 export interface VendorPick {
@@ -274,10 +272,14 @@ export const StepVendors = ({
     // so a cancelled booking frees the exact section it held and the vendor
     // reappears here immediately.
     let visible = mapped;
+    // Phase 1 scoped rule: each vendor record is judged for its own category, date and section
+    // (hourly trades by time window). Only conflicting records are hidden; a failed read keeps the
+    // vendor visible as "pending confirmation" instead of claiming it is free.
     if (eventDate) {
-      const { data: avail } = await availabilityService.listAvailabilityForDate(eventDate);
-      const byVendor = indexByVendor((avail ?? []) as AvailabilityDay[]);
-      visible = mapped.filter((v) => isSectionAvailable(byVendor.get(v.id), section));
+      const rows = await searchDays(eventDate, eventDate);
+      visible = mapped
+        .map((v) => ({ ...v, availability: vendorOffer(rows, v.id, v.category, { date: eventDate, section }) }))
+        .filter((v) => v.availability !== "unavailable");
     }
 
     setVendors(visible);
@@ -561,6 +563,11 @@ export const StepVendors = ({
                                           {v.business_name}
                                         </span>
                                         {v.verified && <BadgeCheck className="h-3.5 w-3.5 text-primary" />}
+                                        {v.availability === "pending_confirmation" && (
+                                          <Badge variant="outline" className="ms-1" data-availability="pending">
+                                            {OFFER_LABEL.pending_confirmation}
+                                          </Badge>
+                                        )}
                                         {vendorMatches && (
                                           <Badge className="ms-1 bg-primary text-primary-foreground hover:bg-primary/90">
                                             <Sparkles className="me-1 h-3 w-3" />
