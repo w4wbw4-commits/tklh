@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/dev-server/review/phase1-db/tests/audit_manual/audit_manual.py", line 82, in <module>
+    fresh(db)
+    ~~~~~^^^^
+  File "<string>", line 30, in fresh
+AssertionError: psql: error: /dev-server/review/phase1-db/tests/schema/replica.sql: No such file or directory
+
