@@ -23,6 +23,8 @@ FAIL [abase] G decor booking rejected |
 PASS [abase] G catering partner saves men manual booking | 
 PASS [abase] G catering men manual: search(available) agrees with server(accepted) | 
 FAIL [abase] G photography 18-20 manual: free 14-16 still offered in search | hidden
+PASS [abase] G photography search for 18:30-19:30 hidden | hidden
+PASS [abase] G photography non-overlapping 14-16 accepted | 
 FAIL [abase] G photography overlapping 18:30-19:30 rejected by server | 
 PASS [abase] H men closure + women manual booking coexist | blocked|booked
 FAIL [abase] H deleting manual booking keeps men closure | row gone
@@ -39,6 +41,7 @@ PASS migration 009_calendar_integrity.sql applies in one transaction | psql:/dev
 psql:/de
 PASS migration 010_vendor_suspension.sql applies in one transaction | 
 PASS migration 011_draft_rpc.sql applies in one transaction | 
+PASS migration 012_manual_booking_integrity.sql applies in one transaction | 
 PASS [amig] A search both after full manual -> hidden | hidden
 PASS [amig] A search men after full manual -> hidden | hidden
 PASS [amig] A search women after full manual -> hidden | hidden
@@ -62,9 +65,11 @@ PASS [amig] F restored draft / old URL rejected | ERROR:  date_held_manually: th
 PASS [amig] G decor manual -> search hidden | hidden
 PASS [amig] G decor booking rejected | ERROR:  date_held_manually: the partner holds this date/section
 PASS [amig] G catering partner saves men manual booking | 
-FAIL [amig] G catering men manual: search(available) agrees with server(rejected) | ERROR:  date_held_manually: the partner holds this date/section
-FAIL [amig] G photography 18-20 manual: free 14-16 still offered in search | hidden
-FAIL [amig] G photography overlapping 18:30-19:30 rejected by server | 
+PASS [amig] G catering men manual: search(hidden) agrees with server(rejected) | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] G photography 18-20 manual: free 14-16 still offered in search | available
+PASS [amig] G photography search for 18:30-19:30 hidden | hidden
+PASS [amig] G photography non-overlapping 14-16 accepted | 
+PASS [amig] G photography overlapping 18:30-19:30 rejected by server | ERROR:  time_held_manually: the partner has a manual booking in this time range
 PASS [amig] H men closure + women manual booking coexist | blocked|booked
-FAIL [amig] H deleting manual booking keeps men closure | row gone
-TOTAL 54/67
+PASS [amig] H deleting manual booking keeps men closure | blocked
+TOTAL 63/72
