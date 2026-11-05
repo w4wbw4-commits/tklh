@@ -1,0 +1,39 @@
+PASS ISO-G fail-closed gate (env, processes, PostgREST target, synthetic DB) | []
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+PASS ISO-5 served client module has no hosted-backend reference | 
+DIALOG AFTER SAVE: الأربعاء، ٢٠ مارس ٢٠٣٠ |  | اختر نوع الحدث وعب التفاصيل التي تساعدك على متابعة العميل. |  | نوع اليوم | محتمل | مؤكد | محجوب | هل الحجز قسمين (رجال/نساء) أو قسم واحد؟ | رجال & نساء  | قسم الرجال | قسم النساء |  | «قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ. |  | اسم العميل | ا
+PASS U1 partner creates manual men-section booking in the calendar UI | ('booked/booked/-', 'invoices', '1')
+PASS U1b mandatory invoice issued for the UI booking | 1
+PASS U1c women closure added next to the men booking | (200, 'booked/booked/blocked')
+PASS U2 customer: men + women held, same partner's decor still available | (['unavailable'], ['unavailable'], ['available'])
+PASS U3 calendar delete button calls cancel_manual_booking, never DELETE | [('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'r
+PASS U3b request targets the men section + its invoice | {'_vendor_id': '00000000-0000-0000-0000-0000000000a1', '_date': '2030-03-20', '_reason': 'إلغاء من تقويم الشريك', '_section': 'men', '_slot_from': None, '_invoice_number': 'INV-202611-0001'}
+PASS U3c only the men booking was removed; women closure kept | blocked/-/blocked
+PASS U3d invoice kept and marked cancelled (history preserved) | cancelled
+PASS U3e cancellation written to partner history | 1
+PASS U3f customer: men available again, women still closed | (['available'], ['unavailable'])
+PASS U4 sheet delete on a closure uses set_manual_availability, never DELETE | [('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'rpc/has_role'), ('POST', 'r
+PASS U4b customer: women available after closure lifted; invoice still on record | ['available']
+PASS W0 setup: men section held on wizard date | booked/booked/-
+PASS W1 wizard selected-vendor state recalculated per section (both/women/men) | {'both': 'unavailable', 'both_sent': 'both', 'women': 'available', 'women_sent': 'women', 'men': 'unavailable', 'men_sent': 'men'}
+PASS W1b each section choice re-queried the server with that section | {'both': 'unavailable', 'both_sent': 'both', 'women': 'available', 'women_sent': 'women', 'men': 'unavailable', 'men_sent': 'men'}
+PASS W2 section preset by the caller is kept; no conflicting second choice | [True, True]
+PASS W3 no section picker for a non-venue provider | 
+PASS S1 search detail modal: venue on an unavailable date (Friday) cannot be added | (True, True)
+PASS S2 search detail modal: unmapped catalog venue says coordinator confirms, add allowed | (True, 'التوفر النهائي يؤكده المنسق')
+PASS C1 unresolved catalog inventory never shown as 'available' | 0
+PASS C2 TKLH package page labels unmapped options pending coordinator confirmation | توفر القاعة والخدمات في تاريخك بانتظار تأكيد المنسق؛ خيارات الباقة غير مربوطة بتقويم مزود بعد.
+PASS D0 setup: server draft saved from 'another device' | 1
+PASS D1 conflict dialog shown when this device and the account hold different drafts | 
+PASS D2 'other device' restores the account draft locally | ('Jeddah', '2030-04-01')
+PASS D3 'this device' saves the local draft to the account (version bumped, nothing lost silently) | 2|Abha
+PASS D4 no repeat conflict after resolution | 
+PASS A0 customer online booking created through the app | http://127.0.0.1:8091/checkout/b09a2a36-4f5d-4b44-b270-d2da2eba7d4e
+PASS A1 admin: online booking listed as TKLH source with women section | ['قاعة تجريبية ٢ | باقة القاعة ٢ | \tحجز عبر تِكله\t2030-03-12\tالنساء\tبانتظار\tعميل تجريبي | +966500000101 | \t900\t2']
+PASS A2 admin: manual booking on wizard date listed as partner manual (men) | 
+PASS A3 admin: UI cancellation kept in history with reason | ['قاعة تجريبية | hall | \tسجل التعديلات\t2030-03-20\t—\tإنشاء حجز/إغلاق يدوي\t—\t—\t2026-11-05 22:38', 'قاعة تجريبية | hall | \tسجل التعديلات\t2030-03-20\t—\tتعديل التقويم\t—\t—\t2026-11-05 22:38', 'قاعة تجريبية | hall |
+PASS A4 admin: no calendar closure shown as customer booking | 
+PASS A5 revenue still from payments only (manual amounts excluded) | 0
+PASS ISO-6 browser never reached a non-local host except blocked font CDN | ['https://fonts.googleapis.com']
+PASS ISO-7 zero requests toward the hosted backend | 
+SUMMARY 36/36 passed
