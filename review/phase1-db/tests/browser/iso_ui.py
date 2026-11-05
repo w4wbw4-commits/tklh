@@ -122,7 +122,10 @@ async def main():
         part = await signed_in(browser, "partner")
         await part.goto(f"{APP}/partner/calendar?date={UI_DAY}")
         d = part.get_by_role("dialog")
-        await expect(d.get_by_role("button", name="قسم الرجال")).to_be_visible(timeout=25000)
+        try:
+            await expect(d.get_by_role("button", name="قسم الرجال")).to_be_visible(timeout=25000)
+        except AssertionError:
+            await part.screenshot(path="/tmp/browser/ui/fail.png"); print(part.url); print((await part.locator("body").aria_snapshot())[:2500]); raise
         await d.get_by_role("button", name="مؤكد").click(); await d.get_by_role("button", name="قسم الرجال").click()
         await d.get_by_role("button", name="التالي").click()
         await d.get_by_label("اسم العميل").fill("عميل واجهة تجريبي"); await d.get_by_label("الجوال").fill("+966500000777")
