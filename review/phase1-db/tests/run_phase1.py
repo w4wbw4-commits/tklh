@@ -34,6 +34,7 @@ def fresh(db):
 
 def migrate(db):
     for f in sorted((ROOT/"migrations").glob("*.sql")):
+        if f.name.startswith("014_") and "--with-smart" not in sys.argv: continue
         r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1","-1",url(db),"-f",str(f)], capture_output=True, text=True)
         record(f"migration {f.name} applies in one transaction", r.returncode == 0, r.stderr[:200])
 

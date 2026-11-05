@@ -1,5 +1,12 @@
 # Task roadmap
 
+## Smart service availability — isolated audit and corrections
+- [x] Audit all customer discovery, partner calendar and admin visibility paths.
+- [x] Prepare shared option-scoped availability candidates without production changes.
+- [x] Run synthetic query/booking/concurrency and affected Phase 1 regression tests.
+- [x] Deliver Arabic evidence report, limitations and rollback compatibility; stop before production.
+- [ ] Wire all real discovery screens and execute isolated browser end-to-end checks — blocked on approval and verified inventory/resource mapping; no live changes permitted.
+
 ## Kosha design studio (approved with modifications; frontend + review/ candidates only)
 - [x] Phase 1 — shared DesignV2 engine: cm layout, history (50), validation, presets, V1 migration, spec/export.
 - [x] Phase 2 — interactive 2D editor: layers, selection, drag/keyboard anchors, resize handles, overlap warnings, 4 flower shapes.

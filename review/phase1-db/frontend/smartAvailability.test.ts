@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { evaluateOption, filterOptions, revalidateSelections, type ServiceOption } from "./smartAvailability.candidate";
+import type { SearchDay } from "./searchAvailability.candidate";
+const option = (p: Partial<ServiceOption> = {}): ServiceOption => ({ id: "A", vendorId: "v", category: "hall", active: true, approved: true, vendorActive: true, ...p });
+const scope = { category: "hall", date: "2031-12-20", section: "women" as const };
+const row = (p: Partial<SearchDay> = {}): SearchDay => ({ vendor_id: "v", date: scope.date, category: "hall", status: "booked", men_status: "booked", whole_day: false, busy: [], ...p });
+describe("smart exact-option filtering", () => {
+  it("A manual men leaves women searchable", () => expect(evaluateOption(option(), scope, [row()]).state).toBe("available"));
+  it("B manual women leaves men searchable", () => expect(evaluateOption(option(), { ...scope, section: "men" }, [row({ men_status: null, women_status: "booked" })]).state).toBe("available"));
+  it("C whole venue blocks all scopes", () => { for (const section of ["men", "women", "both"] as const) expect(evaluateOption(option(), { ...scope, section }, [row({ men_status: null })]).state).toBe("unavailable"); });
+  it("D overlapping 18-20 is excluded", () => expect(evaluateOption(option({ category: "photography" }), { ...scope, start: "18:30", end: "19:30" }, [row({ category: "photography", busy: [{ from: "18:00", to: "20:00" }] })]).state).toBe("unavailable"));
+  it("E adjacent 20-22 remains available", () => expect(evaluateOption(option({ category: "photography" }), { ...scope, start: "20:00", end: "22:00" }, [row({ category: "photography", busy: [{ from: "18:00", to: "20:00" }] })]).state).toBe("available"));
+  it("F only relevant service options removed, same vendor retained", () => {
+    const result = filterOptions([option({ id: "men", section: "men" }), option({ id: "women", section: "women" })], scope, [row()]);
+    expect(result.available.map(x => x.option.id)).toEqual(["women"]);
+    expect(result.unavailable.map(x => x.option.id)).toEqual(["men"]);
+  });
+  it("G catering and decor remain day based", () => { for (const category of ["catering", "decor"]) expect(evaluateOption(option({ category }), scope, [row({ category })]).state).toBe("unavailable"); });
+  it("H cancellation clears the option", () => expect(evaluateOption(option(), scope, []).state).toBe("available"));
+  it("J men closure beside women booking keeps both unavailable", () => expect(evaluateOption(option(), scope, [row({ men_status: "blocked", women_status: "pending" })]).state).toBe("unavailable"));
+  it("K suspended vendor is excluded", () => expect(evaluateOption(option({ vendorActive: false }), scope, []).state).toBe("unavailable"));
+  it("N failed refresh must not claim availability", () => expect(evaluateOption(option(), scope, null).state).toBe("pending_confirmation"));
+  it("O hourly time absent or invalid stays pending", () => { for (const times of [{}, { start: "20:00", end: "18:00" }, { start: "99:00", end: "99:30" }]) expect(evaluateOption(option({ category: "dj" }), { ...scope, ...times }, []).state).toBe("pending_confirmation"); });
+  it("Q restored selections keep IDs but are revalidated", () => expect(revalidateSelections([option()], { ...scope, section: "men" }, [row()])).toEqual([{ id: "A", state: "unavailable", reason: "conflict" }]));
+  it("no date is discovery only", () => expect(evaluateOption(option(), { category: "hall" }, []).state).toBe("pending_confirmation"));
+  it("unmapped catalog inventory stays pending", () => expect(evaluateOption(option({ vendorId: undefined }), scope, []).reason).toBe("inventory_unmapped"));
+  it("package weekdays filter exact option", () => expect(evaluateOption(option({ days: ["sun"] }), scope, []).state).toBe("unavailable"));
+  it("inactive/archived service does not hide another active option", () => expect(filterOptions([option({ id: "off", active: false }), option()], scope, []).available.map(x => x.option.id)).toEqual(["A"]));
+  it("duration mismatch requires confirmation rather than invented end", () => expect(evaluateOption(option({ category: "cars", durationHours: 2 }), { ...scope, start: "18:00", end: "19:00" }, []).reason).toBe("duration_confirmation"));
+  it("date range index uses vendor AND date", () => expect(evaluateOption(option(), scope, [row({ date: "2031-12-21" })]).state).toBe("available"));
+  it("legacy missing end is conservative without rewriting it", () => expect(evaluateOption(option({ category: "beauty" }), { ...scope, start: "22:00", end: "23:00" }, [row({ category: "beauty", busy: [{ from: "18:00", to: null }] })]).state).toBe("unavailable"));
+});

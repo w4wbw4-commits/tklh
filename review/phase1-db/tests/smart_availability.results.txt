@@ -1,0 +1,58 @@
+PASS setup manual men
+PASS ABC query men reservation / men search
+PASS ABC actual booking men / men
+PASS ABC query men reservation / women search
+PASS ABC actual booking men / women
+PASS ABC query men reservation / both search
+PASS ABC actual booking men / both
+PASS setup manual women
+PASS ABC query women reservation / men search
+PASS ABC actual booking women / men
+PASS ABC query women reservation / women search
+PASS ABC actual booking women / women
+PASS ABC query women reservation / both search
+PASS ABC actual booking women / both
+PASS setup manual both
+PASS ABC query both reservation / men search
+PASS ABC actual booking both / men
+PASS ABC query both reservation / women search
+PASS ABC actual booking both / women
+PASS ABC query both reservation / both search
+PASS ABC actual booking both / both
+PASS D hourly manual 18-20 saved
+PASS D overlap query excluded
+PASS D overlap actual insert rejected
+PASS E adjacent query kept
+PASS E adjacent actual insert allowed
+PASS O no time query pending
+PASS O no time inserts pending
+PASS O partner confirm without time rejected
+PASS O valid nonoverlap confirm RPC
+PASS H cancel manual restores queried slot
+PASS I cancel online restores queried slot
+PASS F same account different vendor service unaffected
+PASS G day service ignores venue split a3
+PASS G day service ignores venue split a4
+PASS F package setup
+PASS F package setup
+PASS F booked scope blocks both packages sharing vendor resource
+PASS F one package weekday unavailable, other available
+PASS no date discovery pending
+PASS inactive service excluded
+PASS J closure beside existing reservation saved
+PASS J queries preserve booking and closure
+PASS J online cancellation preserves closure only
+PASS K suspend admin RPC
+PASS K query excluded and stale direct insert rejected
+PASS L concurrent online exactly one succeeds
+PASS M concurrent manual and online exactly one succeeds
+PASS N stale query becomes blocked after manual reservation
+PASS Q restored draft saved/read without changing selection
+PASS Q restored selection query rejects held scope
+PASS 013 confirmed hall move to hourly without time rejected
+PASS P admin can read manual and online source tables
+PASS public query returns no customer identifiers
+PASS 014 rollback preserves rows
+PASS 014 rollback removes new query
+PASS 014 reapply preserves rows and query
+SUMMARY 57/57 passed
