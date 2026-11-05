@@ -32,7 +32,7 @@ export const SECTION_LABEL: Record<string, string> = { men: "الرجال", wome
 export const STATUS_LABEL: Record<string, string> = {
   pending: "بانتظار", confirmed: "مؤكد", completed: "مكتمل", cancelled: "ملغى", rejected: "مرفوض",
   booked: "محجوز", blocked: "مغلق",
-  manual_availability_set: "تعديل التقويم", manual_booking_cancelled: "إلغاء حجز يدوي", manual_slot_end_time_set: "تحديد وقت النهاية",
+  manual_availability_set: "تعديل التقويم", manual_created: "إنشاء حجز/إغلاق يدوي", manual_updated: "تعديل حجز/إغلاق يدوي", manual_deleted: "حذف صف التقويم", manual_booking_cancelled: "إلغاء حجز يدوي", manual_slot_end_time_set: "تحديد وقت النهاية",
 };
 
 /**

@@ -42,10 +42,15 @@ BEGIN
   -- hourly manual slots: one row per slot
   SELECT 'm:' || m.id::text || ':slot:' || (s->>'from'), 'manual', 'manual_booking', m.vendor_id, m.bname, m.cat,
          m.meta->>'package_label', m.date, NULL, s->>'from', s->>'to', m.manual_status::text,
-         COALESCE(s->>'customer_name', m.meta->>'customer_name'), m.meta->>'customer_phone',
-         NULLIF(s->>'amount','')::numeric, COALESCE(s->>'invoice_number', m.meta->>'invoice_number'), NULL::uuid,
+         COALESCE(ms->>'customer_name', m.meta->>'customer_name'), m.meta->>'customer_phone',
+         COALESCE(NULLIF(ms->>'amount','')::numeric,
+                  CASE WHEN jsonb_array_length(m.manual_slots) = 1 THEN NULLIF(m.meta->>'amount','')::numeric END),
+         COALESCE(ms->>'invoice_number', m.meta->>'invoice_number'), NULL::uuid,
          m.created_at, NULL::timestamptz, jsonb_strip_nulls(jsonb_build_object('label', m.meta->>'label'))
     FROM man m CROSS JOIN LATERAL jsonb_array_elements(m.manual_slots) s
+    -- manual_slots keeps only from/to; the partner's per-slot details live in the note's slots list
+    LEFT JOIN LATERAL (SELECT x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(m.meta->'slots') = 'array' THEN m.meta->'slots' ELSE '[]'::jsonb END) x
+                        WHERE ltrim(x->>'from','0') = ltrim(s->>'from','0') LIMIT 1) mx(ms) ON true
    WHERE public.is_hourly_category(m.cat) AND m.manual_status <> 'blocked'
      AND jsonb_typeof(m.manual_slots) = 'array'
   UNION ALL
