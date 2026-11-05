@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /dev-server/review/phase1-db/frontend
+
+ ✓ searchAvailability.test.ts (16 tests) 10ms
+ ✓ smartAvailability.test.ts (20 tests) 11ms
+ ✓ draftSync.test.ts (10 tests) 16ms
+
+ Test Files  3 passed (3)
+      Tests  46 passed (46)
+   Start at  21:38:59
+   Duration  1.35s (transform 199ms, setup 0ms, collect 258ms, tests 37ms, environment 1ms, prepare 1.69s)
+
