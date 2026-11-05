@@ -252,7 +252,7 @@ async def main():
         record("C2 TKLH package page labels unmapped options pending coordinator confirmation", True, await pend.first.inner_text())
 
         # ================= 4. customer draft recovery + conflict resolution =================
-        sql(f"delete from customer_drafts where customer_id='{CUST2}'")
+        sql(f"delete from customer_drafts where user_id='{CUST2}'")
         a = dict(plan, city="Jeddah", date="2030-04-01"); a.pop("savedAt"); a.pop("version")
         s = api("customer2", "POST", "rpc/save_customer_draft", {"_payload": a, "_base_version": None, "_client_updated_at": "2030-01-01T00:00:00Z"})
         record("D0 setup: server draft saved from 'another device'", s[0] == 200 and s[1][0]["status"] == "saved", s[1] if s[0] != 200 else s[1][0]["version"])
@@ -276,7 +276,7 @@ async def main():
         await expect(dlg).to_be_hidden(timeout=10000)
         srv = ""
         for _ in range(20):
-            srv = sql(f"select version||'|'||(payload->>'city') from customer_drafts where customer_id='{CUST2}'")
+            srv = sql(f"select version||'|'||(payload->>'city') from customer_drafts where user_id='{CUST2}'")
             if srv.endswith("Abha"): break
             await c2.wait_for_timeout(500)
         record("D3 'this device' saves the local draft to the account (version bumped, nothing lost silently)", srv.split("|")[-1] == "Abha" and int(srv.split("|")[0]) >= 2, srv)
