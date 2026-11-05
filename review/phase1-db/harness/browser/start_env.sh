@@ -16,8 +16,8 @@ server-host = "127.0.0.1"
 server-port = 54410
 EOF
 PGRST=$(nix build --no-link --print-out-paths nixpkgs#postgrest 2>/dev/null | head -1)/bin/postgrest
-nohup "$PGRST" "$ISO/postgrest.conf" > "$ISO/logs/postgrest.log" 2>&1 &
-ISO_JWT_SECRET="$SECRET" nohup bun "$ROOT/harness/browser/gateway.ts" > "$ISO/logs/gateway.log" 2>&1 &
+setsid nohup "$PGRST" "$ISO/postgrest.conf" > "$ISO/logs/postgrest.log" 2>&1 < /dev/null &
+ISO_JWT_SECRET="$SECRET" setsid nohup bun "$ROOT/harness/browser/gateway.ts" > "$ISO/logs/gateway.log" 2>&1 < /dev/null &
 
 # frontend copy + overlay (review/phase1-db/app-overlay mirrors src/ paths)
 rm -rf "$ISO/app"; mkdir -p "$ISO/app"
@@ -31,6 +31,6 @@ VITE_SUPABASE_URL=http://127.0.0.1:54400
 VITE_SUPABASE_PUBLISHABLE_KEY=$ANON
 VITE_SUPABASE_PROJECT_ID=isolated
 EOF
-cd "$ISO/app" && nohup npx vite --host 127.0.0.1 --port 8091 --strictPort > "$ISO/logs/vite.log" 2>&1 &
+cd "$ISO/app" && setsid nohup npx vite --host 127.0.0.1 --port 8091 --strictPort > "$ISO/logs/vite.log" 2>&1 < /dev/null &
 for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8091 >/dev/null && curl -sf http://127.0.0.1:54400/__iso/health >/dev/null && break; sleep 1; done
 curl -s http://127.0.0.1:54400/__iso/health; echo
