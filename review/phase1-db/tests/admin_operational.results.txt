@@ -16,7 +16,7 @@ PASS apply 015_admin_operational_view.sql
 PASS setup hall men booking + women closure same day
 PASS setup photo two slots
 PASS setup decor whole-day closure
-PASS setup platform booking | 7d584516-4ddd-4914-bed5-f473da3e1186
+PASS setup platform booking | d270f0d7-bb3f-4bd6-89f9-7cfea2ef1836
 PASS admin can read the operational view | customer_booking|00000000-0000-0000-0000-0000000000a4|-|-|cancelled|عميل وهمي|700.00
 customer_booking|00000000-0000-0000-0000-0000000000a4|-|-|pending|عميل وهمي
 PASS one row per item: 2 platform (1 cancelled), 1+2 manual bookings, 2 closures | ['customer_booking', 'customer_booking', 'manual_booking', 'manual_booking', 'manual_booking', 'manual_closure', 'manual_closure']
