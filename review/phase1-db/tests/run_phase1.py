@@ -139,7 +139,7 @@ expect_ok(db, "refund = status change (allowed)", f"update payments set status='
 expect_err(db, "hard-delete booking with payments -> RESTRICT", f"delete from bookings where id='{cb}'", "fk_payments_booking")
 expect_err(db, "hard-delete vendor with financial rows -> RESTRICT", f"delete from vendors where id='{P}'", "violates foreign key")
 expect_err(db, "payout amount 0 -> rejected", f"insert into payout_requests(vendor_id,amount) values ('{P}',0)", "chk_payouts_amount_pos")
-expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replace(cb, "00000000-0000-0000-0000-000000000999"), "")
+expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replace(cb, "00000000-0000-0000-0000-000000000999"), "")  # rejected by validate_payment_amount (booking missing) before FK
 
 # ---------------- Drafts ----------------
 expect_ok(db, "customer creates own draft", f"insert into customer_drafts(user_id,payload) values ('{C1}', '{{\"step\":3,\"studio\":{{\"v\":2,\"items\":[{{\"id\":\"sofa-1\"}}]}}}}')", uid=C1)
@@ -157,9 +157,9 @@ record("version counter increments on autosave", row == "2|4", row)
 expect_err(db, "duplicate draft row for same user -> rejected (one active draft)", f"insert into customer_drafts(user_id) values ('{C1}')", "customer_drafts_user_id_key", uid=C1)
 expect_err(db, "oversized draft (>256KB) -> rejected", f"insert into customer_drafts(user_id,payload) values ('{C2}', jsonb_build_object('x', repeat(md5(random()::text), 20000)))", "draft_too_large", uid=C2)
 rid = "11111111-1111-1111-1111-111111111111"
-req = f"insert into package_requests(ticket,name,phone,tier,event_date,men,women,selections,total,client_request_id) values ('T-1','n','0500000000','gold','2027-05-01',1,1,'{{}}',100,'{rid}')"
+req = f"insert into package_requests(ticket,name,phone,tier,event_date,men,women,selections,total,client_request_id) values ('TK-27-AB12','Synthetic Tester','0500000000','tklh','2027-05-01',1,1,'{{}}',100,'{rid}')"
 expect_ok(db, "first submission accepted", req)
-expect_err(db, "retry with same client_request_id -> duplicate rejected", req.replace("T-1", "T-2"), "uq_package_requests_client_request")
+expect_err(db, "retry with same client_request_id -> duplicate rejected", req.replace("TK-27-AB12", "TK-27-CD34"), "uq_package_requests_client_request")
 
 passed = sum(1 for _, ok, _ in RESULTS if ok)
 print(f"\nSUMMARY {passed}/{len(RESULTS)} passed; baseline race successes={BASE_RACE}")

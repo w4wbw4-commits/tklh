@@ -24,18 +24,20 @@ CREATE OR REPLACE FUNCTION public.enforce_financial_vendor_match()
 AS $function$
 DECLARE b_vendor uuid; b_customer uuid; a_vendor uuid;
 BEGIN
+  -- Branch per table: PL/pgSQL fails on NEW.<col> that the other table lacks.
   IF NEW.booking_id IS NOT NULL THEN
     SELECT vendor_id, customer_id INTO b_vendor, b_customer FROM public.bookings WHERE id = NEW.booking_id;
     IF b_vendor IS NOT NULL AND b_vendor <> NEW.vendor_id THEN
       RAISE EXCEPTION 'financial_vendor_mismatch: record vendor differs from booking vendor';
     END IF;
-    IF TG_TABLE_NAME = 'payments' AND b_customer IS NOT NULL AND b_customer <> NEW.customer_id THEN
+  END IF;
+  IF TG_TABLE_NAME = 'payments' THEN
+    IF b_customer IS NOT NULL AND b_customer <> (to_jsonb(NEW)->>'customer_id')::uuid THEN
       RAISE EXCEPTION 'financial_customer_mismatch: payment customer differs from booking customer';
     END IF;
-  END IF;
-  IF TG_TABLE_NAME = 'vendor_invoices' AND NEW.availability_id IS NOT NULL
-     AND (TG_OP = 'INSERT' OR NEW.availability_id IS DISTINCT FROM OLD.availability_id) THEN
-    SELECT vendor_id INTO a_vendor FROM public.vendor_availability WHERE id = NEW.availability_id;
+  ELSIF (to_jsonb(NEW)->>'availability_id') IS NOT NULL
+     AND (TG_OP = 'INSERT' OR (to_jsonb(NEW)->>'availability_id') IS DISTINCT FROM (to_jsonb(OLD)->>'availability_id')) THEN
+    SELECT vendor_id INTO a_vendor FROM public.vendor_availability WHERE id = (to_jsonb(NEW)->>'availability_id')::uuid;
     IF a_vendor IS NOT NULL AND a_vendor <> NEW.vendor_id THEN
       RAISE EXCEPTION 'financial_vendor_mismatch: invoice vendor differs from availability vendor';
     END IF;
