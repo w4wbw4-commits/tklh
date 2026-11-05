@@ -145,6 +145,7 @@ expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replac
 
 exec(open(ROOT/'tests/phase1_tasks_ab.py').read())
 exec(open(ROOT/'tests/phase1_sections.py').read())
+exec(open(ROOT/'tests/phase1_manual_integrity.py').read())
 
 # ---------------- Drafts ----------------
 expect_ok(db, "customer creates own draft", f"insert into customer_drafts(user_id,payload) values ('{C1}', '{{\"step\":3,\"studio\":{{\"v\":2,\"items\":[{{\"id\":\"sofa-1\"}}]}}}}')", uid=C1)
@@ -167,6 +168,19 @@ expect_ok(db, "first submission accepted", req)
 expect_err(db, "retry with same client_request_id -> duplicate rejected", req.replace("TK-27-AB12", "TK-27-CD34"), "uq_package_requests_client_request")
 
 exec(open(ROOT/'tests/phase1_drafts_rpc.py').read())
+
+# ---------------- 012 rollback / re-apply ----------------
+def _cnt(): return psql(db, "select (select count(*) from vendor_availability)||'|'||(select count(*) from bookings)||'|'||(select count(*) from vendor_invoices)||'|'||(select count(*) from partner_activity_log)")[1]
+before = _cnt()
+r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1","-1",url(db),"-f","rollback/ROLLBACK_012.sql"], capture_output=True, text=True, cwd=str(ROOT))
+record("R12 rollback of 012 runs in one transaction", r.returncode == 0, r.stderr[:160])
+record("R12 no rows lost by rollback", _cnt() == before, before + " -> " + _cnt())
+ok, n = psql(db, "select count(*) from pg_proc where proname in ('cancel_manual_booking','availability_for_dates_v2','manual_hold_conflicts_booking_v2')")
+record("R12 012 functions removed, 009 guard restored", n == "0" and psql(db, "select count(*) from pg_proc where proname='guard_manual_availability'")[1] == "1", n)
+r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1","-1",url(db),"-f",str(ROOT/"migrations/012_manual_booking_integrity.sql")], capture_output=True, text=True)
+record("R12 012 re-applies cleanly after rollback", r.returncode == 0, r.stderr[:160])
+ok, n = psql(db, f"select count(*) from vendor_availability where vendor_id='{P}' and manual_slots is not null")
+record("R12 re-apply backfills hourly slots from notes", int(n or 0) >= 1, n)
 
 passed = sum(1 for _, ok, _ in RESULTS if ok)
 print(f"\nSUMMARY {passed}/{len(RESULTS)} passed; baseline race successes={BASE_RACE}")

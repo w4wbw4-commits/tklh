@@ -131,3 +131,8 @@
 | 8 | موافقة كتابية صريحة تذكر 001–011 والواجهة | ⛔ NO-GO — بانتظاركم |
 
 **القرار الحالي: NO-GO.** يتحول إلى GO عند اكتمال البنود 1، 2، 3، 8.
+
+## إضافة 012 — سلامة الحجوزات اليدوية (معتمدة للاختبار المعزول فقط)
+- الترتيب: بعد 011 (تعتمد على 009). الملف: `migrations/012_manual_booking_integrity.sql`؛ التراجع: `rollback/ROLLBACK_012.sql` (مُدرج أول ROLLBACK.sql).
+- تُطبَّق الواجهة معها في نفس النشر: `frontend/searchAvailability.candidate.ts`، `frontend/manualBookingCancel.candidate.ts`.
+- التفاصيل: `MANUAL_BOOKING_FIXES_REPORT.md`.
