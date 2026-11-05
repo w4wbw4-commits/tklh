@@ -1,98 +1,143 @@
-# تِكله — المرحلة 1: سلامة قاعدة البيانات وديمومة البيانات (تدقيق وخطة فقط)
+# تِكله — المرحلة 1 (مراجَعة): سلامة قاعدة البيانات وديمومة البيانات
 
-> فحص قراءة فقط تم في 5 نوفمبر 2026. لم تُنفّذ أي مهاجرة، ولم يُعدّل أو يُنشأ أي سجل، ولم يُنشر شيء.
+> خطة فقط. لم يُعدَّل أي كود أو قاعدة بيانات أو سجل أو إعداد، ولم يُنشر شيء. كل الأرقام أدناه من استعلامات قراءة فقط بتاريخ 5 نوفمبر 2026.
 
-## 1. البنية الحالية
-- قاعدة بيانات واحدة (Lovable Cloud) تخدم المعاينة والموقع المنشور معاً — أي تغيير يطال الإنتاج فوراً.
-- 34 جدولاً عاماً، كلها مفعّل عليها RLS. المنطق الحرج داخل القاعدة (triggers): منع الحجز المزدوج، قواعد إدراج الحجز، إصدار الفاتورة عند التأكيد، تطبيق الدفعة على الحجز والفاتورة، إلغاء الفاتورة مع الحجز.
-- البيانات الفعلية صغيرة: 33 ملف تعريف، 12 مزوداً، 19 مناسبة، حجز واحد، دفعة واحدة، 6 فواتير، 0 طلبات تحويل. هذا الوقت المثالي لإضافة القيود (تكلفة وخطر منخفضان).
+## 0. الأدلة الجديدة التي بُنيت عليها المراجعة
+- **الفواتير الست كلها يدوية** (`source=manual`): 3 مرتبطة بحجز يدوي في التوفر، 3 مستقلة تماماً، **0 مرتبطة بحجز**. الحالات: paid 3، unpaid 1، issued 1، cancelled 1.
+- الدفعات: سجل واحد `held`. لا مبالغ صفرية أو سالبة في الدفعات أو الفواتير.
+- تطابق المزود: 0 فاتورة يختلف مزودها عن مزود الحجز أو سجل التوفر، 0 دفعة يختلف مزودها/عميلها عن الحجز.
+- توقيت المحفزات: `trg_prevent_double_booking` من نوع **BEFORE INSERT OR UPDATE لكل صف**؛ و`trg_issue_invoice…` و`trg_apply_payment…` من نوع AFTER.
+- التخزين: 118 ملفاً (platform-package-media 103 / 27MB، vendor-portfolios 8، vendor-documents 5، iban-documents 2؛ incident-attachments وvision-refs فارغان).
+- الحذف من التخزين في الكود يمر بمكان واحد فقط: `src/domain/storage/service.ts:28`.
+- يوجد PostgreSQL محلي في بيئة العمل (استُخدم سابقاً في `review/phase1-auth/harness`) ⇒ **قاعدة اختبار معزولة ممكنة**.
 
-## 2. جرد الجداول حسب المجال
-| المجال | الجداول |
-|---|---|
-| الهوية والأدوار | profiles, user_roles, phone_otp_challenges (خارج النطاق), terms_acceptances |
-| الشركاء | vendors, vendor_applications, packages, vendor_pricing_rules, vendor_portfolio_items, vendor_availability, vendor_expenses, partner_activity_log |
-| العملاء والمناسبات | events, guests, timeline_milestones, event_schedule_items, customer_leads |
-| الحجز | bookings, booking_checklists, emergency_requests, incident_reports |
-| المالية | payments, vendor_invoices, payout_requests, platform_settings |
-| المحتوى والتقييم | reviews, review_replies, content_reports, notifications |
-| الباقات والتصميم | platform_packages, package_requests (يحمل تصميم الكوشة داخل selections), decor_call_requests, planner_interest, matching_gateway_guard |
+## 1. سلامة قاعدة الإنتاج (شرط مسبق لأي تنفيذ)
+**1.1 قاعدة اختبار معزولة — متاحة.** ننسخ **المخطط فقط** (بدون بيانات حقيقية) إلى PostgreSQL محلي مؤقت داخل `review/phase1-db/`، ونطبّق عليه كل مهاجرة ونشغّل اختبارات التزامن والقيود قبل لمس الإنتاج. لا سجلات اختبار في الإنتاج إطلاقاً.
 
-## 3. خريطة الديمومة لكل بوابة
-- **العميل:** الحساب، المناسبات، الحجوزات، الضيوف، التقييمات، البلاغات ← محفوظة في القاعدة وتنجو من الخروج وتغيير الجهاز وإعادة النشر.
-  - **مخزّن في المتصفح فقط:** خطة الباقة غير المرسلة (`src/lib/pendingPlan.ts`) وحالة الباقة والتصميم قبل الإرسال (`PackageContext.tsx`). تُفقد عند تغيير الجهاز حتى يرسل العميل الطلب؛ بعد الإرسال تُحفظ كاملة في `package_requests.selections` (بما فيها تصميم V2). هذا مقصود كمسودة، لكنه سيناريو فقدان بيانات يجب توضيحه للعميل.
-- **الشريك:** الملف، الباقات، الأسعار، التوفر، الفواتير، المصروفات ← في القاعدة. المحلي فقط: المزود المختار (`usePartnerVendor.ts`) وطيّ القائمة — تفضيلات واجهة، لا خطر.
-- **الإدارة:** كل القراءات من القاعدة؛ لا بيانات وهمية في المسارات الحرجة.
-- **الملفات:** 6 مستودعات تخزين (`vendor-documents`, `iban-documents`, `incident-attachments`, `vision-refs` خاصة؛ `vendor-portfolios`, `platform-package-media` عامة). الجداول تحفظ روابط نصية فقط؛ حذف سجل لا يحذف الملف (لا خطر حذف، لكن قد تبقى ملفات يتيمة).
-
-## 4. المشكلات المؤكدة بالأدلة
-| # | الأولوية | المشكلة | الدليل |
-|---|---|---|---|
-| 1 | P1 | `payments` بلا أي مفتاح أجنبي (booking/vendor) | فحص القيود: 0 قيود |
-| 2 | P1 | `vendor_invoices` بلا مفاتيح أجنبية؛ الفاتورة ترتبط **إما** بحجز (`booking_id`, تلقائي) **أو** بحجز يدوي في التوفر (`availability_id`, يدوي) **أو** بلا أيهما (فاتورة يدوية حرة) | المخطط + الدوال |
-| 3 | P1 | سجل فاتورة يدوية ملغاة يشير إلى سجل توفر محذوف | 1 سجل (`source=manual`, `status=cancelled`) |
-| 4 | P1 | لا يوجد قيد فريد يمنع فاتورتين فعّالتين لنفس الحجز (الحماية في الدالة فقط) | لا فهرس فريد على booking_id |
-| 5 | P2 | `payout_requests`, `reviews.booking_id`, `emergency_requests`, `incident_reports`, `booking_checklists`, `vendor_portfolio_items`, `vendor_pricing_rules`, `vendor_expenses` بلا مفاتيح أجنبية | فحص القيود |
-| 6 | P2 | منع الحجز المزدوج يعتمد على trigger فقط؛ طلبان متزامنان قد يمرّان معاً (لا قفل) | `prevent_double_booking` يعدّ ثم يُدرج |
-| 7 | P2 | لا قيود CHECK على المبالغ (سالبة) في payments/invoices/payouts | المخطط |
-| 8 | P3 | فهارس ناقصة: `vendor_invoices(booking_id)`, `notifications(user_id, read)` | قائمة الفهارس |
-| — | معلومة | مستخدمان يملكان 6 و3 مزودين | مقصود (حسابات إدارة متعددة الفروع) — **لن** نضيف قيد تفرد |
-| — | معلومة | لا يتامى ولا تكرار في: الدفعات، الحجوزات المتداخلة، التقييمات، التوفر، paid_amount مطابق لمجموع الدفعات | فحوص العدّ = 0 |
-
-## 5. المهاجرات المقترحة (بالترتيب)
-تُضاف كلها بصيغة `NOT VALID` ثم `VALIDATE` لتجنب القفل، ولا تحذف أي بيانات.
-
-**M1 — تنظيف مرجعي غير مدمّر:** تصفير `availability_id` للفاتورة الملغاة اليتيمة فقط (تعديل بيانات عبر أداة البيانات بعد موافقتكم، لا حذف).
-
-**M2 — مفاتيح المالية:**
-```sql
-ALTER TABLE payments ADD CONSTRAINT payments_booking_fk FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT NOT VALID;
-ALTER TABLE payments ADD CONSTRAINT payments_vendor_fk FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT NOT VALID;
-ALTER TABLE vendor_invoices ADD CONSTRAINT vi_vendor_fk FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT NOT VALID;
-ALTER TABLE vendor_invoices ADD CONSTRAINT vi_booking_fk FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE vendor_invoices ADD CONSTRAINT vi_avail_fk FOREIGN KEY (availability_id) REFERENCES vendor_availability(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE payout_requests ADD CONSTRAINT po_vendor_fk FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT NOT VALID;
--- ثم VALIDATE CONSTRAINT لكل منها
-CREATE UNIQUE INDEX vi_one_active_per_booking ON vendor_invoices(booking_id) WHERE booking_id IS NOT NULL AND status <> 'cancelled';
-ALTER TABLE payments ADD CONSTRAINT payments_amount_pos CHECK (amount > 0) NOT VALID;
-ALTER TABLE payout_requests ADD CONSTRAINT po_amount_pos CHECK (amount > 0) NOT VALID;
-```
-ملاحظة: `RESTRICT` يمنع حذف مزود أو حجز له سجلات مالية — حماية للسجل المحاسبي. حالياً `bookings.vendor_id ON DELETE CASCADE` يعني حذف مزود يحذف حجوزاته؛ مع M2 سيُرفض الحذف إن وُجدت دفعات (مرغوب).
-
-**M3 — مفاتيح التشغيل:** reviews/emergency/incident/checklists ← bookings (`CASCADE` للقوائم، `RESTRICT` للبلاغات والتقييمات)؛ portfolio/pricing_rules/expenses ← vendors (`CASCADE`).
-
-**M4 — التزامن:** إضافة `pg_advisory_xact_lock(hashtext(vendor_id||event_date))` في بداية `prevent_double_booking` لتسلسل الطلبات المتزامنة لنفس المزود والتاريخ، دون تغيير منطقه.
-
-**M5 — فهارس:** `vendor_invoices(booking_id)`, `notifications(user_id, read, created_at desc)`.
-
-## 6. تقييم المخاطر
-| تغيير | الخطر | التخفيف |
+**1.2 تغطية النسخ الاحتياطي — لم أتحقق منها ولا أستطيع.** ما توثّقه المنصة:
+| العنصر | مشمول في النسخة اليومية؟ | مشمول في التصدير اليدوي؟ |
 |---|---|---|
-| M1 | منخفض جداً (سجل ملغى واحد) | تسجيل القيمة القديمة قبل التعديل |
-| M2/M3 | منخفض: كل الفحوص = 0 يتامى؛ خطر رفض عمليات حذف كانت تمر سابقاً | رسائل خطأ واضحة؛ لا يوجد مسار حذف مزود في الواجهة |
-| M4 | منخفض: يضيف انتظاراً بالمللي ثانية | قفل على مستوى المعاملة فقط |
-| M5 | ضئيل (جداول صغيرة) | — |
+| جداول PostgreSQL (المخطط والبيانات) | نعم، يومياً، حتى ~14 يوماً | نعم |
+| بيانات تسجيل الدخول (الحسابات وكلمات المرور المشفّرة) | نعم (جزء من القاعدة) | نعم |
+| ملفات التخزين | **لا** | **لا** |
+| استعادة لنقطة زمنية محددة | **غير متاحة** | — |
 
-## 7. النسخ الاحتياطي والتراجع
-- **لم أستطع التحقق من النسخ الاحتياطية** — لا أداة لدي تقرأها. المطلوب منكم قبل التنفيذ: فتح **More ← Database ← Manage ← Backups** وتأكيد وجود نسخة يومية حديثة (التوقيت UTC)، ثم أخذ **تصدير يدوي** من Settings ← Export data.
-- الاستعادة من النسخة اليومية دائمة وتفقد ما بعدها؛ لذا التراجع المفضّل هو مهاجرة عكسية لكل خطوة:
-  `ALTER TABLE ... DROP CONSTRAINT ...; DROP INDEX ...;` واستعادة نص الدالة السابق لـ M4 (محفوظ حرفياً قبل التعديل).
-- لا يوجد حذف بيانات في أي خطوة، فالتراجع لا يفقد شيئاً.
+**المطلوب منكم قبل التنفيذ (بوابة إلزامية):**
+1. فتح More ← Database ← Manage ← Backups وإرسال توقيت أحدث نسخة (UTC).
+2. أخذ تصدير يدوي من Settings ← Export data وتأكيد وصول الرابط.
+3. تنزيل نسخة من ملفات التخزين المهمة (`vendor-documents`, `iban-documents`, `platform-package-media`) من More ← Storage.
 
-## 8. خطة الاختبار (بدون سجلات إنتاجية)
-- اختبارات SQL على قاعدة PostgreSQL معزولة محلية بنفس المخطط: إدراج دفعة لحجز غير موجود ← مرفوض؛ فاتورتان فعّالتان لنفس الحجز ← مرفوض؛ حذف حجز له دفعة ← مرفوض؛ طلبا حجز متزامنان لنفس المزود/التاريخ ← ينجح واحد فقط.
-- بعد التطبيق: فحوص قراءة فقط تعيد استعلامات اليتامى والتكرار (يجب = 0)، والتأكد من `convalidated = true` لكل القيود.
-- تشغيل اختبارات المشروع الحالية وفحص الصفحات الحرجة (الحجز، الفواتير، المالية) في المعاينة.
+**1.3 إجراء الاستعادة والتراجع:**
+- **المستوى الأول (المفضل):** مهاجرة عكسية لكل خطوة (موضحة أدناه) — لا تفقد بيانات لأن لا خطوة تحذف بيانات.
+- **المستوى الثاني:** الاستعادة من النسخة اليومية — دائمة، تفقد كل ما كُتب بعدها وتعيد المخطط؛ تُستخدم فقط عند ضرر جسيم.
+- **المستوى الثالث:** التصدير اليدوي لاستعادة سجلات محددة يدوياً.
 
-## 9. ترتيب التنفيذ
-1. تأكيدكم للنسخة الاحتياطية + التصدير.
-2. اختبار المهاجرات على قاعدة معزولة.
-3. M1 ← M2 ← M3 ← M5 ← M4 (كل واحدة منفصلة، مع فحص بعدها).
-4. فحوص القبول. لا نشر للواجهة مطلوب (التغييرات قاعدة فقط).
+## 2. سلامة البيانات المالية (مراجعة M1–M3)
+**المبادئ المعدّلة:**
+- أنواع الفواتير الثلاثة تبقى مدعومة: حجز / توفر يدوي / مستقلة. لن نضيف أي قيد يفرض وجود حجز.
+- **إلغاء `ON DELETE SET NULL` على السجلات المالية.** كل مراجع المالية تصبح `ON DELETE RESTRICT` للحفاظ على المرجع المحاسبي.
+- **تعارض محفز مع RESTRICT (حرج):** حذف حجز يدوي من التقويم يطلق `trg_cancel_invoice_with_manual_hold` (AFTER DELETE) الذي يلغي الفاتورة ثم يبقى `availability_id` يشير لسجل محذوف. مع RESTRICT سيُرفض حذف الحجز اليدوي ⇒ يكسر سير عمل الشريك الحالي. **الحل:** لا نضيف مفتاحاً أجنبياً على `vendor_invoices.availability_id`؛ بدلاً منه نضيف عمود لقطة غير مدمّر `availability_date` (تاريخ الحجز اليدوي) يُملأ من السجل قبل حذفه، فيبقى الأثر المحاسبي مقروءاً.
+- **تطابق ملكية المزود:** محفز BEFORE INSERT/UPDATE على `payments` و`vendor_invoices` يرفض أي سجل يختلف `vendor_id` فيه عن مزود الحجز أو سجل التوفر المرتبط.
 
-## 10. معايير قبول المرحلة 1
-- كل علاقات المالية والتشغيل مُعرّفة بمفاتيح أجنبية مُتحقق منها.
-- صفر سجلات يتيمة أو فواتير مكررة لنفس الحجز.
-- الحجز المتزامن لا ينتج تعارضاً.
-- لا تغيير في المصادقة/OTP أو الإعدادات، ولا فقدان أي سجل.
-- توثيق مسودات المتصفح (خطة الباقة) كقرار مقصود أو إدراجها لمرحلة لاحقة.
+## 3. حماية الحجز المتزامن (مراجعة M4)
+- **الثغرة الفعلية:** المحفز BEFORE يعدّ الحجوزات المتعارضة ثم يسمح بالإدراج؛ معاملتان متزامنتان لا ترى إحداهما الأخرى (لم تُثبَّت بعد) فتنجحان معاً.
+- **التصميم:** أول سطر في `prevent_double_booking` (قبل أي فحص) يأخذ قفلاً معاملاتياً بمفتاحين:
+  `pg_advisory_xact_lock(hashtext(NEW.vendor_id::text), (NEW.event_date - DATE '2000-01-01'))`
+  - المفتاح الثاني رقم يوم فريد بلا تصادم؛ الأول hash للمزود. **التصادم** يعني فقط أن مزودين مختلفين في نفس اليوم ينتظر أحدهما الآخر مللي ثوانٍ — لا يسبب خطأ في الصحة.
+  - في وضع READ COMMITTED، كل استعلام داخل الدالة يأخذ لقطة جديدة بعد الحصول على القفل، فيرى الحجز الذي ثبّته المنافس ⇒ يُرفض الثاني.
+  - يُطبَّق على UPDATE أيضاً (إعادة تفعيل حجز ملغى أو تغيير التاريخ)، ويُقفل على (المزود، التاريخ الجديد).
+- **قيد الاستبعاد (exclusion constraint):** غير مناسب حالياً لأن النموذج مختلط: حجوزات يومية، وأقسام رجال/نساء/الكل للقاعات، وفترات ساعية لأربع فئات، إضافة لحجوزات التوفر اليدوية في جدول آخر. لا يمكن تمثيلها في قيد واحد دون إعادة هيكلة ⇒ **مؤجل**.
+- **اختبارات معزولة إلزامية:** طلبان متزامنان لنفس المزود/التاريخ ⇒ ينجح واحد؛ قسم رجال + قسم نساء لنفس القاعة ⇒ ينجحان؛ فترتان ساعيتان متداخلتان ⇒ واحد؛ متجاورتان (10–12 و12–14) ⇒ كلاهما؛ إلغاء ثم حجز جديد ⇒ ينجح؛ مزودان مختلفان ⇒ ينجحان؛ يوم محظور يدوياً ⇒ يُرفض.
+
+## 4. التحقق المالي (قيود المبالغ)
+| الجدول | الشرط | المبرر |
+|---|---|---|
+| payments | `amount > 0`، `vat_amount >= 0`، `platform_fee >= 0`، `vendor_net >= 0`، `total_charged >= amount` | الاسترداد يُمثّل بتغيير الحالة إلى `refunded` وليس بمبلغ سالب (هكذا يعمل المخطط الحالي) |
+| vendor_invoices | `subtotal >= 0`، `vat_amount >= 0`، `total >= 0`، `paid_amount >= 0`، `paid_amount <= total + 0.5` | السماح بفاتورة صفرية (مجانية/تعويض)؛ هامش 0.5 يطابق منطق التقريب الموجود |
+| payout_requests | `amount > 0` | لا معنى لطلب تحويل صفري |
+
+لا قيد يمنع الإلغاء أو الاسترداد. لا توجد سجلات حالية تخالف أياً منها.
+
+## 5. حفظ مسودات العميل على الخادم (مقترح)
+- **جدول جديد `customer_drafts`:** `user_id` فريد (مسودة نشطة واحدة لكل عميل)، `payload jsonb` (الخدمات، التاريخ والتفاصيل، الباقة، التخصيص، تصميم الكوشة V2، خطوة التقدم)، `schema_version`، `updated_at`. RLS: صاحب المسودة فقط يقرأ ويكتب؛ لا وصول عام.
+- **الحفظ التلقائي:** عند التغيير مع تأخير 1.5 ثانية، upsert على `user_id` (لا تكرار).
+- **الزوار غير المسجّلين:** تبقى المسودة محلية كما هي (`pendingPlan.ts` و`PackageContext.tsx`). بعد تسجيل الدخول: إن لم توجد مسودة على الخادم تُرفع المحلية؛ إن وُجدت يُعرض اختيار «استكمال المحفوظة / استخدام الحالية».
+- **منع الطلبات المكررة:** المسودة ليست حجزاً ولا طلباً؛ تُحذف بعد إرسال `package_requests` بنجاح، والإرسال يحمل مفتاح idempotency يُحفظ في `selections` لمنع إرسال مزدوج.
+- **الحجم:** حد 256KB للحمولة عبر محفز تحقق.
+- **التصنيف:** مرغوب، **قابل للتأجيل** إلى نهاية المرحلة 1 أو مرحلة لاحقة لأنه ميزة وليس إصلاح سلامة.
+
+## 6. سلامة التخزين
+| المستودع | الخصوصية | الملفات | الملاحظة |
+|---|---|---|---|
+| vendor-documents | خاص | 5 | سياسات المالك والإدارة سليمة |
+| iban-documents | خاص | 2 | سليم |
+| incident-attachments | خاص | 0 | سليم |
+| vision-refs | خاص | 0 | **سياسة تسمح لأي زائر غير مسجّل بالرفع** — خطر إساءة استخدام وتكلفة؛ يُعالج في مرحلة الأمان (لا يُغيَّر الآن) |
+| vendor-portfolios | عام | 8 | القراءة مقيدة بالمزودين الظاهرين |
+| platform-package-media | عام | 103 / 27MB | الرفع والحذف للإدارة فقط |
+
+- **الإجراء في المرحلة 1 (قراءة فقط):** تقرير الملفات اليتيمة بمقارنة `storage.objects` مع كل أعمدة الروابط (`vendors.*_url`, `portfolio_urls`, `vendor_portfolio_items.url`, `platform_packages.media/thumbnail_url`, `incident_reports.attachments`, `vendor_applications.*_url`). **لا حذف لأي ملف.**
+- **الاحتفاظ:** المستندات القانونية والمالية (السجل التجاري، شهادة الآيبان) لا تُحذف تلقائياً أبداً. أي تنظيف مستقبلي: نقل منطقي (وسم) ثم حذف يدوي بعد 90 يوماً وبموافقة صريحة.
+- **الحذف الآمن:** إضافة تأكيد في `src/domain/storage/service.ts` يمنع حذف ملفات من المستودعين القانونيين — **مؤجل** للمرحلة الأمنية لأنه تعديل كود.
+
+## 7. خطوات التنفيذ (كل خطوة مستقلة وقابلة للتحقق)
+الفصل: **D** = تغيير بيانات (أداة البيانات)، **S** = مهاجرة مخطط.
+
+### الخطوة 1 (D) — إصلاح مرجع الفاتورة اليتيمة — إلزامي
+- **SQL:** `UPDATE vendor_invoices SET notes = coalesce(notes,'') || ' [availability ref ' || availability_id || ' removed]' WHERE id='00c1bb98-7589-4339-950e-6c47397b4969' AND status='cancelled';` (لا نصفّر العمود؛ نحفظ المرجع نصياً).
+- **شرط مسبق:** السجل ما زال ملغى ويتيماً. **تحقق:** يُعاد السجل بنص الملاحظة. **تراجع:** إعادة `notes` لقيمتها المسجّلة مسبقاً. **قفل:** صف واحد.
+
+### الخطوة 2 (S) — قيود المبالغ — إلزامي
+- **SQL:** `ALTER TABLE … ADD CONSTRAINT … CHECK (…) NOT VALID;` لكل شرط في القسم 4، ثم `ALTER TABLE … VALIDATE CONSTRAINT …;`
+- **شرط مسبق:** استعلام المخالفات = 0. **تحقق:** `SELECT conname, convalidated FROM pg_constraint WHERE conname LIKE 'chk_%'` كلها true.
+- **توافق المحفزات:** `apply_payment_to_booking` يكتب `paid_amount = LEAST(new_paid, total)` ⇒ متوافق مع `paid_amount <= total + 0.5`.
+- **قفل:** `NOT VALID` قفل لحظي؛ `VALIDATE` قفل SHARE UPDATE EXCLUSIVE لا يمنع القراءة أو الكتابة. **تراجع:** `DROP CONSTRAINT`. **قبول:** إدراج مبلغ سالب في القاعدة المعزولة يُرفض.
+
+### الخطوة 3 (S) — مفاتيح المالية — إلزامي
+```sql
+ALTER TABLE payments        ADD CONSTRAINT fk_payments_booking  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT NOT VALID;
+ALTER TABLE payments        ADD CONSTRAINT fk_payments_vendor   FOREIGN KEY (vendor_id)  REFERENCES vendors(id)  ON DELETE RESTRICT NOT VALID;
+ALTER TABLE vendor_invoices ADD CONSTRAINT fk_invoices_vendor   FOREIGN KEY (vendor_id)  REFERENCES vendors(id)  ON DELETE RESTRICT NOT VALID;
+ALTER TABLE vendor_invoices ADD CONSTRAINT fk_invoices_booking  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT NOT VALID;
+ALTER TABLE payout_requests ADD CONSTRAINT fk_payouts_vendor    FOREIGN KEY (vendor_id)  REFERENCES vendors(id)  ON DELETE RESTRICT NOT VALID;
+-- ثم VALIDATE CONSTRAINT لكل منها
+```
+- **توافق:** `bookings.vendor_id ON DELETE CASCADE` — حذف مزود له دفعات سيُرفض الآن (مرغوب؛ لا يوجد مسار حذف مزود في الواجهة). حذف حجز له فاتورة يُرفض؛ الواجهة تلغي ولا تحذف (المحفز `on_booking_deleted` موجود لكن لا يوجد زر حذف — يُتحقق منه بالبحث في الكود قبل التنفيذ). لا FK على `availability_id` (القسم 2).
+- **تحقق:** استعلامات اليتامى = 0، `convalidated=true`. **تراجع:** `DROP CONSTRAINT`. **قفل:** SHARE ROW EXCLUSIVE لحظي على الجدولين ثم تحقق غير مانع.
+
+### الخطوة 4 (S) — فاتورة فعّالة واحدة لكل حجز — إلزامي
+- `NOT VALID` لا ينطبق على الفهارس الفريدة. الإجراء الآمن: (أ) استعلام التكرار = 0، (ب) `CREATE UNIQUE INDEX CONCURRENTLY uq_invoice_active_booking ON vendor_invoices(booking_id) WHERE booking_id IS NOT NULL AND status <> 'cancelled';` (لا يمنع الكتابة)، (ج) التحقق من `indisvalid=true`؛ إن فشل: `DROP INDEX CONCURRENTLY` وإعادة المحاولة.
+- **ملاحظة تقنية:** `CONCURRENTLY` لا يعمل داخل معاملة؛ أداة المهاجرة تغلّف بمعاملة ⇒ لحجم الجدول الحالي (6 صفوف) نستخدم `CREATE UNIQUE INDEX` العادي (قفل أجزاء من الثانية). **توافق:** `issue_invoice_on_booking_confirmed` يفحص الوجود مسبقاً ⇒ متوافق. **تراجع:** `DROP INDEX`.
+
+### الخطوة 5 (S) — تطابق ملكية المزود + لقطة تاريخ الحجز اليدوي — إلزامي
+- عمود `vendor_invoices.availability_date date NULL` (إضافي، غير مدمّر) + تعبئة من السجلات الحالية + تعديل `cancel_invoice_with_manual_hold` لملئه قبل الحذف.
+- محفز `enforce_financial_vendor_match` BEFORE INSERT/UPDATE على payments وvendor_invoices.
+- **تحقق:** في المعزولة، إدراج فاتورة بمزود مختلف ⇒ مرفوض؛ حذف حجز يدوي ⇒ ينجح والفاتورة ملغاة مع التاريخ محفوظ. **تراجع:** حذف المحفز واستعادة نص الدالة الأصلي (يُحفظ حرفياً في `review/phase1-db/rollback/`).
+
+### الخطوة 6 (S) — قفل الحجز المتزامن — إلزامي
+- إضافة سطر القفل كأول تعليمة في `prevent_double_booking` دون تغيير بقية المنطق.
+- **شرط مسبق:** نجاح كل اختبارات القسم 3 على المعزولة. **قفل:** `CREATE OR REPLACE FUNCTION` لحظي. **تراجع:** استعادة النص الأصلي المحفوظ. **قبول:** 50 محاولة متزامنة لنفس المزود/التاريخ ⇒ نجاح واحد بالضبط.
+
+### الخطوة 7 (S) — مفاتيح التشغيل — إلزامي جزئياً
+- `reviews`, `emergency_requests`, `incident_reports` ← bookings بـ `RESTRICT` (سجلات نزاع وتقييم). `booking_checklists` ← bookings بـ `CASCADE`. `vendor_portfolio_items`, `vendor_pricing_rules`, `vendor_expenses` ← vendors بـ `CASCADE`. نفس إجراء `NOT VALID` ثم `VALIDATE`.
+
+### الخطوة 8 (S) — فهارس — إلزامي (منخفض الخطر)
+`vendor_invoices(booking_id)`, `notifications(user_id, read, created_at DESC)`, `payments(booking_id, status)`.
+
+### الخطوة 9 (قراءة فقط) — تقرير ملفات التخزين اليتيمة — إلزامي، بلا حذف.
+
+### الخطوة 10 (S + كود) — مسودات العميل على الخادم — **قابل للتأجيل**.
+
+## 8. ما هو إلزامي وما يؤجَّل
+- **إلزامي للمرحلة 1:** بوابة النسخ الاحتياطي، القاعدة المعزولة، الخطوات 1–9.
+- **قابل للتأجيل:** مسودات العميل (10)، قيد الاستبعاد، حماية حذف المستودعات القانونية في الكود، إغلاق رفع الزوار في vision-refs (مرحلة الأمان).
+
+## 9. معايير قبول المرحلة 1
+1. تأكيد مكتوب منكم بتوقيت النسخة وإتمام التصدير وتنزيل الملفات.
+2. كل الخطوات مرت على القاعدة المعزولة باختبارات موثقة قبل الإنتاج.
+3. كل القيود `convalidated=true` والفهرس `indisvalid=true`.
+4. صفر يتامى، صفر فواتير فعّالة مكررة، صفر عدم تطابق مزود.
+5. اختبار التزامن: نجاح واحد فقط من المحاولات المتعارضة؛ الحالات غير المتعارضة تنجح.
+6. أنواع الفواتير الثلاثة وسير حذف الحجز اليدوي يعملان كما قبل.
+7. لا تغيير في المصادقة/OTP أو الإعدادات، ولا حذف لأي سجل أو ملف.
+8. اختبارات المشروع الحالية ناجحة.
