@@ -134,7 +134,6 @@ async def main():
 
         # catalog search: unmapped inventory must read as pending, never 'available'
         await cust.goto(APP + "/")
-        search = cust.get_by_placeholder(re.compile("."), exact=False).filter(has_not_text="x")
         pend = cust.locator("[data-availability=pending]")
         await cust.goto(APP + "/package/classic")
         try:
