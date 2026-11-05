@@ -1,4 +1,19 @@
 -- Reverse order. No step deletes business data.
+DROP FUNCTION IF EXISTS public.save_customer_draft(jsonb, integer, timestamptz);       -- 011
+REVOKE SELECT (suspended_at, suspension_reason) ON public.vendors FROM authenticated;  -- 010
+DROP TRIGGER IF EXISTS trg_prevent_vendor_history_delete ON public.vendors;
+DROP FUNCTION IF EXISTS public.prevent_vendor_history_delete();
+DROP TRIGGER IF EXISTS trg_booking_requires_active_vendor ON public.bookings;
+DROP FUNCTION IF EXISTS public.booking_requires_active_vendor();
+DROP FUNCTION IF EXISTS public.admin_set_vendor_suspension(uuid, boolean, text);
+DROP TRIGGER IF EXISTS trg_protect_vendor_suspension_fields ON public.vendors;
+DROP FUNCTION IF EXISTS public.protect_vendor_suspension_fields();
+-- vendors.suspended_at/suspended_by/suspension_reason: keep (additive history columns); active stays as set
+\i rollback/refresh_booking_availability.original.sql
+DROP TRIGGER IF EXISTS trg_prevent_double_booking_zz_manual_holds ON public.bookings;  -- 009
+DROP FUNCTION IF EXISTS public.booking_respects_manual_holds();
+DROP TRIGGER IF EXISTS trg_guard_manual_availability ON public.vendor_availability;
+DROP FUNCTION IF EXISTS public.guard_manual_availability();
 DROP INDEX IF EXISTS uq_package_requests_client_request;          -- 008
 -- package_requests.client_request_id: keep column (additive), or DROP after approval
 DROP TABLE IF EXISTS public.customer_drafts;                       -- 008 (only drafts, never orders)

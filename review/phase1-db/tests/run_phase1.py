@@ -28,6 +28,8 @@ def fresh(db):
     psql("postgres", f"create database {db}", check=True)
     r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1",url(db),"-f",str(ROOT/"schema/replica.sql")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[:500]
+    r = subprocess.run(["psql","-Xq",url(db),"-f",str(ROOT/"schema/grants.sql")], capture_output=True, text=True)
+    assert "ERROR" not in r.stderr.replace('relation "public.platform_settings_public" does not exist','').replace('relation "public.public_profiles" does not exist','').replace('relation "public.vendors_public" does not exist',''), r.stderr[:500]
     psql(db, open(ROOT/"tests/seed.sql").read(), check=True)
 
 def migrate(db):
@@ -137,9 +139,11 @@ ok, row = psql(db, f"select b.paid_amount||'|'||i.paid_amount||'|'||i.status fro
 record("payment updates booking + invoice paid amounts", row.startswith("400"), row)
 expect_ok(db, "refund = status change (allowed)", f"update payments set status='refunded', refunded_at=now() where booking_id='{cb}'")
 expect_err(db, "hard-delete booking with payments -> RESTRICT", f"delete from bookings where id='{cb}'", "fk_payments_booking")
-expect_err(db, "hard-delete vendor with financial rows -> RESTRICT", f"delete from vendors where id='{P}'", "violates foreign key")
+expect_err(db, "hard-delete vendor with financial rows -> refused (suspend instead)", f"delete from vendors where id='{P}'", "vendor_has_history")
 expect_err(db, "payout amount 0 -> rejected", f"insert into payout_requests(vendor_id,amount) values ('{P}',0)", "chk_payouts_amount_pos")
 expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replace(cb, "00000000-0000-0000-0000-000000000999"), "")  # rejected by validate_payment_amount (booking missing) before FK
+
+exec(open(ROOT/'tests/phase1_tasks_ab.py').read())
 
 # ---------------- Drafts ----------------
 expect_ok(db, "customer creates own draft", f"insert into customer_drafts(user_id,payload) values ('{C1}', '{{\"step\":3,\"studio\":{{\"v\":2,\"items\":[{{\"id\":\"sofa-1\"}}]}}}}')", uid=C1)
@@ -160,6 +164,8 @@ rid = "11111111-1111-1111-1111-111111111111"
 req = f"insert into package_requests(ticket,name,phone,tier,event_date,men,women,selections,total,client_request_id) values ('TK-27-AB12','Synthetic Tester','0500000000','tklh','2027-05-01',1,1,'{{}}',100,'{rid}')"
 expect_ok(db, "first submission accepted", req)
 expect_err(db, "retry with same client_request_id -> duplicate rejected", req.replace("TK-27-AB12", "TK-27-CD34"), "uq_package_requests_client_request")
+
+exec(open(ROOT/'tests/phase1_drafts_rpc.py').read())
 
 passed = sum(1 for _, ok, _ in RESULTS if ok)
 print(f"\nSUMMARY {passed}/{len(RESULTS)} passed; baseline race successes={BASE_RACE}")
