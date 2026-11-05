@@ -92,3 +92,15 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- Manual blocks share the same vendor+day lock so a block and a booking cannot interleave.
+CREATE OR REPLACE FUNCTION public.lock_vendor_day_on_availability()
+ RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public'
+AS $function$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext(NEW.vendor_id::text), (NEW.date - DATE '2000-01-01'));
+  RETURN NEW;
+END;
+$function$;
+CREATE TRIGGER trg_lock_vendor_day_on_availability BEFORE INSERT OR UPDATE OF status, men_status, women_status, date
+  ON public.vendor_availability FOR EACH ROW EXECUTE FUNCTION public.lock_vendor_day_on_availability();
