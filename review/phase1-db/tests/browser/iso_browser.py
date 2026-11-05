@@ -161,7 +161,7 @@ async def main():
         record("T5 partner cancels manual booking (RPC)", c[0] == 200, c)
         r_after = await vendor_check(cust, HALL, DAY, "men")
         record("T6 customer sees hall men available again", r_after == ["available"], r_after)
-        mv = manual_hold(PHOTO, DAY, "booked", meta={"kind": "manual", "event_time": "10:00", "end_time": "12:00", "slots": [{"from": "10:00", "to": "12:00"}]})
+        mv = manual_hold(PHOTO, DAY, "booked", meta={"kind": "manual", "event_time": "10:00", "end_time": "12:00", "amount": 900, "slots": [{"from": "10:00", "to": "12:00", "amount": 900}]})
         r_old = await vendor_check(cust, PHOTO, DAY, None, "18:30", "20:30"); r_new = await vendor_check(cust, PHOTO, DAY, None, "10:00", "12:00")
         record("T5b partner reschedules photo slot to 10:00-12:00; customer view follows", mv[0] in (200, 201, 204) and r_old == ["available"] and r_new == ["unavailable"], (mv[0], r_old, r_new))
 
@@ -190,14 +190,15 @@ async def main():
 
         # 11. stale draft + direct API bypass
         manual_hold(HALL, DAY, "booked", men="booked", meta={"kind": "manual", "section": "men"})
-        before = sql("select count(*) from bookings")
+        before = sql("select count(*) from bookings"); ev_before = sql("select count(*) from events")
         stale = dict(plan, savedAt=int(time.time() * 1000), picks={"hall": {"vendorId": HALL, "packageId": None, "category": "hall", "price": 1000, "section": "men"}})
         c2 = await signed_in(browser, "customer2")
         await c2.evaluate("p => localStorage.setItem('tekillah_draft_plan', JSON.stringify(p))", stale)
         await c2.goto(APP + "/dashboard")
         await c2.wait_for_timeout(6000)
         after = sql("select count(*) from bookings")
-        record("T11a stale draft for a now-held section creates no booking", after == before and "/checkout/" not in c2.url, (before, after, c2.url))
+        ev_after = sql("select count(*) from events")
+        record("T11a stale draft for a now-held section creates no booking and no orphan event", after == before and ev_after == ev_before and "/checkout/" not in c2.url, (before, after, ev_before, ev_after, c2.url))
         d = api("customer2", "POST", "bookings", {"customer_id": "00000000-0000-0000-0000-0000000000c2", "vendor_id": HALL, "event_date": DAY, "total_price": 1000, "status": "pending", "booking_section": "men"})
         record("T11b direct API insert refused by server", d[0] >= 400 and "held" in json.dumps(d[1], ensure_ascii=False), d)
         d2 = api("customer2", "POST", "bookings", {"customer_id": "00000000-0000-0000-0000-0000000000c2", "vendor_id": PHOTO, "event_date": DAY, "total_price": 500, "status": "pending", "start_time": "10:30", "end_time": "11:30"})
