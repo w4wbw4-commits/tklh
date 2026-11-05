@@ -12,6 +12,7 @@ export function useWizardDraft(args: {
   const applyRef = useRef(args.apply); applyRef.current = args.apply;
   const last = useRef<string | null>(null);
   const hydrated = useRef(false);
+  const primed = useRef(false);
 
   const restore = (d: WizardDraft | null) => { if (!d) return; last.current = draftContent(d); applyRef.current(d); };
   const draft = useCustomerDraft({
@@ -28,7 +29,8 @@ export function useWizardDraft(args: {
     if (!hydrated.current) return;
     const d = buildDraft(args.wizard, args.pkg);
     const c = draftContent(d);
-    if (last.current === null) { last.current = c; return; } // first render with nothing restored: not a change
+    // first run (same commit as the restore): never save the pre-restore blank state
+    if (!primed.current) { primed.current = true; if (last.current === null) last.current = c; return; }
     if (c === last.current) return;
     last.current = c;
     onDraftChange(asPayload(d));
