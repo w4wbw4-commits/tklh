@@ -3,7 +3,7 @@ import sys, json, subprocess, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 HERE = pathlib.Path(__file__).resolve().parent
 src = (HERE.parent/"run_phase1.py").read_text().split("# ---------------- BASELINE")[0]
-exec(src)
+exec(src.replace("pathlib.Path(__file__).resolve().parent.parent", "pathlib.Path(\"/dev-server/review/phase1-db\")"))
 CAT = "00000000-0000-0000-0000-0000000000a4"; V1U = "00000000-0000-0000-0000-0000000000b1"; V2U="00000000-0000-0000-0000-0000000000b2"
 def search(db, vendor, day, section):
     ok, out = psql(db, f"set role anon; select coalesce(json_agg(t),'[]') from availability_for_dates('{day}','{day}') t")
