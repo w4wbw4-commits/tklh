@@ -135,7 +135,8 @@ async def main():
         await part.screenshot(path=str(SHOTS / "ui_partner_saved.png"))
         print("DIALOG AFTER SAVE:", (await d.inner_text())[:300].replace("\n", " | ") if await d.count() else "closed")
         await part.keyboard.press("Escape")
-        inv = sql(f"select count(*) from vendor_invoices where vendor_id='{HALL}' and event_date='{UI_DAY}'")
+        inv_no = sql(f"select string_agg(invoice_number, ',') from vendor_invoices where vendor_id='{HALL}' and availability_id=(select id from vendor_availability where vendor_id='{HALL}' and date='{UI_DAY}')")
+        inv = "0" if not inv_no else str(len(inv_no.split(",")))
         record("U1 partner creates manual men-section booking in the calendar UI", row(HALL, UI_DAY) == "booked/booked/-", (row(HALL, UI_DAY), "invoices", inv))
         record("U1b mandatory invoice issued for the UI booking", inv not in ("0", "") and not inv.startswith("ERR"), inv)
 
@@ -152,6 +153,7 @@ async def main():
 
         # click the real list "حذف" button for that date
         SEEN.clear()
+        part = await signed_in(browser, "partner")
         await part.goto(f"{APP}/partner/calendar")
         item = part.get_by_role("listitem").filter(has_text="٢٠ مارس ٢٠٣٠")
         await expect(item).to_be_visible(timeout=25000)
@@ -163,7 +165,7 @@ async def main():
         sent = next((json.loads(b) for m, u, b in SEEN if u.endswith("rpc/cancel_manual_booking")), {})
         record("U3b request targets the men section + its invoice", sent.get("_section") == "men" and bool(sent.get("_invoice_number")), sent)
         record("U3c only the men booking was removed; women closure kept", row(HALL, UI_DAY) == "blocked/-/blocked", row(HALL, UI_DAY))
-        inv_st = sql(f"select string_agg(status::text, ',') from vendor_invoices where vendor_id='{HALL}' and event_date='{UI_DAY}'")
+        inv_st = sql(f"select string_agg(status::text, ',') from vendor_invoices where invoice_number='{inv_no}'")
         record("U3d invoice kept and marked cancelled (history preserved)", inv_st == "cancelled", inv_st)
         logs = sql(f"select count(*) from partner_activity_log where vendor_id='{HALL}' and action='manual_booking_cancelled' and details->>'date'='{UI_DAY}'")
         record("U3e cancellation written to partner history", logs == "1", logs)
@@ -172,6 +174,7 @@ async def main():
 
         # sheet "حذف" on the remaining closure-only day lifts it through set_manual_availability
         SEEN.clear()
+        part = await signed_in(browser, "partner")
         await part.goto(f"{APP}/partner/calendar?date={UI_DAY}")
         d = part.get_by_role("dialog")
         await expect(d).to_be_visible(timeout=25000)
@@ -184,7 +187,7 @@ async def main():
         record("U4 sheet delete on a closure uses set_manual_availability, never DELETE",
                ("POST", "rpc/set_manual_availability") in calls and not any(m == "DELETE" for m, _ in calls), calls)
         w3 = await vendor_check(cust, HALL, UI_DAY, "women")
-        record("U4b customer: women available after closure lifted; invoice still on record", w3 == ["available"] and sql(f"select count(*) from vendor_invoices where vendor_id='{HALL}' and event_date='{UI_DAY}'") != "0", w3)
+        record("U4b customer: women available after closure lifted; invoice still on record", w3 == ["available"] and sql(f"select count(*) from vendor_invoices where invoice_number='{inv_no}'") == "1", w3)
 
         # ================= 2. wizard: selected vendor availability + section =================
         api("partner", "POST", "rpc/set_manual_availability", {"_vendor_id": HALL, "_date": WIZ_DAY, "_status": "booked", "_men": "booked", "_women": None,
