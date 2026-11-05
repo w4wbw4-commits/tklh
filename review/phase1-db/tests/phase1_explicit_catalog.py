@@ -66,17 +66,17 @@ ok, o = psql(db, f"delete from catalog_vendor_mappings where id='{m1}'")
 record("M11 history cannot be deleted (even by owner)", (not ok) and "append_only" in o, o[:100])
 ok, o = psql(db, f"update catalog_vendor_mappings set vendor_id='{V7}' where id='{m2}'")
 record("M12 an active mapping cannot be re-pointed in place", (not ok) and "append_only" in o, o[:100])
-psql(db, "update vendors set suspended_at = now() where id = '{V8}'")
+psql(db, f"update vendors set suspended_at = now() where id = '{V8}'")
 pub = psql(db, "set role anon; select count(*) from catalog_mappings_public()")[1]
 record("M13 suspended vendor's mapping disappears from public read (item back to pending)", pub == "0", pub)
-psql(db, "update vendors set suspended_at = null where id = '{V8}'")
+psql(db, f"update vendors set suspended_at = null where id = '{V8}'")
 ok, o = as_(ADM, "select admin_unlink_catalog_item('venue:1','')")
 record("M14 unlink requires a reason", (not ok) and "reason_required" in o, o[:100])
 ok, o = as_(ADM, "select admin_unlink_catalog_item('venue:1','vendor left')")
 act = psql(db, "select count(*) from catalog_vendor_mappings where catalog_item_id='venue:1' and unlinked_at is null")[1]
 tot = psql(db, "select count(*) from catalog_vendor_mappings")[1]
 record("M15 unlink closes the mapping and keeps history", ok and act == "0" and tot == "2", (act, tot))
-ok, o = psql(db, "delete from vendors where id = '{V8}'")
+ok, o = psql(db, f"delete from vendors where id = '{V8}'")
 record("M16 a vendor referenced by mapping history cannot be hard-deleted", not ok, o[:100])
 
 # --- rollback 017 / 016 keep business rows; mapping history exported first ---
