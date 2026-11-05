@@ -11,6 +11,7 @@ import { CATEGORY_LABELS } from "@/components/tekillah/vendor/types";
 import { isHourlyCategory } from "@/components/tekillah/vendor/serviceWording";
 import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
 import { BadgeCheck, MapPin, Users } from "lucide-react";
+import { VendorAvailabilityCheck } from "@/components/tekillah/availability/VendorAvailabilityCheck";
 
 type Pkg = {
   id: string;
@@ -129,6 +130,13 @@ const VendorPublicPage = () => {
                 {!!vendor.women_capacity && <span>قسم النساء: {fmt(vendor.women_capacity)}</span>}
               </Card>
             )}
+
+            <VendorAvailabilityCheck
+              vendorId={vendor.id}
+              category={vendor.category}
+              hourly={isHourlyCategory(vendor.category)}
+              packages={packages.map((p) => ({ id: p.id, name: p.name }))}
+            />
 
             {packages.length > 0 && (
               <section className="mb-10">
