@@ -23,7 +23,7 @@ import {
   CalendarDays,
   CalendarRange,
 } from "lucide-react";
-import { vendorsService, availabilityService } from "@/domain";
+import { vendorsService } from "@/domain";
 import { type SectionKey } from "@/domain/availability/rules";
 import { searchDays, vendorOffer, OFFER_LABEL, type Offer } from "@/domain/availability/scoped";
 
