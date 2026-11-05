@@ -28,6 +28,8 @@ def fresh(db):
     psql("postgres", f"create database {db}", check=True)
     r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1",url(db),"-f",str(ROOT/"schema/replica.sql")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[:500]
+    r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1",url(db),"-f",str(ROOT/"schema/grants.sql")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[:500]
     psql(db, open(ROOT/"tests/seed.sql").read(), check=True)
 
 def migrate(db):
