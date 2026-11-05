@@ -42,3 +42,14 @@ describe("customer search availability (matches server rules)", () => {
     expect(partnerSectionsApply("decor")).toBe(false);
   });
 });
+
+import { offerState } from "./searchAvailability.candidate";
+describe("hourly three-state presentation (013)", () => {
+  const d = (p: Partial<SearchDay>) => ({ vendor_id: "v", date: "x", category: "photography", status: null, whole_day: false, busy: [], ...p }) as SearchDay;
+  it("no time chosen -> pending confirmation, never 'available'", () => expect(offerState(null, { category: "photography" })).toBe("pending_confirmation"));
+  it("time chosen and free -> available", () => expect(offerState(d({ busy: [{ from: "18:00", to: "20:00" }] }), { category: "beauty", start: "10:00", end: "11:00" })).toBe("available"));
+  it("open-ended manual slot blocks to end of day", () => expect(offerState(d({ busy: [{ from: "18:00", to: null }] }), { category: "cars", start: "22:00", end: "23:00" })).toBe("unavailable"));
+  it("open-ended slot leaves earlier hours", () => expect(offerState(d({ busy: [{ from: "18:00", to: null }] }), { category: "dj", start: "15:00", end: "17:00" })).toBe("available"));
+  it("whole-day hold -> unavailable", () => expect(offerState(d({ whole_day: true }), { category: "photography" })).toBe("unavailable"));
+  it("venue unaffected", () => expect(offerState(null, { category: "hall", section: "men" })).toBe("available"));
+});
