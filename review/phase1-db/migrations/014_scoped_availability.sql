@@ -1,4 +1,15 @@
 -- STAGED ONLY. Depends on 001–013. No writes to inventory and no new capacity assumptions.
+-- Clearing a manual layer is not a new competing hold (including hourly/day services).
+CREATE OR REPLACE FUNCTION public.manual_hold_conflicts_booking(_vendor_id uuid, _day date,
+  _status public.availability_status, _men public.availability_status, _women public.availability_status)
+RETURNS integer LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
+  SELECT count(*)::int FROM public.bookings b JOIN public.vendors v ON v.id = b.vendor_id
+   WHERE _status IS NOT NULL AND b.vendor_id = _vendor_id AND b.event_date = _day AND b.status IN ('pending','confirmed')
+     AND (v.category::text <> 'hall'
+       OR public.availability_covers('hall', _status, _men, _women, COALESCE(b.booking_section::text,'both'))
+       OR COALESCE(b.booking_section::text,'both') = 'both')
+$$;
+
 -- Exact persisted package metadata + the shared v2 vendor/day resource calculation.
 CREATE OR REPLACE FUNCTION public.service_availability(
   _vendor_id uuid, _package_id uuid DEFAULT NULL, _date date DEFAULT NULL,
