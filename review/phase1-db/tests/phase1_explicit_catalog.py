@@ -37,7 +37,7 @@ record("E11 anon cannot call explicit actions", (not ok) and "permission denied"
 # --- 017: catalog mapping ---
 V7, V8, V9 = "00000000-0000-0000-0000-0000000000e7", "00000000-0000-0000-0000-0000000000e8", "00000000-0000-0000-0000-0000000000e9"
 psql(db, f"""insert into vendors(id,user_id,business_name,category,weekday_price,weekend_price,approval_status,active,verified) values
- ('{V7}','{V1U}','Map Hall','hall',1000,1200,'approved',true,true),('{V8}','{V1U}','Map Decor','decor',800,900,'approved',true,true),
+ ('{V7}','{V1U}','Map Photo','photography',1000,1200,'approved',true,true),('{V8}','{V1U}','Map Decor','decor',800,900,'approved',true,true),
  ('{V9}','{V1U}','Unverified','decor',800,900,'approved',true,false)""", check=True)
 psql(db, f"insert into packages(id,vendor_id,name,price,active,approval_status,section) values ('00000000-0000-0000-0000-0000000000e1','{V7}','p',1000,true,'approved','both')", check=True)
 record("M0 migration creates NO mapping rows (no automatic assignment)", psql(db, "select count(*) from catalog_vendor_mappings")[1] == "0")
