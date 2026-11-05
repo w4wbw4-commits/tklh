@@ -67,7 +67,7 @@ type Row = { booking_id: string; business_name: string; event_date: string; stat
 export function SuspendedPendingBookings() {
   const [rows, setRows] = useState<Row[]>([]);
   useEffect(() => {
-    (supabase.rpc as unknown as (f: string) => Promise<{ data: Row[] | null }>)("admin_suspended_vendor_bookings")
+    (supabase.rpc.bind(supabase) as unknown as (f: string) => Promise<{ data: Row[] | null }>)("admin_suspended_vendor_bookings")
       .then(({ data }) => setRows(data ?? []));
   }, []);
   if (!rows.length) return null;
