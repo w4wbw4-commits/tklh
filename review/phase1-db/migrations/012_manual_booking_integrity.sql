@@ -25,8 +25,7 @@ CREATE OR REPLACE FUNCTION public.manual_slots_from_note(_note text) RETURNS jso
   raw AS (
     SELECT s->>'from' AS f, NULLIF(s->>'to','') AS t FROM j, jsonb_array_elements(
       CASE WHEN jsonb_typeof(j.m->'slots') = 'array' AND jsonb_array_length(j.m->'slots') > 0 THEN j.m->'slots'
-           WHEN j.m ? 'event_time' AND j.m->>'kind' = 'manual' AND j.m->>'label' IS DISTINCT FROM NULL
-                AND (j.m ? 'end_time') THEN jsonb_build_array(jsonb_build_object('from', j.m->>'event_time', 'to', j.m->>'end_time'))
+           WHEN j.m->>'kind' = 'manual' AND COALESCE(j.m->>'event_time','') <> '' AND COALESCE(j.m->>'end_time','') <> '' THEN jsonb_build_array(jsonb_build_object('from', j.m->>'event_time', 'to', j.m->>'end_time'))
            ELSE '[]'::jsonb END) s
   )
   SELECT CASE WHEN count(*) = 0 THEN NULL ELSE
@@ -190,6 +189,9 @@ BEGIN
     _result := 'slot_cancelled';
   ELSE
     PERFORM public.set_manual_availability(_vendor_id, _date, NULL, NULL, NULL, NULL);
+    PERFORM set_config('tklh.availability_sync', 'on', true);
+    UPDATE public.vendor_availability SET manual_slots = NULL WHERE vendor_id = _vendor_id AND date = _date;
+    PERFORM set_config('tklh.availability_sync', 'off', true);
     _result := 'day_cleared';
   END IF;
 
