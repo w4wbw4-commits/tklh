@@ -4,7 +4,7 @@ set -euo pipefail
 unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE SUPABASE_DB_URL DATABASE_URL
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 U="postgres://review@127.0.0.1:54331"
-psql -XAtq "$U/postgres" -c "drop database if exists browser with (force)" -c "create database browser"
+psql -XAtq "$U/postgres" -c "drop database if exists browser with (force)" -c "create database browser encoding 'UTF8' template template0 lc_collate 'C' lc_ctype 'C'"
 q() { psql -Xq -v ON_ERROR_STOP=1 "$U/browser" "$@"; }
 q -f "$ROOT/schema/replica.sql" >/dev/null
 q -f "$ROOT/harness/browser/views.sql" >/dev/null

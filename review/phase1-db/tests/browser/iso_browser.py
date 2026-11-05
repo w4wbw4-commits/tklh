@@ -47,7 +47,11 @@ async def guard(route):
     else:
         BLOCKED.append(u); await route.abort()
 
-async def signed_in(ctx, who):
+CTX = {}
+async def signed_in(browser, who):
+    # one browser context per person, so sessions never overwrite each other
+    ctx = await browser.new_context(viewport={"width": 1280, "height": 1800})
+    await ctx.route("**/*", guard); CTX[who] = ctx
     page = await ctx.new_page()
     page.on("pageerror", lambda e: print("PAGEERROR:", e))
     await page.goto(APP + "/robots.txt")
@@ -97,7 +101,7 @@ async def main():
         record("ISO-5 served client module has no hosted-backend reference", PROD_REF not in mod and "supabase.co" not in mod, "")
         await probe.close()
 
-        cust = await signed_in(ctx, "customer")
+        cust = await signed_in(browser, "customer")
         part_free = await vendor_check(cust, HALL, DAY, "men")
         record("BASE hall men free before partner booking", part_free == ["available"], part_free)
 
@@ -135,7 +139,7 @@ async def main():
         # catalog search: unmapped inventory must read as pending, never 'available'
         await cust.goto(APP + "/")
         pend = cust.locator("[data-availability=pending]")
-        await cust.goto(APP + "/package/classic")
+        await cust.goto(APP + "/package/basic")
         try:
             await expect(pend.first).to_be_attached(timeout=15000)
             record("T2c TKLH package page labels availability as pending coordinator confirmation", True, await pend.first.inner_text())
@@ -144,7 +148,7 @@ async def main():
         await cust.screenshot(path=str(SHOTS / "t2c_package.png"))
 
         # 7. admin sees manual booking with correct source; closure is not a customer booking
-        adm = await signed_in(ctx, "admin")
+        adm = await signed_in(browser, "admin")
         rows = await admin_rows(adm, "after_manual")
         kinds = [(k, v) for k, v, _ in rows]
         record("T7a admin sees hall manual booking as partner manual source", ("manual_booking", HALL) in kinds, [r[2][:90] for r in rows if r[1] == HALL])
@@ -188,7 +192,7 @@ async def main():
         manual_hold(HALL, DAY, "booked", men="booked", meta={"kind": "manual", "section": "men"})
         before = sql("select count(*) from bookings")
         stale = dict(plan, savedAt=int(time.time() * 1000), picks={"hall": {"vendorId": HALL, "packageId": None, "category": "hall", "price": 1000, "section": "men"}})
-        c2 = await signed_in(ctx, "customer2")
+        c2 = await signed_in(browser, "customer2")
         await c2.evaluate("p => localStorage.setItem('tekillah_draft_plan', JSON.stringify(p))", stale)
         await c2.goto(APP + "/dashboard")
         await c2.wait_for_timeout(6000)
