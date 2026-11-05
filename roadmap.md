@@ -216,3 +216,5 @@
 
 - [ ] Phase 1 production rollout — blocked on: backup confirmation, storage backup, explicit production approval
 - [x] Phase 1 isolated tests done (62/62) — report review/phase1-db/REPORT.md
+- [x] Phase 1 final isolated completion — wizard autosave, explicit booking/closure actions (016), hourly UI tests, admin catalog mapping (017); report review/phase1-db/FINAL_ISOLATED_COMPLETION_REPORT.md
+- [ ] Catalog mapping data — blocked on: the admin team choosing real vendor links in the mapping screen after production rollout
