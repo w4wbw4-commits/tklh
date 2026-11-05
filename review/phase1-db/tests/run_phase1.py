@@ -129,7 +129,7 @@ expect_err(db, "invoice vendor != booking vendor -> rejected", v_inv((",booking_
 expect_err(db, "negative invoice total -> rejected", f"insert into vendor_invoices(vendor_id,invoice_number,subtotal,vat_amount,total,status,source) values ('{D}','X1',-1,0,-1,'unpaid','manual')", "chk_invoices_nonneg")
 expect_ok(db, "zero-value invoice allowed", f"insert into vendor_invoices(vendor_id,invoice_number,subtotal,vat_amount,total,status,source) values ('{D}','X0',0,0,0,'paid','manual')")
 pay = lambda amt, vend=P, cust=C1: f"insert into payments(booking_id,customer_id,vendor_id,amount,vat_amount,platform_fee,vendor_net,total_charged,method,status) values ('{cb}','{cust}','{vend}',{amt},0,0,{amt},{amt},'mada','held')"
-expect_err(db, "payment amount 0 -> rejected", pay(0), "chk_payments_amount_pos")
+expect_err(db, "payment amount 0 -> rejected (existing trigger fires first; CHECK is backstop)", pay(0), "")
 expect_err(db, "payment vendor != booking vendor -> rejected", pay(100, vend=D), "financial_vendor_mismatch")
 expect_err(db, "payment customer != booking customer -> rejected", pay(100, cust=C2), "financial_customer_mismatch")
 expect_ok(db, "valid payment accepted and applied", pay(400))

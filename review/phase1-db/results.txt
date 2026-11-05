@@ -1,0 +1,65 @@
+PASS BASELINE (expected to show the bug): 50 concurrent same vendor/day bookings -> successes | 50 succeeded
+PASS migration 001_financial_checks.sql applies in one transaction | 
+PASS migration 002_financial_fks.sql applies in one transaction | 
+PASS migration 003_invoice_unique_active.sql applies in one transaction | 
+PASS migration 004_vendor_match_and_hold_snapshot.sql applies in one transaction | 
+PASS migration 005_booking_advisory_lock.sql applies in one transaction | 
+PASS migration 006_operational_fks.sql applies in one transaction | 
+PASS migration 007_indexes.sql applies in one transaction | psql:/dev-server/review/phase1-db/migrations/007_indexes.sql:4: NOTICE:  relation "idx_booking_checklists_booking" already exists, skipping
+
+PASS migration 008_customer_drafts.sql applies in one transaction | 
+PASS 50 concurrent conflicting daily bookings -> exactly 1 succeeds | 1 ok; sample err: ERROR:  booking_conflict: this date/section is already held for this vendor
+PASS hall men + women sections same day concurrently -> both succeed | 2 ok
+PASS hall men again (already held) concurrently -> 0 succeed | 0 ok
+PASS 10 concurrent overlapping hourly slots -> exactly 1 | 1 ok
+PASS adjacent hourly slots 10-12 / 12-14 -> both succeed | 2 ok
+PASS different vendors same day -> both succeed | 2 ok
+PASS manual block + booking concurrently -> booking rejected after block | 1 ok, live bookings=0
+PASS booking on manually blocked day -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
+PASS create booking for cancel test | e31162f7-4568-482b-b294-46182ab493ea
+PASS cancel booking | 
+PASS new booking on freed day succeeds | 
+PASS reactivating cancelled booking on taken day -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
+PASS booking to move | 6edbebf5-0c89-45c2-a1d3-6cd7258cf61d
+PASS moving booking onto taken date -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
+PASS moving booking to free date -> ok | 
+PASS booking to switch vendor | daf7ad9f-601e-43e8-b6d5-53e8349a1538
+PASS switch to vendor free that day -> ok | 
+PASS after rolled-back booking, same day bookable | 
+PASS opposite-order multi-day txns -> deadlock detected, one aborts, no hang | 1 ok in 1.5s; ERROR:  deadlock detected
+PASS conflict trigger enabled for every insert/update (incl. admin replace RPC) | 1
+PASS independent manual invoice (no booking, no hold) still allowed | 
+PASS manual hold row | 85773ee0-1c56-41b7-ad17-33771e92994d
+PASS availability-based invoice | e1e23c0c-6ed4-41f1-9054-7ae2367fb22e
+PASS delete manual hold (partner workflow) still works | 
+PASS hold deletion: invoice cancelled, date snapshot kept, reference kept | cancelled|2027-04-01|85773ee0-1c56-41b7-ad17-33771e92994d
+PASS confirmed booking for invoice | bd3d894e-0c6e-4b6b-8c0d-d2b548ae0f2a
+PASS confirm booking (auto invoice trigger) | 
+PASS booking-based invoice auto-issued once | 1
+PASS second active invoice for same booking -> rejected | ERROR:  duplicate key value violates unique constraint "uq_invoice_active_booking"
+PASS invoice vendor != booking vendor -> rejected | ERROR:  financial_vendor_mismatch: record vendor differs from booking vendor
+PASS negative invoice total -> rejected | ERROR:  new row for relation "vendor_invoices" violates check constraint "chk_invoices_nonneg"
+PASS zero-value invoice allowed | 
+PASS payment amount 0 -> rejected (existing trigger fires first; CHECK is backstop) | ERROR:  مبلغ الدفعة غير صحيح
+PASS payment vendor != booking vendor -> rejected | ERROR:  financial_vendor_mismatch: record vendor differs from booking vendor
+PASS payment customer != booking customer -> rejected | ERROR:  financial_customer_mismatch: payment customer differs from booking customer
+PASS valid payment accepted and applied | 
+PASS payment updates booking + invoice paid amounts | 400|400|deposit
+PASS refund = status change (allowed) | 
+PASS hard-delete booking with payments -> RESTRICT | ERROR:  update or delete on table "bookings" violates foreign key constraint "fk_payments_booking" on table "payments"
+PASS hard-delete vendor with financial rows -> RESTRICT | ERROR:  update or delete on table "vendors" violates foreign key constraint "fk_payments_vendor" on table "payments"
+PASS payout amount 0 -> rejected | ERROR:  new row for relation "payout_requests" violates check constraint "chk_payouts_amount_pos"
+PASS payment pointing to missing booking -> rejected | ERROR:  الحجز غير موجود
+PASS customer creates own draft | 
+PASS customer cannot create draft for someone else | ERROR:  new row violates row-level security policy for table "customer_drafts"
+PASS other customer sees 0 drafts (RLS) | 0
+PASS anonymous visitor cannot read drafts | ERROR:  permission denied for table customer_drafts
+PASS second device (same user) retrieves Studio V2 draft | 2
+PASS autosave update bumps version | 
+PASS version counter increments on autosave | 2|4
+PASS duplicate draft row for same user -> rejected (one active draft) | ERROR:  duplicate key value violates unique constraint "customer_drafts_user_id_key"
+PASS oversized draft (>256KB) -> rejected | ERROR:  draft_too_large
+PASS first submission accepted | 
+PASS retry with same client_request_id -> duplicate rejected | ERROR:  duplicate key value violates unique constraint "uq_package_requests_client_request"
+
+SUMMARY 62/62 passed; baseline race successes=50
