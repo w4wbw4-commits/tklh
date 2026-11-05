@@ -42,7 +42,10 @@ def gate():
     # running isolated processes must not carry hosted-backend variables
     for name in ["postgrest", "gateway.ts", "vite --host 127.0.0.1 --port 8091"]:
         for pid in subprocess.run(["pgrep", "-f", name], capture_output=True, text=True).stdout.split():
-            try: environ = Path(f"/proc/{pid}/environ").read_bytes().decode(errors="ignore")
+            try:
+                argv0 = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0].decode()
+                if os.path.basename(argv0) not in ("postgrest", "bun", "node"): continue  # skip shells that merely mention the name
+                environ = Path(f"/proc/{pid}/environ").read_bytes().decode(errors="ignore")
             except Exception: continue
             for m in PROD_MARKERS[:2]:
                 if m in environ: problems.append(f"process {name} env carries {m}")
