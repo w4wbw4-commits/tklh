@@ -43,22 +43,21 @@ CREATE TRIGGER trg_guard_manual_availability
   BEFORE INSERT OR UPDATE OR DELETE ON public.vendor_availability
   FOR EACH ROW EXECUTE FUNCTION public.guard_manual_availability();
 
--- 2) Bookings must also respect manual holds of any status (not only 'blocked'), section-aware.
+-- 2) Bookings must also respect manual holds of any status (not only 'blocked').
 --    Fires after trg_prevent_double_booking (alphabetical), so the vendor/day lock is already held.
 CREATE OR REPLACE FUNCTION public.booking_respects_manual_holds()
  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $function$
-DECLARE _cat text; _sec text; _held integer;
+DECLARE _cat text; _held integer;
 BEGIN
   IF NEW.status NOT IN ('pending','confirmed') THEN RETURN NEW; END IF;
   SELECT category::text INTO _cat FROM public.vendors WHERE id = NEW.vendor_id;
   IF _cat IN ('photography','cars','dj','beauty') THEN RETURN NEW; END IF;  -- hourly: only full-day 'blocked' (already enforced)
-  _sec := CASE WHEN _cat = 'hall' THEN COALESCE(NEW.booking_section::text,'both') ELSE 'both' END;
+  -- Any manual row (blocked or a manual pending/booked hold, any section) owns the whole day:
+  -- the table keeps one row per vendor/day, so letting a booking in would either hide the
+  -- booking or erase the hold. The partner must release the hold first.
   SELECT count(*) INTO _held FROM public.vendor_availability va
-   WHERE va.vendor_id = NEW.vendor_id AND va.date = NEW.event_date AND va.booking_id IS NULL
-     AND ( (va.men_status IS NULL AND va.women_status IS NULL)
-        OR (_sec IN ('men','both')   AND va.men_status   IS NOT NULL)
-        OR (_sec IN ('women','both') AND va.women_status IS NOT NULL) );
+   WHERE va.vendor_id = NEW.vendor_id AND va.date = NEW.event_date AND va.booking_id IS NULL;
   IF _held > 0 THEN
     RAISE EXCEPTION 'date_held_manually: the partner holds this date/section manually';
   END IF;
