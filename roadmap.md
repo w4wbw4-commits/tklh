@@ -6,6 +6,7 @@
 - [x] Run synthetic query/booking/concurrency and affected Phase 1 regression tests.
 - [x] Deliver Arabic evidence report, limitations and rollback compatibility; stop before production.
 - [x] Wire real discovery screens + admin operational view in an isolated app copy and run isolated browser checks (42/42).
+- [x] Isolated UI completion: safe calendar cancel, wizard section choice, draft conflict, 36/36 UI browser tests.
 - [ ] Map catalog items to real vendor calendars — waits on the business supplying verified item→provider links.
 - [ ] Production rollout of 001–015 + overlay — waits on backup gate and explicit approval.
 
