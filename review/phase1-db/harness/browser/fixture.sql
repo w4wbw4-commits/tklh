@@ -19,9 +19,10 @@ INSERT INTO user_roles(user_id, role) VALUES
  ('00000000-0000-0000-0000-0000000000b1','vendor'), ('00000000-0000-0000-0000-0000000000b2','vendor')
 ON CONFLICT DO NOTHING;
 UPDATE vendors SET verified = true, city = 'الرياض', bio = 'مزود تجريبي — بيانات وهمية' WHERE id::text LIKE '00000000-0000-0000-0000-0000000000a%';
+UPDATE vendors SET business_name = 'تنسيق احتياطي تجريبي' WHERE id = '00000000-0000-0000-0000-0000000000a5';
 -- one more independent hall from another partner, so hiding one hall must not hide the others
 INSERT INTO vendors(id,user_id,business_name,category,weekday_price,weekend_price,men_weekday_price,men_weekend_price,women_weekday_price,women_weekend_price,approval_status,active,verified,men_capacity,women_capacity,city)
-VALUES ('00000000-0000-0000-0000-0000000000a5','00000000-0000-0000-0000-0000000000b2','قاعة تجريبية ٢','hall',900,1100,900,1100,900,1100,'approved',true,true,80,80,'الرياض');
+VALUES ('00000000-0000-0000-0000-0000000000a6','00000000-0000-0000-0000-0000000000b2','قاعة تجريبية ٢','hall',900,1100,900,1100,900,1100,'approved',true,true,80,80,'الرياض');
 UPDATE vendors SET business_name = 'قاعة تجريبية' WHERE id = '00000000-0000-0000-0000-0000000000a1';
 UPDATE vendors SET business_name = 'تصوير تجريبي' WHERE id = '00000000-0000-0000-0000-0000000000a2';
 UPDATE vendors SET business_name = 'تنسيق تجريبي' WHERE id = '00000000-0000-0000-0000-0000000000a3';
@@ -31,4 +32,4 @@ INSERT INTO packages(id, vendor_id, name, price, active, approval_status, sectio
  ('00000000-0000-0000-0000-0000000000f2','00000000-0000-0000-0000-0000000000a2','تصوير ساعتين',500,true,'approved','both',2),
  ('00000000-0000-0000-0000-0000000000f3','00000000-0000-0000-0000-0000000000a3','تنسيق أساسي',800,true,'approved','both',NULL),
  ('00000000-0000-0000-0000-0000000000f4','00000000-0000-0000-0000-0000000000a4','ضيافة أساسية',700,true,'approved','both',NULL),
- ('00000000-0000-0000-0000-0000000000f5','00000000-0000-0000-0000-0000000000a5','باقة القاعة ٢',900,true,'approved','both',NULL);
+ ('00000000-0000-0000-0000-0000000000f5','00000000-0000-0000-0000-0000000000a6','باقة القاعة ٢',900,true,'approved','both',NULL);
