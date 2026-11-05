@@ -144,6 +144,7 @@ expect_err(db, "payout amount 0 -> rejected", f"insert into payout_requests(vend
 expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replace(cb, "00000000-0000-0000-0000-000000000999"), "")  # rejected by validate_payment_amount (booking missing) before FK
 
 exec(open(ROOT/'tests/phase1_tasks_ab.py').read())
+exec(open(ROOT/'tests/phase1_sections.py').read())
 
 # ---------------- Drafts ----------------
 expect_ok(db, "customer creates own draft", f"insert into customer_drafts(user_id,payload) values ('{C1}', '{{\"step\":3,\"studio\":{{\"v\":2,\"items\":[{{\"id\":\"sofa-1\"}}]}}}}')", uid=C1)

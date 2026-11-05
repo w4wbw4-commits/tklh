@@ -52,7 +52,7 @@ expect_err(db, "B: booking on manually held day -> rejected (hold kept)", bk(D, 
 ok, row = psql(db, f"select status||'|'||note||'|'||(booking_id is null) from vendor_availability where vendor_id='{D}' and date='2028-01-02'")
 record("B: manual hold untouched", row == "pending|manual|true", row)
 expect_ok(db, "B: hall men-section block", f"insert into vendor_availability(vendor_id,date,status,men_status) values ('{H}','2028-01-03','blocked','blocked')", uid=V1U)
-expect_err(db, "B: hall booking on day with section hold -> rejected (documented change)", bk(H, "2028-01-03", section="'women'"), "date_held_manually")
+expect_ok(db, "B: hall women booking beside men-section closure -> allowed", bk(H, "2028-01-03", section="'women'"))
 expect_ok(db, "B: cancel booking", f"update bookings set status='cancelled' where id='{cb1}'")
 ok, n = psql(db, f"select count(*) from vendor_availability where vendor_id='{D}' and date='2028-01-01'")
 record("B: cancellation frees the calendar row", n == "0", n)
