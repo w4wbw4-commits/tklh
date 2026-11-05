@@ -210,18 +210,22 @@ async def main():
         await expect(card).to_be_visible(timeout=20000)
         txt = await card.inner_text()
         record("M1 admin sees the catalog with every item unmapped (0 linked)", "مربوط: 0 من" in txt and sql("select count(*) from catalog_vendor_mappings") == "0", re.search(r"مربوط: \d+ من \d+", txt).group(0) if re.search(r"مربوط: \d+ من \d+", txt) else txt[:80])
+        opts = await card.page.get_by_role("dialog").count()
+        unverified_listed = None
         row1 = card.locator('[data-testid^="map-row-venue:"]').first
         key = (await row1.get_attribute("data-testid")).replace("map-row-", "")
         await row1.get_by_role("button", name="ربط").click()
         dlg = adm.get_by_role("dialog")
-        await dlg.get_by_label("المزوّد الموثّق").select_option(HALL)
+        vals = await dlg.get_by_label("المزوّد الموثّق").locator("option").evaluate_all("os => os.map(o => o.value).filter(Boolean)")
+        record("M1b only verified, approved, active vendors are offered (unverified test vendors hidden)", sorted(vals) == sorted([HALL2, HOURLY]), vals)
+        await dlg.get_by_label("المزوّد الموثّق").select_option(HALL2)
         await dlg.get_by_role("button", name="حفظ الربط").click()
         await expect(row1.get_by_text("مخزون الشريك")).to_be_visible(timeout=10000)
         record("M2 explicit link saved for exactly one item, marked partner-managed",
-               sql(f"select count(*)||'|'||max(vendor_id::text)||'|'||max(managed_by) from catalog_vendor_mappings where catalog_item_id='{key}'") == f"1|{HALL}|partner"
+               sql(f"select count(*)||'|'||max(vendor_id::text)||'|'||max(managed_by) from catalog_vendor_mappings where catalog_item_id='{key}'") == f"1|{HALL2}|partner"
                and sql("select count(*) from catalog_vendor_mappings") == "1", key)
         await row1.get_by_role("button", name="إعادة تعيين").click()
-        await dlg.get_by_label("المزوّد الموثّق").select_option(HALL2)
+        await dlg.get_by_label("المزوّد الموثّق").select_option(HOURLY)
         await dlg.get_by_label("نوع العنصر").select_option("platform")
         await dlg.get_by_label(re.compile("^السبب")).fill("تغيير المزود")
         await dlg.get_by_role("button", name="حفظ الربط").click()
