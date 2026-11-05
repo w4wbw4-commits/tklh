@@ -1,0 +1,70 @@
+PASS [abase] A search both after full manual -> hidden | hidden
+PASS [abase] A search men after full manual -> hidden | hidden
+PASS [abase] A search women after full manual -> hidden | hidden
+FAIL [abase] A final booking full venue rejected | 
+PASS [abase] B women search stays available | available
+PASS [abase] B men search hidden | hidden
+PASS [abase] B full-venue search hidden | hidden
+FAIL [abase] B men booking rejected | 
+PASS [abase] B full-venue booking rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
+PASS [abase] B women booking accepted | 
+PASS [abase] C men search stays available | available
+FAIL [abase] C women booking rejected | 
+PASS [abase] C men booking accepted | 
+PASS [abase] D partner cancels manual booking | 
+PASS [abase] D cancelled date available again | available
+PASS [abase] D reschedule: old date available | available
+PASS [abase] D reschedule: new date hidden | hidden
+PASS [abase] D booking on freed date accepted | 
+FAIL [abase] E stale view (was available) -> server rejects confirm | 
+FAIL [abase] F restored draft / old URL rejected | 
+PASS [abase] G decor manual -> search hidden | hidden
+FAIL [abase] G decor booking rejected | 
+PASS [abase] G catering partner saves men manual booking | 
+PASS [abase] G catering men manual: search(available) agrees with server(accepted) | 
+FAIL [abase] G photography 18-20 manual: free 14-16 still offered in search | hidden
+FAIL [abase] G photography overlapping 18:30-19:30 rejected by server | 
+PASS [abase] H men closure + women manual booking coexist | blocked|booked
+FAIL [abase] H deleting manual booking keeps men closure | row gone
+PASS migration 001_financial_checks.sql applies in one transaction | 
+PASS migration 002_financial_fks.sql applies in one transaction | 
+PASS migration 003_invoice_unique_active.sql applies in one transaction | 
+PASS migration 004_vendor_match_and_hold_snapshot.sql applies in one transaction | 
+PASS migration 005_booking_advisory_lock.sql applies in one transaction | 
+PASS migration 006_operational_fks.sql applies in one transaction | 
+PASS migration 007_indexes.sql applies in one transaction | psql:/dev-server/review/phase1-db/migrations/007_indexes.sql:4: NOTICE:  relation "idx_booking_checklists_booking" already exists, skipping
+
+PASS migration 008_customer_drafts.sql applies in one transaction | 
+PASS migration 009_calendar_integrity.sql applies in one transaction | psql:/dev-server/review/phase1-db/migrations/009_calendar_integrity.sql:77: NOTICE:  trigger "trg_guard_manual_availability" for relation "public.vendor_availability" does not exist, skipping
+psql:/de
+PASS migration 010_vendor_suspension.sql applies in one transaction | 
+PASS migration 011_draft_rpc.sql applies in one transaction | 
+PASS [amig] A search both after full manual -> hidden | hidden
+PASS [amig] A search men after full manual -> hidden | hidden
+PASS [amig] A search women after full manual -> hidden | hidden
+PASS [amig] A final booking full venue rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] B women search stays available | available
+PASS [amig] B men search hidden | hidden
+PASS [amig] B full-venue search hidden | hidden
+PASS [amig] B men booking rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] B full-venue booking rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] B women booking accepted | 
+PASS [amig] C men search stays available | available
+PASS [amig] C women booking rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] C men booking accepted | 
+PASS [amig] D partner cancels manual booking | 
+PASS [amig] D cancelled date available again | available
+PASS [amig] D reschedule: old date available | available
+PASS [amig] D reschedule: new date hidden | hidden
+PASS [amig] D booking on freed date accepted | 
+PASS [amig] E stale view (was available) -> server rejects confirm | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] F restored draft / old URL rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] G decor manual -> search hidden | hidden
+PASS [amig] G decor booking rejected | ERROR:  date_held_manually: the partner holds this date/section
+PASS [amig] G catering partner saves men manual booking | 
+FAIL [amig] G catering men manual: search(available) agrees with server(rejected) | ERROR:  date_held_manually: the partner holds this date/section
+FAIL [amig] G photography 18-20 manual: free 14-16 still offered in search | hidden
+FAIL [amig] G photography overlapping 18:30-19:30 rejected by server | 
+PASS [amig] H men closure + women manual booking coexist | blocked|booked
+FAIL [amig] H deleting manual booking keeps men closure | row gone
+TOTAL 54/67
