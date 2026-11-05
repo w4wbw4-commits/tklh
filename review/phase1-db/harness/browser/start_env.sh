@@ -16,8 +16,8 @@ server-host = "127.0.0.1"
 server-port = 54410
 EOF
 PGRST=$(nix build --no-link --print-out-paths nixpkgs#postgrest 2>/dev/null | head -1)/bin/postgrest
-setsid nohup "$PGRST" "$ISO/postgrest.conf" > "$ISO/logs/postgrest.log" 2>&1 < /dev/null &
-ISO_JWT_SECRET="$SECRET" setsid nohup bun "$ROOT/harness/browser/gateway.ts" > "$ISO/logs/gateway.log" 2>&1 < /dev/null &
+setsid env -i PATH="$PATH" HOME=/tmp nohup "$PGRST" "$ISO/postgrest.conf" > "$ISO/logs/postgrest.log" 2>&1 < /dev/null &
+setsid env -i PATH="$PATH" HOME=/tmp ISO_JWT_SECRET="$SECRET" nohup bun "$ROOT/harness/browser/gateway.ts" > "$ISO/logs/gateway.log" 2>&1 < /dev/null &
 
 # frontend copy + overlay (review/phase1-db/app-overlay mirrors src/ paths)
 rm -rf "$ISO/app"; mkdir -p "$ISO/app"
@@ -31,6 +31,12 @@ VITE_SUPABASE_URL=http://127.0.0.1:54400
 VITE_SUPABASE_PUBLISHABLE_KEY=$ANON
 VITE_SUPABASE_PROJECT_ID=isolated
 EOF
-cd "$ISO/app" && setsid nohup npx vite --host 127.0.0.1 --port 8091 --strictPort > "$ISO/logs/vite.log" 2>&1 < /dev/null &
+# Clean environment: the sandbox exports the hosted backend's VITE_* variables, which Vite would
+# otherwise prefer over .env. Only the local gateway values are passed.
+cd "$ISO/app" && setsid env -i PATH="$PATH" HOME=/tmp VITE_SUPABASE_URL=http://127.0.0.1:54400 \
+  VITE_SUPABASE_PUBLISHABLE_KEY="$ANON" VITE_SUPABASE_PROJECT_ID=isolated nohup npx vite --host 127.0.0.1 --port 8091 --strictPort > "$ISO/logs/vite.log" 2>&1 < /dev/null &
 for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8091 >/dev/null && curl -sf http://127.0.0.1:54400/__iso/health >/dev/null && break; sleep 1; done
 curl -s http://127.0.0.1:54400/__iso/health; echo
+# isolation gate: the served client must not mention the hosted backend
+if curl -s http://127.0.0.1:8091/src/integrations/supabase/client.ts | grep -q "supabase.co"; then echo "ISOLATION FAILED: hosted backend URL in app copy"; pkill -f "vite --host 127.0.0.1 --port 8091"; exit 1; fi
+echo "isolation gate OK"
