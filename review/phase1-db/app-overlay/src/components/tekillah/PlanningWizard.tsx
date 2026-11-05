@@ -33,6 +33,7 @@ import {
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
 import { useSearchParams } from "react-router-dom";
+import { CustomerDraftSync } from "@/lib/drafts/CustomerDraftSync";
 import { serviceAvailability, OFFER_LABEL, type Offer } from "@/domain/availability/scoped";
 
 const VENDOR_CATEGORY_TO_SERVICE: Record<string, string> = {
@@ -280,6 +281,7 @@ export const PlanningWizard = () => {
 
   return (
     <section id="wizard" className="relative overflow-x-hidden bg-background py-20 sm:py-28">
+      <CustomerDraftSync />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
