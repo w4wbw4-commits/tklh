@@ -12,6 +12,7 @@
 
 import { eventsService, bookingsService, packagesService, vendorsService } from "@/domain";
 import type { PendingPlan } from "@/lib/pendingPlan";
+import { serviceAvailability } from "@/domain/availability/scoped";
 import type { TFunction } from "i18next";
 
 export interface FinalisePlanInput {
@@ -45,6 +46,17 @@ export const finalisePlan = async ({
   // admin-curated package (kind === "admin"); curated tier keys are not UUIDs.
   const platformPackageId =
     plan.packageSelection?.kind === "admin" ? plan.packageSelection.key : null;
+
+  // Phase 1: a restored draft, stale result or direct link is re-checked against live availability
+  // BEFORE anything is written. This is a courtesy check for a clear message; the database triggers
+  // still validate every inserted booking and remain the final authority.
+  const picksToCheck = Object.values(plan.picks ?? {});
+  for (const p of picksToCheck) {
+    const r = await serviceAvailability(p.vendorId, p.packageId ?? null, { date: plan.date, section: p.section ?? undefined });
+    if (r.state === "unavailable") {
+      throw new Error("أحد الخيارات المحفوظة لم يعد متاحاً في هذا التاريخ أو القسم. الرجاء اختيار تاريخ أو مزوّد آخر.");
+    }
+  }
 
   const { data: ev, error: evErr } = await eventsService.createEventReturningId({
     customer_id: userId,
@@ -87,7 +99,12 @@ export const finalisePlan = async ({
       const slotPrice = slots.length > 0 ? Number(pkgRow?.price ?? 0) / slots.reduce((s, x) => s + x.count, 0) : 0;
       for (const slot of slots) {
         for (let i = 0; i < slot.count; i++) {
-          const candidate = (vendorRows ?? []).find((v) => v.category === slot.category && !used.has(v.id));
+          // first eligible vendor that is not already held on this date (scoped server check)
+          let candidate: { id: string } | undefined;
+          for (const v of (vendorRows ?? []).filter((v) => v.category === slot.category && !used.has(v.id))) {
+            const r = await serviceAvailability(v.id, null, { date: plan.date });
+            if (r.state !== "unavailable") { candidate = v; break; }
+          }
           if (!candidate) continue;
           used.add(candidate.id);
           bookingsToInsert.push({
@@ -132,7 +149,7 @@ export const finalisePlan = async ({
     // The database refuses a request whose date/section is already held, so the
     // customer gets a clear message instead of a raw constraint error.
     const raw = bErr?.message ?? "bookings_insert_failed";
-    if (raw.includes("booking_conflict") || raw.includes("date_blocked")) {
+    if (["booking_conflict", "date_blocked", "date_held_manually", "time_held_manually", "vendor_suspended", "vendor_not_eligible"].some((k) => raw.includes(k))) {
       throw new Error("هذا التاريخ لم يبقَ متاحاً لدى أحد المزوّدين المختارين. الرجاء اختيار تاريخ أو مزوّد آخر.");
     }
     throw new Error(raw);
