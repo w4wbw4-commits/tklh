@@ -129,7 +129,8 @@ record("K1 catering men-section row: search marks day held, server rejects women
 _tx(mrow(D, d), V1U); s = v2(D, d); ok, o = obk(D, d, price=900)
 record("K2 decor manual day: search held, server rejects", s and s["whole_day"] is True and not ok, o[:100])
 ok, o = obk(D, "2030-04-02", price=900); record("K3 decor free day accepted", ok, o[:100])
-record("K4 hall men row still offers women (v2 keeps sections)", (lambda s: s and s["men_status"] == "booked" and s["women_status"] is None)(v2(H, "2030-02-03") if False else (_tx(mrow(H, "2030-04-03", "men"), V1U), v2(H, "2030-04-03"))[1]), "")
+_tx(mrow(H, "2030-04-03", "men"), V1U); s = v2(H, "2030-04-03")
+record("K4 hall men row keeps women offerable in v2", s and s["men_status"] == "booked" and s["women_status"] is None, str(s)[:120])
 
 # 8) history: nothing deleted
 ok, n = psql(db, "select count(*) from vendor_invoices where invoice_number like 'M-INV-%'")
