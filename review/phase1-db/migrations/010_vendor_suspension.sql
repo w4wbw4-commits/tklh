@@ -91,3 +91,22 @@ CREATE TRIGGER trg_prevent_vendor_history_delete BEFORE DELETE ON public.vendors
 
 -- 5) vendors uses column-level SELECT grants; expose suspension status (RLS still limits rows).
 GRANT SELECT (suspended_at, suspension_reason) ON public.vendors TO authenticated;
+
+-- 6) Admin attention list: live bookings of suspended partners. Nothing is auto-cancelled or
+--    reassigned; admins act explicitly with the existing cancel / admin_replace_booking_vendor rules.
+CREATE OR REPLACE FUNCTION public.admin_suspended_vendor_bookings()
+ RETURNS TABLE(booking_id uuid, vendor_id uuid, business_name text, suspended_at timestamptz,
+               customer_id uuid, event_date date, status public.booking_status, booking_section public.booking_section, total_price numeric, paid_amount numeric)
+ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'not_authorized'; END IF;
+  RETURN QUERY
+  SELECT b.id, v.id, v.business_name, v.suspended_at, b.customer_id, b.event_date, b.status, b.booking_section, b.total_price, b.paid_amount
+    FROM public.bookings b JOIN public.vendors v ON v.id = b.vendor_id
+   WHERE NOT v.active AND v.suspended_at IS NOT NULL AND b.status IN ('pending','confirmed')
+   ORDER BY b.event_date;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.admin_suspended_vendor_bookings() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_suspended_vendor_bookings() TO authenticated, service_role;
