@@ -204,5 +204,5 @@
 - [x] 4 Hourly trades (photography, cars, DJ) no longer lock the whole day; halls/catering/decor keep sections (migration 0021).
 - [x] 5 Partner gets a notification when admin releases a payment.
 
-- [ ] Phase 1 DB integrity: revised plan awaiting approval (no DB/code changes until backup confirmed)
-- [ ] Phase 1 isolated tests: local PG harness (review/phase1-db), financial, manual cancel, concurrency, drafts, storage audit, report
+- [ ] Phase 1 production rollout — blocked on: backup confirmation, storage backup, explicit production approval
+- [x] Phase 1 isolated tests done (62/62) — report review/phase1-db/REPORT.md
