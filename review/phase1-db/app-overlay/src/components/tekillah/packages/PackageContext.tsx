@@ -10,7 +10,7 @@ function initialState(): SharedState {
   const draft=loadPendingPlan();const event=draft?.date?{date:draft.date,men:draft.men,women:draft.women,type:draft.eventType}:DEFAULT_EVENT;
   return {tier:"tklh",state:createPackage("tklh",event),engine:null};
 }
-interface ContextValue extends SharedState {setState:(updater:(s:PackageState)=>PackageState)=>void;selectTier:(tier:Tier)=>void;changeEvent:(patch:Partial<EventDetails>)=>void;applyEngine:(E:Engine|null,event:EventDetails,services?:PackageState["services"],manual?:boolean)=>EventDetails;removeSignal:(signal:Signal)=>void;clearEngine:()=>void;preview:(tier:Tier)=>PackageState}
+interface ContextValue extends SharedState {setState:(updater:(s:PackageState)=>PackageState)=>void;selectTier:(tier:Tier)=>void;changeEvent:(patch:Partial<EventDetails>)=>void;applyEngine:(E:Engine|null,event:EventDetails,services?:PackageState["services"],manual?:boolean)=>EventDetails;removeSignal:(signal:Signal)=>void;clearEngine:()=>void;restore:(next:{tier:Tier;state:PackageState;manual?:boolean})=>void;preview:(tier:Tier)=>PackageState}
 const Context=createContext<ContextValue|null>(null);
 const keepDecor=(next:PackageState,previous:PackageState):PackageState=>({...next,modified:next.modified||!!previous.selections.studio,selections:{...next.selections,...(previous.selections.studio?{studio:previous.selections.studio,studioV2:previous.selections.studioV2,kosha:previous.selections.studio.base}:{}),decorCall:previous.selections.decorCall,decorMode:previous.selections.decorMode}});
 export function PackageProvider({children}:{children:ReactNode}){
