@@ -30,6 +30,7 @@ import { AdminPackagesPanel } from "@/components/tekillah/admin/AdminPackagesPan
 import { AdminPendingBookings } from "@/components/tekillah/admin/AdminPendingBookings";
 import { AdminVendorApplications } from "@/components/tekillah/admin/AdminVendorApplications";
 import { AdminLayout } from "@/components/tekillah/admin/AdminLayout";
+import { AdminOperationalBookings } from "@/components/tekillah/admin/AdminOperationalBookings";
 import { EmptyState } from "@/components/tekillah/EmptyState";
 import { usersService, bookingsService, paymentsService, leadsService } from "@/domain";
 
@@ -158,8 +159,8 @@ const Admin = () => {
   const totalBookings  = scopedBookings.length;
   const pendingCount   = bookings.filter((b) => b.status === "pending").length;
 
-  const renderSection = () => {
-    switch (activeTab) {
+  const renderSection = (tab: string = activeTab): React.ReactNode => {
+    switch (tab) {
       case "verification": return <AdminVerificationQueue />;
       case "policies":     return <AdminPolicyReview />;
       case "applications": return <AdminVendorApplications />;
@@ -235,6 +236,15 @@ const Admin = () => {
           </div>
         );
       case "bookings":
+        // Phase 1: unified operational view (platform + manual + closures + history) above the
+        // existing platform bookings list. Revenue cards above still read payments only.
+        return (
+          <div className="space-y-10">
+            <AdminOperationalBookings />
+            {renderSection("bookings_platform")}
+          </div>
+        );
+      case "bookings_platform":
         if (loading) return <Spinner />;
         if (bookings.length === 0)
           return <EmptyState icon={Inbox} title={t("admin.noBookings")} description={t("admin.noBookingsDesc")} />;
