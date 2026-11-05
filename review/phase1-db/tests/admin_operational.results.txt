@@ -1,0 +1,44 @@
+PASS apply 001_financial_checks.sql
+PASS apply 002_financial_fks.sql
+PASS apply 003_invoice_unique_active.sql
+PASS apply 004_vendor_match_and_hold_snapshot.sql
+PASS apply 005_booking_advisory_lock.sql
+PASS apply 006_operational_fks.sql
+PASS apply 007_indexes.sql | psql:/dev-server/review/phase1-db/migrations/007_indexes.sql:4: NOTICE:  relation "idx_booking_checklists_booking" alrea
+PASS apply 008_customer_drafts.sql
+PASS apply 009_calendar_integrity.sql | psql:/dev-server/review/phase1-db/migrations/009_calendar_integrity.sql:77: NOTICE:  trigger "trg_guard_manual_availabil
+PASS apply 010_vendor_suspension.sql
+PASS apply 011_draft_rpc.sql
+PASS apply 012_manual_booking_integrity.sql
+PASS apply 013_hourly_time_required.sql | psql:/dev-server/review/phase1-db/migrations/013_hourly_time_required.sql:57: NOTICE:  trigger "trg_hourly_confirm_requi
+PASS apply 014_scoped_availability.sql
+PASS apply 015_admin_operational_view.sql
+PASS setup hall men booking + women closure same day
+PASS setup photo two slots
+PASS setup decor whole-day closure
+PASS setup platform booking | 7d584516-4ddd-4914-bed5-f473da3e1186
+PASS admin can read the operational view | customer_booking|00000000-0000-0000-0000-0000000000a4|-|-|cancelled|عميل وهمي|700.00
+customer_booking|00000000-0000-0000-0000-0000000000a4|-|-|pending|عميل وهمي
+PASS one row per item: 2 platform (1 cancelled), 1+2 manual bookings, 2 closures | ['customer_booking', 'customer_booking', 'manual_booking', 'manual_booking', 'manual_booking', 'manual_closure', 'manual_closure']
+PASS hall men row is a manual booking with admin-visible customer | ['manual_booking|00000000-0000-0000-0000-0000000000a1|men|-|booked|ضيف وهمي|4000', 'manual_closure|00000000-0000-0000-0000-0000000000a1|women|-|blocked|-|-']
+PASS hall women row on same day is a closure without customer data
+PASS photo slots listed separately with their own amounts
+PASS decor whole-day closure is a closure, not a booking
+PASS cancelled platform booking stays visible as cancelled
+PASS manual history rows recorded | 4
+PASS anon refused | ERROR:  permission denied for function admin_operational_bookings
+PASS customer refused | ERROR:  not_authorized
+CONTEXT:  PL/pgSQL function admin_operational_bookings(date,date) line 4 at R
+PASS partner refused | ERROR:  not_authorized
+CONTEXT:  PL/pgSQL function admin_operational_bookings(date,date) line 4 at R
+PASS public availability exposes no names/phones/amounts | {"vendor_id":"00000000-0000-0000-0000-0000000000a1","date":"2033-05-10","category":"hall","status":"booked","men_status"
+PASS revenue source (payments) unchanged by manual rows | 0|0
+PASS view is read-only: bookings table has no manual rows
+PASS ROLLBACK_015 runs and keeps all rows
+PASS 015 re-applies
+PASS drafts exported before full rollback
+PASS full rollback 015..001 runs | psql:migrations/012_manual_booking_integrity.sql:12: NOTICE:  column "manual_slots" of relation "vendor_availability" already exists, skipping
+psql:migrations/0
+PASS full rollback keeps bookings / invoices / availability / payments | ('2|0|4|0', '2|0|4|0')
+PASS re-apply 001..015 and restore drafts: no record lost | ('', '2|0|4|0', '1')
+SUMMARY 39/39 passed

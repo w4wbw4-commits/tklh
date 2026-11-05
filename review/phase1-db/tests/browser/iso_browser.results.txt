@@ -1,0 +1,44 @@
+PASS ISO-1 gateway reports local DB only | {'isolated': True, 'rest': 'http://127.0.0.1:54410', 'db': '127.0.0.1:54331/browser'}
+PASS ISO-2 app copy points at local gateway, not hosted backend | env checked
+PASS ISO-3 live project src untouched (overlay only in copy) | 
+PASS ISO-4 test DB holds only synthetic accounts | 5
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+PASS ISO-5 served client module has no hosted-backend reference | 
+PASS BASE hall men free before partner booking | ['available']
+PASS T1 partner creates manual hall-men booking, photo slot, women closure | (201, 201, 201, '')
+PASS T3 conflicting option excluded (hall men) | ['unavailable']
+PASS T4a same hall women section stays available | ['available']
+PASS T4b whole hall unavailable while men is held | ['unavailable']
+PASS T4c other hall stays available | ['available']
+PASS T3b photo overlapping 18:30-20:30 excluded | ['unavailable']
+PASS T4d photo 20:00-22:00 stays available | ['available']
+PASS T4e photo without time = pending, never available | ['pending_confirmation']
+PASS T4f same partner's decor service unaffected | ['available']
+PASS T4g closure hides women only on closure day | (['unavailable'], ['available'])
+PASS T2w planner pins the real provider (date entry step not driven) | badge visible; date-dependent state NOT TESTED in UI
+PASS T2c TKLH package page labels availability as pending coordinator confirmation | توفر القاعة والخدمات في تاريخك بانتظار تأكيد المنسق؛ خيارات الباقة غير مربوطة بتقويم مزود بعد.
+PASS T7a admin sees hall manual booking as partner manual source | ['قاعة تجريبية | hall | \tسجل التعديلات\t2030-03-12\t—\tإنشاء حجز/إغلاق يدوي\t—\t—\t2026-11-05 22:1', 'قاعة تجريبية | hall | \tحجز يدوي من الشريك\t2030-03-12\tالرجال\tمحجوز\tضيف يدوي تجريبي | +96650',
+PASS T7b admin sees photo slot with its time | 
+PASS T7c closure listed as closure, not booking | 
+PASS T7d manual customer details visible to admin | 
+PASS T5 partner cancels manual booking (RPC) | (200, 'day_cleared')
+PASS T6 customer sees hall men available again | ['available']
+PASS T5b partner reschedules photo slot to 10:00-12:00; customer view follows | (200, ['available'], ['unavailable'])
+PASS T8 customer TKLH booking created via saved-plan restore | ('0', '1', 'http://127.0.0.1:8091/checkout/656f4010-3811-40a8-b508-284814f55070')
+PASS T9 admin sees platform booking with customer | ['قاعة تجريبية ٢ | باقة القاعة ٢ | \tحجز عبر تِكله\t2030-03-12\tالقاعة كاملة\tبانتظار\tعميل تجريبي | +96650']
+PASS T7e cancellation kept in history | 
+PASS T7f per-item counts (1 platform, 1 manual slot, 1 closure) | {'customer_booking': 'حجز عبر تِكله\n1', 'manual_booking': 'حجز يدوي من الشريك\n1', 'manual_closure': 'إغلاق تقويم\n1'}
+PASS T10 revenue source = payments (0); manual amounts not counted | ('0', '1')
+PASS T11a stale draft for a now-held section creates no booking and no orphan event | ('1', '1', '1', '1', 'http://127.0.0.1:8091/dashboard')
+PASS T11b direct API insert refused by server | (400, {'code': 'P0001', 'details': None, 'hint': None, 'message': 'date_held_manually: the partner holds this date/section'})
+PASS T11c direct API insert over manual photo slot refused | (400, {'code': 'P0001', 'details': None, 'hint': None, 'message': 'time_held_manually: the partner has a manual booking in this time range'})
+PASS T11d direct vendor URL shows held section unavailable | ['unavailable']
+PASS T12a public availability returns no names/phones/amounts | ['busy', 'category', 'date', 'men_status', 'status', 'vendor_id', 'whole_day', 'women_status']
+PASS T12b public service check returns state/reason only | (200, [{'state': 'unavailable', 'reason': 'conflict'}])
+PASS T12c admin view refused for anon | 401
+PASS T12c admin view refused for customer | 400
+PASS T12c admin view refused for partner | 400
+PASS T12d customer cannot read partner calendar notes | (200, [])
+PASS ISO-6 no browser request left localhost | ['https://fonts.googleapis.com']
+PASS ISO-7 zero requests toward the hosted backend | 
+SUMMARY 42/42 passed

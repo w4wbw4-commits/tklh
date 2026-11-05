@@ -5,7 +5,9 @@
 - [x] Prepare shared option-scoped availability candidates without production changes.
 - [x] Run synthetic query/booking/concurrency and affected Phase 1 regression tests.
 - [x] Deliver Arabic evidence report, limitations and rollback compatibility; stop before production.
-- [ ] Wire all real discovery screens and execute isolated browser end-to-end checks — blocked on approval and verified inventory/resource mapping; no live changes permitted.
+- [x] Wire real discovery screens + admin operational view in an isolated app copy and run isolated browser checks (42/42).
+- [ ] Map catalog items to real vendor calendars — waits on the business supplying verified item→provider links.
+- [ ] Production rollout of 001–015 + overlay — waits on backup gate and explicit approval.
 
 ## Kosha design studio (approved with modifications; frontend + review/ candidates only)
 - [x] Phase 1 — shared DesignV2 engine: cm layout, history (50), validation, presets, V1 migration, spec/export.
