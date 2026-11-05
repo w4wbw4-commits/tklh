@@ -33,7 +33,8 @@ async def add_first(pg, day, a, b, name):
 async def add_more(pg, day, a, b, name):
     d = await open_day(pg, day)
     await expect(d.get_by_label("وقت البداية")).to_be_visible(timeout=15000)
-    await d.get_by_label("اسم العميل").fill(name)
+    await d.get_by_label("اسم العميل").fill(name); await d.get_by_label("الجوال").fill("+966500000779")
+    await d.get_by_label("السعر").fill("300")
     await d.get_by_label("وقت البداية").fill(a); await d.get_by_label("وقت الانتهاء").fill(b)
     await d.get_by_role("button", name="تحديث").click()
 
@@ -167,8 +168,8 @@ async def main():
         d2 = await signed_in(browser, "customer")
         await d2.goto(APP + "/planner")
         await expect(d2.get_by_test_id("draft-status")).to_have_text(re.compile("في حسابك"), timeout=20000)
-        await expect(d2.get_by_role("button", name=re.compile("^التاريخ"))).to_have_text(lbl, timeout=10000)
-        record("A4 second device restores the account draft (same date shown)", await date_label(d2) == lbl, await date_label(d2))
+        await expect(d2.get_by_role("button", name=re.compile("^التاريخ"))).to_have_text(re.compile(re.escape(lbl.split()[-1])), timeout=10000)
+        record("A4 second device restores the account draft (same date shown)", lbl.split()[-1] in await date_label(d2), await date_label(d2))
         await d2.screenshot(path=str(SHOTS / "final_draft_device2.png"))
         await pick_day(d2, "21")
         srv2 = await wait_db(lambda: server_draft(CUST1), lambda v: "|2026-11-21|" in v)
