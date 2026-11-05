@@ -1,4 +1,5 @@
 -- Reverse order. No step deletes business data.
+\i rollback/ROLLBACK_013.sql
 \i rollback/ROLLBACK_012.sql
 DROP FUNCTION IF EXISTS public.save_customer_draft(jsonb, integer, timestamptz);       -- 011
 DROP FUNCTION IF EXISTS public.admin_suspended_vendor_bookings();

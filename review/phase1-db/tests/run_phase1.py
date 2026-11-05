@@ -146,6 +146,7 @@ expect_err(db, "payment pointing to missing booking -> rejected", pay(10).replac
 exec(open(ROOT/'tests/phase1_tasks_ab.py').read())
 exec(open(ROOT/'tests/phase1_sections.py').read())
 exec(open(ROOT/'tests/phase1_manual_integrity.py').read())
+exec(open(ROOT/'tests/phase1_hourly_time.py').read())
 
 # ---------------- Drafts ----------------
 expect_ok(db, "customer creates own draft", f"insert into customer_drafts(user_id,payload) values ('{C1}', '{{\"step\":3,\"studio\":{{\"v\":2,\"items\":[{{\"id\":\"sofa-1\"}}]}}}}')", uid=C1)
@@ -169,6 +170,14 @@ expect_err(db, "retry with same client_request_id -> duplicate rejected", req.re
 
 exec(open(ROOT/'tests/phase1_drafts_rpc.py').read())
 
+# ---------------- 013 rollback / re-apply ----------------
+b13 = psql(db, "select (select count(*) from vendor_availability)||'|'||(select count(*) from bookings)||'|'||(select count(*) from vendor_invoices)")[1]
+r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1","-1",url(db),"-f","rollback/ROLLBACK_013.sql"], capture_output=True, text=True, cwd=str(ROOT))
+record("R13 rollback of 013 runs in one transaction, no rows lost", r.returncode == 0 and psql(db, "select (select count(*) from vendor_availability)||'|'||(select count(*) from bookings)||'|'||(select count(*) from vendor_invoices)")[1] == b13, r.stderr[:160] or b13)
+r = subprocess.run(["psql","-Xq","-v","ON_ERROR_STOP=1","-1",url(db),"-f",str(ROOT/"migrations/013_hourly_time_required.sql")], capture_output=True, text=True)
+record("R13 013 re-applies cleanly", r.returncode == 0, r.stderr[:160])
+# 012 rollback below requires 013 removed first (ROLLBACK.sql order)
+subprocess.run(["psql","-Xq","-1",url(db),"-f","rollback/ROLLBACK_013.sql"], capture_output=True, text=True, cwd=str(ROOT))
 # ---------------- 012 rollback / re-apply ----------------
 def _cnt(): return psql(db, "select (select count(*) from vendor_availability)||'|'||(select count(*) from bookings)||'|'||(select count(*) from vendor_invoices)||'|'||(select count(*) from partner_activity_log)")[1]
 before = _cnt()

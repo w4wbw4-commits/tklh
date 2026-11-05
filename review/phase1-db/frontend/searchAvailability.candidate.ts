@@ -14,11 +14,12 @@
 //   const { data: avail } = await availabilityService.listSearchAvailability(eventDate, eventDate);
 //   const byVendor = indexSearchDays((avail ?? []) as SearchDay[]);
 //   visible = mapped.filter((v) => isOfferable(byVendor.get(v.id), { category: v.category, section }));
+//   and show OFFER_LABEL[offerState(...)] as the vendor card's badge (hourly cards read "بانتظار تأكيد المزوّد للوقت").
 // (the wizard has no time picker today; pass start/end when one exists.)
 
 export type SectionKey = "men" | "women" | "both";
 type Status = "blocked" | "booked" | "pending" | null | undefined;
-export interface Slot { from: string; to: string }
+export interface Slot { from: string; to: string | null }
 export interface SearchDay {
   vendor_id: string;
   date: string;
@@ -37,7 +38,7 @@ const holds = (s: Status) => s === "booked" || s === "pending" || s === "blocked
 const hm = (t: string) => t.slice(0, 5);
 
 export const overlaps = (busy: Slot[], start: string, end: string) =>
-  busy.some((b) => hm(start) < hm(b.to) && hm(b.from) < hm(end));
+  busy.some((b) => hm(start) < (b.to ? hm(b.to) : "24:00") && hm(b.from) < hm(end));
 
 /** Can this vendor be offered as available for the request? No row = free. */
 export function isOfferable(day: SearchDay | null | undefined, req: SearchRequest): boolean {
@@ -54,6 +55,22 @@ export function isOfferable(day: SearchDay | null | undefined, req: SearchReques
   const sec = req.section ?? "both";
   return sec === "men" ? men : sec === "women" ? women : men && women;
 }
+
+/**
+ * Three states shown to the customer. Hourly services without a chosen time are never "available":
+ * the request is sent as pending and the partner must set + confirm the time (server rule 013).
+ */
+export type Offer = "available" | "unavailable" | "pending_confirmation";
+export function offerState(day: SearchDay | null | undefined, req: SearchRequest): Offer {
+  if (!isOfferable(day, req)) return "unavailable";
+  if (isHourly(req.category) && !(req.start && req.end)) return "pending_confirmation";
+  return "available";
+}
+export const OFFER_LABEL: Record<Offer, [string, string]> = {
+  available: ["متاح", "Available"],
+  unavailable: ["غير متاح", "Unavailable"],
+  pending_confirmation: ["التوفر بانتظار تأكيد المزوّد للوقت", "Availability pending provider confirmation"],
+};
 
 export const indexSearchDays = (rows: SearchDay[]) => {
   const m = new Map<string, SearchDay>();

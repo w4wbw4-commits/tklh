@@ -42,6 +42,8 @@ psql:/de
 PASS migration 010_vendor_suspension.sql applies in one transaction | 
 PASS migration 011_draft_rpc.sql applies in one transaction | 
 PASS migration 012_manual_booking_integrity.sql applies in one transaction | 
+PASS migration 013_hourly_time_required.sql applies in one transaction | psql:/dev-server/review/phase1-db/migrations/013_hourly_time_required.sql:57: NOTICE:  trigger "trg_hourly_confirm_requires_time" for relation "public.bookings" does not exist, skipping
+
 PASS [amig] A search both after full manual -> hidden | hidden
 PASS [amig] A search men after full manual -> hidden | hidden
 PASS [amig] A search women after full manual -> hidden | hidden
@@ -72,4 +74,4 @@ PASS [amig] G photography non-overlapping 14-16 accepted |
 PASS [amig] G photography overlapping 18:30-19:30 rejected by server | ERROR:  time_held_manually: the partner has a manual booking in this time range
 PASS [amig] H men closure + women manual booking coexist | blocked|booked
 PASS [amig] H deleting manual booking keeps men closure | blocked
-TOTAL 63/72
+TOTAL 64/73

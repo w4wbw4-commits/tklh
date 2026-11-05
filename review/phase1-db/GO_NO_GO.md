@@ -136,3 +136,6 @@
 - الترتيب: بعد 011 (تعتمد على 009). الملف: `migrations/012_manual_booking_integrity.sql`؛ التراجع: `rollback/ROLLBACK_012.sql` (مُدرج أول ROLLBACK.sql).
 - تُطبَّق الواجهة معها في نفس النشر: `frontend/searchAvailability.candidate.ts`، `frontend/manualBookingCancel.candidate.ts`.
 - التفاصيل: `MANUAL_BOOKING_FIXES_REPORT.md`.
+
+## إضافة 013 — الوقت إلزامي قبل تأكيد الخدمات بالساعة
+- بعد 012. `migrations/013_hourly_time_required.sql`؛ التراجع `rollback/ROLLBACK_013.sql` (أول ROLLBACK.sql). تُنشر معها `frontend/hourlyConfirm.candidate.ts` وتسميات `offerState`. التفاصيل: `HOURLY_TIME_REPORT.md`.
