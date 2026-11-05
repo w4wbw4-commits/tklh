@@ -1,5 +1,5 @@
 import { L } from "@/i18n/bilingual";
-import { cancelManualEntry } from "@/domain/availability/manualCancel";
+import { manualEntries, runManualEntry, type ManualEntry } from "@/domain/availability/manualCancel";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
@@ -757,48 +757,34 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     doc.save(`${lastInvoice.invoice_number}.pdf`);
   };
 
-  // Delete an entry — only allowed for non-platform rows.
-  const remove = async () => {
+  // Explicit per-record action (Phase 1): the partner picks the exact booking or closure; nothing is inferred.
+  const runEntry = async (entry: ManualEntry) => {
     if (!existingForPicked) return;
     if (isPastDate(existingForPicked.date)) {
       toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
       return;
     }
-    if (isPlatformBooking) {
-      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
-      return;
-    }
     setSubmitting(true);
-    const { error } = await cancelManualEntry(existingForPicked, hourly);
+    const { error } = await runManualEntry(entry);
     setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(L("تم فتح اليوم", "Day opened"));
+    if (error) { toast.error(error.message); return; }
+    toast.success(entry.kind === "booking" ? L("أُلغي الحجز اليدوي", "Manual booking cancelled") : L("أُزيل الإغلاق", "Closure removed"));
     setSheetOpen(false);
     load();
   };
+  const entryLabel = (e: ManualEntry) => {
+    const sec = e.section === "men" ? L("قسم الرجال", "Men section") : e.section === "women" ? L("قسم النساء", "Women section") : null;
+    const slot = e.slot ? `${e.slot.from}–${e.slot.to ?? L("وقت النهاية غير محدد", "end time not set")}` : null;
+    return [sec, slot, e.customer, e.invoice].filter(Boolean).join(" · ");
+  };
+  const pickedEntries = existingForPicked ? manualEntries(existingForPicked) : [];
 
-  // Quick-block from list view
-  const removeById = async (id: string) => {
+  // List view: open the day so the partner chooses the exact record (never a blind delete).
+  const removeById = (id: string) => {
     const row = items.find((r) => r.id === id);
-    if (row && isPastDate(row.date)) {
-      toast.error(L("لا يمكن تعديل حجز في تاريخ ماضٍ", "Cannot edit a past booking"));
-      return;
-    }
-    if (row?.booking_id) {
-      toast.error(L("لا يمكن حذف حجز قادم من المنصة.", "Cannot delete a future booking from the platform."));
-      return;
-    }
-    if (!row) return;
-    const { error } = await cancelManualEntry(row, hourly);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(L("تم فتح التاريخ", "Date opened"));
-    load();
+    if (!row || isPastDate(row.date) || row.booking_id) return;
+    const [y, m, d] = row.date.split("-").map(Number);
+    openDate(new Date(y, m - 1, d));
   };
 
   // Confirm a pending (محتمل) manual booking in one tap — flips the day and
@@ -1074,7 +1060,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             size="icon"
                             onClick={() => removeById(it.id)}
                             className="h-8 w-8 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
-                            aria-label={L("حذف", "Delete")}
+                            aria-label={L("خيارات الإلغاء", "Cancel options")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -1574,15 +1560,23 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               {wizard && (
                 <Button variant="ghost" onClick={() => setStep(2)}>{L("السابق", "Previous")}</Button>
               )}
-              {existingForPicked && !isPlatformBooking ? (
-                <Button
-                  variant="ghost"
-                  onClick={remove}
-                  disabled={submitting}
-                  className="text-destructive hover:bg-destructive/10"
-                >
-                  <Trash2 className="me-2 h-4 w-4" /> {L("حذف", "Delete")}
-                </Button>
+              {!isPlatformBooking && pickedEntries.length > 0 ? (
+                <div className="flex flex-col items-start gap-1" data-testid="manual-entry-actions">
+                  {pickedEntries.map((e) => (
+                    <Button
+                      key={e.key}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => runEntry(e)}
+                      disabled={submitting}
+                      className="h-auto py-1 text-start text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="me-2 h-4 w-4 shrink-0" />
+                      {e.kind === "booking" ? L("إلغاء الحجز اليدوي", "Cancel manual booking") : L("إزالة الإغلاق", "Remove closure")}
+                      {entryLabel(e) && <span className="ms-1 text-xs text-muted-foreground">({entryLabel(e)})</span>}
+                    </Button>
+                  ))}
+                </div>
               ) : (
                 <span />
               )}
