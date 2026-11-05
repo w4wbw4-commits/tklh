@@ -282,9 +282,13 @@ export const PlanningWizard = () => {
     const w = d.wizard;
     setEventType(w.eventType as EventTypeKey | ""); setCustomEventName(w.customEventName); setCity(w.city);
     setDate(w.date); setEndDate(w.endDate); setFlexibleDate(w.flexibleDate); setGuests(w.guests);
-    setMenGuests(w.menGuests); setWomenGuests(w.womenGuests); setSplitGuests(w.splitGuests); setSelected(w.selected);
-    if (w.pinnedVendorId) setPinnedVendorId(w.pinnedVendorId);
-    if (!presetSection) setPinnedSection(w.pinnedSection);
+    setMenGuests(w.menGuests); setWomenGuests(w.womenGuests); setSplitGuests(w.splitGuests);
+    // a provider link (?vendorId=&category=) opened now always wins over the saved draft
+    const urlVendor = searchParams.get("vendorId");
+    const urlService = VENDOR_CATEGORY_TO_SERVICE[searchParams.get("category") ?? ""];
+    setSelected(urlService && !w.selected.includes(urlService) ? [...w.selected, urlService] : w.selected);
+    if (!urlVendor) setPinnedVendorId(w.pinnedVendorId);
+    if (!presetSection && (!urlVendor || urlVendor === w.pinnedVendorId)) setPinnedSection(w.pinnedSection);
     setVisionPath(w.visionPath as VisionPath); setVision(w.vision);
     setBlocks({ venue: null, dinner: null, photo: null, mood: null, ...w.blocks } as VisionBlocks);
     setVisionRefs(w.visionRefs.map((r, i) => ({ ...r, id: `draft-${i}` })) as VisionRef[]);
