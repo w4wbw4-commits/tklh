@@ -5,10 +5,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 src = (HERE.parent/"run_phase1.py").read_text().split("# ---------------- BASELINE")[0]
 exec(src.replace("pathlib.Path(__file__).resolve().parent.parent", "pathlib.Path(\"/dev-server/review/phase1-db\")"))
 CAT = "00000000-0000-0000-0000-0000000000a4"; V1U = "00000000-0000-0000-0000-0000000000b1"; V2U="00000000-0000-0000-0000-0000000000b2"
-def search(db, vendor, day, section):
-    ok, out = psql(db, f"set role anon; select coalesce(json_agg(t),'[]') from availability_for_dates('{day}','{day}') t")
+CATS = {H:"hall", P:"photography", D:"decor", "00000000-0000-0000-0000-0000000000a4":"catering"}
+def search(db, vendor, day, section, start=None, end=None):
+    v2 = db != "abase"
+    fn = "availability_for_dates_v2" if v2 else "availability_for_dates"
+    ok, out = psql(db, f"set role anon; select coalesce(json_agg(t),'[]') from {fn}('{day}','{day}') t")
     if not ok: return "rpc-error:"+out
-    r = subprocess.run(["bun", str(HERE/"search_eval.ts")], input=json.dumps({"rows": json.loads(out), "vendor": vendor, "section": section}), capture_output=True, text=True, cwd="/dev-server")
+    payload = {"rows": json.loads(out), "vendor": vendor, "section": section, "category": CATS[vendor], "start": start, "end": end}
+    r = subprocess.run(["bun", str(HERE/("search_eval_v2.ts" if v2 else "search_eval.ts"))], input=json.dumps(payload), capture_output=True, text=True, cwd="/dev-server")
     return r.stdout.strip() or r.stderr[:120]
 def manual(vendor, day, section="both", status="booked", slots=None, who=V1U):
     meta = {"kind":"manual","label":"manual booking","section":section, "slots":slots}
@@ -66,6 +70,8 @@ def scenarios(db):
     chk(db,f"G catering men manual: search({r}) agrees with server({r2})", (r=="available")==(r2=="accepted"), o)
     d="2029-01-25"; tx(db, manual(P,d,slots=[{"from":"18:00","to":"20:00"}]))
     r=search(db,P,d,"both"); chk(db,"G photography 18-20 manual: free 14-16 still offered in search", r=="available", r)
+    r=search(db,P,d,"both","18:30","19:30"); chk(db,"G photography search for 18:30-19:30 hidden", r=="hidden", r)
+    r,o=booking_result(db, book(P,d,start="'14:00'",end="'16:00'",price=600)); chk(db,"G photography non-overlapping 14-16 accepted", r=="accepted", o)
     r,o=booking_result(db, book(P,d,start="'18:30'",end="'19:30'",price=600)); chk(db,"G photography overlapping 18:30-19:30 rejected by server", r=="rejected", o)
     # H closure vs manual booking distinct
     d="2029-01-28"
@@ -74,7 +80,7 @@ def scenarios(db):
     tx(db, f"set local request.jwt.claim.sub='{V1U}'; set local role authenticated; update vendor_availability set status='booked', women_status='booked', note='{json.dumps({'kind':'manual','section':'women'})}' where vendor_id='{H}' and date='{d}'")
     ok,row=psql(db, f"select coalesce(men_status::text,'-')||'|'||coalesce(women_status::text,'-') from vendor_availability where vendor_id='{H}' and date='{d}'")
     chk(db,"H men closure + women manual booking coexist", row=="blocked|booked", row)
-    tx(db, unblock(H,d))  # partner deletes the manual booking with the app's unblock (by vendor+date)
+    tx(db, unblock(H,d) if db=="abase" else f"set local request.jwt.claim.sub='{V1U}'; set local role authenticated; select cancel_manual_booking('{H}','{d}','women')")  # partner deletes the manual booking with the app's unblock (by vendor+date)
     ok,row=psql(db, f"select coalesce(men_status::text,'-') from vendor_availability where vendor_id='{H}' and date='{d}'")
     chk(db,"H deleting manual booking keeps men closure", row=="blocked", row or "row gone")
 
