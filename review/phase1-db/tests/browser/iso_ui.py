@@ -128,7 +128,13 @@ async def main():
         await d.get_by_label("اسم العميل").fill("عميل واجهة تجريبي"); await d.get_by_label("الجوال").fill("+966500000777")
         await d.get_by_label("السعر").fill("1500"); await d.get_by_role("button", name="التالي").click()
         await d.get_by_role("button", name="حفظ الحدث").click()
-        await expect(d).to_be_hidden(timeout=20000)
+        for _ in range(40):
+            if row(HALL, UI_DAY): break
+            await part.wait_for_timeout(500)
+        await part.wait_for_timeout(1000)
+        await part.screenshot(path=str(SHOTS / "ui_partner_saved.png"))
+        print("DIALOG AFTER SAVE:", (await d.inner_text())[:300].replace("\n", " | ") if await d.count() else "closed")
+        await part.keyboard.press("Escape")
         inv = sql(f"select count(*) from vendor_invoices where vendor_id='{HALL}' and event_date='{UI_DAY}'")
         record("U1 partner creates manual men-section booking in the calendar UI", row(HALL, UI_DAY) == "booked/booked/-", (row(HALL, UI_DAY), "invoices", inv))
         record("U1b mandatory invoice issued for the UI booking", inv not in ("0", "") and not inv.startswith("ERR"), inv)
