@@ -38,7 +38,13 @@ CREATE POLICY "admins read catalog mappings" ON public.catalog_vendor_mappings
 CREATE OR REPLACE FUNCTION public.catalog_mapping_guard() RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public' AS $f$
 BEGIN
   IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'catalog_mapping_history_is_append_only'; END IF;
-  IF OLD.unlinked_at IS NOT NULL OR NEW.catalog_item_id <> OLD.catalog_item_id OR NEW.vendor_id <> OLD.vendor_id
+  IF OLD.unlinked_at IS NOT NULL THEN
+    -- a closed row may only receive its replaced_by pointer once; everything else is frozen
+    IF OLD.replaced_by IS NULL AND NEW.replaced_by IS NOT NULL
+       AND (to_jsonb(NEW) - 'replaced_by') = (to_jsonb(OLD) - 'replaced_by') THEN RETURN NEW; END IF;
+    RAISE EXCEPTION 'catalog_mapping_history_is_append_only';
+  END IF;
+  IF NEW.replaced_by IS DISTINCT FROM OLD.replaced_by OR NEW.catalog_item_id <> OLD.catalog_item_id OR NEW.vendor_id <> OLD.vendor_id
      OR NEW.package_id IS DISTINCT FROM OLD.package_id OR NEW.managed_by <> OLD.managed_by
      OR NEW.linked_by <> OLD.linked_by OR NEW.linked_at <> OLD.linked_at THEN
     RAISE EXCEPTION 'catalog_mapping_history_is_append_only';
@@ -79,11 +85,7 @@ BEGIN
   INSERT INTO public.catalog_vendor_mappings(catalog_item_id, vendor_id, package_id, managed_by, linked_by, link_reason)
   VALUES (_catalog_item_id, _vendor_id, _package_id, _managed_by, auth.uid(), _reason) RETURNING id INTO _new;
   IF _old IS NOT NULL THEN
-    -- replaced_by is set through the guard-allowed path: the old row is already closed, so use a direct catalog update
-    PERFORM set_config('tklh.catalog_link', 'on', true);
-    ALTER TABLE public.catalog_vendor_mappings DISABLE TRIGGER catalog_mapping_guard;
-    UPDATE public.catalog_vendor_mappings SET replaced_by = _new WHERE id = _old;
-    ALTER TABLE public.catalog_vendor_mappings ENABLE TRIGGER catalog_mapping_guard;
+    UPDATE public.catalog_vendor_mappings SET replaced_by = _new WHERE id = _old; -- guard allows this once
   END IF;
   RETURN _new;
 END;
