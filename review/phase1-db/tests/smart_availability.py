@@ -87,8 +87,10 @@ payload=json.dumps({"vendorId":H,"eventDate":"2032-01-10","section":"men"})
 version=sql("select version from customer_drafts",C)[1]
 check("Q restored draft saved/read without changing selection",sql(f"select save_customer_draft('{payload}',{version},now())",C)[0] and sql("select payload->>'vendorId' from customer_drafts",C)[1]==H)
 check("Q restored selection query rejects held scope",query(H,"2032-01-10","men").startswith("unavailable"))
-ok,bid=sql(book(H,"2032-01-11","men",status="confirmed"),ADMIN)
-check("013 confirmed hall move to hourly without time rejected",ok and not sql(f"update bookings set vendor_id='{P}' where id='{bid}'",U)[0])
+ok,bid=sql(book(H,"2032-01-11","men"),C)
+confirmed=sql(f"update bookings set status='confirmed' where id='{bid}'",U)[0]
+moved,err=sql(f"update bookings set vendor_id='{P}' where id='{bid}'",ADMIN)
+check("013 confirmed hall move to hourly without time rejected",ok and confirmed and not moved and "hourly_time_required" in err)
 # Redacted only counts in output; actual authenticated admin query exercises existing RLS.
 check("P admin can read manual and online source tables",sql("select (select count(*) from vendor_availability where manual_status is not null)>0 and (select count(*) from bookings)>0",ADMIN)[1]=="t")
 check("public query returns no customer identifiers",sql("set role anon;select json_agg(t)::text from service_availability('"+H+"',NULL,'2032-01-11',NULL,NULL,'men') t")[1]=='[{"state":"unavailable","reason":"conflict"}]')
