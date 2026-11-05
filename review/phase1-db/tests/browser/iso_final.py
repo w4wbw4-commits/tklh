@@ -204,7 +204,7 @@ async def main():
         # ===================== Task 4: admin catalog mapping UI =====================
         adm = await signed_in(browser, "admin")
         await adm.goto(APP + "/admin")
-        await adm.get_by_role("button", name=re.compile("^الباقات")).first.click()
+        await adm.get_by_role("button", name=re.compile("^إدارة الباقات")).first.click()
         card = adm.get_by_test_id("catalog-mapping")
         await expect(card).to_be_visible(timeout=20000)
         txt = await card.inner_text()
