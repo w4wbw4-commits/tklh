@@ -33,7 +33,9 @@ import {
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
 import { useSearchParams } from "react-router-dom";
-import { CustomerDraftSync } from "@/lib/drafts/CustomerDraftSync";
+import { useWizardDraft } from "@/lib/drafts/useWizardDraft";
+import { DraftConflictDialog } from "@/lib/drafts/DraftConflictDialog";
+import type { WizardDraft } from "@/lib/drafts/wizardDraft";
 import { serviceAvailability, OFFER_LABEL, type Offer } from "@/domain/availability/scoped";
 
 const VENDOR_CATEGORY_TO_SERVICE: Record<string, string> = {
@@ -52,7 +54,8 @@ export const PlanningWizard = () => {
 
   const [step, setStep] = useState(0);
   const [matching, setMatching] = useState(false);
-  const { applyEngine } = usePackage();
+  const pkgCtx = usePackage();
+  const { applyEngine } = pkgCtx;
   const engineAbort = useRef<AbortController | null>(null);
   const engineSerial = useRef(0);
   const quickRef = useRef<Engine | null>(null);
@@ -268,6 +271,32 @@ export const PlanningWizard = () => {
   );
 
 
+  // Phase 1 isolated: autosave of the whole journey (answers, progress, section, package + studio).
+  const draftWizard = useMemo(() => ({
+    step, eventType, customEventName, city, date, endDate, flexibleDate, guests, menGuests, womenGuests, splitGuests,
+    selected, pinnedVendorId, pinnedSection, visionPath, vision, blocks: blocks as Record<string, string | null>,
+    visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
+  }), [step, eventType, customEventName, city, date, endDate, flexibleDate, guests, menGuests, womenGuests, splitGuests, selected, pinnedVendorId, pinnedSection, visionPath, vision, blocks, visionRefs]);
+  const draftPkg = useMemo(() => ({ tier: pkgCtx.tier, state: pkgCtx.state, manual: pkgCtx.manual }), [pkgCtx.tier, pkgCtx.state, pkgCtx.manual]);
+  const applyDraft = (d: WizardDraft) => {
+    const w = d.wizard;
+    setEventType(w.eventType as EventTypeKey | ""); setCustomEventName(w.customEventName); setCity(w.city);
+    setDate(w.date); setEndDate(w.endDate); setFlexibleDate(w.flexibleDate); setGuests(w.guests);
+    setMenGuests(w.menGuests); setWomenGuests(w.womenGuests); setSplitGuests(w.splitGuests); setSelected(w.selected);
+    if (w.pinnedVendorId) setPinnedVendorId(w.pinnedVendorId);
+    if (!presetSection) setPinnedSection(w.pinnedSection);
+    setVisionPath(w.visionPath as VisionPath); setVision(w.vision);
+    setBlocks({ venue: null, dinner: null, photo: null, mood: null, ...w.blocks } as VisionBlocks);
+    setVisionRefs(w.visionRefs.map((r, i) => ({ ...r, id: `draft-${i}` })) as VisionRef[]);
+    if (d.package) pkgCtx.restore(d.package as Parameters<typeof pkgCtx.restore>[0]);
+    setStep(w.step);
+  };
+  const draft = useWizardDraft({ wizard: draftWizard, pkg: draftPkg, apply: applyDraft });
+  const draftLabel = { idle: "", local: isAr ? "حُفظت المسودة على هذا الجهاز" : "Draft saved on this device",
+    saving: isAr ? "جارٍ حفظ المسودة…" : "Saving draft…", saved: isAr ? "حُفظت المسودة في حسابك" : "Draft saved to your account",
+    offline: isAr ? "حُفظت على هذا الجهاز، وسنعيد المحاولة" : "Saved on this device; will retry",
+    conflict: isAr ? "يوجد اختلاف بين مسودتين" : "Two drafts differ" }[draft.status];
+
   const stepLabels = [
     isAr ? "تفاصيل المناسبة" : "Event details",
     isAr ? "اختيار الخدمات" : "Services",
@@ -281,7 +310,8 @@ export const PlanningWizard = () => {
 
   return (
     <section id="wizard" className="relative overflow-x-hidden bg-background py-20 sm:py-28">
-      <CustomerDraftSync />
+      <DraftConflictDialog conflict={draft.conflict} onChoose={(k) => { void draft.resolveConflict(k); }} />
+      {draftLabel && <p data-testid="draft-status" role="status" className="sr-only">{draftLabel}</p>}
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
