@@ -88,3 +88,6 @@ END;
 $function$;
 CREATE TRIGGER trg_prevent_vendor_history_delete BEFORE DELETE ON public.vendors
   FOR EACH ROW EXECUTE FUNCTION public.prevent_vendor_history_delete();
+
+-- 5) vendors uses column-level SELECT grants; expose suspension status (RLS still limits rows).
+GRANT SELECT (suspended_at, suspension_reason) ON public.vendors TO authenticated;

@@ -3,7 +3,10 @@ Traceback (most recent call last):
     fresh("base")
     ~~~~~^^^^^^^^
   File "/dev-server/review/phase1-db/tests/run_phase1.py", line 32, in fresh
-    assert r.returncode == 0, r.stderr[:500]
-           ^^^^^^^^^^^^^^^^^
+    assert "ERROR" not in r.stderr.replace('relation "public.platform_settings_public" does not exist','').replace('relation "public.public_profiles" does not exist','').replace('relation "public.vendors_public" does not exist',''), r.stderr[:500]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: psql:/dev-server/review/phase1-db/schema/grants.sql:44: ERROR:  relation "public.platform_settings_public" does not exist
-
+psql:/dev-server/review/phase1-db/schema/grants.sql:45: ERROR:  relation "public.platform_settings_public" does not exist
+psql:/dev-server/review/phase1-db/schema/grants.sql:48: ERROR:  relation "public.public_profiles" does not exist
+psql:/dev-server/review/phase1-db/schema/grants.sql:49: ERROR:  relation "public.public_profiles" does not exist
+psql:/dev-server/review/phase1

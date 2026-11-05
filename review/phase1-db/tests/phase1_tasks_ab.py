@@ -27,7 +27,7 @@ ok, n = psql(db, f"select count(*) from bookings where vendor_id='{CAT}'", uid=C
 record("A: customer still reads own historical booking", n == "1", n)
 ok, n = psql(db, f"select count(*) from bookings where vendor_id='{CAT}'", uid=V2U)
 record("A: suspended partner still reads own history", n == "2", n)
-ok, n = psql(db, f"select count(*) from vendors where id='{CAT}'", uid=C1)
+ok, n = psql(db, f"select count(id) from vendors where id='{CAT}'", uid=C1)
 record("A: suspended partner hidden from public catalog", n == "0", n)
 expect_ok(db, "A: admin reactivates eligible partner", f"select admin_set_vendor_suspension('{CAT}', false)", uid=ADM)
 expect_ok(db, "A: bookings accepted again after reactivation", bk(CAT, "2028-05-04"))

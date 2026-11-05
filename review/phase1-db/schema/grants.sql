@@ -74,3 +74,4 @@ GRANT DELETE, UPDATE, INSERT, SELECT ON public.vendor_ratings_summary TO authent
 GRANT INSERT, UPDATE, DELETE ON public.vendors TO authenticated;
 GRANT UPDATE, INSERT, SELECT, DELETE ON public.vendors_public TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.vendors_public TO authenticated;
+GRANT SELECT (id,user_id,business_name,category,bio,city,portfolio_urls,daily_capacity,starting_price,verified,active,created_at,updated_at,google_maps_url,approval_status,rejection_reason,weekday_price,weekend_price,min_deposit,men_capacity,women_capacity,hidden,hidden_until,region,district,extra_services,region_en,district_en,extra_services_en,bio_en,vat_number,men_weekday_price,men_weekend_price,women_weekday_price,women_weekend_price,logo_url,payment_methods,cancellation_policy,cancellation_policy_status,cancellation_policy_notes) ON public.vendors TO anon, authenticated;
