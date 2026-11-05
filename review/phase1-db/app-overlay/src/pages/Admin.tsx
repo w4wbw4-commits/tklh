@@ -31,6 +31,7 @@ import { AdminPendingBookings } from "@/components/tekillah/admin/AdminPendingBo
 import { AdminVendorApplications } from "@/components/tekillah/admin/AdminVendorApplications";
 import { AdminLayout } from "@/components/tekillah/admin/AdminLayout";
 import { AdminOperationalBookings } from "@/components/tekillah/admin/AdminOperationalBookings";
+import { AdminCatalogMapping } from "@/components/tekillah/admin/AdminCatalogMapping";
 import { EmptyState } from "@/components/tekillah/EmptyState";
 import { usersService, bookingsService, paymentsService, leadsService } from "@/domain";
 
@@ -176,7 +177,7 @@ const Admin = () => {
             <AdminModerationQueue />
           </div>
         );
-      case "packages":     return <AdminPackagesPanel />;
+      case "packages":     return <div className="space-y-10"><AdminPackagesPanel /><AdminCatalogMapping /></div>;
       case "payments":
         if (loading) return <Spinner />;
         if (payments.length === 0)
