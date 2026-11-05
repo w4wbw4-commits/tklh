@@ -203,3 +203,5 @@
 - [x] 3 Customer bookings update live with a toast when the provider confirms/declines.
 - [x] 4 Hourly trades (photography, cars, DJ) no longer lock the whole day; halls/catering/decor keep sections (migration 0021).
 - [x] 5 Partner gets a notification when admin releases a payment.
+
+- [ ] Phase 1 DB integrity: revised plan awaiting approval (no DB/code changes until backup confirmed)
