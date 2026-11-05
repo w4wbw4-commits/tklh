@@ -42,7 +42,10 @@ export function manualEntries(row: CalendarRow): ManualEntry[] {
   if (sections.some(([, s]) => s)) {
     const bothSet = sections.every(([, s]) => s);
     for (const [sec, s] of sections) {
-      if (held(s)) booking(bothSet ? sec : null, `booking-${sec}`, undefined, m.invoice_number ?? null);
+      const other = sec === "men" ? row.women_status : row.men_status;
+      // own section invoice first; a single legacy invoice shared by two booked sections is never cancelled per section
+      const secInv = m.section_invoices?.[sec] ?? (held(other) ? null : m.invoice_number ?? null);
+      if (held(s)) booking(bothSet ? sec : null, `booking-${sec}`, undefined, secInv);
       else if (s === "blocked") closure(sec, `closure-${sec}`);
     }
     return out;

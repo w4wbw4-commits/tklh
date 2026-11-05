@@ -40,3 +40,15 @@ describe("partner calendar: explicit booking vs closure actions", () => {
     expect(manualEntries({ vendor_id: V, date: D, status: "booked", booking_id: "b1", note: null })).toEqual([]);
   });
 });
+
+describe("per-section invoices", () => {
+  it("two separately booked sections each cancel only their own invoice", () => {
+    const e = manualEntries({ vendor_id: V, date: D, status: "booked", men_status: "booked", women_status: "booked",
+      note: note({ section: "both", invoice_number: "W-2", section_invoices: { men: "M-1", women: "W-2" } }) });
+    expect(e.map((x) => [x.section, x.invoice])).toEqual([["men", "M-1"], ["women", "W-2"]]);
+  });
+  it("legacy: one invoice shared by two booked sections is not cancelled per section", () => {
+    const e = manualEntries({ vendor_id: V, date: D, status: "booked", men_status: "booked", women_status: "booked", note: note({ invoice_number: "SH" }) });
+    expect(e.map((x) => x.invoice)).toEqual([null, null]);
+  });
+});

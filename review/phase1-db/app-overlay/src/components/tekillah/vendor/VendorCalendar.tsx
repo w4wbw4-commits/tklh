@@ -101,6 +101,8 @@ type ManualMeta = {
   text?: string;
   section?: ManualSection;
   invoice_number?: string;
+  /** Venues: invoice per section when men and women are booked separately. */
+  section_invoices?: Partial<Record<"men" | "women", string>>;
   event_type?: string;
   event_time?: string;
   /** Hourly trades: when the slot ends. */
@@ -429,7 +431,15 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     }
     const status = statusOverride ?? form.status;
     const isBooking = status !== "blocked";
-    const alreadyInvoiced = !!parseMeta(existingForPicked?.note ?? null)?.invoice_number;
+    // Phase 1: a NEW booking added to a day that already holds one (another hourly interval, or the
+    // other venue section) gets its own invoice, so cancelling one never touches the other's invoice.
+    const prevMetaEarly = parseMeta(existingForPicked?.note ?? null);
+    const prevHoldsEarly = !!existingForPicked && existingForPicked.status !== "blocked";
+    const prevSectionEarly = prevMetaEarly?.section ?? null;
+    const addsHourlySlot = hourly && isBooking && prevHoldsEarly && !(prevMetaEarly?.slots ?? []).some((x) => x.from === form.event_time);
+    const addsSecondSection = !hourly && isBooking && prevHoldsEarly && form.section !== "both" && !!prevSectionEarly && prevSectionEarly !== "both" && prevSectionEarly !== form.section;
+    const addsNewBooking = addsHourlySlot || addsSecondSection;
+    const alreadyInvoiced = !!prevMetaEarly?.invoice_number && !addsNewBooking;
     if (isBooking && !alreadyInvoiced) {
       if (!form.customer_name.trim()) {
         toast.error(L("اسم العميل مطلوب لإصدار الفاتورة", "Customer name is required to issue invoice"));
@@ -469,7 +479,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     setSubmitting(true);
 
     // 1) Mandatory invoice first, so we can store its number on the day.
-    let invoiceNumber = parseMeta(existingForPicked?.note ?? null)?.invoice_number;
+    let invoiceNumber = addsNewBooking ? undefined : prevMetaEarly?.invoice_number;
     let issued: typeof lastInvoice = null;
     if (isBooking && !alreadyInvoiced) {
       const { data: numData } = await paymentsService.nextInvoiceNumber();
@@ -600,6 +610,11 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       // The day now holds both sides, so the whole day reads as "both".
       section: isBooking ? (isSecondSection ? "both" : form.section) : undefined,
       invoice_number: invoiceNumber,
+      // per-section invoices (venues): keeps each section's own invoice reference
+      section_invoices: !hourly && isBooking && form.section !== "both" ? {
+        ...(prevMeta?.section_invoices ?? (prevSection && prevSection !== "both" && prevMeta?.invoice_number && isSecondSection ? { [prevSection]: prevMeta.invoice_number } : {})),
+        ...(invoiceNumber ? { [form.section]: invoiceNumber } : {}),
+      } : undefined,
       event_type: isBooking ? form.event_type : undefined,
       event_time: isBooking ? form.event_time : undefined,
       end_time: isBooking && hourly ? form.end_time : undefined,
