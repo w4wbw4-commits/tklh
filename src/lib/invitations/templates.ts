@@ -99,6 +99,13 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] = [
 export const getTemplate = (id: string): InvitationTemplate =>
   INVITATION_TEMPLATES.find((t) => t.id === id) ?? INVITATION_TEMPLATES[0];
 
+/** Readable text colour on top of a template's cover colour. */
+export const coverInk = (t: InvitationTemplate) => {
+  const h = t.palette.cover.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? t.palette.ink : "#fbf5ea";
+};
+
 export const CATEGORY_LABELS: Record<TemplateCategory | "all" | "saudi", string> = {
   all: "الكل",
   saudi: "طابع سعودي",

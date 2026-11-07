@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { CalendarPlus, MapPin, Music, Pause, Send, Check } from "lucide-react";
 import type { InvitationData, Rsvp } from "@/lib/invitations/store";
 import { confirmedSeats, isFull, submitRsvp } from "@/lib/invitations/store";
-import { FONT_STACK, getTemplate, type InvitationTemplate } from "@/lib/invitations/templates";
+import { FONT_STACK, coverInk, getTemplate, type InvitationTemplate } from "@/lib/invitations/templates";
 import { downloadIcs, formatArabicDate, formatTime12, googleCalendarUrl } from "@/lib/invitations/ics";
 import { Motif } from "./Motif";
 import { ScratchReveal } from "./ScratchReveal";
@@ -33,7 +33,7 @@ const SECTION_LABEL = { none: "", men: "قسم الرجال", women: "قسم ا�
 
 const Cover = ({ t, guestName, names, onOpen, opened }: { t: InvitationTemplate; guestName?: string; names: string; onOpen: () => void; opened: boolean }) => {
   const text = (
-    <div className="iv-cover-text px-8 text-center" style={{ color: t.palette.ink }}>
+    <div className="iv-cover-text px-8 text-center" style={{ color: coverInk(t), ["--iv-soft" as string]: coverInk(t) }}>
       <Motif kind={t.motif} className="mx-auto mb-4 h-8 w-32 iv-accent" />
       {guestName && <p className="mb-2 text-sm iv-soft">{guestName}، هذه الدعوة لك</p>}
       <p className="iv-display text-3xl">{names}</p>

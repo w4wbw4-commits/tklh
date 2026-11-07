@@ -5,7 +5,7 @@ import { Navbar } from "@/components/tekillah/Navbar";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { CATEGORY_LABELS, INVITATION_TEMPLATES, type InvitationTemplate } from "@/lib/invitations/templates";
+import { CATEGORY_LABELS, coverInk, INVITATION_TEMPLATES, type InvitationTemplate } from "@/lib/invitations/templates";
 import { blankInvitation, deleteInvitation, listInvitations, listRsvps, confirmedSeats } from "@/lib/invitations/store";
 import { InvitationView, templateVars } from "@/components/invitations/InvitationView";
 import { Motif } from "@/components/invitations/Motif";
@@ -18,8 +18,8 @@ const TemplateCard = ({ t, onPreview }: { t: InvitationTemplate; onPreview: () =
     <button type="button" onClick={onPreview} className="iv-root iv-velvet relative block aspect-[3/4] w-full" style={templateVars(t)} aria-label={`معاينة ${t.nameAr}`}>
       <div className="absolute inset-4 flex flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: t.palette.accent }}>
         <Motif kind={t.motif} className="mb-3 h-8 w-28 iv-accent" />
-        <p className="iv-display text-2xl" style={{ color: t.palette.ink }}>سعود & نورة</p>
-        <p className="mt-2 text-[11px] iv-soft">الجمعة ٢٠ أغسطس</p>
+        <p className="iv-display text-2xl" style={{ color: coverInk(t) }}>سعود & نورة</p>
+        <p className="mt-2 text-[11px] opacity-75" style={{ color: coverInk(t) }}>الجمعة ٢٠ أغسطس</p>
       </div>
       <span className="absolute start-3 top-3 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-semibold text-foreground">قالب {String(t.number).padStart(2, "0")}</span>
       {t.saudi && <span className="absolute end-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">طابع سعودي</span>}
