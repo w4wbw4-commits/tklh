@@ -18,7 +18,8 @@
 
 /* Opening cover */
 .iv-cover { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; }
-.iv-cover.is-gone { pointer-events: none; }
+.iv-cover.is-gone { pointer-events: none; animation: iv-hide 0s 2.4s forwards; }
+@keyframes iv-hide { to { visibility: hidden; } }
 .iv-panel { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 1.4s cubic-bezier(.7,0,.2,1); }
 .iv-panel.l { left: 0; transform-origin: left center; }
 .iv-panel.r { right: 0; transform-origin: right center; }
