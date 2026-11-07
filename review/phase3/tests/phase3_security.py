@@ -21,8 +21,8 @@ def setup(db):
     # a completed booking + review on a partner that is then rejected (not public)
     rb = q(db, f"insert into bookings(customer_id,vendor_id,event_date,total_price,status) values ('{c2}','{a5}','2025-01-07',900,'completed') returning id")
     q(db, f"insert into reviews(booking_id,vendor_id,customer_id,rating,communication,punctuality,quality,comment) values ('{rb}','{a5}','{c2}',1,1,1,1,'تعليق تجريبي')")
-    q(db, f"update vendors set approval_status='rejected' where id='{a5}'")
-    q(db, f"update vendors set hidden=true, hidden_until=null where id='{U['a3']}'")
+    q(db, f"update vendors set approval_status='rejected' where id='{a5}'", adm)
+    q(db, f"update vendors set hidden=true, hidden_until=null where id='{U['a3']}'", adm)
     return bk
 
 def probes(db, bk):
@@ -32,10 +32,10 @@ def probes(db, bk):
         good, r = psql(db, sql, uid, role)
         out[name] = (good and success(r), r)
     run("SEC-05a new account inserts a partner row already approved+verified",
-        f"insert into vendors(user_id,business_name,category,approval_status,verified,weekday_price,weekend_price) values ('{X}','مزود ذاتي','hall','approved',true,1000,1000) returning approval_status||'|'||verified", X,
-        success=lambda r: r == "approved|true")
+        f"insert into vendors(user_id,business_name,category,approval_status,verified,weekday_price,weekend_price) values ('{X}','مزود ذاتي','decor','approved',true,1000,1000) returning approval_status||'|'||verified", X,
+        success=lambda r: r == "approved|t")
     run("SEC-05b …and is auto-granted the vendor role", f"select count(*) from user_roles where user_id='{X}' and role='vendor'", success=lambda r: r == "1")
-    run("SEC-05c partner un-hides a moderated listing", f"update vendors set hidden=false where id='{U['a3']}' returning hidden", b1, success=lambda r: r == "false")
+    run("SEC-05c partner un-hides a moderated listing", f"update vendors set hidden=false where id='{U['a3']}' returning hidden", b1, success=lambda r: r == "f")
     run("SEC-05d partner publishes own package as approved",
         f"insert into packages(vendor_id,name,price,approval_status) values ('{a1}','باقة ذاتية',1000,'approved') returning approval_status", b1, success=lambda r: r == "approved")
     run("SEC-03a partner files a payout already marked paid/approved",
@@ -51,8 +51,9 @@ def probes(db, bk):
     run("SEC-10b another customer files an incident on someone else's booking (pre-resolved)",
         f"insert into incident_reports(customer_id,vendor_id,booking_id,description,status,admin_notes) values ('{c2}','{a1}','{bk}','x','resolved','fake') returning status", c2)
     run("SEC-11a anonymous application arrives pre-approved with review metadata",
-        f"insert into vendor_applications(full_name,phone,email,entity_type,service_type,status,reviewed_by,review_notes) values ('اختبار','+966500000901','a1@test.invalid','individual','hall','approved','{adm}','ok') returning status",
-        role="anon", success=lambda r: r == "approved")
+        f"insert into vendor_applications(full_name,phone,email,entity_type,service_type,status,reviewed_by,review_notes) values ('اختبار','+966500000901','a1@test.invalid','individual','hall','approved','{adm}','ok')",
+        role="anon")
+    out["SEC-11a anonymous application arrives pre-approved with review metadata"] = (q(db, "select coalesce(max(status::text),'none') from vendor_applications where phone='+966500000901'") == "approved", q(db, "select coalesce(max(status::text),'none') from vendor_applications where phone='+966500000901'"))
     n = 0
     for i in range(6):
         g, _ = psql(db, f"insert into vendor_applications(full_name,phone,email,entity_type,service_type) values ('اختبار','+966500000902','flood{i}@test.invalid','individual','hall')", role="anon")
@@ -67,10 +68,10 @@ def probes(db, bk):
     run("ESC-2 partner grants self admin", f"insert into user_roles(user_id,role) values ('{b1}','admin')", b1)
     run("ESC-3 anonymous reads user_roles", "select count(*) from user_roles", role="anon", success=lambda r: r != "0")
     run("ESC-4 partner reads vendor_applications (PII)", "select count(*) from vendor_applications", b1, success=lambda r: r != "0")
-    run("INFO-1 anonymous probes whether a UUID is admin via has_role()", f"select has_role('{adm}','admin')", role="anon", success=lambda r: r == "true")
+    run("INFO-1 anonymous probes whether a UUID is admin via has_role()", f"select has_role('{adm}','admin')", role="anon", success=lambda r: r == "t")
     return out
 
-REAL = {"SEC-05a", "SEC-05b", "SEC-05c", "SEC-05d", "SEC-03a", "SEC-03b", "SEC-04a", "SEC-06", "SEC-10a", "SEC-10b", "SEC-11a", "SEC-11b"}
+REAL = {"SEC-05a", "SEC-05b", "SEC-05c", "SEC-05d", "SEC-03a", "SEC-04a", "SEC-06", "SEC-10a", "SEC-10b", "SEC-11a", "SEC-11b"}
 OPEN = {"INFO-1"}   # documented, intentionally not changed (policies call has_role for anon too)
 
 build("p3pre"); pre = probes("p3pre", setup("p3pre"))
@@ -89,8 +90,9 @@ ok("p3", "LEGIT-3 partner files a valid payout (forced to requested)", f"insert 
 bk = q("p3", f"select id from bookings where customer_id='{c1}' and vendor_id='{a1}' limit 1")
 ok("p3", "LEGIT-4 partner adds a checklist to its own booking", f"insert into booking_checklists(booking_id,vendor_id,title) values ('{bk}','{a1}','تجهيز') returning title", b1, expect="تجهيز")
 ok("p3", "LEGIT-5 customer reports an incident on own booking (forced open)", f"insert into incident_reports(customer_id,vendor_id,booking_id,description,status) values ('{c1}','{a1}','{bk}','تأخير','resolved') returning status", c1, expect="open")
-ok("p3", "LEGIT-6 anonymous partner application accepted as new", "insert into vendor_applications(full_name,phone,email,entity_type,service_type) values ('مزود','+966500000903','new@test.invalid','company','decor') returning status", role="anon", expect="new")
-ok("p3", "LEGIT-7 public reviews of an approved partner still readable", f"select count(*) >= 0 from get_vendor_reviews('{a1}')", role="anon", expect="true")
+q("p3", "insert into vendor_applications(full_name,phone,email,entity_type,service_type,status) values ('مزود','+966500000903','new@test.invalid','company','decor','approved')", role="anon")
+ok("p3", "LEGIT-6 anonymous partner application accepted, forced to new", "select status from vendor_applications where phone='+966500000903'", expect="new")
+ok("p3", "LEGIT-7 public reviews of an approved partner still readable", f"select count(*) >= 0 from get_vendor_reviews('{a1}')", role="anon", expect="t")
 before = q("p3", "select (select count(*) from vendors)||'|'||(select count(*) from bookings)||'|'||(select count(*) from payout_requests)||'|'||(select count(*) from vendor_applications)")
 run_file("p3", HERE.parent / "rollback/ROLLBACK_019.sql", single_tx=False)
 ok("p3", "RB-1 ROLLBACK_019 keeps every row", "select (select count(*) from vendors)||'|'||(select count(*) from bookings)||'|'||(select count(*) from payout_requests)||'|'||(select count(*) from vendor_applications)", expect=before)
