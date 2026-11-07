@@ -101,6 +101,32 @@ with ThreadPoolExecutor(16) as ex: rs = list(ex.map(same, range(16)))
 OUT["same_resource"] = {"sessions": 16, "accepted": sum(1 for _, o in rs if o), "max_s": round(max(d for d, _ in rs), 3)}
 record("16 sessions on ONE hall/day/section: exactly one accepted", OUT["same_resource"]["accepted"] == 1, OUT["same_resource"])
 
+# ---- 021: same visibility, cheaper evaluation ----
+USERS = [U["c1"], U["c2"], U["b1"], U["b2"], U["adm"], C] + [f"00000000-0000-0000-0001-{g:012d}" for g in (1, 7, 12, 399, 401, 999, 2399)]
+def visible():
+    out = {u: q(DB, "select count(*)||':'||coalesce(md5(string_agg(id::text, ',' order by id)),'') from bookings", u) for u in USERS}
+    out["anon"] = q(DB, "select count(*) from bookings", role="anon"); return out
+before = visible()
+cust_before = OUT["explain"]["customer: own bookings (RLS)"]["exec_ms"]
+part_before = OUT["explain"]["partner: pending requests with joins (RLS, app query shape)"]["exec_ms"]
+run_file(DB, R/"phase6/migrations/021_rls_read_performance.sql")
+q(DB, "analyze")
+after = visible()
+record("021 every synthetic user (customers, partners, admin, anon) sees EXACTLY the same bookings", before == after,
+       {k[-4:]: v.split(':')[0] for k, v in after.items()})
+explain("customer: own bookings (RLS) — after 021", "select * from bookings where customer_id = auth.uid() order by event_date", C)
+explain("partner: pending requests with joins (RLS, app query shape) — after 021",
+        "select b.*, v.business_name, p.name from bookings b join vendors v on v.id=b.vendor_id left join packages p on p.id=b.package_id where b.status='pending' order by b.created_at desc", "00000000-0000-0000-0001-000000000007")
+explain("admin: all bookings count — after 021", "select count(*) from bookings", ADM)
+OUT["rls_speedup"] = {"customer_ms": [cust_before, OUT["explain"]["customer: own bookings (RLS) — after 021"]["exec_ms"]],
+                      "partner_ms": [part_before, OUT["explain"]["partner: pending requests with joins (RLS, app query shape) — after 021"]["exec_ms"]]}
+ok(DB, "021 customer still cannot insert a booking for someone else",
+   f"do $$ begin insert into bookings(customer_id,vendor_id,event_date,total_price) values ('{U['c2']}','00000000-0000-0000-0002-000000000012',current_date+1500,1); raise exception 'leak'; exception when insufficient_privilege or check_violation then null; when others then if sqlerrm like '%row-level%' then null; else raise; end if; end $$; select 'blocked'", U["c1"], expect="blocked")
+run_file(DB, R/"phase6/rollback/ROLLBACK_021.sql")
+record("ROLLBACK_021 restores identical visibility", visible() == before)
+run_file(DB, R/"phase6/migrations/021_rls_read_performance.sql")
+record("021 re-apply after rollback is clean and still equivalent", visible() == before)
+
 fk = q(DB, """select count(*) || '|' || coalesce(string_agg(c.conrelid::regclass||'('||a.attname||')', ', '), '') from pg_constraint c
   join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
   where c.contype='f' and c.connamespace='public'::regnamespace and array_length(c.conkey,1)=1
