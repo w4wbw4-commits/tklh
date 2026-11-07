@@ -1,6 +1,6 @@
 PASS PRE-018 evidence: customer could re-point own booking to another partner (SEC-04 reproduced) | 00000000-0000-0000-0000-0000000000a6
 PASS PRE-018 evidence: customer could forge cancelled_by_role=admin | admin
-PASS 1 customer creates platform booking (pending) | b6a2ab75-7e83-4f97-8449-70f058870218
+PASS 1 customer creates platform booking (pending) | c6e13966-bb99-4978-bd31-11ec2f68b262
 PASS 1a status forced to pending server-side | got='pending' want='pending'
 PASS 1b history: created by customer | got='->pending:customer' want='->pending:customer'
 PASS 1c partner A notified of request | 1
@@ -30,8 +30,8 @@ PASS 10 customer cannot revive a cancelled booking | ERROR:  booking_transition_
 PASS 10 partner cannot revive a cancelled booking | ERROR:  booking_transition_denied: vendor cannot move cancelled -> confirmed
 PASS 10a admin cannot revive it either (replacement creates a new booking) | ERROR:  booking_transition_denied: admin cannot move cancelled -> confirmed
 PASS 10b history is complete and ordered | got='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer' want='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer'
-PASS 11 admin reassigns the cancelled booking to partner B | a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2
-PASS 11a new booking is pending under partner B; old one points at it | got='pending|00000000-0000-0000-0000-0000000000a6|a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2' want='pending|00000000-0000-0000-0000-0000000000a6|a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2'
+PASS 11 admin reassigns the cancelled booking to partner B | 046b0c44-b00d-46ce-ab97-b5ab55657478
+PASS 11a new booking is pending under partner B; old one points at it | got='pending|00000000-0000-0000-0000-0000000000a6|046b0c44-b00d-46ce-ab97-b5ab55657478' want='pending|00000000-0000-0000-0000-0000000000a6|046b0c44-b00d-46ce-ab97-b5ab55657478'
 PASS 11b partner B sees the new booking | got='1' want='1'
 PASS 11c partner A does not see partner B's booking | got='0' want='0'
 PASS 11d non-admin cannot reassign | ERROR:  غير مصرح
