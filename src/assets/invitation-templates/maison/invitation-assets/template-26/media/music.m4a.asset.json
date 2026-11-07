@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "e564a4f0-5ca8-4e29-8895-921dcf199046",
+  "asset_id": "089abcab-1960-420c-b7f7-777b0ed304ab",
   "project_id": "d978ea61-fed9-4b34-bbe9-757c7793d22b",
-  "url": "/__l5e/assets-v1/e564a4f0-5ca8-4e29-8895-921dcf199046/template-26-music.m4a",
-  "r2_key": "a/v1/d978ea61-fed9-4b34-bbe9-757c7793d22b/e564a4f0-5ca8-4e29-8895-921dcf199046/template-26-music.m4a",
+  "url": "/__l5e/assets-v1/089abcab-1960-420c-b7f7-777b0ed304ab/template-26-music.m4a",
+  "r2_key": "a/v1/d978ea61-fed9-4b34-bbe9-757c7793d22b/089abcab-1960-420c-b7f7-777b0ed304ab/template-26-music.m4a",
   "original_filename": "template-26-music.m4a",
   "size": 1467401,
-  "content_type": "application/octet-stream",
-  "created_at": "2026-11-07T23:47:04Z"
+  "content_type": "audio/mp4",
+  "created_at": "2026-11-07T23:48:36Z"
 }
