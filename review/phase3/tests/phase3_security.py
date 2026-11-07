@@ -15,7 +15,7 @@ a1, a4, a5 = U["a1"], U["a4"], U["a5"]
 X = "00000000-0000-0000-0000-0000000000e1"     # brand-new fake account (no role but customer)
 
 def setup(db):
-    q(db, f"insert into auth.users(id, email, aud, role) values ('{X}','x1@test.invalid','authenticated','authenticated') on conflict do nothing")
+    q(db, f"insert into auth.users(id, email) values ('{X}','x1@test.invalid') on conflict do nothing")
     q(db, f"insert into user_roles(user_id, role) values ('{X}','customer') on conflict do nothing")
     bk = q(db, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{c1}','{a1}','2031-01-07',1500,'men') returning id", c1)
     # a completed booking + review on a partner that is then rejected (not public)

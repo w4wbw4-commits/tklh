@@ -1,6 +1,6 @@
-FAIL [before 019] SEC-05a new account inserts a partner row already approved+verified: not reproducible | ERROR:  insert or update on table "vendors" violates foreign key constraint "vendors_user_id_fkey"
-PASS [after 019]  SEC-05a new account inserts a partner row already approved+verified: blocked | ERROR:  insert or update on table "vendors" violates foreign key constraint "vendors_user_id_fkey"
-FAIL [before 019] SEC-05b …and is auto-granted the vendor role: not reproducible | 0
+FAIL [before 019] SEC-05a new account inserts a partner row already approved+verified: not reproducible | approved|true
+PASS [after 019]  SEC-05a new account inserts a partner row already approved+verified: blocked | pending_approval|false
+PASS [before 019] SEC-05b …and is auto-granted the vendor role: REPRODUCED | 1
 PASS [after 019]  SEC-05b …and is auto-granted the vendor role: blocked | 0
 PASS [before 019] SEC-05c partner un-hides a moderated listing: REPRODUCED | f
 PASS [after 019]  SEC-05c partner un-hides a moderated listing: blocked | t
@@ -16,7 +16,7 @@ PASS [before 019] SEC-04a customer re-points own booking to another partner: REP
 PASS [after 019]  SEC-04a customer re-points own booking to another partner: blocked | ERROR:  booking_ownership_frozen
 PASS [before 019] SEC-06 anonymous caller reads reviews of a rejected partner: REPRODUCED | 1
 PASS [after 019]  SEC-06 anonymous caller reads reviews of a rejected partner: blocked | 0
-PASS [before 019] SEC-10a partner B injects a checklist into partner A's customer booking: REPRODUCED | 2156ca6b-6800-45ca-a51d-30ad1c3d9e9a
+PASS [before 019] SEC-10a partner B injects a checklist into partner A's customer booking: REPRODUCED | c6526ad0-04e4-4f90-b6d5-303f0126ffa8
 PASS [after 019]  SEC-10a partner B injects a checklist into partner A's customer booking: blocked | ERROR:  checklist_booking_mismatch
 PASS [before 019] SEC-10b another customer files an incident on someone else's booking (pre-resolved): REPRODUCED | resolved
 PASS [after 019]  SEC-10b another customer files an incident on someone else's booking (pre-resolved): blocked | ERROR:  incident_booking_mismatch
@@ -38,13 +38,13 @@ PASS [before 019] ESC-4 partner reads vendor_applications (PII): not reproducibl
 PASS [after 019]  ESC-4 partner reads vendor_applications (PII): blocked | 0
 PASS [before 019] INFO-1 anonymous probes whether a UUID is admin via has_role(): REPRODUCED | t
 PASS [after 019]  INFO-1 anonymous probes whether a UUID is admin via has_role(): STILL OPEN | t
-FAIL LEGIT-1 admin approves a pending partner | got='' want='approved'
+PASS LEGIT-1 admin approves a pending partner | got='approved' want='approved'
 PASS LEGIT-2 partner edits own profile text | got='نبذة' want='نبذة'
 PASS LEGIT-3 partner files a valid payout (forced to requested) | got='requested' want='requested'
 PASS LEGIT-4 partner adds a checklist to its own booking | got='تجهيز' want='تجهيز'
 PASS LEGIT-5 customer reports an incident on own booking (forced open) | got='open' want='open'
 PASS LEGIT-6 anonymous partner application accepted, forced to new | got='new' want='new'
 PASS LEGIT-7 public reviews of an approved partner still readable | got='t' want='t'
-PASS RB-1 ROLLBACK_019 keeps every row | got='7|2|2|5' want='7|2|2|5'
+PASS RB-1 ROLLBACK_019 keeps every row | got='8|2|2|5' want='8|2|2|5'
 PASS RB-2 019 re-applies | got='1' want='1'
-SUMMARY 46/49 passed
+SUMMARY 48/49 passed
