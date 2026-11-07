@@ -1,3 +1,15 @@
+## Hardening roadmap — phases 2–7 (isolated only; nothing deployed)
+- [x] Phase 2 cross-portal lifecycle (018) — review/phase2/REPORT.md
+- [x] Phase 3 security source review + isolated hardening (019) + containment proposal — review/phase3/REPORT.md
+- [x] Phase 4 audit trail (020) + backup/restore runbook + synthetic restore drill — review/phase4/REPORT.md
+- [x] Phase 5 isolated E2E + regression with 018–021 + launch verdicts — review/phase5/REPORT.md
+- [x] Phase 6 synthetic load, RLS read speed-up candidate (021), architecture comparison — review/phase6/REPORT.md
+- [x] Phase 7 OTP/SMS isolated review + mock provider adapter — review/phase7/REPORT.md
+- [x] Master report — review/ROADMAP_PHASES_2_TO_7_FINAL.md
+- [ ] BLOCKED (owner approval): production backup check, containment C1–C6, applying 001–021, publishing
+- [ ] BLOCKED (owner/provider): SMS provider, OTP_PEPPER secret, tekillah.app registration, phone.tklh.sa null MX
+- [ ] BLOCKED (owner decision): refund accounting (F6a), audit retention period, catalog-to-vendor mappings
+
 # Task roadmap
 
 ## Smart service availability — isolated audit and corrections
