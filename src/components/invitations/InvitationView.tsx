@@ -110,8 +110,8 @@ export const InvitationView = ({ inv, guestName, seatLimit, rsvps = [], mode, on
     setError("");
     if (mode === "preview") { setStatus(s === "confirmed" ? "saved-yes" : "saved-no"); return; }
     const res = submitRsvp(inv, { guestName: form.name, phone: form.phone, status: s, seats: form.seats, note: form.note }, seatLimit);
-    if (res.ok) { setStatus(s === "confirmed" ? "saved-yes" : "saved-no"); onRsvpSaved?.(); }
-    else setError({ closed: "الردود مغلقة", full: inv.fullMessage, seat_limit: `هذه الدعوة لـ ${seatLimit} أشخاص كحد أقصى`, invalid: "يرجى كتابة الاسم وعدد الحضور بشكل صحيح" }[res.reason]);
+    if (res.ok === true) { setStatus(s === "confirmed" ? "saved-yes" : "saved-no"); onRsvpSaved?.(); return; }
+    setError({ closed: "الردود مغلقة", full: inv.fullMessage, seat_limit: `هذه الدعوة لـ ${seatLimit} أشخاص كحد أقصى`, invalid: "يرجى كتابة الاسم وعدد الحضور بشكل صحيح" }[res.reason]);
   };
 
   const dateText = useMemo(() => formatArabicDate(inv.date) || "التاريخ يُحدد لاحقًا", [inv.date]);
