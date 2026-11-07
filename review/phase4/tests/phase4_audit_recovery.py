@@ -94,7 +94,7 @@ ok("p4r", "B5 data written after the backup is NOT in the restore (no point-in-t
 ok("p4r", "B6 RLS still enforced after restore (customer 2 sees no customer 1 booking)", f"select count(*) from bookings where customer_id='{c1}'", c2, expect="0")
 ok("p4r", "B7 no storage objects exist in a database backup (files are separate)", "select count(*) from information_schema.tables where table_schema='storage'", expect="0")
 # tamper evidence on the restored copy (so the source copy stays intact)
-q("p4r", "alter table audit.events disable trigger audit_events_immutable; update audit.events set actor_role='customer' where id=(select min(id) from audit.events); alter table audit.events enable trigger audit_events_immutable;")
+q("p4r", "alter table audit.events disable trigger audit_events_immutable; update audit.events set actor_role='admin' where id=(select min(id) from audit.events); alter table audit.events enable trigger audit_events_immutable;")
 ok("p4r", "T6 an owner-level edit with the guard disabled is DETECTED by chain verification", "select first_broken_id is not null from admin_verify_audit_chain()", expect="t")
 os.remove(DUMP)
 q("postgres", "drop database if exists p4r with (force)")

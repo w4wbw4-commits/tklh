@@ -32,8 +32,8 @@ PASS B4 audit chain verifies on the restored copy | got='ok' want='ok'
 PASS B5 data written after the backup is NOT in the restore (no point-in-time recovery) | got='0' want='0'
 PASS B6 RLS still enforced after restore (customer 2 sees no customer 1 booking) | got='0' want='0'
 PASS B7 no storage objects exist in a database backup (files are separate) | got='0' want='0'
-FAIL T6 an owner-level edit with the guard disabled is DETECTED by chain verification | got='f' want='t'
+PASS T6 an owner-level edit with the guard disabled is DETECTED by chain verification | got='t' want='t'
 PASS RB1 ROLLBACK_020 stops capture but keeps every event | got='19' want='19'
 PASS RB2 no new events after rollback | got='19' want='19'
 PASS RB3 020 re-applies; chain still verifies | got='ok' want='ok'
-SUMMARY 37/38 passed
+SUMMARY 38/38 passed
