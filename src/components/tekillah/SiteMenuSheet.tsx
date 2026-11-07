@@ -20,6 +20,7 @@ import {
   Building2,
   LogOut,
   Languages,
+  Mail,
 } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -62,6 +63,7 @@ export const SiteMenuSheet = ({ isPrimaryAdmin, triggerTheme = "green" }: Props)
   // on the section without an overlay covering it.
   const sectionLinks: NavLinkItem[] = [
     { type: "route", href: "/", icon: Home, labelKey: "nav.home", fallback: { ar: "الرئيسية", en: "Home" } },
+    { type: "route", href: "/invitations", icon: Mail, labelKey: "nav.invitations", fallback: { ar: "إنشاء دعوة", en: "Create Invitation" } },
     { type: "route", href: "/about", icon: Info, labelKey: "nav.about", fallback: { ar: "تعرف على تِكله", en: "About TKLH" } },
     { type: "anchor", href: "https://wa.me/966564343704?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%AA%D9%90%D9%83%D9%84%D9%87", icon: Phone, labelKey: "nav.contact", fallback: { ar: "تواصل معنا", en: "Contact" } },
   ];
