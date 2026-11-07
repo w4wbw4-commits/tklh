@@ -101,3 +101,79 @@ export async function recordInvitationVideo(inv: InvitationData, onProgress?: (p
   await done;
   return { blob: new Blob(chunks, { type: mime }), ext: mime.includes("mp4") ? "mp4" : "webm" };
 }
+
+/**
+ * Imported designs: the design's own opening film, framed 9:16, with the
+ * customer's names and date written over its last seconds and the TKLH
+ * watermark on every frame.
+ */
+export async function recordReferenceVideo(
+  inv: InvitationData,
+  film: string,
+  names: string,
+  fonts: { url: string; weight: string; style: string }[],
+  onProgress?: (p: number) => void,
+): Promise<{ blob: Blob; ext: string }> {
+  const W = 720, H = 1280, MAX = 12000;
+  for (const f of fonts) {
+    try { const face = new FontFace("TKLH Video Arabic", `url(${f.url})`, { weight: f.weight, style: f.style }); await face.load(); document.fonts.add(face); } catch { /* fallback font */ }
+  }
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.crossOrigin = "anonymous"; v.preload = "auto"; v.src = film;
+  await new Promise<void>((res, rej) => { v.oncanplay = () => res(); v.onerror = () => rej(new Error("film")); v.load(); });
+  const DURATION = Math.min(MAX, Number.isFinite(v.duration) && v.duration > 1 ? v.duration * 1000 : MAX);
+
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d")!;
+  const date = formatArabicDate(inv.date);
+  const place = [inv.venue, inv.city].filter(Boolean).join(" · ");
+  const font = "'TKLH Video Arabic', 'Amiri', Georgia, serif";
+  const text = (s: string, y: number, size: number, alpha: number, weight = 400) => {
+    if (!s) return;
+    ctx.globalAlpha = alpha; ctx.fillStyle = "#fbf5ea"; ctx.font = `${weight} ${size}px ${font}`;
+    ctx.textAlign = "center"; ctx.direction = "rtl";
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 18; ctx.fillText(s, W / 2, y, W - 80); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  };
+  const frame = (ms: number) => {
+    const vw = v.videoWidth || W, vh = v.videoHeight || H;
+    const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
+    ctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const p = ms / DURATION, a = ease((p - 0.55) / 0.2);
+    if (a > 0) {
+      const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${0.55 * a})`);
+      ctx.fillStyle = g; ctx.fillRect(0, H * 0.45, W, H * 0.55);
+      text(names, 900, 76, a, 700);
+      text(date, 985, 38, ease((p - 0.65) / 0.2));
+      text(place, 1040, 30, ease((p - 0.72) / 0.2));
+    }
+    ctx.globalAlpha = 0.8; ctx.fillStyle = "#fbf5ea"; ctx.font = `600 28px 'Thmanyah Sans', sans-serif`; ctx.textAlign = "center";
+    ctx.fillText("تِكله • TKLH", W / 2, H - 70);
+    ctx.font = `20px 'Thmanyah Sans', sans-serif`; ctx.globalAlpha = 0.55; ctx.fillText("tklh.sa", W / 2, H - 42); ctx.globalAlpha = 1;
+  };
+
+  const mime = pickMime();
+  const stream = c.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+  const chunks: Blob[] = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise<void>((r) => (rec.onstop = () => r()));
+  v.currentTime = 0;
+  await v.play();
+  frame(0);
+  rec.start(250);
+  const start = performance.now();
+  await new Promise<void>((resolve) => {
+    const tick = () => {
+      const ms = performance.now() - start;
+      frame(Math.min(ms, DURATION));
+      onProgress?.(Math.min(1, ms / DURATION));
+      if (ms < DURATION && !v.ended) requestAnimationFrame(tick); else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+  rec.stop(); v.pause();
+  await done;
+  return { blob: new Blob(chunks, { type: mime }), ext: mime.includes("mp4") ? "mp4" : "webm" };
+}
