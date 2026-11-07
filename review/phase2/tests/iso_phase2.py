@@ -18,8 +18,10 @@ if sql("select count(*) from pg_proc where proname='booking_transition'") != "1"
 
 def hist(b): return sql(f"select string_agg(coalesce(from_status::text,'-')||'>'||to_status||':'||actor_role, ',' order by created_at) from booking_status_history where booking_id='{b}'")
 
-async def partner_accept(pg, tag):
+async def partner_accept(pg, tag, service=None):
     await pg.goto(APP + "/partner/bookings")
+    if service:
+        await pg.get_by_role("button", name=re.compile("^" + service)).click()
     btn = pg.get_by_role("button", name="موافقة")
     await expect(btn).to_have_count(1, timeout=25000)
     await pg.screenshot(path=str(SHOTS / f"p2_{tag}_before.png"))
@@ -108,7 +110,7 @@ async def main():
 
         # 6. partner B accepts in their own screen; partner A cannot see it
         pb = await signed_in(browser, "partner2")
-        await partner_accept(pb, "partnerB")
+        await partner_accept(pb, "partnerB", "قاعة تجريبية ٢")
         v = await wait_sql(f"select status from bookings where id='{Bk}'", "confirmed")
         record("W6 partner B clicks «موافقة» → confirmed", v == "confirmed", v)
         record("W6a invoice under partner B with same total", sql(f"select vendor_id||'|'||total from vendor_invoices where booking_id='{Bk}' and status<>'cancelled'") == f"{HALL2}|1500.00")
