@@ -63,7 +63,7 @@ explain("partner: pending requests with joins (RLS, app query shape)",
 explain("public vendor listing (anon policy)", "select id,business_name,category,city from vendors where active and approval_status='approved' order by business_name limit 50")
 explain("admin_audit_events (1 day)", "select * from admin_audit_events(now()-interval '1 day', now())", ADM)
 
-def insert_run(n_threads, per_thread, tag):
+def insert_run(n_threads, per_thread, tag, off):
     def worker(t):
         lines = []
         cust = f"00000000-0000-0000-0001-{(NV+1+t):012d}"
@@ -71,7 +71,7 @@ def insert_run(n_threads, per_thread, tag):
         lines.append("set role authenticated;")
         for i in range(per_thread):
             vid = f"00000000-0000-0000-0002-{(1 + (t*per_thread+i) % NV):012d}"
-            lines.append(f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{cust}','{vid}', current_date+400+{t*per_thread+i}, 1500, 'men');")
+            lines.append(f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{cust}','{vid}', current_date+{off}+{t*per_thread+i}, 1500, 'men');")
         t1 = time.time()
         r = subprocess.run(["psql", "-XAtq", url(DB)], input="\n".join(lines), capture_output=True, text=True)
         return time.time() - t1, r.stderr.count("ERROR")
@@ -83,23 +83,23 @@ def insert_run(n_threads, per_thread, tag):
                                          "throughput_per_s": round(total / wall, 1), "avg_ms_per_insert_in_session": round(statistics.mean(per), 2)}
     record(f"INSERT {tag}: {total} bookings, {errors} errors, {round(total/wall,1)}/s", errors == 0, OUT["inserts"][tag])
 
-insert_run(1, 300, "sequential, audit ON")
-insert_run(16, 100, "16 concurrent sessions, audit ON")
+insert_run(1, 300, "sequential, audit ON", 1000)
+insert_run(16, 100, "16 concurrent sessions, audit ON", 3000)
 run_file(DB, R/"phase4/rollback/ROLLBACK_020.sql", single_tx=False)
-insert_run(1, 300, "sequential, audit OFF")
-insert_run(16, 100, "16 concurrent sessions, audit OFF")
+insert_run(1, 300, "sequential, audit OFF", 5000)
+insert_run(16, 100, "16 concurrent sessions, audit OFF", 7000)
 run_file(DB, MIG[2])
 
 # same-resource contention: 16 sessions all hitting ONE vendor/date (advisory lock + conflict path)
 def same(t):
     cust = f"00000000-0000-0000-0001-{(NV+1+t):012d}"
     sqlx = (f"select set_config('request.jwt.claim.sub','{cust}',false) \\g /dev/null\nset role authenticated;\n"
-            f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{cust}','00000000-0000-0000-0002-000000000013', current_date+900, 1500, 'men');")
+            f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{cust}','00000000-0000-0000-0002-000000000012', current_date+900, 1500, 'men');")
     t1 = time.time(); r = subprocess.run(["psql", "-XAtq", url(DB)], input=sqlx, capture_output=True, text=True)
     return time.time() - t1, r.returncode == 0 and "ERROR" not in r.stderr
 with ThreadPoolExecutor(16) as ex: rs = list(ex.map(same, range(16)))
 OUT["same_resource"] = {"sessions": 16, "accepted": sum(1 for _, o in rs if o), "max_s": round(max(d for d, _ in rs), 3)}
-record("16 sessions on ONE vendor/day/section: exactly one accepted", OUT["same_resource"]["accepted"] == 1, OUT["same_resource"])
+record("16 sessions on ONE hall/day/section: exactly one accepted", OUT["same_resource"]["accepted"] == 1, OUT["same_resource"])
 
 fk = q(DB, """select count(*) || '|' || coalesce(string_agg(c.conrelid::regclass||'('||a.attname||')', ', '), '') from pg_constraint c
   join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
