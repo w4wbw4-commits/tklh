@@ -3,23 +3,24 @@ PASS E-ISO served client has no hosted-backend reference |
 PASS C1 8 parallel requests for the same hall section/date → exactly one accepted | [201, 400, 400, 400, 400, 400, 400, 400]
 PASS C1a losers get a conflict error, not a silent duplicate | ["{'code': 'P0001', 'details': None, 'hint': None, 'message': ", "{'code': 'P0001', 'details': None, 'hint': None, 'message': "]
 PASS C2 parallel requests for DIFFERENT sections of the same hall both succeed | [201, 201]
-PASS C3 6 parallel overlapping hourly requests → exactly one accepted | [400, 201, 400, 400, 400, 400]
+PASS C3 6 parallel overlapping hourly requests → exactly one accepted | [400, 400, 400, 201, 400, 400]
 PASS C3a adjacent non-overlapping hourly slot still accepted | 201
 PASS C4 racing confirm vs cancel: final state matches the history (no lost update) | cancelled | pending,confirmed,cancelled | 200,200
 PASS C4a invoice state consistent with the final booking state | cancelled
 PASS N1 availability read fails (network aborted) → shown as pending, never 'available' | ['pending_confirmation']
+PASS N2-pre exactly one pending request for partner A | 
 PASS N2 partner accept with the network down → booking unchanged (still pending), no invoice | 
-FAIL N2a retry after the network returns → confirmed exactly once (one invoice) | 
-FAIL F1 partner records a deposit on the confirmed booking | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': ")
-FAIL F1a booking paid amount follows the payment | 
-PASS F2 payment above the remaining total refused | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': 'لا تُسجّل دفعة إلا ")
+PASS N2a retry after the network returns → confirmed exactly once (one invoice) | 
+PASS F1 partner records a deposit on the confirmed booking | (200, '0e572b52-ed84-4258-8111-01861e478518')
+PASS F1a booking paid amount follows the payment | 
+PASS F2 payment above the remaining total refused | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': 'مبلغ الدفعة يتجاوز ")
 PASS F3 customer cannot record a payment | 400
-FAIL F4 customer cannot mark a payment refunded | 
-FAIL F5 partner cannot mark a payment refunded | 
-FAIL F6 admin refunds the payment | 400
-PASS F6a OBSERVATION: booking paid amount after refund (finding if still 500: refunds do not reduce paid_amount) | paid_amount=0
-FAIL F7 audit trail captured the refund by admin | 
-FAIL S1 suspended partner: new customer booking refused | (204, 400)
+PASS F4 customer cannot mark a payment refunded | 
+PASS F5 partner cannot mark a payment refunded | 
+PASS F6 admin refunds the payment | 200
+PASS F6a OBSERVATION: booking paid amount after refund (finding if still 500: refunds do not reduce paid_amount) | paid_amount=500
+PASS F7 audit trail captured the refund by admin | 
+PASS S1 suspended partner: new customer booking refused | (204, 400)
 PASS S1a suspended partner page is not offered as bookable (no availability box or not found) | هذه الصفحة غير متاحة حالياً.
 
 العودة للرئيسية
@@ -33,8 +34,9 @@ PASS A4 customer 2 API sees only own bookings | 4
 PASS A5 partner B cannot list partner A bookings | []
 PASS A6 anonymous cannot list bookings | (200, '[]')
 PASS A7 customer cannot read the audit trail | 400
-PASS A8 audit chain intact after the whole E2E run | [{'checked': 33, 'first_broken_id': None}]
+PASS A8 audit chain intact after the whole E2E run | [{'checked': 46, 'first_broken_id': None}]
 PASS U0 isolated gateway refuses storage (no real storage reachable) | 404
 PASS E-ISO zero requests toward the hosted backend | []
-SUMMARY 26/34
+SUMMARY 35/35
+NOTE FINDING-F6a: refund does not reduce bookings.paid_amount / invoice paid — accounting reconciliation needed
 NOTE Uploads through the real storage service (MIME/size/public URL): NOT TESTED — no storage service in isolation; policies evaluated in phase3_storage.py

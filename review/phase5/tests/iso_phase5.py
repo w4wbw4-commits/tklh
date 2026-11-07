@@ -71,14 +71,18 @@ async def main():
         record("N1 availability read fails (network aborted) → shown as pending, never 'available'", states and all(s != "available" for s in states), states)
 
         pa = await signed_in(browser, "partner")
+        # leave exactly one pending request for partner A so the click targets it
+        for (bid,) in [r.split("|") for r in sql(f"select id from bookings where vendor_id='{HALL}' and status='pending'").splitlines() if r]:
+            api("admin", "POST", "rpc/booking_transition", {"_booking_id": bid, "_to": "cancelled", "_reason": "تنظيف اختبار"})
         st, out = book("customer2", C2, HALL, "2030-07-30", "women"); P = out[0]["id"]
+        record("N2-pre exactly one pending request for partner A", sql(f"select count(*) from bookings where vendor_id='{HALL}' and status='pending'") == "1")
         async def fail_patch(route):
             if route.request.method == "PATCH" and "/rest/v1/bookings" in route.request.url: await route.abort()
             else: await guard(route)
         await pa.context.unroute("**/*"); await pa.context.route("**/*", fail_patch)
         await pa.goto(APP + "/partner/bookings")
-        btn = pa.get_by_role("button", name="موافقة"); await expect(btn.first).to_be_visible(timeout=25000)
-        await btn.first.click(); await asyncio.sleep(2)
+        btn = pa.get_by_role("button", name="موافقة"); await expect(btn).to_have_count(1, timeout=25000)
+        await btn.click(); await asyncio.sleep(2)
         record("N2 partner accept with the network down → booking unchanged (still pending), no invoice",
                sql(f"select status from bookings where id='{P}'") == "pending" and sql(f"select count(*) from vendor_invoices where booking_id='{P}'") == "0")
         await pa.context.unroute("**/*"); await pa.context.route("**/*", guard)
@@ -112,7 +116,7 @@ async def main():
         # ---------- suspension ----------
         st, _ = api("admin", "POST", "rpc/admin_set_vendor_suspension", {"_vendor_id": HALL2, "_suspend": True, "_reason": "مراجعة"})
         st2, out = book("customer", C1, HALL2, "2030-08-06", "men", price=1500)
-        record("S1 suspended partner: new customer booking refused", st == 200 and st2 >= 400, (st, st2))
+        record("S1 suspended partner: new customer booking refused", st in (200, 204) and st2 >= 400, (st, st2))
         g = await signed_in(browser, "anon"); await g.goto(f"{APP}/v/{HALL2}")
         await asyncio.sleep(4); body = await g.locator("body").inner_text()
         record("S1a suspended partner page is not offered as bookable (no availability box or not found)",
