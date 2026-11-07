@@ -1,23 +1,23 @@
 PASS synthetic data loaded (vendors|availability rows|bookings) | 407|12210|30000
-PASS EXPLAIN availability_for_dates_v2 (30 days, all vendors): 22.28 ms | Function Scan
-PASS EXPLAIN availability_for_dates_v2 (1 day): 18.05 ms | Function Scan
-PASS EXPLAIN service_availability (1 vendor/day): 21.79 ms | Function Scan
-PASS EXPLAIN admin_operational_bookings (1 month): 56.28 ms | Function Scan
-PASS EXPLAIN customer: own bookings (RLS): 221.53 ms | Sort
-PASS EXPLAIN partner: pending requests with joins (RLS, app query shape): 125.05 ms | Sort
-PASS EXPLAIN public vendor listing (anon policy): 0.42 ms | Limit
-PASS EXPLAIN admin_audit_events (1 day): 3.95 ms | Function Scan
-PASS INSERT sequential, audit ON: 300 bookings, 0 errors, 394.3/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.76, 'throughput_per_s': 394.3, 'avg_ms_per_insert_in_session': 2.53}
-PASS INSERT 16 concurrent sessions, audit ON: 1600 bookings, 0 errors, 565.4/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 2.83, 'throughput_per_s': 565.4, 'avg_ms_per_insert_in_session': 27.96}
-PASS INSERT sequential, audit OFF: 300 bookings, 0 errors, 481.5/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.62, 'throughput_per_s': 481.5, 'avg_ms_per_insert_in_session': 2.07}
-PASS INSERT 16 concurrent sessions, audit OFF: 1600 bookings, 0 errors, 3052.5/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 0.52, 'throughput_per_s': 3052.5, 'avg_ms_per_insert_in_session': 4.89}
-PASS 16 sessions on ONE hall/day/section: exactly one accepted | {'sessions': 16, 'accepted': 1, 'max_s': 0.088}
+PASS EXPLAIN availability_for_dates_v2 (30 days, all vendors): 31.68 ms | Function Scan
+PASS EXPLAIN availability_for_dates_v2 (1 day): 20.33 ms | Function Scan
+PASS EXPLAIN service_availability (1 vendor/day): 21.09 ms | Function Scan
+PASS EXPLAIN admin_operational_bookings (1 month): 53.28 ms | Function Scan
+PASS EXPLAIN customer: own bookings (RLS): 201.41 ms | Sort
+PASS EXPLAIN partner: pending requests with joins (RLS, app query shape): 155.39 ms | Sort
+PASS EXPLAIN public vendor listing (anon policy): 0.36 ms | Limit
+PASS EXPLAIN admin_audit_events (1 day): 4.69 ms | Function Scan
+PASS INSERT sequential, audit ON: 300 bookings, 0 errors, 403.7/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.74, 'throughput_per_s': 403.7, 'avg_ms_per_insert_in_session': 2.47}
+PASS INSERT 16 concurrent sessions, audit ON: 1600 bookings, 0 errors, 606.5/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 2.64, 'throughput_per_s': 606.5, 'avg_ms_per_insert_in_session': 26.11}
+PASS INSERT sequential, audit OFF: 300 bookings, 0 errors, 558.2/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.54, 'throughput_per_s': 558.2, 'avg_ms_per_insert_in_session': 1.79}
+PASS INSERT 16 concurrent sessions, audit OFF: 1600 bookings, 0 errors, 2726.6/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 0.59, 'throughput_per_s': 2726.6, 'avg_ms_per_insert_in_session': 5.51}
+PASS 16 sessions on ONE hall/day/section: exactly one accepted | {'sessions': 16, 'accepted': 1, 'max_s': 0.111}
 PASS 021 every synthetic user (customers, partners, admin, anon) sees EXACTLY the same bookings | {'00c1': '0', '00c2': '0', '00b1': '0', '00b2': '0', '00ad': '33801', '0401': '815', '0001': '85', '0007': '85', '0012': '86', '0399': '83', '0999': '15', '2399': '15', 'anon': '0'}
-PASS EXPLAIN customer: own bookings (RLS) — after 021: 9.3 ms | Sort
-PASS EXPLAIN partner: pending requests with joins (RLS, app query shape) — after 021: 10.8 ms | Sort
-PASS EXPLAIN admin: all bookings count — after 021: 19.07 ms | Aggregate
-FAIL 021 customer still cannot insert a booking for someone else | got='ERROR:  غير مصرح' want='blocked'
+PASS EXPLAIN customer: own bookings (RLS) — after 021: 9.25 ms | Sort
+PASS EXPLAIN partner: pending requests with joins (RLS, app query shape) — after 021: 11.02 ms | Sort
+PASS EXPLAIN admin: all bookings count — after 021: 14.81 ms | Aggregate
+PASS 021 customer still cannot insert a booking for someone else | ERROR:  غير مصرح
 PASS ROLLBACK_021 restores identical visibility | 
 PASS 021 re-apply after rollback is clean and still equivalent | 
 PASS foreign keys without a leading index (listed for review) | 0|
-SUMMARY 21/22 passed
+SUMMARY 22/22 passed

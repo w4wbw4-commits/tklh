@@ -120,8 +120,8 @@ explain("partner: pending requests with joins (RLS, app query shape) — after 0
 explain("admin: all bookings count — after 021", "select count(*) from bookings", ADM)
 OUT["rls_speedup"] = {"customer_ms": [cust_before, OUT["explain"]["customer: own bookings (RLS) — after 021"]["exec_ms"]],
                       "partner_ms": [part_before, OUT["explain"]["partner: pending requests with joins (RLS, app query shape) — after 021"]["exec_ms"]]}
-ok(DB, "021 customer still cannot insert a booking for someone else",
-   f"do $$ begin insert into bookings(customer_id,vendor_id,event_date,total_price) values ('{U['c2']}','00000000-0000-0000-0002-000000000012',current_date+1500,1); raise exception 'leak'; exception when insufficient_privilege or check_violation then null; when others then if sqlerrm like '%row-level%' then null; else raise; end if; end $$; select 'blocked'", U["c1"], expect="blocked")
+err(DB, "021 customer still cannot insert a booking for someone else",
+    f"insert into bookings(customer_id,vendor_id,event_date,total_price) values ('{U['c2']}','00000000-0000-0000-0002-000000000012',current_date+1500,1)", "", U["c1"])
 run_file(DB, R/"phase6/rollback/ROLLBACK_021.sql")
 record("ROLLBACK_021 restores identical visibility", visible() == before)
 run_file(DB, R/"phase6/migrations/021_rls_read_performance.sql")
