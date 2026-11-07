@@ -68,7 +68,7 @@ BEGIN
      WHERE x.key NOT IN ('updated_at') AND (o -> x.key) IS DISTINCT FROM x.value;
     IF cardinality(ch) = 0 THEN RETURN NEW; END IF;
   END IF;
-  FOREACH k IN ARRAY TG_ARGV LOOP
+  FOREACH k IN ARRAY coalesce(TG_ARGV, '{}'::text[]) LOOP
     IF o ? k AND o ->> k IS NOT NULL THEN o := jsonb_set(o, ARRAY[k], '"[redacted]"'); END IF;
     IF n ? k AND n ->> k IS NOT NULL THEN n := jsonb_set(n, ARRAY[k], '"[redacted]"'); END IF;
   END LOOP;

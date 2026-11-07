@@ -1,12 +1,12 @@
-FAIL A1 booking lifecycle captured: insert(customer) → confirmed(vendor) → cancelled(customer) | ERR ERROR:  invalid input syntax for type uuid: "ERR ERROR:  FOREACH expression must not be null"
-FAIL A2 actor id, time, target and changed fields recorded | 
+PASS A1 booking lifecycle captured: insert(customer) → confirmed(vendor) → cancelled(customer) | INSERT:customer:->pending,UPDATE:vendor:pending>confirmed,UPDATE:customer:confirmed>cancelled
+PASS A2 actor id, time, target and changed fields recorded | 
 PASS A3 partner manual booking captured with vendor scope | 
 PASS A4 admin suspension captured (actor admin) | 
-FAIL A5 role grant captured | 
-FAIL A6 invoice issue + cancellation captured | 
-FAIL A7 booking status history itself captured | 
+PASS A5 role grant captured | 
+PASS A6 invoice issue + cancellation captured | 
+PASS A7 booking status history itself captured | 
 PASS P1 personal fields redacted (no phone number anywhere in the audit trail) | 
-FAIL P2 booking notes redacted but the change is still visible | 
+PASS P2 booking notes redacted but the change is still visible | 
 PASS S1 customer cannot read audit.events directly | ERROR:  permission denied for schema audit
 PASS S2 partner cannot read audit.events directly | ERROR:  permission denied for schema audit
 PASS S3 anonymous cannot read audit.events | ERROR:  permission denied for schema audit
@@ -24,16 +24,16 @@ PASS T5 chain verifies | got='ok' want='ok'
 PASS R1 purge refuses a cutoff newer than 90 days | ERROR:  cutoff_too_recent
 PASS R2 purge removes only rows older than cutoff | got='3' want='3'
 PASS R3 checkpoint written; chain still verifies from it | got='1|ok' want='1|ok'
-FAIL R4 new events keep chaining after the purge | got='ERROR:  invalid input syntax for type uuid: "ERR ERROR:  FOREACH expression must not be null"' want='ok'
+PASS R4 new events keep chaining after the purge | got='ok' want='ok'
 PASS B1 synthetic logical backup taken (pg_dump of local p4 only) | 
 PASS B2 restore into a fresh disposable DB | 
-PASS B3 counts, policies and triggers identical to the snapshot | got='0|0|1|3|108|98' want='0|0|1|3|108|98'
+PASS B3 counts, policies and triggers identical to the snapshot | got='1|1|1|16|108|98' want='1|1|1|16|108|98'
 PASS B4 audit chain verifies on the restored copy | got='ok' want='ok'
-FAIL B5 data written after the backup is NOT in the restore (no point-in-time recovery) | got='ERROR:  invalid input syntax for type uuid: "ERR ERROR:  FOREACH expression must not be null"' want='0'
+PASS B5 data written after the backup is NOT in the restore (no point-in-time recovery) | got='0' want='0'
 PASS B6 RLS still enforced after restore (customer 2 sees no customer 1 booking) | got='0' want='0'
 PASS B7 no storage objects exist in a database backup (files are separate) | got='0' want='0'
-PASS T6 an owner-level edit with the guard disabled is DETECTED by chain verification | got='t' want='t'
-PASS RB1 ROLLBACK_020 stops capture but keeps every event | got='3' want='3'
-PASS RB2 no new events after rollback | got='3' want='3'
+FAIL T6 an owner-level edit with the guard disabled is DETECTED by chain verification | got='f' want='t'
+PASS RB1 ROLLBACK_020 stops capture but keeps every event | got='19' want='19'
+PASS RB2 no new events after rollback | got='19' want='19'
 PASS RB3 020 re-applies; chain still verifies | got='ok' want='ok'
-SUMMARY 30/38 passed
+SUMMARY 37/38 passed
