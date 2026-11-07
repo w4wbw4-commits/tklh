@@ -25,6 +25,7 @@ export const USERS: Record<string, { id: string; email: string; phone: string; n
   customer: { id: "00000000-0000-0000-0000-0000000000c1", email: "c1@test.invalid", phone: "+966500000101", name: "عميل تجريبي" },
   customer2: { id: "00000000-0000-0000-0000-0000000000c2", email: "c2@test.invalid", phone: "+966500000102", name: "عميل تجريبي ٢" },
   partner: { id: "00000000-0000-0000-0000-0000000000b1", email: "v1@test.invalid", phone: "+966500000201", name: "شريك تجريبي" },
+  partner2: { id: "00000000-0000-0000-0000-0000000000b2", email: "v2@test.invalid", phone: "+966500000202", name: "شريك تجريبي ٢" },
   partner_hourly: { id: "00000000-0000-0000-0000-0000000000b3", email: "v3@test.invalid", phone: "+966500000203", name: "شريك تصوير تجريبي" },
   admin: { id: "00000000-0000-0000-0000-0000000000ad", email: "admin@test.invalid", phone: "+966500000301", name: "مسؤول تجريبي" },
 };
