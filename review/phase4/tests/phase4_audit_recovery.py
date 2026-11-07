@@ -14,7 +14,6 @@ c1, c2, b1, b2, adm = U["c1"], U["c2"], U["b1"], U["b2"], U["adm"]
 a1, a6 = U["a1"], U["a6"]
 build(DB, MIG[:2])
 # three synthetic HISTORICAL events (2 years old) chained exactly like capture() would, to exercise retention
-q(DB, """do $$ declare e audit.events; i int; begin null; end $$;""")
 run_file(DB, MIG[2])
 q(DB, """do $$ declare e audit.events; i int; begin
   for i in 1..3 loop
@@ -75,7 +74,6 @@ ok(DB, "R3 checkpoint written; chain still verifies from it", "select (select co
 ok(DB, "R4 new events keep chaining after the purge", f"update bookings set guest_count=10 where id='{bk}'; select coalesce(first_broken_id::text,'ok') from admin_verify_audit_chain()", adm, expect="ok")
 
 # ---- tamper EVIDENCE: a DB owner who disables the guard and edits a row is detected ----
-q(DB, "create database p4t template p4") if False else None
 total_before = q(DB, "select count(*) from audit.events")
 
 # ---- synthetic backup / restore drill ----
