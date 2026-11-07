@@ -1,6 +1,6 @@
 PASS ISO-G fail-closed gate (env, processes, PostgREST target, synthetic DB) | []
 PASS P2-ISO served client has no hosted-backend reference | 
-PASS W1 customer request created as pending (REST, customer session) | (201, "[{'id': '74eaaab2-a98f-4358-81be-cdae47c62f9c', 'customer_id': '00000000-0000-0000-0000-0000000000c1', 'vendor_id': '000")
+PASS W1 customer request created as pending (REST, customer session) | (201, "[{'id': '2a7c977d-cd72-4e04-be9a-e2504afd064c', 'customer_id': '00000000-0000-0000-0000-0000000000c1', 'vendor_id': '000")
 PASS W1a customer cannot self-confirm through the API | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': 'booking_transition_denied: customer can")
 PASS W2 partner A clicks «موافقة» → confirmed in DB | confirmed
 PASS W2a history pending>confirmed by vendor | ->pending:customer,pending>confirmed:vendor
@@ -9,7 +9,7 @@ PASS W3 customer cancels in dashboard → cancelled, stamped customer, reason ke
 PASS W3a invoice kept as cancelled | 
 PASS W3b men section released for customers | 
 PASS W4 partner A sees «ألغى العميل الحجز» in notifications | 
-PASS W5 admin reassigns to partner B (RPC, admin session) | (200, '4a5e869a-e3b8-4dec-bbc0-ba0d086410ab')
+PASS W5 admin reassigns to partner B (RPC, admin session) | (200, 'd3e77fe8-abd5-464a-a772-003b21c09091')
 PASS W5a partner cannot reassign | 400
 PASS W6 partner B clicks «موافقة» → confirmed | confirmed
 PASS W6a invoice under partner B with same total | 
@@ -20,9 +20,9 @@ PASS W6e partner B cannot read partner A booking history | []
 PASS W7 admin view: platform A cancelled, platform B confirmed, manual booking — distinct | [('manual', 'manual_booking', 'booked'), ('manual', 'manual_history', 'manual_availability_set'), ('manual', 'manual_history', 'manual_created'), ('platform', 'customer_booking', 'cancelled'), ('platform', 'customer_booking', 'confirmed')]
 PASS W7a admin screen renders the operational rows | الشريك والخدمة	المصدر	التاريخ والوقت	القسم	الحالة	العميل	المبلغ / الفاتورة	الإنشاء والتعديل
 
-قاعة تجريبية ٢
+قاعة تجريبية
 hall
-	حجز عب
+	حجز عبر 
 PASS W7b manual booking not counted as a platform booking | 
 PASS W8 admin links exactly one venue to verified partner B | venue:amaken
 PASS W8a customer: linked venue shows preliminary availability from partner B calendar | قاعة · الرمال
