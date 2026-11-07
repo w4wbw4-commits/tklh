@@ -1,0 +1,113 @@
+{
+ "bulk_load_s": 0.6,
+ "explain": {
+  "availability_for_dates_v2 (30 days, all vendors)": {
+   "exec_ms": 31.68,
+   "plan_ms": 0.07,
+   "top": "Function Scan"
+  },
+  "availability_for_dates_v2 (1 day)": {
+   "exec_ms": 20.33,
+   "plan_ms": 0.06,
+   "top": "Function Scan"
+  },
+  "service_availability (1 vendor/day)": {
+   "exec_ms": 21.09,
+   "plan_ms": 0.07,
+   "top": "Function Scan"
+  },
+  "admin_operational_bookings (1 month)": {
+   "exec_ms": 53.28,
+   "plan_ms": 0.05,
+   "top": "Function Scan"
+  },
+  "customer: own bookings (RLS)": {
+   "exec_ms": 201.41,
+   "plan_ms": 1.96,
+   "top": "Sort"
+  },
+  "partner: pending requests with joins (RLS, app query shape)": {
+   "exec_ms": 155.39,
+   "plan_ms": 3.89,
+   "top": "Sort"
+  },
+  "public vendor listing (anon policy)": {
+   "exec_ms": 0.36,
+   "plan_ms": 0.7,
+   "top": "Limit"
+  },
+  "admin_audit_events (1 day)": {
+   "exec_ms": 4.69,
+   "plan_ms": 0.05,
+   "top": "Function Scan"
+  },
+  "customer: own bookings (RLS) — after 021": {
+   "exec_ms": 9.25,
+   "plan_ms": 1.86,
+   "top": "Sort"
+  },
+  "partner: pending requests with joins (RLS, app query shape) — after 021": {
+   "exec_ms": 11.02,
+   "plan_ms": 3.47,
+   "top": "Sort"
+  },
+  "admin: all bookings count — after 021": {
+   "exec_ms": 14.81,
+   "plan_ms": 1.92,
+   "top": "Aggregate"
+  }
+ },
+ "inserts": {
+  "sequential, audit ON": {
+   "threads": 1,
+   "inserts": 300,
+   "errors": 0,
+   "wall_s": 0.74,
+   "throughput_per_s": 403.7,
+   "avg_ms_per_insert_in_session": 2.47
+  },
+  "16 concurrent sessions, audit ON": {
+   "threads": 16,
+   "inserts": 1600,
+   "errors": 0,
+   "wall_s": 2.64,
+   "throughput_per_s": 606.5,
+   "avg_ms_per_insert_in_session": 26.11
+  },
+  "sequential, audit OFF": {
+   "threads": 1,
+   "inserts": 300,
+   "errors": 0,
+   "wall_s": 0.54,
+   "throughput_per_s": 558.2,
+   "avg_ms_per_insert_in_session": 1.79
+  },
+  "16 concurrent sessions, audit OFF": {
+   "threads": 16,
+   "inserts": 1600,
+   "errors": 0,
+   "wall_s": 0.59,
+   "throughput_per_s": 2726.6,
+   "avg_ms_per_insert_in_session": 5.51
+  }
+ },
+ "same_resource": {
+  "sessions": 16,
+  "accepted": 1,
+  "max_s": 0.111
+ },
+ "rls_speedup": {
+  "customer_ms": [
+   201.41,
+   9.25
+  ],
+  "partner_ms": [
+   155.39,
+   11.02
+  ]
+ },
+ "fk_without_index": "0|",
+ "db_size_mb": "40.1",
+ "audit_rows": "4753",
+ "audit_size_mb": "4.59"
+}

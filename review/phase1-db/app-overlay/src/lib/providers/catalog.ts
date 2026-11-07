@@ -2,7 +2,7 @@ import { CATALOG, type DecorItem } from '@/data/tklhCatalog';
 import { dayType, optionsFor, SLOT_NAMES, venueState, type PackageState, type Service, type Slot, type GalleryImage } from '@/lib/tklhPackages';
 import { NORM, parseText, STY, type Engine } from '@/lib/matching/understanding';
 import { scoreItem } from '@/lib/matching/ranking';
-export interface Listing { id:string; category:Service; name:string; provider:string; description:string; price:number; unit:string; slot:Slot; value:string; images:GalleryImage[]; available:boolean; reason?:string; /** Catalog items carry no documented vendor link, so live booking state cannot be read: never 'available'. */ availability:'pending_confirmation'|'unavailable'; ref?:DecorItem; tags:string[]; capacity?:number }
+export interface Listing { id:string; category:Service; name:string; provider:string; description:string; price:number; unit:string; slot:Slot; value:string; images:GalleryImage[]; available:boolean; reason?:string; /** Catalog items carry no documented vendor link, so live booking state cannot be read: never 'available'. */ availability:'pending_confirmation'|'unavailable'|'available'; /** Phase 2: set only for items an admin linked to a verified vendor. */ managedBy?:'platform'|'partner'; ref?:DecorItem; tags:string[]; capacity?:number }
 /** Phase 1: unmapped catalog inventory stays pending until a coordinator confirms it with a real provider. */
 export const PENDING='التوفر النهائي يؤكده المنسق';
 export function listings(state:PackageState):Listing[]{
