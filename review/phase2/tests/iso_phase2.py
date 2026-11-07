@@ -78,6 +78,7 @@ async def main():
         # 3. customer sees it confirmed and cancels in the real dashboard
         cu = await signed_in(browser, "customer")
         await cu.goto(APP + "/dashboard")
+        await cu.get_by_role("tab", name="مزودينك").click()
         card = cu.locator("div").filter(has_text="قاعة تجريبية").filter(has=cu.get_by_role("button", name="إلغاء الحجز")).last
         await expect(card).to_be_visible(timeout=25000)
         await cu.screenshot(path=str(SHOTS / "p2_customer_dashboard.png"))
