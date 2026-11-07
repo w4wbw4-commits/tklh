@@ -1,0 +1,88 @@
+{
+ "bulk_load_s": 0.6,
+ "explain": {
+  "availability_for_dates_v2 (30 days, all vendors)": {
+   "exec_ms": 18.5,
+   "plan_ms": 0.07,
+   "top": "Function Scan"
+  },
+  "availability_for_dates_v2 (1 day)": {
+   "exec_ms": 10.34,
+   "plan_ms": 0.06,
+   "top": "Function Scan"
+  },
+  "service_availability (1 vendor/day)": {
+   "exec_ms": 16.68,
+   "plan_ms": 0.05,
+   "top": "Function Scan"
+  },
+  "admin_operational_bookings (1 month)": {
+   "exec_ms": 63.95,
+   "plan_ms": 0.08,
+   "top": "Function Scan"
+  },
+  "customer: own bookings (RLS)": {
+   "exec_ms": 239.26,
+   "plan_ms": 4.67,
+   "top": "Sort"
+  },
+  "partner: pending requests with joins (RLS, app query shape)": {
+   "exec_ms": 120.19,
+   "plan_ms": 3.85,
+   "top": "Sort"
+  },
+  "public vendor listing (anon policy)": {
+   "exec_ms": 0.3,
+   "plan_ms": 0.77,
+   "top": "Limit"
+  },
+  "admin_audit_events (1 day)": {
+   "exec_ms": 4.31,
+   "plan_ms": 0.06,
+   "top": "Function Scan"
+  }
+ },
+ "inserts": {
+  "sequential, audit ON": {
+   "threads": 1,
+   "inserts": 300,
+   "errors": 0,
+   "wall_s": 0.78,
+   "throughput_per_s": 386.2,
+   "avg_ms_per_insert_in_session": 2.59
+  },
+  "16 concurrent sessions, audit ON": {
+   "threads": 16,
+   "inserts": 1600,
+   "errors": 150,
+   "wall_s": 2.25,
+   "throughput_per_s": 711.1,
+   "avg_ms_per_insert_in_session": 20.43
+  },
+  "sequential, audit OFF": {
+   "threads": 1,
+   "inserts": 300,
+   "errors": 150,
+   "wall_s": 0.43,
+   "throughput_per_s": 692.5,
+   "avg_ms_per_insert_in_session": 1.44
+  },
+  "16 concurrent sessions, audit OFF": {
+   "threads": 16,
+   "inserts": 1600,
+   "errors": 800,
+   "wall_s": 0.36,
+   "throughput_per_s": 4414.1,
+   "avg_ms_per_insert_in_session": 3.31
+  }
+ },
+ "same_resource": {
+  "sessions": 16,
+  "accepted": 16,
+  "max_s": 0.235
+ },
+ "fk_without_index": "5|decor_call_requests(package_request_id), bookings(replaced_by_booking_id), event_schedule_items(booking_id), catalog_vendor_mappings(package_id), catalog_vendor_mappings(replaced_by)",
+ "db_size_mb": "32.5",
+ "audit_rows": "4332",
+ "audit_size_mb": "4.22"
+}

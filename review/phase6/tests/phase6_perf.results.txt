@@ -1,0 +1,16 @@
+PASS synthetic data loaded (vendors|availability rows|bookings) | 407|12210|30000
+PASS EXPLAIN availability_for_dates_v2 (30 days, all vendors): 18.5 ms | Function Scan
+PASS EXPLAIN availability_for_dates_v2 (1 day): 10.34 ms | Function Scan
+PASS EXPLAIN service_availability (1 vendor/day): 16.68 ms | Function Scan
+PASS EXPLAIN admin_operational_bookings (1 month): 63.95 ms | Function Scan
+PASS EXPLAIN customer: own bookings (RLS): 239.26 ms | Sort
+PASS EXPLAIN partner: pending requests with joins (RLS, app query shape): 120.19 ms | Sort
+PASS EXPLAIN public vendor listing (anon policy): 0.3 ms | Limit
+PASS EXPLAIN admin_audit_events (1 day): 4.31 ms | Function Scan
+PASS INSERT sequential, audit ON: 300 bookings, 0 errors, 386.2/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.78, 'throughput_per_s': 386.2, 'avg_ms_per_insert_in_session': 2.59}
+FAIL INSERT 16 concurrent sessions, audit ON: 1600 bookings, 150 errors, 711.1/s | {'threads': 16, 'inserts': 1600, 'errors': 150, 'wall_s': 2.25, 'throughput_per_s': 711.1, 'avg_ms_per_insert_in_session': 20.43}
+FAIL INSERT sequential, audit OFF: 300 bookings, 150 errors, 692.5/s | {'threads': 1, 'inserts': 300, 'errors': 150, 'wall_s': 0.43, 'throughput_per_s': 692.5, 'avg_ms_per_insert_in_session': 1.44}
+FAIL INSERT 16 concurrent sessions, audit OFF: 1600 bookings, 800 errors, 4414.1/s | {'threads': 16, 'inserts': 1600, 'errors': 800, 'wall_s': 0.36, 'throughput_per_s': 4414.1, 'avg_ms_per_insert_in_session': 3.31}
+FAIL 16 sessions on ONE vendor/day/section: exactly one accepted | {'sessions': 16, 'accepted': 16, 'max_s': 0.235}
+PASS foreign keys without a leading index (listed for review) | 5|decor_call_requests(package_request_id), bookings(replaced_by_booking_id), event_schedule_items(booking_id), catalog_vendor_mappings(package_id), catalog_vendor_mappings(replaced_by)
+SUMMARY 11/15 passed

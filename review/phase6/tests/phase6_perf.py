@@ -83,7 +83,6 @@ def insert_run(n_threads, per_thread, tag):
                                          "throughput_per_s": round(total / wall, 1), "avg_ms_per_insert_in_session": round(statistics.mean(per), 2)}
     record(f"INSERT {tag}: {total} bookings, {errors} errors, {round(total/wall,1)}/s", errors == 0, OUT["inserts"][tag])
 
-q(DB, "select pg_stat_statements_reset()")
 insert_run(1, 300, "sequential, audit ON")
 insert_run(16, 100, "16 concurrent sessions, audit ON")
 run_file(DB, R/"phase4/rollback/ROLLBACK_020.sql", single_tx=False)
