@@ -1,6 +1,6 @@
 PASS PRE-018 evidence: customer could re-point own booking to another partner (SEC-04 reproduced) | 00000000-0000-0000-0000-0000000000a6
 PASS PRE-018 evidence: customer could forge cancelled_by_role=admin | admin
-PASS 1 customer creates platform booking (pending) | 5c14b499-fa24-49e6-9882-f15cda764acb
+PASS 1 customer creates platform booking (pending) | b6a2ab75-7e83-4f97-8449-70f058870218
 PASS 1a status forced to pending server-side | got='pending' want='pending'
 PASS 1b history: created by customer | got='->pending:customer' want='->pending:customer'
 PASS 1c partner A notified of request | 1
@@ -30,8 +30,8 @@ PASS 10 customer cannot revive a cancelled booking | ERROR:  booking_transition_
 PASS 10 partner cannot revive a cancelled booking | ERROR:  booking_transition_denied: vendor cannot move cancelled -> confirmed
 PASS 10a admin cannot revive it either (replacement creates a new booking) | ERROR:  booking_transition_denied: admin cannot move cancelled -> confirmed
 PASS 10b history is complete and ordered | got='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer' want='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer'
-PASS 11 admin reassigns the cancelled booking to partner B | 4bce319e-6896-42d1-8345-5fefd60b650b
-PASS 11a new booking is pending under partner B; old one points at it | got='pending|00000000-0000-0000-0000-0000000000a6|4bce319e-6896-42d1-8345-5fefd60b650b' want='pending|00000000-0000-0000-0000-0000000000a6|4bce319e-6896-42d1-8345-5fefd60b650b'
+PASS 11 admin reassigns the cancelled booking to partner B | a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2
+PASS 11a new booking is pending under partner B; old one points at it | got='pending|00000000-0000-0000-0000-0000000000a6|a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2' want='pending|00000000-0000-0000-0000-0000000000a6|a347e3c1-86b7-45b1-92eb-ca5a1b0d01a2'
 PASS 11b partner B sees the new booking | got='1' want='1'
 PASS 11c partner A does not see partner B's booking | got='0' want='0'
 PASS 11d non-admin cannot reassign | ERROR:  غير مصرح
@@ -47,22 +47,23 @@ PASS 13d admin reactivates |
 PASS 14 confirmation succeeds although the notification insert fails | got='confirmed' want='confirmed'
 PASS 14a failure recorded for retry (admin only) | got='1' want='1'
 PASS 14b non-admin cannot read failures | got='0' want='0'
-FAIL 15 admin view lists platform and manual bookings as distinct items | manual:manual_booking:booked
+PASS 15 admin view lists platform and manual bookings as distinct items | manual:manual_booking:booked,platform:customer_booking:cancelled,platform:customer_booking:confirmed,platform:customer_booking:confirmed
 PASS 15a each platform booking appears exactly once | got='0' want='0'
 PASS 15b partner cannot call the admin view | ERROR:  not_authorized
 PASS 15c manual booking never enters bookings/revenue | got='0' want='0'
 PASS 16 history rows cannot be updated (even by admin) | ERROR:  permission denied for table booking_status_history
 PASS 16a history rows cannot be deleted | ERROR:  permission denied for table booking_status_history
 PASS 16b clients cannot insert history | ERROR:  permission denied for table booking_status_history
-PASS 17 hourly partner confirms 10–12 | got='confirmed' want='confirmed'
-PASS 17a overlapping 11–13 cannot be confirmed | ERROR:  invalid input syntax for type uuid: "ERR ERROR:  booking_conflict: this time range overlaps another booking for this vendor"
+PASS 17 overlapping 11–13 request is refused at creation while 10–12 is held | ERROR:  booking_conflict: this time range overlaps another booking for this vendor
+PASS 17a hourly partner confirms 10–12 | got='confirmed' want='confirmed'
 PASS 17b non-overlapping 14–16 can be confirmed | got='confirmed' want='confirmed'
-FAIL 17c partner rejects the overlapping request with reason | got='ERROR:  invalid input syntax for type uuid: "ERR ERROR:  booking_conflict: this time range overlaps another booking for this vendor"' want='rejected'
-FAIL 17d rejection stamped as vendor | got='ERROR:  invalid input syntax for type uuid: "ERR ERROR:  booking_conflict: this time range overlaps another booking for this vendor"' want='vendor'
+PASS 17c partner cannot move 14–16 onto 11–13 (overlap) | ERROR:  booking_conflict: this time range overlaps another booking for this vendor
+PASS 17d partner rejects 18–19 with reason | got='rejected' want='rejected'
+PASS 17e rejection stamped as vendor | got='vendor' want='vendor'
 PASS 18 completed is reachable only from confirmed | got='completed' want='completed'
 PASS 18a completed cannot be cancelled by the customer | ERROR:  booking_transition_denied: customer cannot move completed -> cancelled
-PASS 19 ROLLBACK_018 keeps bookings/invoices/notifications/payments | got='5|5|12|0' want='5|5|12|0'
+PASS 19 ROLLBACK_018 keeps bookings/invoices/notifications/payments | got='6|5|15|0' want='6|5|15|0'
 PASS 19a lifecycle objects removed | got='0' want='0'
 PASS 19b 018 re-applies cleanly after rollback | got='1' want='1'
-PASS 19c history count before rollback was exported-sized (documented export step) | 12
-SUMMARY 64/67 passed
+PASS 19c history count before rollback was exported-sized (documented export step) | 14
+SUMMARY 68/68 passed

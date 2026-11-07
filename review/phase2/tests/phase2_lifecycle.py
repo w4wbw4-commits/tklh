@@ -96,9 +96,9 @@ q(DB, "drop trigger t_fail_notif on public.notifications; drop function public.t
 
 # manual partner booking next to platform bookings in the admin operational view
 q(DB, f"select set_manual_availability('{a1}','2030-05-28','booked','booked',NULL,'حجز يدوي تجريبي')", b1)
-rows = q(DB, "select string_agg(source||':'||kind||':'||status, ',' order by source, kind, status) from admin_operational_bookings('2030-05-01','2030-05-31') where kind in ('booking','manual_booking')", adm)
+rows = q(DB, "select string_agg(source||':'||kind||':'||status, ',' order by source, kind, status) from admin_operational_bookings('2030-05-01','2030-05-31') where kind in ('customer_booking','manual_booking')", adm)
 record("15 admin view lists platform and manual bookings as distinct items", "manual" in rows and rows.count("platform") >= 3, rows)
-ok(DB, "15a each platform booking appears exactly once", f"select count(*)-count(distinct booking_id) from admin_operational_bookings('2030-05-01','2030-05-31') where booking_id is not null and kind='booking'", adm, expect="0")
+ok(DB, "15a each platform booking appears exactly once", f"select count(*)-count(distinct booking_id) from admin_operational_bookings('2030-05-01','2030-05-31') where booking_id is not null and kind='customer_booking'", adm, expect="0")
 err(DB, "15b partner cannot call the admin view", "select count(*) from admin_operational_bookings('2030-05-01','2030-05-31')", "", b1)
 ok(DB, "15c manual booking never enters bookings/revenue", "select count(*) from bookings where event_date='2030-05-28'", expect="0")
 
@@ -109,13 +109,14 @@ err(DB, "16b clients cannot insert history", f"insert into booking_status_histor
 
 # hourly: no overlapping confirmation
 H1 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,start_time,end_time) values ('{c1}','{a7}','2030-05-09',800,'10:00','12:00') returning id", c1)
-H2 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,start_time,end_time) values ('{c2}','{a7}','2030-05-09',800,'11:00','13:00') returning id", c2)
+err(DB, "17 overlapping 11–13 request is refused at creation while 10–12 is held", f"insert into bookings(customer_id,vendor_id,event_date,total_price,start_time,end_time) values ('{c2}','{a7}','2030-05-09',800,'11:00','13:00')", "booking_conflict", c2)
 H3 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,start_time,end_time) values ('{c2}','{a7}','2030-05-09',800,'14:00','16:00') returning id", c2)
-ok(DB, "17 hourly partner confirms 10–12", f"select booking_transition('{H1}','confirmed')", b3, expect="confirmed")
-err(DB, "17a overlapping 11–13 cannot be confirmed", f"select booking_transition('{H2}','confirmed')", "", b3)
+H4 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,start_time,end_time) values ('{c2}','{a7}','2030-05-09',800,'18:00','19:00') returning id", c2)
+ok(DB, "17a hourly partner confirms 10–12", f"select booking_transition('{H1}','confirmed')", b3, expect="confirmed")
 ok(DB, "17b non-overlapping 14–16 can be confirmed", f"select booking_transition('{H3}','confirmed')", b3, expect="confirmed")
-ok(DB, "17c partner rejects the overlapping request with reason", f"select booking_transition('{H2}','rejected','الوقت محجوز')", b3, expect="rejected")
-ok(DB, "17d rejection stamped as vendor", f"select cancelled_by_role from bookings where id='{H2}'", expect="vendor")
+err(DB, "17c partner cannot move 14–16 onto 11–13 (overlap)", f"update bookings set start_time='11:00', end_time='13:00' where id='{H3}'", "booking_conflict", b3)
+ok(DB, "17d partner rejects 18–19 with reason", f"select booking_transition('{H4}','rejected','الوقت غير مناسب')", b3, expect="rejected")
+ok(DB, "17e rejection stamped as vendor", f"select cancelled_by_role from bookings where id='{H4}'", expect="vendor")
 ok(DB, "18 completed is reachable only from confirmed", f"select booking_transition('{H1}','completed')", b3, expect="completed")
 err(DB, "18a completed cannot be cancelled by the customer", f"select booking_transition('{H1}','cancelled','late')", "booking_transition_denied", c1)
 
