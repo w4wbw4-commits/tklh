@@ -1,9 +1,9 @@
 PASS ISO-G fail-closed gate (env, processes, PostgREST target, synthetic DB) | []
 PASS E-ISO served client has no hosted-backend reference | 
-PASS C1 8 parallel requests for the same hall section/date → exactly one accepted | [201, 400, 400, 400, 400, 400, 400, 400]
+PASS C1 8 parallel requests for the same hall section/date → exactly one accepted | [400, 400, 400, 400, 201, 400, 400, 400]
 PASS C1a losers get a conflict error, not a silent duplicate | ["{'code': 'P0001', 'details': None, 'hint': None, 'message': ", "{'code': 'P0001', 'details': None, 'hint': None, 'message': "]
 PASS C2 parallel requests for DIFFERENT sections of the same hall both succeed | [201, 201]
-PASS C3 6 parallel overlapping hourly requests → exactly one accepted | [400, 400, 400, 201, 400, 400]
+PASS C3 6 parallel overlapping hourly requests → exactly one accepted | [201, 400, 400, 400, 400, 400]
 PASS C3a adjacent non-overlapping hourly slot still accepted | 201
 PASS C4 racing confirm vs cancel: final state matches the history (no lost update) | cancelled | pending,confirmed,cancelled | 200,200
 PASS C4a invoice state consistent with the final booking state | cancelled
@@ -11,7 +11,7 @@ PASS N1 availability read fails (network aborted) → shown as pending, never 'a
 PASS N2-pre exactly one pending request for partner A | 
 PASS N2 partner accept with the network down → booking unchanged (still pending), no invoice | 
 PASS N2a retry after the network returns → confirmed exactly once (one invoice) | 
-PASS F1 partner records a deposit on the confirmed booking | (200, '0e572b52-ed84-4258-8111-01861e478518')
+PASS F1 partner records a deposit on the confirmed booking | (200, '41d98264-904d-4c47-b43b-c83c1d7f7325')
 PASS F1a booking paid amount follows the payment | 
 PASS F2 payment above the remaining total refused | (400, "{'code': 'P0001', 'details': None, 'hint': None, 'message': 'مبلغ الدفعة يتجاوز ")
 PASS F3 customer cannot record a payment | 400
@@ -30,7 +30,7 @@ PASS S2 a partner cannot suspend another partner | 400
 PASS A1 partner opening /admin is sent to /admin/unauthorized | http://127.0.0.1:8091/admin/unauthorized
 PASS A2 customer opening /admin is sent to /admin/unauthorized | http://127.0.0.1:8091/admin/unauthorized
 PASS A3 anonymous opening the partner portal is sent to sign-in | http://127.0.0.1:8091/partner/login?redirect=%2Fpartner%2Fbookings
-PASS A4 customer 2 API sees only own bookings | 4
+PASS A4 customer 2 API sees only own bookings | 5
 PASS A5 partner B cannot list partner A bookings | []
 PASS A6 anonymous cannot list bookings | (200, '[]')
 PASS A7 customer cannot read the audit trail | 400
