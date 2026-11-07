@@ -19,3 +19,5 @@
 - Wizard autosave stores one validated draft shape (answers, progress, section, package + studio) locally for guests and in the versioned customer draft for signed-in users; stale versions surface as a conflict and autosave never writes bookings or requests.
 - Audit trail candidates keep events in a private `audit` schema, append-only and hash-chained, written by one capture trigger with sensitive fields redacted and read only through role-scoped functions, so no client can alter or bulk-read history.
 - Row-level policies call `auth.uid()`/`has_role()` through scalar subqueries so they evaluate once per query, not per row; rewrites must prove identical visibility per synthetic user before adoption.
+
+- Invitations keep one data model (`src/lib/invitations`) drawn by a single renderer for all templates; data stays on-device and travels in the share link until the staged tables in `review/invitations/` are approved, so the live database is never touched.
