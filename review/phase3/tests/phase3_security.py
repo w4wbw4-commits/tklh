@@ -33,7 +33,7 @@ def probes(db, bk):
         out[name] = (good and success(r), r)
     run("SEC-05a new account inserts a partner row already approved+verified",
         f"insert into vendors(user_id,business_name,category,approval_status,verified,weekday_price,weekend_price) values ('{X}','مزود ذاتي','decor','approved',true,1000,1000) returning approval_status||'|'||verified", X,
-        success=lambda r: r == "approved|t")
+        success=lambda r: r == "approved|true")
     run("SEC-05b …and is auto-granted the vendor role", f"select count(*) from user_roles where user_id='{X}' and role='vendor'", success=lambda r: r == "1")
     run("SEC-05c partner un-hides a moderated listing", f"update vendors set hidden=false where id='{U['a3']}' returning hidden", b1, success=lambda r: r == "f")
     run("SEC-05d partner publishes own package as approved",
