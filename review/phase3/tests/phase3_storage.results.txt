@@ -1,0 +1,30 @@
+PASS replayed 31 bucket/policy statements from source migrations | []
+PASS bucket flags from source: documents/iban/incidents private; portfolios/platform media public | iban-documents=false,incident-attachments=false,platform-package-media=true,vendor-documents=false,vendor-portfolios=true
+PASS no bucket defines a size limit or MIME allow-list in source (SEC-09) | 
+PASS owner b1 uploads into own folder of vendor-documents | 
+PASS owner b1 uploads into own folder of iban-documents | 
+PASS owner b1 uploads into own folder of vendor-portfolios | 
+PASS owner c1 uploads into own folder of incident-attachments | 
+PASS admin uploads platform package media | 
+PASS vendor-documents: partner B cannot read partner A file | 
+PASS vendor-documents: customer cannot read partner file | 
+PASS vendor-documents: anonymous cannot read | 
+PASS vendor-documents: admin can read for review | 
+PASS vendor-documents: partner B cannot write into partner A folder | 
+PASS vendor-documents: partner B cannot overwrite partner A file | 
+PASS vendor-documents: partner B cannot delete partner A file | 
+PASS iban-documents: partner B cannot read partner A file | 
+PASS iban-documents: customer cannot read partner file | 
+PASS iban-documents: anonymous cannot read | 
+PASS iban-documents: admin can read for review | 
+PASS iban-documents: partner B cannot write into partner A folder | 
+PASS iban-documents: partner B cannot overwrite partner A file | 
+PASS iban-documents: partner B cannot delete partner A file | 
+PASS incident-attachments: other customer cannot read | 
+PASS incident-attachments: the partner of the booking cannot read the customer's attachment (finding: admin-only) | 
+PASS platform-package-media: non-admin cannot upload | 
+PASS vendor-portfolios: other partner cannot write into a partner folder | 
+PASS vendor-portfolios: anonymous can list/read any portfolio object (public by design; listing is broad — LOW) | 
+PASS FINDING SEC-09b: a CUSTOMER can upload into vendor-documents / iban-documents (own uid folder) | 
+PASS anonymous cannot upload anywhere | 
+SUMMARY 29/29 passed
