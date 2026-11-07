@@ -181,8 +181,10 @@
     if (!editing) return;
     var el = e.target && e.target.closest && e.target.closest('[data-tk],[data-tk-ph]');
     if (!el) return;
-    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    // keep the template's own handlers away from the tapped text, but never block scrolling
+    e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     if (e.type !== 'click') return;
+    e.preventDefault();
     var keys = [];
     if (el.hasAttribute('data-tk')) Object.keys(parts).forEach(function (k) { if (parts[k].el === el) keys.push(k); });
     else keys.push('ph.' + el.getAttribute('data-tk-ph'));
