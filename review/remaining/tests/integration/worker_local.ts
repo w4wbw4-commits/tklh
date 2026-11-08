@@ -23,6 +23,12 @@ async function rpc(fn: string, args: object, token = SERVICE) {
 }
 async function get(path: string) { const r = await fetch(`${REST}/${path}`, { headers: { Authorization: `Bearer ${SERVICE}` } }); return r.json(); }
 
+const H = { Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
+// fixture: synthetic contact addresses (@test.invalid only) and a fresh e-mail queue state
+const profiles = (await get("profiles?select=user_id")) as { user_id: string }[];
+for (const p of profiles) await fetch(`${REST}/profiles?user_id=eq.${p.user_id}`, { method: "PATCH", headers: H, body: JSON.stringify({ contact_email: `u-${p.user_id.slice(-4)}@test.invalid` }) });
+await fetch(`${REST}/profiles?user_id=eq.${profiles[0].user_id}`, { method: "PATCH", headers: H, body: JSON.stringify({ contact_email: null }) });  // one recipient without an address
+await fetch(`${REST}/notification_outbox?channel=eq.email`, { method: "PATCH", headers: H, body: JSON.stringify({ status: "pending", attempts: 0, last_error: null, next_attempt_at: new Date(Date.now() - 1000).toISOString() }) });
 const due = async () => (await get("notification_outbox?select=id,status,channel&status=in.(pending,failed)")) as { id: string; status: string; channel: string }[];
 const before = await due();
 record("I0 queue has due messages from the browser run", before.length > 0, before.length);
@@ -36,7 +42,7 @@ const deps = (email: MockEmailProvider) => ({
 const outage = new MockEmailProvider({ failTimes: 1000 });
 const s1 = await runOnce(deps(outage), 100);
 const failedNow = (await get("notification_outbox?select=id&status=eq.failed&channel=eq.email")).length;
-record("I1 provider outage: e-mails move to failed with backoff, in-app rows complete", s1.claimed > 0 && outage.sent.length === 0 && failedNow > 0, s1);
+record("I1 provider outage: e-mails move to failed with backoff, in-app rows complete", s1.claimed > 0 && outage.sent.length === 0 && s1.failed > 0 && failedNow > 0, s1);
 const s1b = await runOnce(deps(new MockEmailProvider()), 100);
 record("I1a backoff respected: failed messages are not re-claimed immediately", (s1b.claimed ?? 0) === 0 || s1b.sent === 0 || s1b.claimed < s1.claimed, s1b);
 await fetch(`${REST}/notification_outbox?status=eq.failed`, { method: "PATCH", headers: { Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" }, body: JSON.stringify({ next_attempt_at: new Date(Date.now() - 1000).toISOString() }) });
@@ -45,7 +51,8 @@ const s2 = await runOnce(deps(good), 100);
 const sentRows = (await get("notification_outbox?select=id&status=eq.sent&channel=eq.email")).length;
 const deadOrFailed = (await get("notification_outbox?select=id,last_error&status=in.(failed,dead)&channel=eq.email")) as { last_error: string }[];
 record("I2 after recovery the due e-mails are delivered once each (mock provider)", good.sent.length === sentRows && good.sent.length > 0, { sent: good.sent.length, sentRows, s2 });
-record("I2a recipients without a contact e-mail stay failed as no_contact_email (not silently dropped)", deadOrFailed.every((r) => r.last_error === "no_contact_email"), deadOrFailed.slice(0, 3));
+record("I2a recipients without a contact e-mail stay failed as no_contact_email (not silently dropped)", deadOrFailed.length > 0 && deadOrFailed.every((r) => r.last_error === "no_contact_email"), deadOrFailed.length);
+record("I2c every mail went to a synthetic @test.invalid address", good.sent.every((m) => m.to.endsWith("@test.invalid")), good.sent.length);
 record("I2b rendered mail is Arabic RTL and carries no phone number", good.sent.every((m) => m.html.includes('dir="rtl"') && !/\+?9665\d{8}/.test(m.html)), good.sent[0]?.subject);
 const s3 = await runOnce(deps(new MockEmailProvider()), 100);
 record("I3 a second run sends nothing more", s3.sent === 0, s3);
@@ -55,7 +62,9 @@ const dry = await rpc("run_auto_release", { _dry_run: true });
 record("I5 auto-release runner identity (service_role) can do a dry run", dry.status === 200 && typeof dry.body === "string", dry.status);
 const real = await rpc("run_auto_release", { _dry_run: false }, USER);
 record("I5a an admin token cannot trigger a real release", real.status >= 400, real.status);
-const released = (await get("payments?select=id&status=eq.released")).length;
+const pays = await get("payments?select=id,status");
+const released = Array.isArray(pays) ? pays.filter((p: { status: string }) => p.status === "released").length : -1;
+if (!Array.isArray(pays)) console.log("payments read:", JSON.stringify(pays));
 record("I5b dry run released nothing", released === 0, released);
 const passed = results.filter((r) => r[1]).length;
 writeFileSync(new URL("./worker_local.results.txt", import.meta.url), results.map(([n, ok, d]) => `${ok ? "PASS" : "FAIL"} ${n} | ${d}`).join("\n") + `\nSUMMARY ${passed}/${results.length} passed\n`);
