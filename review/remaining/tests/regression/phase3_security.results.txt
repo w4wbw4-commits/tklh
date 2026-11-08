@@ -1,0 +1,50 @@
+PASS [before 019] SEC-05a new account inserts a partner row already approved+verified: REPRODUCED | approved|true
+PASS [after 019]  SEC-05a new account inserts a partner row already approved+verified: blocked | pending_approval|false
+PASS [before 019] SEC-05b …and is auto-granted the vendor role: REPRODUCED | 1
+PASS [after 019]  SEC-05b …and is auto-granted the vendor role: blocked | 0
+PASS [before 019] SEC-05c partner un-hides a moderated listing: REPRODUCED | f
+PASS [after 019]  SEC-05c partner un-hides a moderated listing: blocked | t
+PASS [before 019] SEC-05d partner publishes own package as approved: REPRODUCED | approved
+PASS [after 019]  SEC-05d partner publishes own package as approved: blocked | pending_approval
+PASS [before 019] SEC-03a partner files a payout already marked paid/approved: REPRODUCED | paid
+PASS [after 019]  SEC-03a partner files a payout already marked paid/approved: blocked | requested
+PASS [before 019] SEC-03b partner files a negative payout: not reproducible | ERROR:  new row for relation "payout_requests" violates check constraint "chk_payouts_amount_pos"
+PASS [after 019]  SEC-03b partner files a negative payout: blocked | ERROR:  payout_amount_invalid
+PASS [before 019] SEC-03c customer inserts a payment row directly: not reproducible | ERROR:  permission denied for table payments
+PASS [after 019]  SEC-03c customer inserts a payment row directly: blocked | ERROR:  permission denied for table payments
+PASS [before 019] SEC-04a customer re-points own booking to another partner: REPRODUCED | 00000000-0000-0000-0000-0000000000a4
+PASS [after 019]  SEC-04a customer re-points own booking to another partner: blocked | ERROR:  booking_ownership_frozen
+PASS [before 019] SEC-06 anonymous caller reads reviews of a rejected partner: REPRODUCED | 1
+PASS [after 019]  SEC-06 anonymous caller reads reviews of a rejected partner: blocked | 0
+PASS [before 019] SEC-10a partner B injects a checklist into partner A's customer booking: REPRODUCED | acb9fb1a-6bb8-4068-8e90-f5af97c8de19
+PASS [after 019]  SEC-10a partner B injects a checklist into partner A's customer booking: blocked | ERROR:  checklist_booking_mismatch
+PASS [before 019] SEC-10b another customer files an incident on someone else's booking (pre-resolved): REPRODUCED | resolved
+PASS [after 019]  SEC-10b another customer files an incident on someone else's booking (pre-resolved): blocked | ERROR:  incident_booking_mismatch
+PASS [before 019] SEC-11a anonymous application arrives pre-approved with review metadata: REPRODUCED | approved
+PASS [after 019]  SEC-11a anonymous application arrives pre-approved with review metadata: blocked | new
+PASS [before 019] SEC-11b anonymous flood: 6 applications from one phone in an hour: REPRODUCED | accepted=6
+PASS [after 019]  SEC-11b anonymous flood: 6 applications from one phone in an hour: blocked | accepted=3
+PASS [before 019] IDOR-1 customer 2 reads customer 1 bookings/notifications/events/profiles: not reproducible | 0
+PASS [after 019]  IDOR-1 customer 2 reads customer 1 bookings/notifications/events/profiles: blocked | 0
+PASS [before 019] IDOR-2 partner B reads partner A invoices/availability notes/payouts: not reproducible | 0
+PASS [after 019]  IDOR-2 partner B reads partner A invoices/availability notes/payouts: blocked | 0
+PASS [before 019] ESC-1 customer grants self admin: not reproducible | ERROR:  new row violates row-level security policy for table "user_roles"
+PASS [after 019]  ESC-1 customer grants self admin: blocked | ERROR:  new row violates row-level security policy for table "user_roles"
+PASS [before 019] ESC-2 partner grants self admin: not reproducible | ERROR:  new row violates row-level security policy for table "user_roles"
+PASS [after 019]  ESC-2 partner grants self admin: blocked | ERROR:  new row violates row-level security policy for table "user_roles"
+PASS [before 019] ESC-3 anonymous reads user_roles: not reproducible | 0
+PASS [after 019]  ESC-3 anonymous reads user_roles: blocked | 0
+PASS [before 019] ESC-4 partner reads vendor_applications (PII): not reproducible | 0
+PASS [after 019]  ESC-4 partner reads vendor_applications (PII): blocked | 0
+PASS [before 019] INFO-1 anonymous probes whether a UUID is admin via has_role(): REPRODUCED | t
+PASS [after 019]  INFO-1 anonymous probes whether a UUID is admin via has_role(): STILL OPEN | t
+PASS LEGIT-1 admin approves a pending partner | got='approved' want='approved'
+PASS LEGIT-2 partner edits own profile text | got='نبذة' want='نبذة'
+PASS LEGIT-3 partner files a valid payout (forced to requested) | got='requested' want='requested'
+PASS LEGIT-4 partner adds a checklist to its own booking | got='تجهيز' want='تجهيز'
+PASS LEGIT-5 customer reports an incident on own booking (forced open) | got='open' want='open'
+PASS LEGIT-6 anonymous partner application accepted, forced to new | got='new' want='new'
+PASS LEGIT-7 public reviews of an approved partner still readable | got='t' want='t'
+PASS RB-1 ROLLBACK_019 keeps every row | got='8|2|2|5' want='8|2|2|5'
+PASS RB-2 019 re-applies | got='1' want='1'
+SUMMARY 49/49 passed

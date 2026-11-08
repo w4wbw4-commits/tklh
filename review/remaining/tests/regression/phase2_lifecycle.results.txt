@@ -1,0 +1,69 @@
+PASS PRE-018 evidence: customer could re-point own booking to another partner (SEC-04 reproduced) | 00000000-0000-0000-0000-0000000000a6
+PASS PRE-018 evidence: customer could forge cancelled_by_role=admin | admin
+PASS 1 customer creates platform booking (pending) | 7cb62de2-456b-448d-a035-7a5c47a425b7
+PASS 1a status forced to pending server-side | got='pending' want='pending'
+PASS 1b history: created by customer | got='->pending:customer' want='->pending:customer'
+PASS 1c partner A notified of request | 1
+PASS 1d men section held for the date | got='pending' want='pending'
+PASS 2 customer cannot confirm own booking | ERROR:  booking_transition_denied: customer cannot move pending -> confirmed
+PASS 3 customer cannot re-point booking to partner B (ownership frozen) | ERROR:  booking_ownership_frozen
+PASS 3a customer cannot move the date | ERROR:  booking_schedule_partner_only
+PASS 4 partner B cannot see partner A booking | got='0' want='0'
+PASS 4a partner B cannot transition it | ERROR:  booking_not_found
+PASS 4b customer 2 cannot see it | got='0' want='0'
+PASS 4c customer 2 cannot cancel it | ERROR:  booking_not_found
+PASS 4d partner B cannot read its history | got='0' want='0'
+PASS 5 partner A confirms via server transition | got='confirmed' want='confirmed'
+PASS 5a invoice issued for the booking with the booking total | INV-202611-0001|unpaid|1500.00
+PASS 5b customer notified of confirmation | 1
+PASS 5c section now booked | got='booked' want='booked'
+PASS 5d women section stays free (no conflict) | got='free' want='free'
+PASS 6 partner cannot change price after confirmation | ERROR:  booking_price_locked_after_confirmation
+PASS 7 partner cannot record paid above total | ERROR:  booking_paid_amount_out_of_range
+PASS 7a partner records a valid deposit | got='500' want='500'
+PASS 8 customer cannot cancel without a reason | ERROR:  reason_required
+PASS 9 customer cancels with reason (forged admin role ignored) | got='customer|00000000-0000-0000-0000-0000000000c1' want='customer|00000000-0000-0000-0000-0000000000c1'
+PASS 9a invoice kept and marked cancelled (not deleted) | got='cancelled' want='cancelled'
+PASS 9b partner A notified of customer cancellation | 2
+PASS 9c men section released | got='free' want='free'
+PASS 10 customer cannot revive a cancelled booking | ERROR:  booking_transition_denied: customer cannot move cancelled -> confirmed
+PASS 10 partner cannot revive a cancelled booking | ERROR:  booking_transition_denied: vendor cannot move cancelled -> confirmed
+PASS 10a admin cannot revive it either (replacement creates a new booking) | ERROR:  booking_transition_denied: admin cannot move cancelled -> confirmed
+PASS 10b history is complete and ordered | got='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer' want='->pending:customer,pending>confirmed:vendor,confirmed>cancelled:customer'
+FAIL 11 admin reassigns the cancelled booking to partner B | ERROR:  permission denied for function admin_replace_booking_vendor
+FAIL 11a new booking is pending under partner B; old one points at it | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='pending|00000000-0000-0000-0000-0000000000a6|ERROR:  permission denied for
+FAIL 11b partner B sees the new booking | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='1'
+FAIL 11c partner A does not see partner B's booking | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='0'
+PASS 11d non-admin cannot reassign | ERROR:  permission denied for function admin_replace_booking_vendor
+FAIL 12 partner B confirms | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='confirmed'
+FAIL 12a invoice under partner B with the booking total | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='00000000-0000-0000-0000-0000000000a6|1500.00'
+PASS 12b partner A invoice untouched (still cancelled) | got='cancelled' want='cancelled'
+PASS 12c partner A cannot read partner B invoices | got='0' want='0'
+PASS 13 admin suspends partner B | 
+PASS 13a suspended partner takes no new customer booking | ERROR:  vendor_suspended: this partner is not accepting bookings
+FAIL 13b existing confirmed booking stays intact and visible | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='confirmed'
+FAIL 13c customer still sees their booking | got='ERROR:  invalid input syntax for type uuid: "ERROR:  permission denied for function admin_replace_booking_vendor"' want='1'
+PASS 13d admin reactivates | 
+PASS 14 confirmation succeeds although the notification insert fails | got='confirmed' want='confirmed'
+PASS 14a failure recorded for retry (admin only) | got='1' want='1'
+PASS 14b non-admin cannot read failures | got='0' want='0'
+FAIL 15 admin view lists platform and manual bookings as distinct items | manual:manual_booking:booked,platform:customer_booking:cancelled,platform:customer_booking:confirmed
+PASS 15a each platform booking appears exactly once | got='0' want='0'
+PASS 15b partner cannot call the admin view | ERROR:  not_authorized
+PASS 15c manual booking never enters bookings/revenue | got='0' want='0'
+PASS 16 history rows cannot be updated (even by admin) | ERROR:  permission denied for table booking_status_history
+PASS 16a history rows cannot be deleted | ERROR:  permission denied for table booking_status_history
+PASS 16b clients cannot insert history | ERROR:  permission denied for table booking_status_history
+PASS 17 overlapping 11–13 request is refused at creation while 10–12 is held | ERROR:  booking_conflict: this time range overlaps another booking for this vendor
+PASS 17a hourly partner confirms 10–12 | got='confirmed' want='confirmed'
+PASS 17b non-overlapping 14–16 can be confirmed | got='confirmed' want='confirmed'
+PASS 17c partner cannot move 14–16 onto 11–13 (overlap) | ERROR:  booking_conflict: this time range overlaps another booking for this vendor
+PASS 17d partner rejects 18–19 with reason | got='rejected' want='rejected'
+PASS 17e rejection stamped as vendor | got='vendor' want='vendor'
+PASS 18 completed is reachable only from confirmed | got='completed' want='completed'
+PASS 18a completed cannot be cancelled by the customer | ERROR:  booking_transition_denied: customer cannot move completed -> cancelled
+PASS 19 ROLLBACK_018 keeps bookings/invoices/notifications/payments | got='5|4|12|0' want='5|4|12|0'
+PASS 19a lifecycle objects removed | got='0' want='0'
+PASS 19b 018 re-applies cleanly after rollback | got='1' want='1'
+PASS 19c history count before rollback was exported-sized (documented export step) | 12
+SUMMARY 59/68 passed
