@@ -37,6 +37,34 @@ const T: Record<string, (p: Record<string, unknown>) => Record<Locale, Copy>> = 
     ar: { subject: "تحويل مستحقات", lines: [`أُفرج عن مبلغ ${esc(money(p.amount))} لحجز #${ref(p.booking_id)}.`] },
     en: { subject: "Payout released", lines: [`${esc(money(p.amount))} was released for booking #${ref(p.booking_id)}.`] },
   }),
+  booking_pending: (p) => ({
+    ar: { subject: `استلمنا طلبك #${ref(p.booking_id)}`, lines: [`طلبك ليوم ${esc(p.event_date)} بانتظار موافقة المزوّد.`] },
+    en: { subject: `Request received #${ref(p.booking_id)}`, lines: [`Your request for ${esc(p.event_date)} is awaiting the provider's acceptance.`] },
+  }),
+  booking_completed: (p) => ({
+    ar: { subject: `اكتمل الحجز #${ref(p.booking_id)}`, lines: ["شكراً لاختيارك تِكله. يسعدنا تقييمك للخدمة."] },
+    en: { subject: `Booking completed #${ref(p.booking_id)}`, lines: ["Thank you for choosing TKLH. We would love your review."] },
+  }),
+  payment_received: (p) => ({
+    ar: { subject: `استلام دفعة #${ref(p.booking_id)}`, lines: [`سُجّلت دفعة بمبلغ ${esc(money(p.amount))}.`] },
+    en: { subject: `Payment received #${ref(p.booking_id)}`, lines: [`A payment of ${esc(money(p.amount))} was recorded.`] },
+  }),
+  refund_requested: (p) => ({
+    ar: { subject: `طلب استرداد #${ref(p.booking_id)}`, lines: [`سُجّل طلب استرداد بمبلغ ${esc(money(p.amount))} وهو قيد المراجعة.`] },
+    en: { subject: `Refund requested #${ref(p.booking_id)}`, lines: [`A refund of ${esc(money(p.amount))} was requested and is under review.`] },
+  }),
+  refund_approved: (p) => ({
+    ar: { subject: `اعتماد الاسترداد #${ref(p.booking_id)}`, lines: [`اعتُمد استرداد ${esc(money(p.amount))} وسيُنفّذ قريباً.`] },
+    en: { subject: `Refund approved #${ref(p.booking_id)}`, lines: [`A refund of ${esc(money(p.amount))} was approved and will be processed.`] },
+  }),
+  refund_failed: (p) => ({
+    ar: { subject: `تعذّر الاسترداد #${ref(p.booking_id)}`, lines: ["تعذّر تنفيذ الاسترداد. سيتواصل معك فريق تِكله."] },
+    en: { subject: `Refund failed #${ref(p.booking_id)}`, lines: ["The refund could not be processed. The TKLH team will contact you."] },
+  }),
+  refund_voided: (p) => ({
+    ar: { subject: `إلغاء طلب الاسترداد #${ref(p.booking_id)}`, lines: ["أُلغي طلب الاسترداد. تواصل مع فريق تِكله لأي استفسار."] },
+    en: { subject: `Refund request cancelled #${ref(p.booking_id)}`, lines: ["The refund request was cancelled. Contact the TKLH team with any questions."] },
+  }),
   refund_completed: (p) => ({
     ar: { subject: `استرداد مبلغ #${ref(p.booking_id)}`, lines: [`سُجّل استرداد ${esc(money(p.amount))}. قد يستغرق ظهوره في حسابك عدة أيام حسب البنك.`] },
     en: { subject: `Refund #${ref(p.booking_id)}`, lines: [`A refund of ${esc(money(p.amount))} was recorded. Your bank may take a few days to show it.`] },

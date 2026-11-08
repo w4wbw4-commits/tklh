@@ -28,6 +28,11 @@ describe("templates", () => {
   test("payload values are escaped (no HTML injection)", () => {
     expect(render("booking_confirmed", "ar", { booking_id: "x", event_date: "<script>x</script>" })!.html).not.toContain("<script>");
   });
+  test("every template the database queues has a copy", () => {
+    const queued = ["booking_pending","booking_confirmed","booking_rejected","booking_cancelled","booking_completed","booking_reassigned","booking_reassigned_away",
+      "payment_received","payment_released","refund_requested","refund_approved","refund_completed","refund_failed","refund_voided"];
+    for (const t of queued) expect(KNOWN_TEMPLATES).toContain(t);
+  });
   test("unknown template → null (never guessed)", () => expect(render("nope", "ar", {})).toBeNull());
 });
 
