@@ -10,6 +10,14 @@
 - [ ] BLOCKED (owner/provider): SMS provider, OTP_PEPPER secret, tekillah.app registration, phone.tklh.sa null MX
 - [ ] BLOCKED (owner decision): refund accounting (F6a), audit retention period, catalog-to-vendor mappings
 
+## Remaining non-OTP backlog (isolated only) — review/REMAINING_WORK_NON_OTP_COMPLETION_REPORT.md
+- [x] Refund ledger (022), legacy invoice review (023), outbox + auto-release dry run (024), paging/reassignment/admin-grant fix (025), AI quota (026), upload guard (027), worker contact lookup (028) + rollbacks
+- [x] Customer hourly time + booking request on vendor page; admin finance/reassign/paging UI; mock e-mail worker + bilingual templates; upload check helper
+- [x] Tests: DB 170/170, storage/quota 37/37, worker 12/12, unit 43/43, browser 49/49, regression P1 303 · P2 68 · P3 49/5/29 · P4 38 · P6 22
+- [ ] Wire paging into invoices/vendors/calendar screens and upload check into forms — candidate follow-up
+- [ ] Wizard-to-booking path and partner reschedule — wait on owner product decision
+- [ ] Wire AI quota into live functions, bucket size/MIME limits, real e-mail/payment providers, scheduler — wait on owner approval/providers
+
 # Task roadmap
 
 ## Smart service availability — isolated audit and corrections
