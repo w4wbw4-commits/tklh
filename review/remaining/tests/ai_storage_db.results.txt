@@ -32,4 +32,7 @@ PASS Q8a partner cannot | ERROR:  not_authorized
 PASS Q9 usage rows hold opaque subjects only (no phone/e-mail) | got='0' want='0'
 PASS W1 signed-in users cannot look up a recipient's address | ERROR:  permission denied for function outbox_recipient
 PASS W2 the worker (service_role) can | 1
-SUMMARY 34/34 passed
+PASS RB1 rollback keeps every uploaded object | got='16' want='16'
+PASS RB2 only the added policy is removed (source policies intact) | got='0' want='0'
+PASS RB3 usage history archived, not deleted | got='t' want='t'
+SUMMARY 37/37 passed
