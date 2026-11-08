@@ -32,8 +32,9 @@ BEGIN
    WHERE o.bucket_id = _bucket AND o.owner = uid AND o.created_at > now() - interval '1 day';
   RETURN n < cap;
 END $$;
-REVOKE ALL ON FUNCTION public.storage_upload_allowed(text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.storage_upload_allowed(text, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.storage_upload_allowed(text, text) FROM PUBLIC;
+-- anon needs EXECUTE so the policy evaluates (and returns false) instead of erroring
+GRANT EXECUTE ON FUNCTION public.storage_upload_allowed(text, text) TO anon, authenticated;
 
 DROP POLICY IF EXISTS "tklh upload guard" ON storage.objects;
 CREATE POLICY "tklh upload guard" ON storage.objects AS RESTRICTIVE FOR INSERT TO anon, authenticated

@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const { data, error } = await db.rpc(fn, args); if (error) throw new Error(error.message); return data as T;
   };
   const summary = await runOnce({
-    claim: (n) => call<OutboxRow[]>("outbox_claim", { _batch: n }),
+    claim: (n) => call<OutboxRow[]>("outbox_claim", { _limit: n }),
     complete: (id) => call<void>("outbox_complete", { _id: id }),
     fail: (id, e) => call<string>("outbox_fail", { _id: id, _error: e }),
     recipient: async (u) => (await call<{ email: string | null; display_name: string | null }[]>("outbox_recipient", { _user_id: u }))?.[0] ?? null,

@@ -27,7 +27,7 @@ const due = async () => (await get("notification_outbox?select=id,status,channel
 const before = await due();
 record("I0 queue has due messages from the browser run", before.length > 0, before.length);
 const deps = (email: MockEmailProvider) => ({
-  claim: async (n: number) => (await rpc("outbox_claim", { _batch: n })).body as OutboxRow[],
+  claim: async (n: number) => (await rpc("outbox_claim", { _limit: n })).body as OutboxRow[],
   complete: async (id: string) => { await rpc("outbox_complete", { _id: id }); },
   fail: async (id: string, e: string) => (await rpc("outbox_fail", { _id: id, _error: e })).body as string,
   recipient: async (u: string) => ((await rpc("outbox_recipient", { _user_id: u })).body ?? [])[0] ?? null,
@@ -49,7 +49,7 @@ record("I2a recipients without a contact e-mail stay failed as no_contact_email 
 record("I2b rendered mail is Arabic RTL and carries no phone number", good.sent.every((m) => m.html.includes('dir="rtl"') && !/\+?9665\d{8}/.test(m.html)), good.sent[0]?.subject);
 const s3 = await runOnce(deps(new MockEmailProvider()), 100);
 record("I3 a second run sends nothing more", s3.sent === 0, s3);
-const denied = await rpc("outbox_claim", { _batch: 5 }, USER);
+const denied = await rpc("outbox_claim", { _limit: 5 }, USER);
 record("I4 a signed-in admin token cannot drain the queue", denied.status >= 400, denied.status);
 const dry = await rpc("run_auto_release", { _dry_run: true });
 record("I5 auto-release runner identity (service_role) can do a dry run", dry.status === 200 && typeof dry.body === "string", dry.status);
