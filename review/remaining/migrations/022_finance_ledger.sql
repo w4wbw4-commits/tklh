@@ -182,6 +182,63 @@ DROP TRIGGER IF EXISTS trg_refund_recompute ON public.payment_refunds;
 CREATE TRIGGER trg_refund_recompute AFTER INSERT OR UPDATE OF status ON public.payment_refunds
   FOR EACH ROW EXECUTE FUNCTION public.refund_recompute();
 
+-- 018's lifecycle guard, unchanged except for the derived-money early return (copied verbatim otherwise)
+CREATE OR REPLACE FUNCTION public.booking_lifecycle_guard() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
+DECLARE r text := public.booking_actor_role(OLD.vendor_id, OLD.customer_id);
+BEGIN
+  -- 022: the ledger recompute only rewrites derived money columns; nothing else may change with it
+  IF COALESCE(current_setting('tklh.money_recompute', true), '') = 'on'
+     AND (to_jsonb(NEW) - ARRAY['paid_amount','refunded_amount','refund_pending_amount','updated_at'])
+       = (to_jsonb(OLD) - ARRAY['paid_amount','refunded_amount','refund_pending_amount','updated_at']) THEN
+    RETURN NEW;
+  END IF;
+  IF r = 'system' THEN RETURN NEW; END IF;
+  IF r = 'none' THEN RAISE EXCEPTION 'booking_forbidden'; END IF;
+
+  IF NOT public.booking_transition_allowed(r, OLD.status, NEW.status) THEN
+    RAISE EXCEPTION 'booking_transition_denied: % cannot move % -> %', r, OLD.status, NEW.status;
+  END IF;
+
+  IF r <> 'admin' THEN
+    -- ownership is never re-pointed by a customer or partner (admin replacement creates a NEW booking)
+    IF NEW.customer_id IS DISTINCT FROM OLD.customer_id OR NEW.vendor_id IS DISTINCT FROM OLD.vendor_id
+       OR NEW.event_id IS DISTINCT FROM OLD.event_id OR NEW.package_id IS DISTINCT FROM OLD.package_id
+       OR NEW.platform_package_id IS DISTINCT FROM OLD.platform_package_id
+       OR NEW.replaced_by_booking_id IS DISTINCT FROM OLD.replaced_by_booking_id THEN
+      RAISE EXCEPTION 'booking_ownership_frozen';
+    END IF;
+    IF OLD.status IN ('rejected','cancelled','completed') AND NEW IS DISTINCT FROM OLD
+       AND (NEW.event_date, NEW.start_time, NEW.end_time, NEW.booking_section, NEW.total_price, NEW.paid_amount)
+           IS DISTINCT FROM (OLD.event_date, OLD.start_time, OLD.end_time, OLD.booking_section, OLD.total_price, OLD.paid_amount) THEN
+      RAISE EXCEPTION 'booking_closed: a % booking cannot be edited', OLD.status;
+    END IF;
+  END IF;
+
+  IF r = 'customer' AND (NEW.event_date, NEW.start_time, NEW.end_time, NEW.booking_section)
+       IS DISTINCT FROM (OLD.event_date, OLD.start_time, OLD.end_time, OLD.booking_section) THEN
+    RAISE EXCEPTION 'booking_schedule_partner_only';
+  END IF;
+
+  IF r = 'vendor' THEN
+    IF NEW.total_price IS DISTINCT FROM OLD.total_price AND OLD.status <> 'pending' THEN
+      RAISE EXCEPTION 'booking_price_locked_after_confirmation';
+    END IF;
+    IF NEW.paid_amount < 0 OR (NEW.total_price IS NOT NULL AND NEW.paid_amount > NEW.total_price) THEN
+      RAISE EXCEPTION 'booking_paid_amount_out_of_range';
+    END IF;
+  END IF;
+
+  -- server-stamped closing metadata (client values are ignored)
+  IF NEW.status IN ('cancelled','rejected') AND NEW.status IS DISTINCT FROM OLD.status THEN
+    NEW.cancelled_at := now(); NEW.cancelled_by := auth.uid(); NEW.cancelled_by_role := r;
+  ELSIF NEW.status = OLD.status AND r <> 'admin' THEN
+    NEW.cancelled_at := OLD.cancelled_at; NEW.cancelled_by := OLD.cancelled_by; NEW.cancelled_by_role := OLD.cancelled_by_role;
+    IF OLD.status IN ('cancelled','rejected') THEN NEW.cancellation_reason := OLD.cancellation_reason; END IF;
+  END IF;
+  RETURN NEW;
+END; $$;
+
 -- validate_payment_amount keeps reading bookings.paid_amount, which is now NET — so after a refund the
 -- customer may pay again up to the total, never above it.
 
