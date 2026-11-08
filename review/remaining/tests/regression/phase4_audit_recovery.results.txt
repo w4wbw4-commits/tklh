@@ -27,7 +27,7 @@ PASS R3 checkpoint written; chain still verifies from it | got='1|ok' want='1|ok
 PASS R4 new events keep chaining after the purge | got='ok' want='ok'
 PASS B1 synthetic logical backup taken (pg_dump of local p4 only) | 
 PASS B2 restore into a fresh disposable DB | 
-PASS B3 counts, policies and triggers identical to the snapshot | got='1|1|1|16|114|109' want='1|1|1|16|114|109'
+PASS B3 counts, policies and triggers identical to the snapshot | got='1|1|1|16|115|109' want='1|1|1|16|115|109'
 PASS B4 audit chain verifies on the restored copy | got='ok' want='ok'
 PASS B5 data written after the backup is NOT in the restore (no point-in-time recovery) | got='0' want='0'
 PASS B6 RLS still enforced after restore (customer 2 sees no customer 1 booking) | got='0' want='0'

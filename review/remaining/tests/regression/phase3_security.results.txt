@@ -16,7 +16,7 @@ PASS [before 019] SEC-04a customer re-points own booking to another partner: REP
 PASS [after 019]  SEC-04a customer re-points own booking to another partner: blocked | ERROR:  booking_ownership_frozen
 PASS [before 019] SEC-06 anonymous caller reads reviews of a rejected partner: REPRODUCED | 1
 PASS [after 019]  SEC-06 anonymous caller reads reviews of a rejected partner: blocked | 0
-PASS [before 019] SEC-10a partner B injects a checklist into partner A's customer booking: REPRODUCED | acb9fb1a-6bb8-4068-8e90-f5af97c8de19
+PASS [before 019] SEC-10a partner B injects a checklist into partner A's customer booking: REPRODUCED | 7a31ea10-99ab-4c71-8252-b1121e9d0b6c
 PASS [after 019]  SEC-10a partner B injects a checklist into partner A's customer booking: blocked | ERROR:  checklist_booking_mismatch
 PASS [before 019] SEC-10b another customer files an incident on someone else's booking (pre-resolved): REPRODUCED | resolved
 PASS [after 019]  SEC-10b another customer files an incident on someone else's booking (pre-resolved): blocked | ERROR:  incident_booking_mismatch
