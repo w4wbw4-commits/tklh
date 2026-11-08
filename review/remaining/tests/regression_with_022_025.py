@@ -35,5 +35,13 @@ if suite.name == "run_phase1.py":  # Phase 1 runner has its own migration loop
     sys.argv = [str(suite)] + sys.argv[2:]
     exec(compile(src, str(suite), "exec"), {"__name__": "__main__", "__file__": str(suite), "__EXTRA__": EXTRA})
 else:
+    import re
+    src = suite.read_text()
+    if "--audited-reassign" in sys.argv:
+        # 025 retires direct client calls to admin_replace_booking_vendor; the same step goes through the
+        # audited wrapper (reason required). Every other line of the suite is unchanged.
+        src, n = re.subn(r"admin_replace_booking_vendor\('(\{[^}]+\})','(\{[^}]+\})'\)", r"admin_reassign_booking('\1','\2','regression run')", src)
+        print(f"[regression] {n} reassignment call(s) routed through admin_reassign_booking")
+        sys.argv.remove("--audited-reassign")
     sys.argv = [str(suite)] + sys.argv[2:]
-    runpy.run_path(str(suite), run_name="__main__")
+    exec(compile(src, str(suite), "exec"), {"__name__": "__main__", "__file__": str(suite)})
