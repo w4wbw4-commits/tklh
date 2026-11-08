@@ -224,7 +224,7 @@ function Reassign({ row, onDone }: { row: Row; onDone: () => void }) {
 
 type Legacy = { invoice_id: string; invoice_number: string; vendor_name: string; day: string; invoice_total: number; invoice_status: string;
   entries: { entry: string; amount: number | null }[]; entry_count: number; proposal_balanced: boolean; latest_decision: string | null };
-const DECISION_AR: Record<string, string> = { keep_as_is: "إبقاء كما هي", needs_split_offline: "تقسيم يدوي مع الشريك", false_positive: "ليست مشكلة" };
+const DECISION_AR: Record<string, string> = { acknowledged_shared: "إبقاء كفاتورة مشتركة", needs_split_offline: "تقسيم يدوي مع الشريك", false_positive: "ليست مشكلة" };
 function LegacyInvoices() {
   const [rows, setRows] = useState<Legacy[] | null>(null); const [err, setErr] = useState<string | null>(null);
   const [dry, setDry] = useState<Record<string, unknown> | null>(null); const [note, setNote] = useState(""); const [msg, setMsg] = useState<string | null>(null);
