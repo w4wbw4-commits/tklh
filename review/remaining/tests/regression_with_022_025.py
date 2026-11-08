@@ -8,7 +8,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "harness"))
 import isodb
 
-NEW = sorted((R / "remaining/migrations").glob("02*.sql"))
+NEW = [p for p in sorted((R / "remaining/migrations").glob("02*.sql")) if not p.name.startswith("027")]   # 027 needs storage; covered by ai_storage_db.py
 OUT = R / "remaining/tests/regression"; OUT.mkdir(exist_ok=True)
 suite = pathlib.Path(sys.argv[1]).resolve()
 
