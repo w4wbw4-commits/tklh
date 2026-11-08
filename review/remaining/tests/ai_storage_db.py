@@ -73,7 +73,7 @@ err(DB, "Q1 a signed-in user cannot claim AI quota directly", "select * from cla
 res = [sr("select allowed||':'||remaining||':'||reason from claim_ai_quota('generate-invitation','user-aaaaaaaa')")[1] for _ in range(6)]
 record("Q2 five invitation generations per user per day, the sixth refused", res == ["true:4:ok", "true:3:ok", "true:2:ok", "true:1:ok", "true:0:ok", "false:0:subject_cap"], res)
 good, out = sr("select allowed from claim_ai_quota('generate-invitation','user-bbbbbbbb')")
-record("Q3 another user is unaffected (no cross-tenant sharing)", out == "true", out)
+record("Q3 another user is unaffected (no cross-tenant sharing)", out == "t", out)
 q(DB, "update ai_quota_limits set global_max_calls=7 where feature='generate-invitation'")
 outs = [sr(f"select allowed||':'||reason from claim_ai_quota('generate-invitation','user-{x}')")[1] for x in ["bbbbbbbb", "cccccccc"]]
 record("Q4 platform-wide cap stops spend even for fresh users", outs == ["true:ok", "false:global_cap"], outs)
@@ -85,7 +85,7 @@ record("Q5a unknown feature refused", out == "feature_disabled", out)
 q(DB, "update ai_quota_limits set max_calls=5, global_max_calls=null where feature='match-night'")
 with ThreadPoolExecutor(20) as ex:
     rs = list(ex.map(lambda i: sr("select allowed from claim_ai_quota('match-night','hash-zzzzzzzz')")[1], range(20)))
-record("Q6 20 simultaneous calls with a limit of 5 → exactly 5 allowed", rs.count("true") == 5, rs.count("true"))
+record("Q6 20 simultaneous calls with a limit of 5 → exactly 5 allowed", rs.count("t") == 5, rs.count("t"))
 err(DB, "Q7 clients cannot read usage rows", "select count(*) from ai_usage_quota", "permission denied", c1)
 ok(DB, "Q8 admin sees usage counts", "select count(*) > 0 from admin_ai_usage()", adm, expect="t")
 err(DB, "Q8a partner cannot", "select * from admin_ai_usage()", "not_authorized", b1)
