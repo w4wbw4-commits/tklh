@@ -1,19 +1,19 @@
 PASS PRE-022 evidence F6a: refund leaves booking paid_amount at 500 | 
-PASS 0 all candidate migrations 018–025 applied in order | 018, 019, 020, 021, 022, 023, 024, 025
-PASS F0 customer books hall men section | c3422b67-9aab-4819-9928-85398bf8c8c1
+PASS 0 all candidate migrations 018–026, 028 applied in order | 018, 019, 020, 021, 022, 023, 024, 025, 026, 028
+PASS F0 customer books hall men section | 7af4ffd2-c4a7-4d1f-8036-68f38608d4c2
 PASS F0a partner confirms | got='confirmed' want='confirmed'
-PASS F1 partner records 1000 with reference | cbd20977-5c20-4dfd-8528-c4a66d77feea
+PASS F1 partner records 1000 with reference | 6abb857e-e5a7-4b54-9d6f-5286c2ddb423
 PASS F1a booking paid = 1000 | got='1000.00' want='1000.00'
 PASS F1b invoice deposit 1000 | got='deposit|1000.00' want='deposit|1000.00'
-PASS F2 replaying the same reference returns the same payment (no duplicate) | got='cbd20977-5c20-4dfd-8528-c4a66d77feea' want='cbd20977-5c20-4dfd-8528-c4a66d77feea'
+PASS F2 replaying the same reference returns the same payment (no duplicate) | got='6abb857e-e5a7-4b54-9d6f-5286c2ddb423' want='6abb857e-e5a7-4b54-9d6f-5286c2ddb423'
 PASS F2a still one payment | got='1' want='1'
 PASS F2b same reference with a different amount is refused | ERROR:  payment_reference_conflict: reference already used with different details
 PASS F3 partner cannot request a refund | ERROR:  not_authorized: only an administrator can request a refund
 PASS F3a customer cannot request a refund | ERROR:  not_authorized: only an administrator can request a refund
 PASS F3b anonymous cannot call request_refund | ERROR:  permission denied for function request_refund
-PASS F4 admin requests a 300 refund | 94fdd974-0d0a-4144-a2ba-557b8c523c0f
+PASS F4 admin requests a 300 refund | 1b6352d0-1e4d-4217-a171-0a243cd2be29
 PASS F4a requested refund does NOT reduce paid (no money moved yet) | got='1000.00|300.00' want='1000.00|300.00'
-PASS F4b replay with the same key returns the same refund | got='94fdd974-0d0a-4144-a2ba-557b8c523c0f' want='94fdd974-0d0a-4144-a2ba-557b8c523c0f'
+PASS F4b replay with the same key returns the same refund | got='1b6352d0-1e4d-4217-a171-0a243cd2be29' want='1b6352d0-1e4d-4217-a171-0a243cd2be29'
 PASS F4c same key, different amount → conflict | ERROR:  idempotency_conflict: key already used for a different refund
 PASS F4d refund above the remaining refundable amount refused | ERROR:  refund_exceeds_payment: 300.00 already reserved of 1000.00
 PASS F5 admin approves | got='approved' want='approved'
@@ -25,12 +25,12 @@ PASS F5e captured payment row is untouched (amount 1000, still held) | got='1000
 PASS F5f completed refund cannot be voided | ERROR:  refund_transition_not_allowed: completed -> voided
 PASS F5g ledger amount cannot be edited (even by the table owner) | ERROR:  refund_immutable: amount/payment/key cannot change
 PASS F5h ledger rows cannot be deleted | ERROR:  refund_immutable: ledger rows are never deleted
-PASS F6 second partial refund 200 requested | 7aee0af2-efc1-4b98-9590-d49cffc79f17
+PASS F6 second partial refund 200 requested | 46652973-3c02-485d-b0f6-0abacd43822c
 PASS F6a approve | got='approved' want='approved'
 PASS F6b failing without a reason refused | ERROR:  reason_required
 PASS F6c mark failed with a reason | got='failed' want='failed'
 PASS F6d failed refund changes nothing: paid 700 / refunded 300 | got='700.00|300.00|0.00' want='700.00|300.00|0.00'
-PASS F7 request then void | fcdf6f0c-dd20-4ba4-aae3-44babbe94bc5
+PASS F7 request then void | e3a8dd25-86c5-4a69-9222-cc96e2df0dd8
 PASS F7a voided | got='voided' want='voided'
 PASS F7b void frees the reservation (pending back to 0) | got='0.00' want='0.00'
 PASS F8 provider chargeback (mock webhook, service_role) recorded | chargeback_recorded
@@ -48,7 +48,7 @@ PASS F11a invoice shows refunded status | got='refunded|0.00|400.00' want='refun
 PASS F12 partner records 200 offline deposit by hand | got='200' want='200'
 PASS F12a later platform payment adds to it (500), offline part kept | got='500.00|200' want='500.00|200'
 PASS F12b partner cannot forge the derived refunded figure | got='0.00' want='0.00'
-PASS F13 6 parallel refund requests of 300 on 1000 → exactly 3 accepted | ['3b440236-b687-435d-b4bc-982381', 'ERROR:  refund_exceeds_payment', '6c5d9b54-e1dd-4fdf-ae9a-766ac1', 'ERROR:  refund_exceeds_payment', 'ERROR:  refund_exceeds_payment', '8c47ced7-0215-4074-b69c-f319
+PASS F13 6 parallel refund requests of 300 on 1000 → exactly 3 accepted | ['129fddf7-336d-499e-a502-d5b86f', '4b992f34-c88d-4a92-af4c-c983ab', 'ERROR:  refund_exceeds_payment', 'aa67df0a-f31e-4aff-90e3-f23058', 'ERROR:  refund_exceeds_payment', 'ERROR:  refund_exceeds_payme
 PASS F13a reserved never exceeds the payment | got='t' want='t'
 PASS F14 no money drift on any booking | got='0' want='0'
 PASS F15 manual partner invoices never enter platform revenue (revenue = payments only) | got='1' want='1'
@@ -89,11 +89,11 @@ PASS O10 a failed in-app notice is logged and queued for retry |
 PASS O10a retry delivers it once | got='1' want='1'
 PASS R1 admin cannot run the real release | ERROR:  permission denied for function run_auto_release
 PASS R1a partner cannot run it | ERROR:  permission denied for function run_auto_release
-PASS R2 dry run (service_role) completes | 52916115-fef6-40d9-b020-87744f72c90b
+PASS R2 dry run (service_role) completes | 10fa791e-08e6-43db-9cef-c6422b683da4
 PASS R2a dry run changes no payment | got='0' want='0'
-PASS R2b dry run marks only the eligible one as would_release | got='af811c2e-9697-4b95-a1a9-d2f4f08886e5' want='af811c2e-9697-4b95-a1a9-d2f4f08886e5'
+PASS R2b dry run marks only the eligible one as would_release | got='71939e66-3081-4c80-a593-cef895d0f5fa' want='71939e66-3081-4c80-a593-cef895d0f5fa'
 PASS R2c every other case skipped with the right reason | booking_not_completed,missing_payout_details,open_incident,refund_or_chargeback_on_payment,waiting_period
-PASS R3 real run releases exactly the eligible payment | got='e4b09430-c840-480b-a013-7ed1694a4655' want='e4b09430-c840-480b-a013-7ed1694a4655'
+PASS R3 real run releases exactly the eligible payment | got='878486e8-10b3-4a76-95a5-c85daf164db0' want='878486e8-10b3-4a76-95a5-c85daf164db0'
 PASS R3a bookings, calendar holds and invoices untouched by the release | 
 PASS R3b partner release notice queued | got='2' want='2'
 PASS R4 second run releases nothing more | got='0' want='0'
@@ -117,14 +117,14 @@ PASS A1 candidates = same category, other partners, with live availability state
 PASS A2 reason required | ERROR:  reason_required
 PASS A3 partner cannot reassign | ERROR:  not_authorized
 PASS A3a the unaudited legacy function is no longer callable by clients | ERROR:  permission denied for function admin_replace_booking_vendor
-PASS A4 admin reassigns with a reason | be242a6d-667c-4563-934b-02258bfb31d3
+PASS A4 admin reassigns with a reason | 850b645d-8a81-4c68-83a6-f535f3b81c4f
 PASS A4a new pending booking for the new partner, same date/section/price | got='00000000-0000-0000-0000-0000000000a6|pending|2031-05-06|men|1200.00' want='00000000-0000-0000-0000-0000000000a6|pending|2031-05-06|men|1200.00'
 PASS A4b audit row written | got='original partner declined' want='original partner declined'
 PASS A4c customer + new partner + old partner notices queued | got='3' want='3'
 PASS A4d customer can read the reassignment record | got='1' want='1'
 PASS A4e other customer cannot | got='0' want='0'
 PASS A5 second reassignment of the same booking refused | ERROR:  تم استبدال هذه الخدمة مسبقاً
-PASS A6 reassignment allowed when money sits on the original booking | 6e199a0b-f5ad-41ad-bf62-ce234b648684
+PASS A6 reassignment allowed when money sits on the original booking | d6e3b350-654e-4c64-9291-83f99532949c
 PASS A6a money stays on the original booking (300), new booking starts at 0 | got='300.00|0' want='300.00|0'
 PASS A6b money follow-up recorded and counted in diagnostics | got='1' want='1'
 PASS A6c follow-up cannot be closed without a note | ERROR:  note_required
@@ -149,16 +149,24 @@ PASS S3 anonymous blocked: admin_outbox_overview | ERROR:  permission denied for
 PASS S3 anonymous blocked: admin_preview_auto_release | ERROR:  permission denied for function admin_preview_auto_release
 PASS S3 anonymous blocked: admin_booking_money | ERROR:  permission denied for function admin_booking_money
 PASS S3 anonymous blocked: admin_reassignment_candidates | ERROR:  permission denied for function admin_reassignment_candidates
-PASS S4 diagnostics export has counts and no personal data | {"audit_chain": {"checked": 269, "first_broken_id": null}, "generated_at": "2026-11-08T00:54:51.720323+00:00", "held_payments": 10, "outbox_by_status": {"sent":
+PASS S4 diagnostics export has counts and no personal data | {"audit_chain": {"checked": 269, "first_broken_id": null}, "generated_at": "2026-11-08T01:26:44.937939+00:00", "held_payments": 10, "outbox_by_status": {"sent":
 PASS S4a partner cannot export diagnostics | ERROR:  not_authorized
 PASS S5 audit chain (020) still verifies after all of the above (no broken row) | got='t' want='t'
+PASS RB ROLLBACK_028.sql applies | 
+PASS RB ROLLBACK_027.sql applies | 
+PASS RB ROLLBACK_026.sql applies | 
 PASS RB ROLLBACK_025.sql applies | 
 PASS RB ROLLBACK_024.sql applies | 
 PASS RB ROLLBACK_023.sql applies | 
 PASS RB ROLLBACK_022.sql applies | 
-PASS RB1 rollback keeps every booking | got='42' want='42'
-PASS RB2 rollback keeps every payment and invoice | got='t' want='t'
-PASS RB3 ledger history preserved as an archive table after rollback | got='t' want='t'
-PASS RB4 outbox history preserved as an archive table after rollback | got='t' want='t'
-PASS RB5 functions removed | got='0' want='0'
-SUMMARY 162/162 passed
+PASS RB1 rollback keeps every booking, payment, invoice, calendar row, history, activity and notification (exact counts and sums) | {"bookings" : 42, "payments" : 12, "payments_sum" : 11300.00, "invoices" : 18, "invoice_total" : 20800.00, "availability" : 38, "history" : 62, "activity" : 62, "notifications" : 91}
+PASS RB2 payment_refunds kept in archive_022 with all 11 rows | got='11' want='11'
+PASS RB2 notification_outbox kept in archive_024 with all 247 rows | got='247' want='247'
+PASS RB2 booking_reassignments kept in archive_025 with all 2 rows | got='2' want='2'
+PASS RB2 ai_usage_quota kept in archive_026 with all 0 rows | got='0' want='0'
+PASS RB3 candidate functions removed | got='0' want='0'
+PASS RB4 legacy reassignment function callable again after an exact revert | got='1' want='1'
+PASS RB5 the exact revert of 025 restores the e-mail-based admin grant (SEC-02 re-opened — documented) | got='t' want='t'
+PASS RB6 022–026, 028 re-apply cleanly after rollback (archive kept alongside) | 
+PASS RB7 business rows still identical after re-apply | 
+SUMMARY 170/170 passed
