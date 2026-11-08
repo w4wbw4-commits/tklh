@@ -178,6 +178,15 @@ const InvitationBuilder = () => {
           <TabsContent value="basics" className="mt-4 space-y-4">
             {meta ? (
               <>
+                <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+                  <p className="font-semibold text-foreground">{L("لغة الدعوة","Invitation language")}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([["ar", "العربية"], ["en", "English"]] as const).map(([v, l]) => (
+                      <Button key={v} type="button" variant={lang === v ? "default" : "outline"} aria-pressed={lang === v} onClick={() => set("lang", v)}>{l}</Button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{L("تفتح الدعوة بهذه اللغة، ويستطيع الضيف التبديل بين العربية والإنجليزية. تعديل النصوص يُحفظ لكل لغة على حدة.","The invitation opens in this language and guests can switch between Arabic and English. Your wording is kept separately for each language.")}</p>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={meta.sampleNames[1] ? L("الاسم الأول","First name") : L("اسم صاحب المناسبة","Guest of honour")}><Input value={inv.name1 ?? ""} maxLength={40} placeholder={meta.sampleNames[0]} onChange={(e) => setName("name1", e.target.value)} /></Field>
                   {meta.sampleNames[1] && <Field label={L("الاسم الثاني","Second name")}><Input value={inv.name2 ?? ""} maxLength={40} placeholder={meta.sampleNames[1]} onChange={(e) => setName("name2", e.target.value)} /></Field>}
@@ -223,6 +232,15 @@ const InvitationBuilder = () => {
           <TabsContent value="sections" className="mt-4 space-y-6">
             {meta ? (
               <div className="space-y-4">
+                <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+                  <p className="font-semibold text-foreground">{L("لغة الدعوة","Invitation language")}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([["ar", "العربية"], ["en", "English"]] as const).map(([v, l]) => (
+                      <Button key={v} type="button" variant={lang === v ? "default" : "outline"} aria-pressed={lang === v} onClick={() => set("lang", v)}>{l}</Button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{L("تفتح الدعوة بهذه اللغة، ويستطيع الضيف التبديل بين العربية والإنجليزية. تعديل النصوص يُحفظ لكل لغة على حدة.","The invitation opens in this language and guests can switch between Arabic and English. Your wording is kept separately for each language.")}</p>
+                </div>
                 <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4">
                   <div>
                     <p className="flex items-center gap-2 font-semibold text-foreground"><MousePointerClick className="h-4 w-4" />{L("التعديل بالنقر","Tap to edit")}</p>
@@ -241,9 +259,9 @@ const InvitationBuilder = () => {
                 <div className="max-h-[60vh] space-y-3 overflow-y-auto pe-1">
                   {shownFields.map((f) => (
                     <div key={f.key} className="space-y-1">
-                      <p dir="auto" className="truncate text-[11px] text-muted-foreground">{f.tag === "placeholder" ? L("نص إرشادي: ","Hint: ") : ""}{f.orig}</p>
+                      <p dir="auto" className="truncate text-[11px] text-muted-foreground">{f.tag === "placeholder" ? L("نص إرشادي: ","Hint: ") : ""}{fieldLabel(f.key)}</p>
                       <div className="flex gap-2">
-                        <Input dir="auto" value={texts[f.key] ?? ""} placeholder={f.orig} maxLength={400} onChange={(e) => setText(f.key, e.target.value === "" ? null : e.target.value)} />
+                        <Input dir="auto" value={texts[f.key] ?? ""} placeholder={fieldLabel(f.key)} maxLength={400} onChange={(e) => setText(f.key, e.target.value === "" ? null : e.target.value)} />
                         {texts[f.key] !== undefined && <Button size="icon" variant="ghost" aria-label={L("إرجاع النص الأصلي","Restore default")} onClick={() => setText(f.key, null)}><RotateCcw className="h-4 w-4" /></Button>}
                       </div>
                     </div>
