@@ -32,8 +32,17 @@ if suite.name == "run_phase1.py":  # Phase 1 runner has its own migration loop
     EXTRA = [R/"phase2/migrations/018_booking_lifecycle.sql", R/"phase3/migrations/019_security_hardening.sql",
              R/"phase4/migrations/020_audit_trail.sql", R/"phase6/migrations/021_rls_read_performance.sql"] + NEW
     src = src.replace(needle, needle + " + __EXTRA__")
+    import re
+    def RW(text):
+        if not AUDITED: return text
+        out, n = re.subn(r"admin_replace_booking_vendor\('([^']+)','([^']+)'\)", r"admin_reassign_booking('\1','\2','regression run')", text)
+        if n: print(f"[regression] {n} reassignment call(s) routed through admin_reassign_booking", file=sys.stderr)
+        return out
+    AUDITED = "--audited-reassign" in sys.argv
+    if AUDITED: sys.argv.remove("--audited-reassign")
+    src = re.sub(r"exec\(open\((.+?)\)\.read\(\)\)", r"exec(__RW__(open(\1).read()))", RW(src))
     sys.argv = [str(suite)] + sys.argv[2:]
-    exec(compile(src, str(suite), "exec"), {"__name__": "__main__", "__file__": str(suite), "__EXTRA__": EXTRA})
+    exec(compile(src, str(suite), "exec"), {"__name__": "__main__", "__file__": str(suite), "__EXTRA__": EXTRA, "__RW__": RW})
 else:
     import re
     src = suite.read_text()
