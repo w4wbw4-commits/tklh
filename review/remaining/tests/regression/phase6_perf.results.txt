@@ -1,0 +1,23 @@
+PASS synthetic data loaded (vendors|availability rows|bookings) | 407|12210|30000
+PASS EXPLAIN availability_for_dates_v2 (30 days, all vendors): 22.89 ms | Function Scan
+PASS EXPLAIN availability_for_dates_v2 (1 day): 17.17 ms | Function Scan
+PASS EXPLAIN service_availability (1 vendor/day): 18.42 ms | Function Scan
+PASS EXPLAIN admin_operational_bookings (1 month): 77.75 ms | Function Scan
+PASS EXPLAIN customer: own bookings (RLS): 9.42 ms | Sort
+PASS EXPLAIN partner: pending requests with joins (RLS, app query shape): 8.01 ms | Sort
+PASS EXPLAIN public vendor listing (anon policy): 0.76 ms | Limit
+PASS EXPLAIN admin_audit_events (1 day): 7.22 ms | Function Scan
+PASS INSERT sequential, audit ON: 300 bookings, 0 errors, 260.3/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 1.15, 'throughput_per_s': 260.3, 'avg_ms_per_insert_in_session': 3.84}
+PASS INSERT 16 concurrent sessions, audit ON: 1600 bookings, 0 errors, 321.2/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 4.98, 'throughput_per_s': 321.2, 'avg_ms_per_insert_in_session': 49.19}
+PASS INSERT sequential, audit OFF: 300 bookings, 0 errors, 315.8/s | {'threads': 1, 'inserts': 300, 'errors': 0, 'wall_s': 0.95, 'throughput_per_s': 315.8, 'avg_ms_per_insert_in_session': 3.16}
+PASS INSERT 16 concurrent sessions, audit OFF: 1600 bookings, 0 errors, 2117.8/s | {'threads': 16, 'inserts': 1600, 'errors': 0, 'wall_s': 0.76, 'throughput_per_s': 2117.8, 'avg_ms_per_insert_in_session': 7.02}
+PASS 16 sessions on ONE hall/day/section: exactly one accepted | {'sessions': 16, 'accepted': 1, 'max_s': 0.249}
+PASS 021 every synthetic user (customers, partners, admin, anon) sees EXACTLY the same bookings | {'00c1': '0', '00c2': '0', '00b1': '0', '00b2': '0', '00ad': '33801', '0401': '815', '0001': '85', '0007': '85', '0012': '86', '0399': '83', '0999': '15', '2399': '15', 'anon': '0'}
+PASS EXPLAIN customer: own bookings (RLS) — after 021: 9.45 ms | Sort
+PASS EXPLAIN partner: pending requests with joins (RLS, app query shape) — after 021: 12.45 ms | Sort
+PASS EXPLAIN admin: all bookings count — after 021: 15.12 ms | Aggregate
+PASS 021 customer still cannot insert a booking for someone else | ERROR:  غير مصرح
+PASS ROLLBACK_021 restores identical visibility | 
+PASS 021 re-apply after rollback is clean and still equivalent | 
+PASS foreign keys without a leading index (listed for review) | 6|payment_provider_events(payment_id), booking_reassignments(old_booking_id), booking_reassignments(new_booking_id), invoice_reconciliation_decisions(invoice_id), payment_release_log(run_id), payment_
+SUMMARY 22/22 passed

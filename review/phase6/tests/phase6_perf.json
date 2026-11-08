@@ -1,59 +1,59 @@
 {
- "bulk_load_s": 0.6,
+ "bulk_load_s": 1.0,
  "explain": {
   "availability_for_dates_v2 (30 days, all vendors)": {
-   "exec_ms": 31.68,
-   "plan_ms": 0.07,
+   "exec_ms": 22.89,
+   "plan_ms": 0.1,
    "top": "Function Scan"
   },
   "availability_for_dates_v2 (1 day)": {
-   "exec_ms": 20.33,
-   "plan_ms": 0.06,
+   "exec_ms": 17.17,
+   "plan_ms": 0.09,
    "top": "Function Scan"
   },
   "service_availability (1 vendor/day)": {
-   "exec_ms": 21.09,
-   "plan_ms": 0.07,
+   "exec_ms": 18.42,
+   "plan_ms": 0.09,
    "top": "Function Scan"
   },
   "admin_operational_bookings (1 month)": {
-   "exec_ms": 53.28,
-   "plan_ms": 0.05,
+   "exec_ms": 77.75,
+   "plan_ms": 0.06,
    "top": "Function Scan"
   },
   "customer: own bookings (RLS)": {
-   "exec_ms": 201.41,
-   "plan_ms": 1.96,
+   "exec_ms": 9.42,
+   "plan_ms": 4.26,
    "top": "Sort"
   },
   "partner: pending requests with joins (RLS, app query shape)": {
-   "exec_ms": 155.39,
-   "plan_ms": 3.89,
+   "exec_ms": 8.01,
+   "plan_ms": 3.6,
    "top": "Sort"
   },
   "public vendor listing (anon policy)": {
-   "exec_ms": 0.36,
-   "plan_ms": 0.7,
+   "exec_ms": 0.76,
+   "plan_ms": 0.92,
    "top": "Limit"
   },
   "admin_audit_events (1 day)": {
-   "exec_ms": 4.69,
-   "plan_ms": 0.05,
+   "exec_ms": 7.22,
+   "plan_ms": 0.07,
    "top": "Function Scan"
   },
   "customer: own bookings (RLS) — after 021": {
-   "exec_ms": 9.25,
-   "plan_ms": 1.86,
+   "exec_ms": 9.45,
+   "plan_ms": 3.77,
    "top": "Sort"
   },
   "partner: pending requests with joins (RLS, app query shape) — after 021": {
-   "exec_ms": 11.02,
-   "plan_ms": 3.47,
+   "exec_ms": 12.45,
+   "plan_ms": 5.51,
    "top": "Sort"
   },
   "admin: all bookings count — after 021": {
-   "exec_ms": 14.81,
-   "plan_ms": 1.92,
+   "exec_ms": 15.12,
+   "plan_ms": 7.35,
    "top": "Aggregate"
   }
  },
@@ -62,52 +62,52 @@
    "threads": 1,
    "inserts": 300,
    "errors": 0,
-   "wall_s": 0.74,
-   "throughput_per_s": 403.7,
-   "avg_ms_per_insert_in_session": 2.47
+   "wall_s": 1.15,
+   "throughput_per_s": 260.3,
+   "avg_ms_per_insert_in_session": 3.84
   },
   "16 concurrent sessions, audit ON": {
    "threads": 16,
    "inserts": 1600,
    "errors": 0,
-   "wall_s": 2.64,
-   "throughput_per_s": 606.5,
-   "avg_ms_per_insert_in_session": 26.11
+   "wall_s": 4.98,
+   "throughput_per_s": 321.2,
+   "avg_ms_per_insert_in_session": 49.19
   },
   "sequential, audit OFF": {
    "threads": 1,
    "inserts": 300,
    "errors": 0,
-   "wall_s": 0.54,
-   "throughput_per_s": 558.2,
-   "avg_ms_per_insert_in_session": 1.79
+   "wall_s": 0.95,
+   "throughput_per_s": 315.8,
+   "avg_ms_per_insert_in_session": 3.16
   },
   "16 concurrent sessions, audit OFF": {
    "threads": 16,
    "inserts": 1600,
    "errors": 0,
-   "wall_s": 0.59,
-   "throughput_per_s": 2726.6,
-   "avg_ms_per_insert_in_session": 5.51
+   "wall_s": 0.76,
+   "throughput_per_s": 2117.8,
+   "avg_ms_per_insert_in_session": 7.02
   }
  },
  "same_resource": {
   "sessions": 16,
   "accepted": 1,
-  "max_s": 0.111
+  "max_s": 0.249
  },
  "rls_speedup": {
   "customer_ms": [
-   201.41,
-   9.25
+   9.42,
+   9.45
   ],
   "partner_ms": [
-   155.39,
-   11.02
+   8.01,
+   12.45
   ]
  },
- "fk_without_index": "0|",
- "db_size_mb": "40.1",
+ "fk_without_index": "6|payment_provider_events(payment_id), booking_reassignments(old_booking_id), booking_reassignments(new_booking_id), invoice_reconciliation_decisions(invoice_id), payment_release_log(run_id), payment_release_log(payment_id)",
+ "db_size_mb": "46.5",
  "audit_rows": "4753",
- "audit_size_mb": "4.59"
+ "audit_size_mb": "4.83"
 }
