@@ -1,10 +1,10 @@
 PASS I0 queue has due messages from the browser run | 39
 PASS I1 provider outage: e-mails move to failed with backoff, in-app rows complete | {"claimed":39,"sent":0,"failed":39,"skipped":0,"errors":[]}
 PASS I1a backoff respected: failed messages are not re-claimed immediately | {"claimed":0,"sent":0,"failed":0,"skipped":0,"errors":[]}
-PASS I2 after recovery the due e-mails are delivered once each (mock provider) | {"sent":34,"sentRows":34,"s2":{"claimed":39,"sent":34,"failed":5,"skipped":0,"errors":[]}}
-FAIL I2a recipients without a contact e-mail stay failed as no_contact_email (not silently dropped) | 5
-PASS I2c every mail went to a synthetic @test.invalid address | 34
-PASS I2b rendered mail is Arabic RTL and carries no phone number | "طلب حجز جديد #BED3E328"
+PASS I2 after recovery the due e-mails are delivered once each (mock provider) | {"sent":39,"sentRows":39,"s2":{"claimed":39,"sent":39,"failed":0,"skipped":0,"errors":[]}}
+FAIL I2a recipients without a contact e-mail stay failed as no_contact_email (not silently dropped) | 0
+PASS I2c every mail went to a synthetic @test.invalid address | 39
+PASS I2b rendered mail is Arabic RTL and carries no phone number | "اعتذار عن الحجز #979FEBCE"
 PASS I3 a second run sends nothing more | {"claimed":0,"sent":0,"failed":0,"skipped":0,"errors":[]}
 PASS I4 a signed-in admin token cannot drain the queue | 403
 PASS I5 auto-release runner identity (service_role) can do a dry run | 200
