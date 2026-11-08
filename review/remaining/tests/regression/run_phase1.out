@@ -1,4 +1,4 @@
-PASS BASELINE (expected to show the bug): 50 concurrent same vendor/day bookings -> successes | 50 succeeded
+PASS BASELINE (expected to show the bug): 50 concurrent same vendor/day bookings -> successes | 37 succeeded
 PASS migration 001_financial_checks.sql applies in one transaction | 
 PASS migration 002_financial_fks.sql applies in one transaction | 
 PASS migration 003_invoice_unique_active.sql applies in one transaction | 
@@ -32,6 +32,9 @@ PASS migration 023_legacy_invoice_reconciliation.sql applies in one transaction 
 PASS migration 024_outbox_auto_release.sql applies in one transaction | psql:/dev-server/review/remaining/migrations/024_outbox_auto_release.sql:43: NOTICE:  trigger "trg_outbox_payload_guard" for relation "public.notification_outbox" does not exist, skipping
 psql:/dev-se
 PASS migration 025_admin_paging_reassign_diagnostics.sql applies in one transaction | psql:/dev-server/review/remaining/migrations/025_admin_paging_reassign_diagnostics.sql:107: NOTICE:  policy "admins and customer read reassignments" for relation "public.booking_reassignments" does no
+PASS migration 026_ai_quota.sql applies in one transaction | psql:/dev-server/review/remaining/migrations/026_ai_quota.sql:31: NOTICE:  policy "admins read ai limits" for relation "public.ai_quota_limits" does not exist, skipping
+
+PASS migration 028_outbox_worker_support.sql applies in one transaction | 
 PASS 50 concurrent conflicting daily bookings -> exactly 1 succeeds | 1 ok; sample err: ERROR:  booking_conflict: this date/section is already held for this vendor
 PASS hall men + women sections same day concurrently -> both succeed | 2 ok
 PASS hall men again (already held) concurrently -> 0 succeed | 0 ok
@@ -40,24 +43,24 @@ PASS adjacent hourly slots 10-12 / 12-14 -> both succeed | 2 ok
 PASS different vendors same day -> both succeed | 2 ok
 PASS manual block + booking concurrently -> booking rejected after block | 1 ok, live bookings=0
 PASS booking on manually blocked day -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
-PASS create booking for cancel test | a584173e-090d-44b5-9243-ce731823327f
+PASS create booking for cancel test | 22ae4f19-26c7-4531-b0aa-341470a01493
 PASS cancel booking | 
 PASS new booking on freed day succeeds | 
 PASS reactivating cancelled booking on taken day -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
-PASS booking to move | 09d2bfc0-6196-4906-9b27-26d6b423d337
+PASS booking to move | 898dc798-10da-4af5-8e9a-940c04173821
 PASS moving booking onto taken date -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
 PASS moving booking to free date -> ok | 
-PASS booking to switch vendor | 822d66a5-0eb9-4d6a-af9e-a454f9fee2ed
+PASS booking to switch vendor | f949b46c-b68d-418e-9b70-189370aa24d3
 PASS switch to vendor free that day -> ok | 
 PASS after rolled-back booking, same day bookable | 
-PASS opposite-order multi-day txns -> deadlock detected, one aborts, no hang | 1 ok in 1.1s; ERROR:  deadlock detected
+PASS opposite-order multi-day txns -> deadlock detected, one aborts, no hang | 1 ok in 1.0s; ERROR:  deadlock detected
 PASS conflict trigger enabled for every insert/update (incl. admin replace RPC) | 1
 PASS independent manual invoice (no booking, no hold) still allowed | 
-PASS manual hold row | f364daa5-fe62-4a6a-9bcb-b5526da6868d
-PASS availability-based invoice | f16bec8e-2135-4eca-8227-94df4e6de46a
+PASS manual hold row | 5839ae63-ec52-4df1-a281-d3bf9cad95c6
+PASS availability-based invoice | 6791e43f-ca9c-4469-8388-0342a6fa2a68
 PASS delete manual hold (partner workflow) still works | 
-PASS hold deletion: invoice cancelled, date snapshot kept, reference kept | cancelled|2027-04-01|f364daa5-fe62-4a6a-9bcb-b5526da6868d
-PASS confirmed booking for invoice | 89848a75-ec30-46fd-8de5-14b6eee8c47a
+PASS hold deletion: invoice cancelled, date snapshot kept, reference kept | cancelled|2027-04-01|5839ae63-ec52-4df1-a281-d3bf9cad95c6
+PASS confirmed booking for invoice | 345ce49d-caf8-4505-b414-758bfb5c443b
 PASS confirm booking (auto invoice trigger) | 
 PASS booking-based invoice auto-issued once | 1
 PASS second active invoice for same booking -> rejected | ERROR:  duplicate key value violates unique constraint "uq_invoice_active_booking"
@@ -74,8 +77,8 @@ PASS hard-delete booking with payments -> RESTRICT | ERROR:  update or delete on
 PASS hard-delete vendor with financial rows -> refused (suspend instead) | ERROR:  vendor_has_history: suspend the partner instead of deleting
 PASS payout amount 0 -> rejected | ERROR:  new row for relation "payout_requests" violates check constraint "chk_payouts_amount_pos"
 PASS payment pointing to missing booking -> rejected | ERROR:  الحجز غير موجود
-PASS A: live pending booking on partner | d63a87ff-d1e6-4f72-88f7-6f96483f2ff1
-PASS A: booking to confirm | 7527d170-c12c-4c02-9a47-ec9ff2aabe8b
+PASS A: live pending booking on partner | 67bf320a-921e-460e-8b60-0debc07727f2
+PASS A: booking to confirm | bd794cb8-7fb5-472f-b735-d5bc9b3abf57
 PASS A: confirm (auto invoice) | 
 PASS A: payment recorded | 
 PASS A: partner cannot call admin suspension RPC | ERROR:  not_authorized
@@ -98,7 +101,7 @@ PASS A: rejected partner is not eligible for reactivation | ERROR:  vendor_not_e
 PASS A: suspension + reactivation audited | vendor_suspended,vendor_reactivated
 PASS A: hard delete of partner with history refused | ERROR:  vendor_has_history: suspend the partner instead of deleting
 PASS A: partner with no history can still be removed | 
-PASS B: pending booking on decor day | 242b86b1-fe34-4b96-a538-b53bde36d58e
+PASS B: pending booking on decor day | 80b68a9e-936a-4688-8768-0aee3c48f094
 PASS B: partner block (upsert) over booked day -> rejected | ERROR:  availability_has_booking: 1 active booking(s) hold this day/section/time
 PASS B: partner unblock (delete) of booked day -> rejected | ERROR:  availability_has_booking: this day carries a booking; change sections with set_manual_availability or cancel/move the booking
 PASS B: partner edit of booking row by id -> rejected | ERROR:  availability_has_booking: this day carries a booking; change sections with set_manual_availability or cancel/move the booking
@@ -113,7 +116,7 @@ PASS B: cancel booking |
 PASS B: cancellation frees the calendar row | 0
 PASS B: block now allowed | 
 PASS B: reactivating cancelled booking on blocked day -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
-PASS B: booking to reschedule | 3244b870-6388-4f1f-85d5-b29caf88e030
+PASS B: booking to reschedule | aed2cf0b-081e-45c9-aedb-f1be4b1bfa5e
 PASS B: reschedule into blocked day -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
 PASS B: reschedule to free day | 
 PASS B: reschedule moves the calendar row | 2028-01-11:true
@@ -121,22 +124,22 @@ PASS B: hourly partner books 10-12 |
 PASS B: hourly partner full-day block with live booking -> rejected | ERROR:  availability_has_booking: 1 active booking(s) hold this day/section/time
 PASS B: 5x20 concurrent block/book mixes -> always exactly one winner, never contradictory | all consistent
 [regression] 2 reassignment call(s) routed through admin_reassign_booking
-PASS S: partner closes men section (RPC) | e6096a14-b946-4951-b39e-0eeb677ff087
+PASS S: partner closes men section (RPC) | 10db253b-25fc-45c6-a76f-4d08626b8e52
 PASS S: women booking beside men closure -> allowed | 
 PASS S: row shows men closed + women pending, closure remembered | pending|blocked|pending|true|blocked|-
 PASS S: men booking on men closure -> rejected | ERROR:  date_held_manually: the partner holds this date/section
 PASS S: whole-venue booking on men closure -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
-PASS S: women closure | d9ab05a7-9174-4ee9-bf5f-3212b441b4c5
+PASS S: women closure | 7ab21e57-d73a-4ae8-99d6-3cefe9990cf2
 PASS S: men booking beside women closure -> allowed | 
 PASS S: women booking on women closure -> rejected | ERROR:  date_held_manually: the partner holds this date/section
-PASS S: whole-venue closure | b251d982-3a7a-4fac-b94c-5f02ad735078
+PASS S: whole-venue closure | 12b5d831-990f-4fae-887f-c074134596ab
 PASS S: men booking on whole-venue closure -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
 PASS S: women booking on whole-venue closure -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
 PASS S: both booking on whole-venue closure -> rejected | ERROR:  date_blocked: the vendor blocked this date/section
 PASS S: men booking on free day | 
 PASS S: whole-venue closure over men booking -> rejected | ERROR:  availability_has_booking: 1 active booking(s) hold this day/section
 PASS S: men closure over men booking -> rejected | ERROR:  availability_has_booking: 1 active booking(s) hold this day/section
-PASS S: women closure beside men booking -> allowed (RPC on booked day) | f41f567c-4d22-4d51-bdb9-01a4237ef7b0
+PASS S: women closure beside men booking -> allowed (RPC on booked day) | 21b5c7e9-e50e-43f8-9073-54a245423308
 PASS S: merged row keeps men booking visible + women closure | pending|pending|blocked|true|-|blocked
 PASS S: direct upsert over booked row still rejected | ERROR:  availability_has_booking: 1 active booking(s) hold this day/section/time
 PASS S: whole-venue booking where women closed -> rejected | ERROR:  booking_conflict: this date/section is already held for this vendor
@@ -153,7 +156,7 @@ PASS S: reschedule women booking to free day |
 PASS S: old day returns to men closure only | blocked|blocked|-|false|blocked|-
 PASS S: reschedule back beside men closure -> allowed | 
 PASS S: reschedule women booking onto women closure day -> rejected | ERROR:  date_held_manually: the partner holds this date/section
-PASS S: partner lifts men closure on merged day | e6096a14-b946-4951-b39e-0eeb677ff087
+PASS S: partner lifts men closure on merged day | 10db253b-25fc-45c6-a76f-4d08626b8e52
 PASS S: lifting closure leaves booking intact | pending|-|pending|true|-|-
 PASS S: cancel last booking | 
 PASS S: empty day removed | 0
@@ -163,8 +166,8 @@ PASS S race: whole closure vs men booking -> exactly one | 1 ok; row=blocked|-|-
 PASS S race: whole booking vs men closure -> exactly one | 1 ok; row=pending|pending|pending|true|-|-; live=1
 PASS S race: 5x5 mixed section closures/bookings -> never double-held or hidden | all consistent
 PASS S race: 6 simultaneous section bookings -> exactly 1 men + 1 women | 2 ok
-PASS P: pending booking before suspension | 5c08778e-0a13-46ea-a5f3-ec11a0d0ae4e
-PASS P: confirmed booking before suspension | a52366d4-0f53-4b6a-b60c-c126aedd6663
+PASS P: pending booking before suspension | 41300ec7-3851-49aa-ab2e-4a34e5d8ca78
+PASS P: confirmed booking before suspension | 61254ddc-ae90-40c3-bf5e-711a66d2777c
 PASS P: admin suspends decor partner | 
 PASS P: suspension auto-cancels nothing | pending,confirmed
 PASS P: admin attention list shows both live bookings | 2
@@ -172,7 +175,7 @@ PASS P: partner cannot read admin attention list | ERROR:  not_authorized
 PASS P: new confirmation blocked | ERROR:  vendor_suspended: this partner is not accepting bookings
 PASS P: admin explicitly cancels pending booking | 
 PASS P: reassignment to a suspended partner refused | ERROR:  المزود البديل غير متاح
-PASS P: admin reassigns to an active partner via existing rule | f2605762-b247-4c91-849d-c90a21a59458
+PASS P: admin reassigns to an active partner via existing rule | 76be4f07-5ec5-4a5c-a872-22bffd7457f9
 PASS P: original booking kept with replacement link (history preserved) | true|cancelled
 PASS M1 two manual sections on one day | booked|booked|booked|false
 PASS M1 cancel men manual booking only | section_cancelled
@@ -287,29 +290,29 @@ PASS M0 migration creates NO mapping rows (no automatic assignment) |
 PASS M1 non-admin cannot link | ERROR:  not_authorized
 PASS M2 unverified vendor rejected | ERROR:  vendor_not_verified: only approved, verified, active, non-suspended vendors can be linked
 PASS M3 free-text/name item id rejected (explicit catalog ids only) | ERROR:  new row for relation "catalog_vendor_mappings" violates check constraint "catalog_vendor_map
-PASS M4 admin links venue:1 to a verified vendor | a797f8db-fbdc-4d02-bf06-627ee3ef2d28
+PASS M4 admin links venue:1 to a verified vendor | ee6ec534-1418-4d57-bf6e-7a5616c4c70f
 PASS M5 package must belong to the vendor | ERROR:  package_not_verified: the package must be an approved, active package of this vendor
 PASS M6 public read lists the active mapping with managed_by | 1|partner
 PASS M7 public read exposes no admin identity or reasons | catalog_item_id
 PASS M8 anon cannot read the mapping table | ERROR:  permission denied for table catalog_vendor_mappings
 PASS M9 partner sees no mapping rows (admin-only RLS) | 0
-PASS M10 reassignment keeps the old row (closed, points to the new one) | 2|1|3d6c697d-45ce-4d98-a445-c1478f520a08
+PASS M10 reassignment keeps the old row (closed, points to the new one) | 2|1|9ae59c56-df1e-43f7-9465-3fd5dce4af4b
 PASS M11 history cannot be deleted (even by owner) | ERROR:  catalog_mapping_history_is_append_only
 PASS M12 an active mapping cannot be re-pointed in place | ERROR:  catalog_mapping_history_is_append_only
 PASS M13 suspended vendor's mapping disappears from public read (item back to pending) | 0
 PASS M14 unlink requires a reason | ERROR:  reason_required
 PASS M15 unlink closes the mapping and keeps history | ('0', '2')
 PASS M16 a vendor referenced by mapping history cannot be hard-deleted | ERROR:  update or delete on table "vendors" violates foreign key constraint "catalog_vendor_mappings
-PASS R17 rollback 017+016 in one transaction each; bookings/invoices/availability/history unchanged; mapping history exported | ('', '', '55|64|15|178', '55|64|15|178', 3)
+PASS R17 rollback 017+016 in one transaction each; bookings/invoices/availability/history unchanged; mapping history exported | ('', '', '55|64|15|180', '55|64|15|180', 3)
 PASS R17b 016/017 re-apply and the exported mapping history restores intact | ('', 'psql:migrations/017_catalog_vendor_mapping.sql:33: NOTICE:  policy "admins read ', '')
 PASS R13 rollback of 013 runs in one transaction, no rows lost | psql:migrations/012_manual_booking_integrity.sql:12: NOTICE:  column "manual_slots" of relation "vendor_availability" already exists, skipping
 
 PASS R13 013 re-applies cleanly | psql:/dev-server/review/phase1-db/migrations/013_hourly_time_required.sql:57: NOTICE:  trigger "trg_hourly_confirm_requires_time" for relation "public.bookings"
 PASS R12 rollback of 012 runs in one transaction | psql:migrations/009_calendar_integrity.sql:17: NOTICE:  column "manual_status" of relation "vendor_availability" already exists, skipping
 psql:migrations/009_ca
-PASS R12 no rows lost by rollback | 55|64|15|178 -> 55|64|15|178
+PASS R12 no rows lost by rollback | 55|64|15|180 -> 55|64|15|180
 PASS R12 012 functions removed, 009 guard restored | 0
 PASS R12 012 re-applies cleanly after rollback | psql:/dev-server/review/phase1-db/migrations/012_manual_booking_integrity.sql:12: NOTICE:  column "manual_slots" of relation "vendor_availability" already exist
 PASS R12 re-apply backfills hourly slots from notes | 5
 
-SUMMARY 301/301 passed; baseline race successes=50
+SUMMARY 303/303 passed; baseline race successes=37
