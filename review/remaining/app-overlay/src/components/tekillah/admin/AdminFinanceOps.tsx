@@ -68,10 +68,13 @@ function BookingsPaged() {
     <Card className="p-5" aria-label="الحجوزات والمالية">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-black">الحجوزات والمالية</h2>
+        <div className="flex items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => { setCursors([]); load([]); }}>تحديث</Button>
         <select aria-label="تصفية الحالة" className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">كل الحالات</option>
           {Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
+        </div>
       </div>
       {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
       {rows === null ? <p className="text-sm text-muted-foreground">جارٍ التحميل…</p> : rows.length === 0 && !error ? (

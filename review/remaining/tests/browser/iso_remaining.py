@@ -308,6 +308,8 @@ async def main():
             sql(f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{C1 if i % 2 else C2}','{HALL2}','2032-{(i % 12) + 1:02d}-{(i // 12) + 10}',900,'{'men' if i % 2 else 'women'}')")
         total = int(sql("select count(*) from bookings"))
         await card2.get_by_label("تصفية الحالة").select_option("")
+        await card2.get_by_role("button", name="تحديث").click()
+        await expect(card2.get_by_label("عدد النتائج")).to_contain_text(f"{total} نتيجة", timeout=15000)
         page_ids, pages = set(), 0
         lst = card2.get_by_label("صفحة الحجوزات")
         while True:

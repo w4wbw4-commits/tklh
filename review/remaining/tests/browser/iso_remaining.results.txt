@@ -1,0 +1,58 @@
+PASS ISO-G fail-closed gate (env, processes, PostgREST target, synthetic DB) | []
+PASS R-ISO served client has no hosted-backend reference | 
+PASS R-ISO app copy runs the remaining-work overlay | 200
+PASS A1 customer: hall men section on a free date is offered | ['available']
+PASS A2 customer clicks «إرسال طلب الحجز» → one pending booking, men section, package price | ('باقة القاعة الكاملة\nالتاريخ: 2031-07-08 · قسم الرجال\nالسعر المبدئي: 1,000 ر.س\nإرسال طلب الحجز', 'أُرسل طلبك إلى المزوّد. الحالة: بانتظار موافقة المزوّد. عرض طلباتي')
+PASS A2a the summary showed date, section and the preliminary price before sending | باقة القاعة الكاملة
+التاريخ: 2031-07-08 · قسم الرجال
+السعر المبدئي: 1,000 ر.س
+إرسال طلب الحجز
+PASS A3 second customer: men section unavailable for every package | ['unavailable', 'unavailable']
+PASS A3a women section: both packages (section «both» = usable for either section, and the women package) still offered | ['available', 'available']
+PASS A3b each offered package has a choose button | 
+PASS A4 partner clicks «موافقة» in the partner screen → confirmed | confirmed
+PASS A4a invoice issued with the booking total | 
+PASS A4b customer + partner notices queued in the outbox (no personal data) | 
+PASS B0 setup: partner records 1000 (REST, partner session — no payment UI in this flow) | (200, '24858b5f-1877-4634-95e8-c78173df502b')
+PASS B1 admin double-clicks «طلب استرداد» → exactly one refund row | 
+PASS B1a requested refund does not reduce paid yet (no money moved) | 
+PASS B2 approve → record execution with reference: paid 700 / refunded 300 on booking and invoice | 
+PASS B2a captured payment row untouched | 
+PASS B3 lost response then retry → still ONE new refund (same idempotency key) | 2
+PASS B4 refund above the remaining amount refused in the UI with a clear message | 
+PASS C1 hourly service without a time: shown as pending confirmation, sending refused («اختر وقت البداية والنهاية») | (['pending_confirmation'], 'هذه الخدمة بالساعة: اختر وقت البداية والنهاية')
+PASS C2 end before start: message shown and «تحقق» disabled | 
+PASS C3 hourly 10:00–12:00 requested with its exact times | (['available'], 'أُرسل طلبك إلى المزوّد. الحالة: بانتظار موافقة المزوّد. عرض ')
+PASS C4 setup: partner manual booking 14:00–16:00 (REST, partner session; the calendar UI path is covered by Phase 1 H1–H7) | (201, '')
+PASS C5 overlap with the manual hold unavailable; free gap 12:00–14:00 offered; overlap with a pending request unavailable | (['unavailable'], ['available'], ['unavailable'])
+PASS C6 legacy hold with no end time blocks the rest of the day; earlier times stay offered | (['unavailable'], ['available'])
+PASS C7 stale page: partner holds 16:00–18:00 after the check → sending is refused, nothing written | (['available'], 201, 'هذا الموعد لم يعد متاحاً لدى المزوّد. اختر وقتاً أو تاريخاً آخر.')
+PASS C8 hourly partner accepts the 10:00–12:00 request in the partner screen | confirmed
+PASS D1 network down while sending → «تعذّر الاتصال», nothing written | تعذّر الاتصال. لم يُرسل الطلب — حاول مرة أخرى.
+PASS D2 two customers send the same section at the same moment → the database keeps one request | 1
+PASS D3 partner suspended after the check → request refused, nothing written | هذا الموعد لم يعد متاحاً لدى المزوّد. اختر وقتاً أو تاريخاً آخر.
+PASS E1 admin reassigns in the UI with a reason → new pending booking under partner B, audit row kept | 
+PASS E2 partner B sees the reassigned request in the partner screen (2 pending: race winner + reassigned) | 
+PASS E3 partner A cannot read partner B's new booking | []
+PASS F1 admin reviews a legacy shared invoice: dry run + decision recorded, invoices unchanged | 
+PASS F2 admin re-queues a dead-lettered message from the UI | 
+PASS F3 diagnostics export downloads with counts and no personal data | {
+  "audit_chain": {
+    "checked": 38,
+    "first_broken_id": null
+  },
+  "generated_at": "2026-11-08T01:19:05.103784+0
+PASS F4 admin pages through every booking with «التالي» (10 per page, no duplicates or gaps) | (28, 28, 3)
+PASS F4a «السابق» goes back one page | 
+PASS F5 empty filter shows an empty state | 
+PASS F6 page request failure shows an error, not an empty list | 
+PASS G1 partner cannot call the admin bookings page | 400
+PASS G2 partner cannot request a refund | 400
+PASS G1 customer cannot call the admin bookings page | 400
+PASS G2 customer cannot request a refund | 400
+PASS G3 the customer can see their own refund rows (transparency) | [{'amount': 300.0, 'status': 'completed'}, {'amount': 100.0, 'status': 'requested'}]
+PASS G4 another customer cannot | []
+PASS G5 anonymous cannot export diagnostics | 401
+PASS R-ISO no request to a hosted backend was even attempted | []
+PASS R-ISO every other outbound request was aborted by the guard | ['https://fonts.googleapis.com']
+SUMMARY 49/49 passed
