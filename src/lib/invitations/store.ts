@@ -30,6 +30,13 @@ export interface InvitationData {
   maxGuests: number | null; // null = open
   fullMessage: string;
   musicUrl: string;
+  /** imported templates: first / second name shown in the design */
+  name1?: string;
+  name2?: string;
+  /** imported templates: customer's own wording per text in the design */
+  tplTexts?: Record<string, string>;
+  /** imported templates: play the design's own music */
+  musicOn?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -39,9 +46,11 @@ export interface Rsvp {
   invitationId: string;
   guestName: string;
   phone: string;
-  status: "confirmed" | "declined";
+  status: "confirmed" | "declined" | "maybe";
   seats: number;
   note: string;
+  /** full answers from an imported template's reply form */
+  answers?: Record<string, unknown>;
   createdAt: string;
 }
 
@@ -126,13 +135,13 @@ export type RsvpResult = { ok: true; rsvp: Rsvp } | { ok: false; reason: "closed
 export const evaluateRsvp = (
   inv: Pick<InvitationData, "id" | "rsvpEnabled" | "maxGuests">,
   existing: Rsvp[],
-  input: { guestName: string; phone: string; status: Rsvp["status"]; seats: number; note?: string },
+  input: { guestName: string; phone: string; status: Rsvp["status"]; seats: number; note?: string; answers?: Record<string, unknown> },
   personalLimit?: number | null,
 ): RsvpResult => {
   if (!inv.rsvpEnabled) return { ok: false, reason: "closed" };
   const name = input.guestName.trim();
   if (!name || name.length > 80) return { ok: false, reason: "invalid" };
-  const seats = input.status === "declined" ? 0 : Math.floor(input.seats);
+  const seats = input.status === "confirmed" ? Math.floor(input.seats) : 0;
   if (input.status === "confirmed" && (seats < 1 || seats > 20)) return { ok: false, reason: "invalid" };
   if (personalLimit && seats > personalLimit) return { ok: false, reason: "seat_limit" };
 
@@ -148,6 +157,7 @@ export const evaluateRsvp = (
     rsvp: {
       id: prior?.id ?? uid(), invitationId: inv.id, guestName: name, phone: input.phone.trim(),
       status: input.status, seats, note: (input.note ?? "").slice(0, 300),
+      ...(input.answers ? { answers: input.answers } : {}),
       createdAt: new Date().toISOString(),
     },
   };
@@ -155,7 +165,7 @@ export const evaluateRsvp = (
 
 export const submitRsvp = (
   inv: InvitationData,
-  input: { guestName: string; phone: string; status: Rsvp["status"]; seats: number; note?: string },
+  input: { guestName: string; phone: string; status: Rsvp["status"]; seats: number; note?: string; answers?: Record<string, unknown> },
   personalLimit?: number | null,
 ): RsvpResult => {
   const all = read<Rsvp>(RSVP_KEY);
@@ -171,9 +181,11 @@ export const submitRsvp = (
 export const isFull = (inv: InvitationData, rsvps: Rsvp[]) =>
   inv.maxGuests != null && confirmedSeats(rsvps) >= inv.maxGuests;
 
+export const RSVP_STATUS_LABEL: Record<Rsvp["status"], string> = { confirmed: "حاضر", declined: "معتذر", maybe: "سيرد لاحقًا" };
+
 export const exportRsvpsCsv = (inv: InvitationData, rsvps: Rsvp[]) => {
   const rows = [["الاسم", "الجوال", "الحالة", "عدد الحضور", "ملاحظة", "التاريخ"],
-    ...rsvps.map((r) => [r.guestName, r.phone, r.status === "confirmed" ? "حاضر" : "معتذر", String(r.seats), r.note, r.createdAt.slice(0, 10)])];
+    ...rsvps.map((r) => [r.guestName, r.phone, RSVP_STATUS_LABEL[r.status], String(r.seats), r.note, r.createdAt.slice(0, 10)])];
   const csv = "\ufeff" + rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
