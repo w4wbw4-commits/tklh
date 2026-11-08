@@ -20,7 +20,7 @@ import { displayNames, frameData, referenceOf, replacePairs } from "@/lib/invita
 import { ARABIC_FONT_FACES } from "@/lib/invitations/referenceManifest";
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="space-y-1.5"><Label className="text-xs text-muted-foreground">{label}</Label>{children}</div>
+  <label className="block space-y-1.5"><span className="block text-xs font-medium text-muted-foreground">{label}</span>{children}</label>
 );
 
 const InvitationBuilder = () => {
