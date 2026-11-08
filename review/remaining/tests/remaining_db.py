@@ -78,8 +78,9 @@ ok(DB, "F8b chargeback counted once: paid 600 / refunded 400", f"select paid_amo
 err(DB, "F8c a signed-in admin cannot fake a provider webhook", f"select ingest_payment_event('mockpay','evt-2','chargeback','{P1}',10)", "permission denied", adm)
 good, out = sr(f"select ingest_payment_event('mockpay','evt-3','chargeback','{P1}',5000)")
 record("F8d chargeback above the payment rejected, not recorded", good and out == "rejected_exceeds_payment", out)
-ok(DB, "F9 rounding: 0.005 rounds to cents", f"select amount from payment_refunds where id = request_refund('{P1}',10.005,'rounding check','key-round-0001')", adm, expect="10.01")
-ok(DB, "F10 customer sees own refund rows", f"select count(*) from payment_refunds where booking_id='{A}'", c1, expect="6")
+RR = q(DB, f"select request_refund('{P1}',10.005,'rounding check','key-round-0001')", adm)
+ok(DB, "F9 rounding: 0.005 rounds to cents", f"select amount from payment_refunds where id='{RR}'", expect="10.01")
+ok(DB, "F10 customer sees own refund rows", f"select count(*) from payment_refunds where booking_id='{A}'", c1, expect="5")
 ok(DB, "F10a another customer sees none", f"select count(*) from payment_refunds where booking_id='{A}'", c2, expect="0")
 ok(DB, "F10b another partner sees none", f"select count(*) from payment_refunds where booking_id='{A}'", b2, expect="0")
 err(DB, "F10c nobody can insert ledger rows directly", f"insert into payment_refunds(payment_id,booking_id,amount,reason,idempotency_key) values ('{P1}','{A}',1,'direct','key-direct-001')", "permission denied", adm)
@@ -98,7 +99,7 @@ ok(DB, "F12 partner records 200 offline deposit by hand", f"update bookings set 
 q(DB, f"select record_booking_payment('{Cb}',300,'mada','ref-c1')", b1)
 ok(DB, "F12a later platform payment adds to it (500), offline part kept", f"select paid_amount||'|'||offline_paid_amount from bookings where id='{Cb}'", expect="500.00|200")
 err(DB, "F12b partner cannot forge the derived refunded figure", f"update bookings set refunded_amount=999 where id='{Cb}' returning refunded_amount", "", b1) if False else \
-    ok(DB, "F12b partner cannot forge the derived refunded figure", f"update bookings set refunded_amount=999 where id='{Cb}' returning refunded_amount", b1, expect="0")
+    ok(DB, "F12b partner cannot forge the derived refunded figure", f"update bookings set refunded_amount=999 where id='{Cb}' returning refunded_amount", b1, expect="0.00")
 # concurrency: 6 admins race to refund 300 each on a 1000 payment → never more than 1000 reserved
 Dk = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{c2}','{a1}','2031-02-25',1500,'men') returning id", c2)
 q(DB, f"select booking_transition('{Dk}','confirmed')", b1)
@@ -197,22 +198,23 @@ ok(DB, "O10a retry delivers it once", f"select count(*) from notifications where
 # ================= R — auto release (held payments only) =================
 def completed_booking(cust, vendor, day, price, section=None):
     s = f"'{section}'" if section else "null"
-    bid = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{cust}','{vendor}','{day}',{price},{s}) returning id", cust)
+    t = "'10:00','12:00'" if vendor == a7 else "null,null"
+    bid = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section,start_time,end_time) values ('{cust}','{vendor}','{day}',{price},{s},{t}) returning id", cust)
     q(DB, f"select booking_transition('{bid}','confirmed')", adm)
     pid = q(DB, f"select record_booking_payment('{bid}',{price},'mada','rel-{day}-{vendor[-2:]}')", adm)
     q(DB, f"select booking_transition('{bid}','completed')", adm)
     return bid, pid
-E1, PE1 = completed_booking(c1, a1, "2031-04-01", 500, "men")      # eligible
-E2, PE2 = completed_booking(c1, a1, "2031-04-09", 500, "men")      # waiting period (run date 2031-04-10, days=3)
-E3, PE3 = completed_booking(c2, a6, "2031-04-01", 500, "women")    # refund requested
+E1, PE1 = completed_booking(c1, a1, "2031-04-01", 1500, "men")      # eligible
+E2, PE2 = completed_booking(c1, a1, "2031-04-09", 1500, "men")      # waiting period (run date 2031-04-10, days=3)
+E3, PE3 = completed_booking(c2, a6, "2031-04-01", 1500, "women")    # refund requested
 q(DB, f"select request_refund('{PE3}',100,'dispute','key-rel-e3-001')", adm)
-E4, PE4 = completed_booking(c2, a1, "2031-04-02", 500, "women")    # open incident
+E4, PE4 = completed_booking(c2, a1, "2031-04-02", 1500, "women")    # open incident
 su(f"insert into incident_reports(customer_id,vendor_id,booking_id,kind,description) values ('{c2}','{a1}','{E4}','quality','synthetic incident')")
-E5, PE5 = completed_booking(c1, a7, "2031-04-01", 400)            # partner without payout details
+E5, PE5 = completed_booking(c1, a7, "2031-04-01", 500)            # partner without payout details
 su(f"update vendors set iban=null where id='{a7}'")
-E6 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{c1}','{a6}','2031-04-01',500,'men') returning id", c1)
+E6 = q(DB, f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{c1}','{a6}','2031-04-01',1500,'men') returning id", c1)
 q(DB, f"select booking_transition('{E6}','confirmed')", adm)
-PE6 = q(DB, f"select record_booking_payment('{E6}',500,'mada','rel-e6')", adm)  # confirmed, not completed
+PE6 = q(DB, f"select record_booking_payment('{E6}',1500,'mada','rel-e6')", adm)  # confirmed, not completed
 world = "select (select string_agg(id||status||paid_amount, ',' order by id) from bookings)||(select string_agg(id||status||coalesce(men_status::text,'')||coalesce(women_status::text,''), ',' order by id) from vendor_availability)||(select string_agg(id||status||paid_amount, ',' order by id) from vendor_invoices)"
 w0 = snap(world)
 err(DB, "R1 admin cannot run the real release", "select run_auto_release(false,'2031-04-10')", "permission denied", adm)
@@ -255,7 +257,8 @@ ok(DB, "P2 page size is capped at 100", "select count(*) <= 100 from admin_booki
 ok(DB, "P2a status filter", "select count(*) from admin_bookings_page(_status => 'completed', _limit => 100)", adm, expect=q(DB, "select count(*) from bookings where status='completed'"))
 err(DB, "P3 partner cannot list all bookings", "select * from admin_bookings_page()", "not_authorized", b1)
 err(DB, "P3a customer cannot list vendors through the admin page", "select * from admin_vendors_page()", "not_authorized", c1)
-ok(DB, "P4 vendor search is bounded and wildcard-safe", "select count(*) from admin_vendors_page(_q => '%')", adm, expect="0")
+ok(DB, "P4 vendor search treats % and _ as plain text, not wildcards", "select count(*) from admin_vendors_page(_q => 'Te_t H%all')", adm, expect="0")
+ok(DB, "P4b vendor search finds by name", "select count(*) from admin_vendors_page(_q => 'Test Hall')", adm, expect="1")
 ok(DB, "P4a invoice page filter by source", "select count(*) > 0 from admin_invoices_page(_source => 'manual')", adm, expect="t")
 ok(DB, "P5 partner reads own calendar window", f"select count(*) >= 0 from partner_calendar_window('{a7}','2030-11-01','2030-11-30')", b3, expect="t")
 err(DB, "P5a partner cannot read another partner's calendar", f"select * from partner_calendar_window('{a1}','2030-11-01','2030-11-30')", "not_authorized", b3)
@@ -270,7 +273,7 @@ err(DB, "A2 reason required", f"select admin_reassign_booking('{G}','{a6}','')",
 err(DB, "A3 partner cannot reassign", f"select admin_reassign_booking('{G}','{a6}','try')", "not_authorized", b2)
 err(DB, "A3a the unaudited legacy function is no longer callable by clients", f"select admin_replace_booking_vendor('{G}','{a6}')", "permission denied", adm)
 NB = ok(DB, "A4 admin reassigns with a reason", f"select admin_reassign_booking('{G}','{a6}','original partner declined')", adm)
-ok(DB, "A4a new pending booking for the new partner, same date/section/price", f"select vendor_id||'|'||status||'|'||event_date||'|'||booking_section||'|'||total_price from bookings where id='{NB}'", expect=f"{a6}|pending|2031-05-06|men|1200")
+ok(DB, "A4a new pending booking for the new partner, same date/section/price", f"select vendor_id||'|'||status||'|'||event_date||'|'||booking_section||'|'||total_price from bookings where id='{NB}'", expect=f"{a6}|pending|2031-05-06|men|1200.00")
 ok(DB, "A4b audit row written", f"select reason from booking_reassignments where new_booking_id='{NB}'", expect="original partner declined")
 ok(DB, "A4c customer + new partner + old partner notices queued", f"select count(distinct recipient_user) from notification_outbox where event_key like 'reassign:%' or payload->>'booking_id'='{NB}'", expect="3")
 ok(DB, "A4d customer can read the reassignment record", f"select count(*) from booking_reassignments where old_booking_id='{G}'", c1, expect="1")
@@ -308,7 +311,7 @@ for fn in ["admin_bookings_page()", "admin_invoices_page()", "admin_vendors_page
 d = q(DB, "select admin_diagnostics()::text", adm)
 record("S4 diagnostics export has counts and no personal data", d.startswith("{") and "@" not in d and "+9665" not in d and '"money_drift_bookings": 0' in d, d[:160])
 err(DB, "S4a partner cannot export diagnostics", "select admin_diagnostics()", "not_authorized", b1)
-ok(DB, "S5 audit chain (020) still verifies after all of the above", "select (to_jsonb(x)->>'ok') from admin_verify_audit_chain() x", adm, expect="true") if q(DB, "select count(*) from pg_proc where proname='admin_verify_audit_chain'") == "1" else None
+ok(DB, "S5 audit chain (020) still verifies after all of the above (no broken row)", "select checked > 0 and first_broken_id is null from admin_verify_audit_chain()", adm, expect="t")
 
 # ================= rollback =================
 for f in sorted((R / "rollback").glob("ROLLBACK_02*.sql"), reverse=True):

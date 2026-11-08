@@ -73,7 +73,7 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'not_authorized'; END IF;
   RETURN QUERY
-  WITH e AS (SELECT * FROM public.manual_invoice_entries() WHERE invoice_number IS NOT NULL),
+  WITH e AS (SELECT me.* FROM public.manual_invoice_entries() me WHERE me.invoice_number IS NOT NULL),
        g AS (SELECT e.vendor_id, e.invoice_number, min(e.day) AS day, count(*)::int AS n,
                     jsonb_agg(jsonb_build_object('entry', e.entry, 'day', e.day, 'amount', e.amount) ORDER BY e.day, e.entry) AS entries,
                     bool_and(e.amount IS NOT NULL) AS all_amounts, sum(e.amount) AS amt_sum
