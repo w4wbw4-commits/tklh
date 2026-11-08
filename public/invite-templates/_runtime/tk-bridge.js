@@ -209,8 +209,31 @@
   }
   ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { W.addEventListener(t, pick, { capture: true, passive: false }); });
 
+  /* names / venue inside text the design writes later (tickets, guest cards) */
+  var written = new WeakMap();
+  function fixNode(n) {
+    if (n.nodeType !== 3 || !replace.length || written.get(n) === n.nodeValue) return;
+    var v = applyReplace(n.nodeValue);
+    if (v !== n.nodeValue) { n.nodeValue = v; if (n.parentNode) mark(n.parentNode, v); }
+    written.set(n, n.nodeValue);
+  }
+  function watch() {
+    if (!W.MutationObserver) return;
+    new MutationObserver(function (list) {
+      list.forEach(function (mu) {
+        if (mu.type === 'characterData') fixNode(mu.target);
+        else mu.addedNodes.forEach(function (n) {
+          if (n.nodeType === 3) fixNode(n);
+          else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)) {
+            var tw = D.createTreeWalker(n, NodeFilter.SHOW_TEXT); var t; while ((t = tw.nextNode())) fixNode(t);
+          }
+        });
+      });
+    }).observe(D.body, { childList: true, subtree: true, characterData: true });
+  }
+
   D.addEventListener('DOMContentLoaded', function () {
-    applyAll(); addArabicFaces();
+    applyAll(); addArabicFaces(); watch();
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(addArabicFaces);
     var st = D.createElement('style');
     st.textContent = 'html.tk-editing [data-tk],html.tk-editing [data-tk-ph]{outline:1.5px dashed rgba(160,133,83,.85);outline-offset:3px;cursor:text}' +
