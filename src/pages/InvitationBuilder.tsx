@@ -16,7 +16,13 @@ import { INVITATION_TEMPLATES } from "@/lib/invitations/templates";
 import { blankInvitation, confirmedSeats, exportRsvpsCsv, getInvitation, listRsvps, RSVP_STATUS_LABEL, saveInvitation, type InvitationData } from "@/lib/invitations/store";
 import { inviteLink, whatsappLink } from "@/lib/invitations/share";
 import { recordInvitationVideo, recordReferenceVideo, supportsVideoExport } from "@/lib/invitations/video";
-import { displayNames, frameData, referenceOf, replacePairs } from "@/lib/invitations/reference";
+import { displayNames, editsFor, frameData, invitationLang, referenceOf, rememberFields, replacePairs } from "@/lib/invitations/reference";
+import { textsForLanguage, translateDesignText } from "@/lib/invitations/templateLanguages";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
+import { L } from "@/i18n/bilingual";
+
+const RSVP_STATUS_EN = { confirmed: "Attending", declined: "Declined", maybe: "Will reply later" } as const;
 import { ARABIC_FONT_FACES } from "@/lib/invitations/referenceManifest";
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -48,11 +54,15 @@ const InvitationBuilder = () => {
     const next = { ...p, [k]: v };
     return { ...next, names: displayNames(next) };
   });
-  const texts = inv.tplTexts ?? {};
+  useTranslation();
+  const isAr = (i18n.language ?? "ar").startsWith("ar");
+  const lang = invitationLang(inv);
+  const editsKey = lang === "en" ? "tplTextsEn" : "tplTexts";
+  const texts = editsFor(inv, lang);
   const setText = (key: string, v: string | null) => setInv((p) => {
-    const next = { ...(p.tplTexts ?? {}) };
+    const next = { ...(editsFor(p, invitationLang(p))) };
     if (v === null) delete next[key]; else next[key] = v;
-    return { ...p, tplTexts: next };
+    return { ...p, [invitationLang(p) === "en" ? "tplTextsEn" : "tplTexts"]: next };
   });
 
   // autosave edits of an already-saved invitation on this device
@@ -64,19 +74,26 @@ const InvitationBuilder = () => {
 
   // imported design: wording + names update live, the rest reloads the page
   const replace = useMemo(() => replacePairs(inv), [inv]);
-  useEffect(() => { frame.current?.setTexts(inv.tplTexts ?? {}, replace); }, [inv.tplTexts, replace]);
+  const sendTexts = () => frame.current?.setTexts(textsForLanguage(fields, lang, texts), replace);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { sendTexts(); }, [inv.tplTexts, inv.tplTextsEn, lang, replace, fields]);
+  const onFields = (f: FrameField[]) => { rememberFields(inv.templateId, f); setFields(f); };
   const reloadWanted = JSON.stringify([inv.templateId, inv.date, inv.time, inv.venue, inv.city, inv.musicUrl, inv.musicOn, inv.rsvpEnabled]);
   const [reloadKey, setReloadKey] = useState(reloadWanted);
   useEffect(() => { const h = setTimeout(() => setReloadKey(reloadWanted), 900); return () => clearTimeout(h); }, [reloadWanted]);
 
-  const fieldLabel = (key: string) => fields.find((f) => f.key === key)?.orig ?? "";
+  /** the design's wording in the chosen language (before the customer's edits) */
+  const fieldLabel = (key: string) => {
+    const orig = fields.find((f) => f.key === key)?.orig ?? "";
+    return translateDesignText(orig, lang) ?? orig;
+  };
   const shownFields = useMemo(() => {
     const q = query.trim().toLowerCase();
     return fields.filter((f) => !q || f.orig.toLowerCase().includes(q) || (texts[f.key] ?? "").toLowerCase().includes(q));
   }, [fields, query, texts]);
 
   const chooseTemplate = (templateId: string) => {
-    setInv((p) => ({ ...p, templateId, tplTexts: {} }));
+    setInv((p) => ({ ...p, templateId, tplTexts: {}, tplTextsEn: {} }));
     setFields([]); setReplay((r) => r + 1);
   };
 
@@ -112,9 +129,9 @@ const InvitationBuilder = () => {
   };
   const savePick = () => {
     setInv((p) => {
-      const next = { ...(p.tplTexts ?? {}) };
+      const next = { ...editsFor(p, lang) };
       Object.entries(draft).forEach(([k, v]) => { if (v.trim() === fieldLabel(k).trim()) delete next[k]; else next[k] = v; });
-      return { ...p, tplTexts: next };
+      return { ...p, [editsKey]: next };
     });
     setPicked(null);
   };
@@ -218,7 +235,7 @@ const InvitationBuilder = () => {
                     <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input className="ps-9" placeholder={L("ابحث في نصوص التصميم","Search the design wording")} value={query} onChange={(e) => setQuery(e.target.value)} />
                   </div>
-                  <Button variant="outline" size="sm" disabled={!Object.keys(texts).length} onClick={() => { if (confirm(L("إعادة كل النصوص كما في التصميم؟","Restore all wording to the design default?"))) set("tplTexts", {}); }}><RotateCcw className="me-1 h-4 w-4" />{L("الأصل","Default")}</Button>
+                  <Button variant="outline" size="sm" disabled={!Object.keys(texts).length} onClick={() => { if (confirm(L("إعادة كل النصوص كما في التصميم؟","Restore all wording to the design default?"))) set(editsKey, {}); }}><RotateCcw className="me-1 h-4 w-4" />{L("الأصل","Default")}</Button>
                 </div>
                 <p className="text-xs text-muted-foreground">{L(`${fields.length} نصًا في التصميم · عدّلت ${Object.keys(texts).length}`, `${fields.length} texts in the design · ${Object.keys(texts).length} edited`)}</p>
                 <div className="max-h-[60vh] space-y-3 overflow-y-auto pe-1">
@@ -358,11 +375,11 @@ const InvitationBuilder = () => {
                 <ReferenceFrame
                   ref={frame}
                   templateId={inv.templateId}
-                  data={frameData(inv, "edit")}
+                  data={frameData(inv, "edit", {}, lang)}
                   reloadKey={`${reloadKey}|${replay}`}
                   editOn={editOn}
                   title={L("معاينة الدعوة","Invitation preview")}
-                  onFields={setFields}
+                  onFields={onFields}
                   onPick={openPick}
                   onStale={() => setReplay((r) => r + 1)}
                 />
