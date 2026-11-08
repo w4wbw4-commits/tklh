@@ -213,10 +213,14 @@ export const TO_EN: Record<string, string> = {
   "¡Gracias!": "Thank you!", "¡Te espero!": "See you there!", "¿Cuántas personas?": "How many people?", "¿Vendrás?": "Will you come?",
 };
 
-export const translateDesignText = (orig: string, lang: InviteLang): string | undefined => {
-  const t = orig.trim();
-  return lang === "ar" ? TO_AR[t] : TO_EN[t];
-};
+// designs mix normal and non-breaking spaces; compare on single spaces
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+const index = (m: Record<string, string>) => new Map(Object.entries(m).map(([k, v]) => [norm(k), v]));
+const AR_INDEX = index(TO_AR);
+const EN_INDEX = index(TO_EN);
+
+export const translateDesignText = (orig: string, lang: InviteLang): string | undefined =>
+  (lang === "ar" ? AR_INDEX : EN_INDEX).get(norm(orig));
 
 /**
  * Wording sent to a design for one language: the customer's own edits for that
