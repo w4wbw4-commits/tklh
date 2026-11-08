@@ -1,0 +1,39 @@
+PASS A1 booking lifecycle captured: insert(customer) → confirmed(vendor) → cancelled(customer) | INSERT:customer:->pending,UPDATE:vendor:pending>confirmed,UPDATE:customer:confirmed>cancelled
+PASS A2 actor id, time, target and changed fields recorded | 
+PASS A3 partner manual booking captured with vendor scope | 
+PASS A4 admin suspension captured (actor admin) | 
+PASS A5 role grant captured | 
+PASS A6 invoice issue + cancellation captured | 
+PASS A7 booking status history itself captured | 
+PASS P1 personal fields redacted (no phone number anywhere in the audit trail) | 
+PASS P2 booking notes redacted but the change is still visible | 
+PASS S1 customer cannot read audit.events directly | ERROR:  permission denied for schema audit
+PASS S2 partner cannot read audit.events directly | ERROR:  permission denied for schema audit
+PASS S3 anonymous cannot read audit.events | ERROR:  permission denied for schema audit
+PASS S4 admin reads through admin_audit_events | got='t' want='t'
+PASS S5 customer cannot call admin_audit_events | ERROR:  not_authorized
+PASS S6 partner reads own scope (no actor ids, no values) | got='t' want='t'
+PASS S7 partner cannot read another partner's scope | ERROR:  not_authorized
+PASS S8 partner result has no actor_id/values columns | got='0' want='0'
+PASS S9 admin read window bounded | ERROR:  window_too_large
+PASS T1 owner-level UPDATE refused | ERROR:  audit.events is append-only
+PASS T2 owner-level DELETE refused | ERROR:  audit.events is append-only
+PASS T3 TRUNCATE refused | ERROR:  audit.events is append-only
+PASS T4 API roles cannot purge | ERROR:  permission denied for schema audit
+PASS T5 chain verifies | got='ok' want='ok'
+PASS R1 purge refuses a cutoff newer than 90 days | ERROR:  cutoff_too_recent
+PASS R2 purge removes only rows older than cutoff | got='3' want='3'
+PASS R3 checkpoint written; chain still verifies from it | got='1|ok' want='1|ok'
+PASS R4 new events keep chaining after the purge | got='ok' want='ok'
+PASS B1 synthetic logical backup taken (pg_dump of local p4 only) | 
+PASS B2 restore into a fresh disposable DB | 
+PASS B3 counts, policies and triggers identical to the snapshot | got='1|1|1|16|114|109' want='1|1|1|16|114|109'
+PASS B4 audit chain verifies on the restored copy | got='ok' want='ok'
+PASS B5 data written after the backup is NOT in the restore (no point-in-time recovery) | got='0' want='0'
+PASS B6 RLS still enforced after restore (customer 2 sees no customer 1 booking) | got='0' want='0'
+PASS B7 no storage objects exist in a database backup (files are separate) | got='0' want='0'
+PASS T6 an owner-level edit with the guard disabled is DETECTED by chain verification | got='t' want='t'
+PASS RB1 ROLLBACK_020 stops capture but keeps every event | got='19' want='19'
+PASS RB2 no new events after rollback | got='19' want='19'
+PASS RB3 020 re-applies; chain still verifies | got='ok' want='ok'
+SUMMARY 38/38 passed
