@@ -268,6 +268,7 @@ async def main():
                and sql(f"select reason from booking_reassignments where old_booking_id='{R}'") == "الشريك الأصلي اعتذر")
         pb = await signed_in(browser, "partner2")
         await pb.goto(APP + "/partner/bookings")
+        await pb.get_by_role("button", name=re.compile("^قاعة تجريبية ٢")).click()   # partner B runs 3 services; pick the venue
         await expect(pb.get_by_role("button", name="موافقة")).to_have_count(2, timeout=25000)   # D2 race winner + the reassigned request
         record("E2 partner B sees the reassigned request in the partner screen (2 pending: race winner + reassigned)", True)
         st, rows = api("partner", "GET", f"bookings?id=eq.{NB}&select=id")
