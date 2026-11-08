@@ -69,7 +69,7 @@ export function VendorAvailabilityCheck({ vendorId, category, hourly, packages, 
     });
     setSending(false);
     if (r.ok) { setMessage({ tone: "ok", text: "أُرسل طلبك إلى المزوّد. الحالة: بانتظار موافقة المزوّد.", bookingId: r.bookingId }); setChosen(null); }
-    else setMessage({ tone: "error", text: r.ar });
+    else setMessage({ tone: "error", text: "ar" in r ? r.ar : "تعذّر إرسال الطلب" });
   };
 
   const summary = useMemo(() => [
