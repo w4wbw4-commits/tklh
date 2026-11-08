@@ -11,6 +11,7 @@ DROP FUNCTION IF EXISTS public.admin_vendors_page(text, public.vendor_category, 
 DROP FUNCTION IF EXISTS public.partner_calendar_window(uuid, date, date);
 DROP FUNCTION IF EXISTS public.admin_reassignment_candidates(uuid);
 DROP FUNCTION IF EXISTS public.admin_reassign_booking(uuid, uuid, text);
+DROP FUNCTION IF EXISTS public.admin_close_reassignment_followup(uuid, text);
 DROP FUNCTION IF EXISTS public.admin_diagnostics();
 DROP FUNCTION IF EXISTS public.admin_grant_role(uuid, public.app_role, text);
 DROP FUNCTION IF EXISTS public.admin_revoke_role(uuid, public.app_role, text);

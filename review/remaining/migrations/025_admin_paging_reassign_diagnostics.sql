@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS public.booking_reassignments (
   -- is an open follow-up for the admin (refund it, or settle it offline) until finance_followup_closed_at
   money_on_original numeric(12,2) NOT NULL DEFAULT 0,
   finance_followup_closed_at timestamptz,
+  finance_followup_note text,
   created_at      timestamptz NOT NULL DEFAULT now()
 );
 GRANT SELECT ON public.booking_reassignments TO authenticated;
@@ -108,7 +109,15 @@ CREATE POLICY "admins and customer read reassignments" ON public.booking_reassig
   (SELECT public.has_role((SELECT auth.uid()), 'admin'))
   OR EXISTS (SELECT 1 FROM public.bookings b WHERE b.id = old_booking_id AND b.customer_id = (SELECT auth.uid())));
 CREATE OR REPLACE FUNCTION public.reassignment_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'reassignments_append_only'; END $$;
+BEGIN
+  -- the only permitted change: closing the money follow-up once (with a note)
+  IF TG_OP = 'UPDATE' AND OLD.finance_followup_closed_at IS NULL AND NEW.finance_followup_closed_at IS NOT NULL
+     AND (to_jsonb(NEW) - ARRAY['finance_followup_closed_at','finance_followup_note'])
+       = (to_jsonb(OLD) - ARRAY['finance_followup_closed_at','finance_followup_note']) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'reassignments_append_only';
+END $$;
 DROP TRIGGER IF EXISTS trg_reassignment_append_only ON public.booking_reassignments;
 CREATE TRIGGER trg_reassignment_append_only BEFORE UPDATE OR DELETE ON public.booking_reassignments
   FOR EACH ROW EXECUTE FUNCTION public.reassignment_append_only();
@@ -157,6 +166,17 @@ BEGIN
     jsonb_build_object('old_booking_id', _booking_id, 'event_date', b.event_date));
   RETURN new_id;
 END $$;
+CREATE OR REPLACE FUNCTION public.admin_close_reassignment_followup(_id uuid, _note text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'not_authorized'; END IF;
+  IF COALESCE(length(btrim(_note)), 0) < 3 THEN RAISE EXCEPTION 'note_required'; END IF;
+  UPDATE public.booking_reassignments SET finance_followup_closed_at = now(), finance_followup_note = btrim(_note)
+   WHERE id = _id AND finance_followup_closed_at IS NULL;
+  IF NOT FOUND THEN RAISE EXCEPTION 'followup_not_open'; END IF;
+END $$;
+REVOKE ALL ON FUNCTION public.admin_close_reassignment_followup(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_close_reassignment_followup(uuid, text) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_reassignment_candidates(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_reassign_booking(uuid, uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_reassignment_candidates(uuid) TO authenticated;
