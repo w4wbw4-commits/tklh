@@ -107,6 +107,7 @@
       var p = parts[key], v = valueFor(key, p.orig);
       if (!p.node.isConnected) { if (v !== p.orig) stale = true; return; }
       if (p.node.nodeValue !== v) p.node.nodeValue = v;
+      written.set(p.node, v);
       mark(p.el, v);
     });
     Object.keys(phs).forEach(function (key) {
