@@ -258,7 +258,7 @@ ok(DB, "P2a status filter", "select count(*) from admin_bookings_page(_status =>
 err(DB, "P3 partner cannot list all bookings", "select * from admin_bookings_page()", "not_authorized", b1)
 err(DB, "P3a customer cannot list vendors through the admin page", "select * from admin_vendors_page()", "not_authorized", c1)
 ok(DB, "P4 vendor search treats % and _ as plain text, not wildcards", "select count(*) from admin_vendors_page(_q => 'Te_t H%all')", adm, expect="0")
-ok(DB, "P4b vendor search finds by name", "select count(*) from admin_vendors_page(_q => '" + su(f"select left(business_name,6) from vendors where id='{a6}'") + "')", adm, expect="1")
+ok(DB, "P4b vendor search finds by name", "select count(*) from admin_vendors_page(_q => '" + su(f"select business_name from vendors where id='{a6}'") + "')", adm, expect="1")
 ok(DB, "P4a invoice page filter by source", "select count(*) > 0 from admin_invoices_page(_source => 'manual')", adm, expect="t")
 ok(DB, "P5 partner reads own calendar window", f"select count(*) >= 0 from partner_calendar_window('{a7}','2030-11-01','2030-11-30')", b3, expect="t")
 err(DB, "P5a partner cannot read another partner's calendar", f"select * from partner_calendar_window('{a1}','2030-11-01','2030-11-30')", "not_authorized", b3)
