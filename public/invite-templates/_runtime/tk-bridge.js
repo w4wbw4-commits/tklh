@@ -186,6 +186,17 @@
       var stack = D.elementsFromPoint(pt.clientX, pt.clientY);
       for (var i = 0; i < stack.length && !el; i++) el = stack[i].closest && stack[i].closest('[data-tk],[data-tk-ph]');
     }
+    // text that ignores the pointer (pointer-events:none): smallest visible box under the finger
+    if (!el && typeof pt.clientX === 'number') {
+      var best = null, area = Infinity;
+      D.querySelectorAll('[data-tk],[data-tk-ph]').forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        if (!r.width || !r.height || pt.clientX < r.left || pt.clientX > r.right || pt.clientY < r.top || pt.clientY > r.bottom) return;
+        var cs = getComputedStyle(c); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+        if (r.width * r.height < area) { area = r.width * r.height; best = c; }
+      });
+      el = best;
+    }
     if (!el) return;
     // keep the template's own handlers away from the tapped text, but never block scrolling
     e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
