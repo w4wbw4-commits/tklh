@@ -180,6 +180,12 @@
   function pick(e) {
     if (!editing) return;
     var el = e.target && e.target.closest && e.target.closest('[data-tk],[data-tk-ph]');
+    // text sitting under a transparent layer (cover buttons, glass, veils)
+    var pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    if (!el && D.elementsFromPoint && typeof pt.clientX === 'number') {
+      var stack = D.elementsFromPoint(pt.clientX, pt.clientY);
+      for (var i = 0; i < stack.length && !el; i++) el = stack[i].closest && stack[i].closest('[data-tk],[data-tk-ph]');
+    }
     if (!el) return;
     // keep the template's own handlers away from the tapped text, but never block scrolling
     e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
