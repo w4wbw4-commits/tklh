@@ -19,7 +19,11 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 ALTER TABLE public.bookings        ADD COLUMN IF NOT EXISTS refunded_amount numeric NOT NULL DEFAULT 0;
 ALTER TABLE public.bookings        ADD COLUMN IF NOT EXISTS refund_pending_amount numeric NOT NULL DEFAULT 0;
 ALTER TABLE public.vendor_invoices ADD COLUMN IF NOT EXISTS refunded_amount numeric NOT NULL DEFAULT 0;
-COMMENT ON COLUMN public.bookings.paid_amount IS 'NET received = captured payments − completed refunds (derived, 022).';
+-- Partners may record an off-platform deposit by editing paid_amount directly (018 allows it within the
+-- total). That part is kept separately so a later payment/refund recompute never erases it.
+ALTER TABLE public.bookings        ADD COLUMN IF NOT EXISTS offline_paid_amount numeric NOT NULL DEFAULT 0;
+COMMENT ON COLUMN public.bookings.offline_paid_amount IS 'Deposits the partner recorded by hand (not a platform payment, never refunded by the ledger).';
+COMMENT ON COLUMN public.bookings.paid_amount IS 'NET received = captured platform payments − completed refunds + offline_paid_amount (derived, 022).';
 COMMENT ON COLUMN public.bookings.refunded_amount IS 'Completed refunds/chargebacks (derived, 022).';
 COMMENT ON COLUMN public.bookings.refund_pending_amount IS 'Requested/approved refunds not yet executed (derived, 022).';
 
@@ -113,15 +117,36 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
 REVOKE ALL ON FUNCTION public.booking_money(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.booking_money(uuid) TO service_role;
 
+-- direct edits of paid_amount (partner, legacy admin) are tracked as the offline part
+CREATE OR REPLACE FUNCTION public.track_offline_paid() RETURNS trigger
+LANGUAGE plpgsql SET search_path TO 'public' AS $$
+BEGIN
+  IF COALESCE(current_setting('tklh.money_recompute', true), '') = 'on' THEN RETURN NEW; END IF;
+  IF NEW.paid_amount IS DISTINCT FROM OLD.paid_amount THEN
+    NEW.offline_paid_amount := GREATEST(0, COALESCE(OLD.offline_paid_amount,0) + COALESCE(NEW.paid_amount,0) - COALESCE(OLD.paid_amount,0));
+  END IF;
+  NEW.refunded_amount := OLD.refunded_amount;                 -- derived only
+  NEW.refund_pending_amount := OLD.refund_pending_amount;     -- derived only
+  NEW.offline_paid_amount := CASE WHEN NEW.paid_amount IS DISTINCT FROM OLD.paid_amount THEN NEW.offline_paid_amount ELSE OLD.offline_paid_amount END;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_track_offline_paid ON public.bookings;
+CREATE TRIGGER trg_track_offline_paid BEFORE UPDATE ON public.bookings
+  FOR EACH ROW EXECUTE FUNCTION public.track_offline_paid();
+
 CREATE OR REPLACE FUNCTION public.recompute_booking_money(_booking_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
-DECLARE m record;
+DECLARE m record; off numeric; tot numeric;
 BEGIN
   SELECT * INTO m FROM public.booking_money(_booking_id);
+  SELECT offline_paid_amount INTO off FROM public.bookings WHERE id = _booking_id;
+  PERFORM set_config('tklh.money_recompute', 'on', true);
   UPDATE public.bookings
-     SET paid_amount = m.net, refunded_amount = m.refunded, refund_pending_amount = m.refund_pending, updated_at = now()
+     SET paid_amount = m.net + COALESCE(off,0), refunded_amount = m.refunded, refund_pending_amount = m.refund_pending, updated_at = now()
    WHERE id = _booking_id
-     AND (paid_amount, refunded_amount, refund_pending_amount) IS DISTINCT FROM (m.net, m.refunded, m.refund_pending);
+     AND (paid_amount, refunded_amount, refund_pending_amount) IS DISTINCT FROM (m.net + COALESCE(off,0), m.refunded, m.refund_pending);
+  PERFORM set_config('tklh.money_recompute', '', true);
+  m.net := m.net + COALESCE(off,0);
   -- cancelled invoices keep their status and paid figure (history); only the refund figure is shown
   UPDATE public.vendor_invoices SET refunded_amount = m.refunded, updated_at = now()
    WHERE booking_id = _booking_id AND status = 'cancelled' AND refunded_amount IS DISTINCT FROM m.refunded;
@@ -289,7 +314,14 @@ GRANT EXECUTE ON FUNCTION public.decide_refund(uuid, public.refund_status, text,
 GRANT EXECUTE ON FUNCTION public.admin_booking_money(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ingest_payment_event(text, text, text, uuid, numeric) TO service_role;
 
--- Backfill: derive every existing booking's figures once (legacy 'refunded' payments now subtract).
+-- Backfill: the part of today's paid_amount not explained by platform payments is the offline part;
+-- then every booking's figures are derived once (legacy 'refunded' payments now subtract).
+DO $$ BEGIN
+  PERFORM set_config('tklh.money_recompute', 'on', true);
+  UPDATE public.bookings b SET offline_paid_amount = GREATEST(0, COALESCE(b.paid_amount,0) - COALESCE((
+    SELECT sum(p.amount) FROM public.payments p WHERE p.booking_id = b.id AND p.status IN ('held','released','refunded')), 0));
+  PERFORM set_config('tklh.money_recompute', '', true);
+END $$;
 DO $$ DECLARE b uuid; BEGIN
   FOR b IN SELECT DISTINCT booking_id FROM public.payments LOOP PERFORM public.recompute_booking_money(b); END LOOP;
 END $$;
