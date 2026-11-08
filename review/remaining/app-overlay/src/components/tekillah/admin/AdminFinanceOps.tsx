@@ -51,7 +51,7 @@ function BookingsPaged() {
   const [open, setOpen] = useState<string | null>(null);
   const PAGE = 10;
   const load = useCallback(async (stack: { c: string; i: string }[]) => {
-    setError(null); setRows(null);
+    setError(null);   // keep the current rows while refreshing so an open booking panel is not unmounted
     const last = stack[stack.length - 1];
     const { data, error } = await rpc<Row[]>("admin_bookings_page", {
       _status: status || null, _after_created: last?.c ?? null, _after_id: last?.i ?? null, _limit: PAGE,
