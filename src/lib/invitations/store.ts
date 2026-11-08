@@ -35,6 +35,10 @@ export interface InvitationData {
   name2?: string;
   /** imported templates: customer's own wording per text in the design */
   tplTexts?: Record<string, string>;
+  /** imported templates: customer's own wording for the English version */
+  tplTextsEn?: Record<string, string>;
+  /** language the invitation opens in (guests can switch) */
+  lang?: "ar" | "en";
   /** imported templates: play the design's own music */
   musicOn?: boolean;
   createdAt: string;

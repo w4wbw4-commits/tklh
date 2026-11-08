@@ -5,6 +5,7 @@
  */
 import type { InvitationData, Rsvp } from "./store";
 import { getTemplate } from "./templates";
+import { textsForLanguage, type InviteLang } from "./templateLanguages";
 import { ARABIC_FONT_FACES, REFERENCE_TEMPLATES, type ReferenceTemplateMeta } from "./referenceManifest";
 
 export type FrameMode = "demo" | "edit" | "guest";
@@ -69,14 +70,24 @@ export const demoFrameData = (): FrameData => ({
   mode: "demo", slug: "demo", rsvp: true, texts: {}, replace: [], event: {}, arabicFonts: arabicFonts(),
 });
 
-export const frameData = (inv: InvitationData, mode: FrameMode, extra: Partial<FrameData> = {}): FrameData => {
+/** Customer's own wording for one language (Arabic edits live in tplTexts). */
+export const editsFor = (inv: InvitationData, lang: InviteLang) => (lang === "en" ? inv.tplTextsEn : inv.tplTexts) ?? {};
+export const invitationLang = (inv: InvitationData): InviteLang => (inv.lang === "en" ? "en" : "ar");
+
+/** Per-design field list remembered from the last time the page loaded, so a reload opens already translated. */
+const fieldCache = new Map<string, { key: string; orig: string }[]>();
+export const rememberFields = (templateId: string, fields: { key: string; orig: string }[]) => { if (fields.length) fieldCache.set(templateId, fields); };
+export const languageTexts = (inv: InvitationData, lang: InviteLang) =>
+  textsForLanguage(fieldCache.get(inv.templateId) ?? [], lang, editsFor(inv, lang));
+
+export const frameData = (inv: InvitationData, mode: FrameMode, extra: Partial<FrameData> = {}, lang: InviteLang = invitationLang(inv)): FrameData => {
   const start = inv.date ? `${inv.date}T${inv.time || "20:00"}:00` : undefined;
   const place = [inv.venue.trim(), inv.city.trim()].filter(Boolean).join(", ");
   return {
     mode,
     slug: inv.slug || inv.id,
     rsvp: inv.rsvpEnabled,
-    texts: inv.tplTexts ?? {},
+    texts: languageTexts(inv, lang),
     replace: replacePairs(inv),
     event: {
       ...(start ? { start, end: addHours(start, 4) } : {}),
