@@ -29,6 +29,8 @@ rm -rf "$ISO/app"; mkdir -p "$ISO/app"
 (cd "$PROJECT" && tar --exclude=./node_modules --exclude=./.git --exclude=./review --exclude=./dist -cf - .) | tar -xf - -C "$ISO/app"
 ln -s "$PROJECT/node_modules" "$ISO/app/node_modules"
 cp -r "$ROOT/app-overlay/." "$ISO/app/"
+# optional later candidate overlay (review/ only), applied on top of the Phase 1 overlay
+if [ -n "${EXTRA_OVERLAY:-}" ]; then case "$EXTRA_OVERLAY" in "$PROJECT"/review/*) cp -r "$EXTRA_OVERLAY/." "$ISO/app/"; echo "extra overlay: ${EXTRA_OVERLAY#$PROJECT/}";; *) echo "EXTRA_OVERLAY must live under review/"; exit 1;; esac; fi
 ANON=$(ISO_JWT_SECRET="$SECRET" bun -e 'import {createHmac} from "node:crypto";const b=o=>Buffer.from(JSON.stringify(o)).toString("base64url");const h=b({alg:"HS256",typ:"JWT"}),p=b({role:"anon",iss:"isolated",exp:2000000000});console.log(h+"."+p+"."+createHmac("sha256",process.env.ISO_JWT_SECRET).update(h+"."+p).digest("base64url"))')
 rm -f "$ISO/app/.env"
 cat > "$ISO/app/.env" <<EOF

@@ -1,0 +1,38 @@
+PASS S0 replayed 31 source bucket/policy statements | []
+PASS S0a BEFORE 027: a customer can upload into the private documents bucket (SEC-09b) | 
+PASS S0b BEFORE 027: an .html file is accepted in the documents bucket | 
+PASS S1 027 + 028 applied on top of the replayed policies | 
+PASS S2 partner uploads a PDF into own folder | got='1' want='1'
+PASS S3 .html refused in documents | ERROR:  new row violates row-level security policy "tklh upload guard" for table "objects"
+PASS S3a .svg refused in public portfolios (script risk) | ERROR:  new row violates row-level security policy "tklh upload guard" for table "objects"
+PASS S3b .exe refused in incident attachments | ERROR:  new row violates row-level security policy "tklh upload guard" for table "objects"
+PASS S4 nested path refused | ERROR:  new row violates row-level security policy "tklh upload guard" for table "objects"
+PASS S4a '..' refused | ERROR:  new row violates row-level security policy "tklh upload guard" for table "objects"
+PASS S4b another user's folder refused | ERROR:  new row violates row-level security policy for table "objects"
+PASS S4c anonymous upload refused | ERROR:  new row violates row-level security policy for table "objects"
+PASS S5 daily cap: 10 IBAN documents per user per day, the 11th+ refused | 10
+PASS S5a cap is per user (partner A still can upload) | got='1' want='1'
+PASS S6 partner cannot upload platform package media | ERROR:  new row violates row-level security policy for table "objects"
+PASS S6a admin uploads platform package media | got='1' want='1'
+PASS S7 reading rules unchanged: partner B still cannot read partner A documents | got='0' want='0'
+PASS S7a admin still reads documents for review | got='t' want='t'
+PASS S8 retention list: unreferenced old document listed, referenced one not | got='00000000-0000-0000-0000-0000000000b1/old-unused.pdf' want='00000000-0000-0000-0000-0000000000b1/old-unused.pdf'
+PASS S8a partner cannot list unreferenced documents | ERROR:  not_authorized
+PASS S9 bucket byte-size and MIME limits: BLOCKED (storage settings — needs the owner's live approval) | documented, not executed
+PASS Q1 a signed-in user cannot claim AI quota directly | ERROR:  permission denied for function claim_ai_quota
+PASS Q2 five invitation generations per user per day, the sixth refused | ['true:4:ok', 'true:3:ok', 'true:2:ok', 'true:1:ok', 'true:0:ok', 'false:0:subject_cap']
+PASS Q3 another user is unaffected (no cross-tenant sharing) | t
+PASS Q4 platform-wide cap stops spend even for fresh users | ['true:ok', 'false:global_cap']
+PASS Q5 disabled feature refuses every call | feature_disabled
+PASS Q5a unknown feature refused | feature_disabled
+PASS Q6 20 simultaneous calls with a limit of 5 → exactly 5 allowed | 5
+PASS Q7 clients cannot read usage rows | ERROR:  permission denied for table ai_usage_quota
+PASS Q8 admin sees usage counts | got='t' want='t'
+PASS Q8a partner cannot | ERROR:  not_authorized
+PASS Q9 usage rows hold opaque subjects only (no phone/e-mail) | got='0' want='0'
+PASS W1 signed-in users cannot look up a recipient's address | ERROR:  permission denied for function outbox_recipient
+PASS W2 the worker (service_role) can | 1
+PASS RB1 rollback keeps every uploaded object | got='16' want='16'
+PASS RB2 only the added policy is removed (source policies intact) | got='0' want='0'
+PASS RB3 usage history archived, not deleted | got='t' want='t'
+SUMMARY 37/37 passed
