@@ -350,6 +350,6 @@ try:
     record("RB6 022–026, 028 re-apply cleanly after rollback (archive kept alongside)", True)
 except Exception as e:
     record("RB6 022–026, 028 re-apply cleanly after rollback (archive kept alongside)", False, str(e)[:200])
-ok(DB, "RB7 business rows still identical after re-apply", COUNTS.replace("\n", " "), expect=None) if False else record("RB7 business rows still identical after re-apply", q(DB, COUNTS) == before)
+record("RB7 business rows still identical after re-apply", q(DB, COUNTS) == before)
 
 summary(HERE / "remaining_db.results.txt")

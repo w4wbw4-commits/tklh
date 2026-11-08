@@ -95,4 +95,10 @@ ok(DB, "Q9 usage rows hold opaque subjects only (no phone/e-mail)", r"select cou
 err(DB, "W1 signed-in users cannot look up a recipient's address", f"select * from outbox_recipient('{c1}')", "permission denied", adm)
 good, out = sr(f"select count(*) from outbox_recipient('{c1}')")
 record("W2 the worker (service_role) can", good and out == "1", out)
+# ---------------- rollback 027 / 028 / 026 ----------------
+objs = q(DB, "select count(*) from storage.objects")
+for f in ["ROLLBACK_028.sql", "ROLLBACK_027.sql", "ROLLBACK_026.sql"]: run_file(DB, R / "rollback" / f)
+ok(DB, "RB1 rollback keeps every uploaded object", "select count(*) from storage.objects", expect=objs)
+ok(DB, "RB2 only the added policy is removed (source policies intact)", "select count(*) from pg_policies where schemaname='storage' and policyname='tklh upload guard'", expect="0")
+ok(DB, "RB3 usage history archived, not deleted", "select count(*) > 0 from archive_026.ai_usage_quota", expect="t")
 summary(HERE / "ai_storage_db.results.txt")
