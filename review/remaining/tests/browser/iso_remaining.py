@@ -195,18 +195,17 @@ async def main():
         st_legacy = await check(hb, D4, start="19:00", end="20:00")
         st_before = await check(hb, D4, start="15:00", end="17:00")
         record("C6 legacy hold with no end time blocks the rest of the day; earlier times stay offered", (st_legacy, st_before) == (["unavailable"], ["available"]), (st_legacy, st_before))
-        # stale page: offered, then the partner fills the time, then the customer sends
-        st = await check(hb, D2, start="16:30", end="17:30")
+        # stale page: offered, then the partner adds a manual hold, then the customer sends
+        D5 = "2031-07-23"
+        st = await check(hb, D5, start="16:30", end="17:30")
         await hb.get_by_role("button", name=re.compile("^اختر")).first.click()
         late = json.dumps({"kind": "manual", "label": "حجز لاحق", "event_time": "16:00", "end_time": "18:00", "slots": [{"from": "16:00", "to": "18:00"}]}, ensure_ascii=False)
-        sql(f"update vendor_availability set manual_note = null where false")  # no-op: keep the DB untouched by the test runner
-        s, o = api("partner_hourly", "PATCH", f"vendor_availability?vendor_id=eq.{HOURLY}&date=eq.{D2}", {"note": json.dumps({"kind": "manual", "label": "حجز يدوي", "event_time": "14:00", "end_time": "18:00", "slots": [{"from": "14:00", "to": "16:00"}, {"from": "16:00", "to": "18:00"}]}, ensure_ascii=False)})
-        before = bookings_of(HOURLY, D2)
+        s, o = api("partner_hourly", "POST", "vendor_availability", {"vendor_id": HOURLY, "date": D5, "status": "booked", "note": late})
         await hb.get_by_label("ملخص الطلب").get_by_role("button", name="إرسال طلب الحجز").click()
         msg = hb.get_by_label("نتيجة الطلب"); await expect(msg).to_be_visible(timeout=15000)
         await shot(hp, "hourly_stale")
         record("C7 stale page: partner holds 16:00–18:00 after the check → sending is refused, nothing written",
-               st == ["available"] and s in (200, 204) and "لم يعد متاحاً" in await msg.inner_text() and bookings_of(HOURLY, D2) == before, (st, s, await msg.inner_text()))
+               st == ["available"] and s in (200, 201) and "لم يعد متاحاً" in await msg.inner_text() and bookings_of(HOURLY, D5) == "0", (st, s, await msg.inner_text()))
         ph = await signed_in(browser, "partner_hourly")
         await ph.goto(APP + "/partner/bookings")
         acc = ph.get_by_role("button", name="موافقة")
@@ -249,7 +248,6 @@ async def main():
         record("D3 partner suspended after the check → request refused, nothing written", bookings_of(HALL2, "2031-07-22") == "0", await msg.inner_text())
 
         # ---------------- E. admin reassignment in the UI ----------------
-        R = sql(f"insert into bookings(customer_id,vendor_id,event_date,total_price,booking_section) values ('{C2}','{HALL}','2031-07-29',1000,'men') returning id") if False else None
         s, o = api("customer2", "POST", "bookings", {"customer_id": C2, "vendor_id": HALL, "event_date": "2031-07-29", "total_price": 1000, "booking_section": "men"}, prefer="return=representation")
         R = o[0]["id"] if s == 201 else None
         api("partner", "POST", "rpc/booking_transition", {"_booking_id": R, "_to": "rejected", "_reason": "المكان محجوز"})
