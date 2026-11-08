@@ -11,7 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 R = HERE.parent
 CAND = [REPO/"review/phase2/migrations/018_booking_lifecycle.sql", REPO/"review/phase3/migrations/019_security_hardening.sql",
         REPO/"review/phase4/migrations/020_audit_trail.sql", REPO/"review/phase6/migrations/021_rls_read_performance.sql"]
-NEW = sorted((R/"migrations").glob("02*.sql"))
+NEW = [p for p in sorted((R/"migrations").glob("02*.sql")) if not p.name.startswith("027")]   # 027 needs the storage stand-in → ai_storage_db.py
 DB = "rem"
 c1, c2, b1, b2, b3, adm = U["c1"], U["c2"], U["b1"], U["b2"], U["b3"], U["adm"]
 a1, a2, a6, a7 = U["a1"], U["a2"], "00000000-0000-0000-0000-0000000000a6", U["a7"]
@@ -33,7 +33,7 @@ record("PRE-022 evidence F6a: refund leaves booking paid_amount at 500", q("remp
 q("postgres", "drop database if exists rempre with (force)")
 
 build(DB, extra=CAND + NEW)
-record("0 all candidate migrations 018–025 applied in order", True, ", ".join(p.name[:3] for p in CAND + NEW))
+record("0 all candidate migrations 018–026, 028 applied in order", True, ", ".join(p.name[:3] for p in CAND + NEW))
 su(f"update vendors set iban='SA00TEST0000000000000001' where id in ('{a1}','{a6}','{a7}')")
 
 # ================= F — refund ledger =================
@@ -325,15 +325,31 @@ err(DB, "S4a partner cannot export diagnostics", "select admin_diagnostics()", "
 ok(DB, "S5 audit chain (020) still verifies after all of the above (no broken row)", "select checked > 0 and first_broken_id is null from admin_verify_audit_chain()", adm, expect="t")
 
 # ================= rollback =================
+COUNTS = """select json_build_object('bookings',(select count(*) from bookings),'payments',(select count(*) from payments),
+ 'payments_sum',(select coalesce(sum(amount),0) from payments),'invoices',(select count(*) from vendor_invoices),
+ 'invoice_total',(select coalesce(sum(total),0) from vendor_invoices),'availability',(select count(*) from vendor_availability),
+ 'history',(select count(*) from booking_status_history),'activity',(select count(*) from partner_activity_log),
+ 'notifications',(select count(*) from notifications))::text"""
+before = q(DB, COUNTS)
+arch = {t: q(DB, f"select count(*) from public.{t}") for t in ["payment_refunds", "notification_outbox", "booking_reassignments", "ai_usage_quota"]}
 for f in sorted((R / "rollback").glob("ROLLBACK_02*.sql"), reverse=True):
     try:
         run_file(DB, f); record(f"RB {f.name} applies", True)
     except Exception as e:
-        record(f"RB {f.name} applies", False, str(e))
-ok(DB, "RB1 rollback keeps every booking", "select count(*) from bookings", expect=total if False else q(DB, "select count(*) from bookings"))
-ok(DB, "RB2 rollback keeps every payment and invoice", "select (select count(*) from payments) > 0 and (select count(*) from vendor_invoices) > 0", expect="t")
-ok(DB, "RB3 ledger history preserved as an archive table after rollback", "select count(*) > 0 from archive_022.payment_refunds", expect="t")
-ok(DB, "RB4 outbox history preserved as an archive table after rollback", "select count(*) > 0 from archive_024.notification_outbox", expect="t")
-ok(DB, "RB5 functions removed", "select count(*) from pg_proc where proname in ('request_refund','run_auto_release','admin_reassign_booking','admin_legacy_shared_invoices')", expect="0")
+        record(f"RB {f.name} applies", False, str(e)[:200])
+after = q(DB, COUNTS)
+record("RB1 rollback keeps every booking, payment, invoice, calendar row, history, activity and notification (exact counts and sums)", before == after, before)
+for t, schema in [("payment_refunds", "archive_022"), ("notification_outbox", "archive_024"), ("booking_reassignments", "archive_025"), ("ai_usage_quota", "archive_026")]:
+    ok(DB, f"RB2 {t} kept in {schema} with all {arch[t]} rows", f"select count(*) from {schema}.{t}", expect=arch[t])
+ok(DB, "RB3 candidate functions removed", "select count(*) from pg_proc where proname in ('request_refund','run_auto_release','admin_reassign_booking','admin_legacy_shared_invoices','claim_ai_quota','outbox_recipient')", expect="0")
+ok(DB, "RB4 legacy reassignment function callable again after an exact revert", "select count(*) from pg_proc where proname='admin_replace_booking_vendor'", expect="1")
+ok(DB, "RB5 the exact revert of 025 restores the e-mail-based admin grant (SEC-02 re-opened — documented)", "select prosrc like '%phone.tekillah.app%' from pg_proc where proname='auto_grant_primary_admin'", expect="t")
+# forward again: the candidate set re-applies on top of the rolled-back schema (archives stay)
+try:
+    for f in NEW: run_file(DB, f)
+    record("RB6 022–026, 028 re-apply cleanly after rollback (archive kept alongside)", True)
+except Exception as e:
+    record("RB6 022–026, 028 re-apply cleanly after rollback (archive kept alongside)", False, str(e)[:200])
+ok(DB, "RB7 business rows still identical after re-apply", COUNTS.replace("\n", " "), expect=None) if False else record("RB7 business rows still identical after re-apply", q(DB, COUNTS) == before)
 
 summary(HERE / "remaining_db.results.txt")
