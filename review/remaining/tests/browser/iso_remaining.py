@@ -94,14 +94,16 @@ async def main():
         record("A2 customer clicks «إرسال طلب الحجز» → one pending booking, men section, package price", 
                sql(f"select status||'|'||booking_section||'|'||total_price from bookings where id='{A}'") == "pending|men|1000.00", (summary[:120], out[:80]))
         record("A2a the summary showed date, section and the preliminary price before sending", D1 in summary and "قسم الرجال" in summary and "1,000" in summary, summary[:160])
+        # synthetic women-section package (the fixture only has whole-venue packages)
+        sql(f"insert into packages(id,vendor_id,name,price,active,approval_status,section) values ('00000000-0000-0000-0000-0000000000f6','{HALL}','باقة قسم النساء',1000,true,'approved','women') on conflict do nothing")
         c2 = await signed_in(browser, "customer2")
         box2 = await vendor_page(c2, HALL)
         st_men = await check(box2, D1, "men")
         st_women = await check(box2, D1, "women")
         await shot(c2, "customer2_sections")
-        record("A3 second customer: men section now unavailable, women section still offered", "unavailable" in st_men and "unavailable" not in st_women, (st_men, st_women))
-        record("A3a no choose button for an unavailable section",
-               await box2.get_by_role("button", name=re.compile("^اختر")).count() >= 1)   # women is offered
+        record("A3 second customer: men section unavailable for every package", set(st_men) == {"unavailable"}, st_men)
+        record("A3a women section: the women package is still offered, the whole-venue package is not", st_women == ["unavailable", "available"] or sorted(st_women) == ["available", "unavailable"], st_women)
+        record("A3b only the offered package has a choose button", await box2.get_by_role("button", name=re.compile("^اختر")).count() == 1)
         pa = await signed_in(browser, "partner")
         await pa.goto(APP + "/partner/bookings")
         accept = pa.get_by_role("button", name="موافقة")
@@ -258,7 +260,7 @@ async def main():
         await ra.get_by_label("المزوّد البديل").select_option(HALL2)
         await ra.get_by_label("سبب إعادة الإسناد").fill("الشريك الأصلي اعتذر")
         await ra.get_by_role("button", name="إعادة الإسناد").click()
-        await expect(ra.get_by_label("نتيجة إعادة الإسناد")).to_contain_text("أُنشئ حجز جديد", timeout=15000)
+        await expect(m).to_contain_text("أُعيد إسناده إلى الحجز", timeout=15000)
         await shot(adm2, "admin_reassigned")
         NB = sql(f"select replaced_by_booking_id from bookings where id='{R}'")
         record("E1 admin reassigns in the UI with a reason → new pending booking under partner B, audit row kept",

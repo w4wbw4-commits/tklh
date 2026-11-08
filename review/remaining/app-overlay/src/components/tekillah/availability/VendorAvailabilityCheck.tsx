@@ -44,7 +44,7 @@ export function VendorAvailabilityCheck({ vendorId, category, hourly, packages, 
 
   const check = async () => {
     if (!date) return;
-    setBusy(true); setMessage(null); setChosen(null);
+    setBusy(true); setMessage(null); setChosen(null); setResults(null);   // never show the previous answer for a new question
     const scope = { date, section: category === "hall" ? section : undefined, start: start || undefined, end: end || undefined };
     const list = packages.length ? packages : [{ id: "", name: "الخدمة" }];
     const out = await Promise.all(list.map(async (p) => ({ id: p.id, name: p.name, ...(await serviceAvailability(vendorId, p.id || null, scope)) })));
