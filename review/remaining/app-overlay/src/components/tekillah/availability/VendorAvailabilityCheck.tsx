@@ -122,7 +122,7 @@ export function VendorAvailabilityCheck({ vendorId, category, hourly, packages, 
               <li key={r.id || "vendor"} data-state={r.state} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
                 <span className="font-bold">{r.name}</span>
                 <span className={r.state === "available" ? "text-primary" : r.state === "unavailable" ? "text-destructive" : "text-muted-foreground"}>
-                  {OFFER_LABEL[r.state]}
+                  {hourly && r.state === "unavailable" && start && end ? "غير متاح في هذا الوقت" : OFFER_LABEL[r.state]}
                 </span>
                 {canRequest && (
                   <Button size="sm" variant={chosen?.id === r.id ? "default" : "outline"} onClick={() => { setChosen(r); setMessage(null); }}
