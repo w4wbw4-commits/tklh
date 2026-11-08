@@ -192,7 +192,7 @@ END; $function$;
 -- ---------- refund lifecycle (admin only; service_role for the provider runner) ----------
 CREATE OR REPLACE FUNCTION public.refund_actor_ok() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
-  SELECT public.has_role(auth.uid(), 'admin') OR current_user = 'service_role' OR session_user = 'service_role' $$;
+  SELECT COALESCE(current_setting('role', true), '') = 'service_role' OR public.has_role(auth.uid(), 'admin') $$;
 REVOKE ALL ON FUNCTION public.refund_actor_ok() FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.request_refund(_payment_id uuid, _amount numeric, _reason text, _idempotency_key text)
@@ -288,7 +288,6 @@ GRANT EXECUTE ON FUNCTION public.request_refund(uuid, numeric, text, text) TO au
 GRANT EXECUTE ON FUNCTION public.decide_refund(uuid, public.refund_status, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.admin_booking_money(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ingest_payment_event(text, text, text, uuid, numeric) TO service_role;
-GRANT EXECUTE ON FUNCTION public.refund_actor_ok() TO authenticated, service_role;
 
 -- Backfill: derive every existing booking's figures once (legacy 'refunded' payments now subtract).
 DO $$ DECLARE b uuid; BEGIN
