@@ -94,6 +94,10 @@ CREATE TABLE IF NOT EXISTS public.booking_reassignments (
   new_vendor_id   uuid NOT NULL,
   reason          text NOT NULL CHECK (length(btrim(reason)) BETWEEN 3 AND 500),
   actor_id        uuid NOT NULL,
+  -- money captured on the original booking stays there (never moved between partners); a non-zero value
+  -- is an open follow-up for the admin (refund it, or settle it offline) until finance_followup_closed_at
+  money_on_original numeric(12,2) NOT NULL DEFAULT 0,
+  finance_followup_closed_at timestamptz,
   created_at      timestamptz NOT NULL DEFAULT now()
 );
 GRANT SELECT ON public.booking_reassignments TO authenticated;
@@ -134,16 +138,17 @@ BEGIN
   SELECT * INTO b FROM public.bookings WHERE id = _booking_id FOR UPDATE;
   IF b.id IS NULL THEN RAISE EXCEPTION 'booking_not_found'; END IF;
   SELECT * INTO m FROM public.booking_money(_booking_id);
-  -- money stays where it was captured: a reassignment never moves payments between partners
-  IF b.paid_amount > 0 OR m.refund_pending > 0 THEN
-    RAISE EXCEPTION 'finance_open_on_original: refund or settle the original booking first (paid %, pending %)', b.paid_amount, m.refund_pending;
+  -- money stays where it was captured: a reassignment never moves payments between partners.
+  -- A pending refund must be decided first so the figures cannot change mid-reassignment.
+  IF m.refund_pending > 0 THEN
+    RAISE EXCEPTION 'refund_pending_on_original: decide the pending refund first (%)', m.refund_pending;
   END IF;
   new_id := public.admin_replace_booking_vendor(_booking_id, _new_vendor_id);   -- existing checks + insert triggers (conflicts, suspension)
   IF b.start_time IS NOT NULL THEN
     UPDATE public.bookings SET start_time = b.start_time, end_time = b.end_time WHERE id = new_id;
   END IF;
-  INSERT INTO public.booking_reassignments (old_booking_id, new_booking_id, old_vendor_id, new_vendor_id, reason, actor_id)
-  VALUES (_booking_id, new_id, b.vendor_id, _new_vendor_id, btrim(_reason), auth.uid()) RETURNING id INTO rid;
+  INSERT INTO public.booking_reassignments (old_booking_id, new_booking_id, old_vendor_id, new_vendor_id, reason, actor_id, money_on_original)
+  VALUES (_booking_id, new_id, b.vendor_id, _new_vendor_id, btrim(_reason), auth.uid(), COALESCE(b.paid_amount, 0)) RETURNING id INTO rid;
   SELECT user_id INTO ov FROM public.vendors WHERE id = b.vendor_id;
   SELECT user_id INTO nv FROM public.vendors WHERE id = _new_vendor_id;
   PERFORM public.outbox_enqueue('reassign:' || rid, b.customer_id, 'customer', 'booking_reassigned',
@@ -176,6 +181,8 @@ BEGIN
     'legacy_shared_invoices_undecided', (SELECT count(*) FROM public.admin_legacy_shared_invoices() WHERE latest_decision IS NULL),
     'money_drift_bookings', (SELECT count(*) FROM public.bookings b, public.booking_money(b.id) m
                                WHERE b.paid_amount <> m.net + b.offline_paid_amount OR b.refunded_amount <> m.refunded),
+    'reassignments_money_followup_open', (SELECT count(*) FROM public.booking_reassignments
+                                            WHERE money_on_original > 0 AND finance_followup_closed_at IS NULL),
     'suspended_partners', (SELECT count(*) FROM public.vendors WHERE suspended_at IS NOT NULL),
     'audit_chain', CASE WHEN to_regprocedure('public.admin_verify_audit_chain()') IS NULL THEN NULL
                         ELSE (SELECT to_jsonb(x) FROM public.admin_verify_audit_chain() x LIMIT 1) END);
