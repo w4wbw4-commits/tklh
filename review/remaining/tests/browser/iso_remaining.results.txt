@@ -13,7 +13,7 @@ PASS A3b each offered package has a choose button |
 PASS A4 partner clicks «موافقة» in the partner screen → confirmed | confirmed
 PASS A4a invoice issued with the booking total | 
 PASS A4b customer + partner notices queued in the outbox (no personal data) | 
-PASS B0 setup: partner records 1000 (REST, partner session — no payment UI in this flow) | (200, '24858b5f-1877-4634-95e8-c78173df502b')
+PASS B0 setup: partner records 1000 (REST, partner session — no payment UI in this flow) | (200, '268d02ef-e1ed-4a9f-aacc-fe823f5eb22d')
 PASS B1 admin double-clicks «طلب استرداد» → exactly one refund row | 
 PASS B1a requested refund does not reduce paid yet (no money moved) | 
 PASS B2 approve → record execution with reference: paid 700 / refunded 300 on booking and invoice | 
@@ -41,7 +41,7 @@ PASS F3 diagnostics export downloads with counts and no personal data | {
     "checked": 38,
     "first_broken_id": null
   },
-  "generated_at": "2026-11-08T01:19:05.103784+0
+  "generated_at": "2026-11-08T01:30:14.228453+0
 PASS F4 admin pages through every booking with «التالي» (10 per page, no duplicates or gaps) | (28, 28, 3)
 PASS F4a «السابق» goes back one page | 
 PASS F5 empty filter shows an empty state | 
