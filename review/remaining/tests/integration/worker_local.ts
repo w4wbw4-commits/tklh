@@ -25,10 +25,13 @@ async function get(path: string) { const r = await fetch(`${REST}/${path}`, { he
 
 const H = { Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
 // fixture: synthetic contact addresses (@test.invalid only) and a fresh e-mail queue state
-const profiles = (await get("profiles?select=user_id")) as { user_id: string }[];
-for (const p of profiles) await fetch(`${REST}/profiles?user_id=eq.${p.user_id}`, { method: "PATCH", headers: H, body: JSON.stringify({ contact_email: `u-${p.user_id.slice(-4)}@test.invalid` }) });
-await fetch(`${REST}/profiles?user_id=eq.${profiles[0].user_id}`, { method: "PATCH", headers: H, body: JSON.stringify({ contact_email: null }) });  // one recipient without an address
-await fetch(`${REST}/notification_outbox?channel=eq.email`, { method: "PATCH", headers: H, body: JSON.stringify({ status: "pending", attempts: 0, last_error: null, next_attempt_at: new Date(Date.now() - 1000).toISOString() }) });
+// fixture (local superuser on the disposable DB): synthetic @test.invalid contacts, one recipient without an address
+const PG = "postgres://review@127.0.0.1:54331/browser?sslmode=disable";
+const sql = (q: string) => { const r = Bun.spawnSync(["psql", "-XAtq", "-v", "ON_ERROR_STOP=1", PG, "-c", q]); if (r.exitCode !== 0) throw new Error(r.stderr.toString()); return r.stdout.toString().trim(); };
+sql("update profiles set contact_email = 'u-' || right(user_id::text, 4) || '@test.invalid'");
+sql("update profiles set contact_email = null where user_id = (select user_id from profiles order by user_id limit 1)");
+sql("update notification_outbox set status='pending', attempts=0, last_error=null, next_attempt_at=now() - interval '1 second' where channel='email'");
+const releasedBefore = Number(sql("select count(*) from payments where status='released'"));
 const due = async () => (await get("notification_outbox?select=id,status,channel&status=in.(pending,failed)")) as { id: string; status: string; channel: string }[];
 const before = await due();
 record("I0 queue has due messages from the browser run", before.length > 0, before.length);
@@ -62,9 +65,7 @@ const dry = await rpc("run_auto_release", { _dry_run: true });
 record("I5 auto-release runner identity (service_role) can do a dry run", dry.status === 200 && typeof dry.body === "string", dry.status);
 const real = await rpc("run_auto_release", { _dry_run: false }, USER);
 record("I5a an admin token cannot trigger a real release", real.status >= 400, real.status);
-const pays = await get("payments?select=id,status");
-const released = Array.isArray(pays) ? pays.filter((p: { status: string }) => p.status === "released").length : -1;
-if (!Array.isArray(pays)) console.log("payments read:", JSON.stringify(pays));
+const released = Number(sql("select count(*) from payments where status='released'")) - releasedBefore;
 record("I5b dry run released nothing", released === 0, released);
 const passed = results.filter((r) => r[1]).length;
 writeFileSync(new URL("./worker_local.results.txt", import.meta.url), results.map(([n, ok, d]) => `${ok ? "PASS" : "FAIL"} ${n} | ${d}`).join("\n") + `\nSUMMARY ${passed}/${results.length} passed\n`);
