@@ -135,8 +135,8 @@ BEGIN
   IF b.id IS NULL THEN RAISE EXCEPTION 'booking_not_found'; END IF;
   SELECT * INTO m FROM public.booking_money(_booking_id);
   -- money stays where it was captured: a reassignment never moves payments between partners
-  IF m.net > 0 OR m.refund_pending > 0 THEN
-    RAISE EXCEPTION 'finance_open_on_original: refund or settle the original booking first (net %, pending %)', m.net, m.refund_pending;
+  IF b.paid_amount > 0 OR m.refund_pending > 0 THEN
+    RAISE EXCEPTION 'finance_open_on_original: refund or settle the original booking first (paid %, pending %)', b.paid_amount, m.refund_pending;
   END IF;
   new_id := public.admin_replace_booking_vendor(_booking_id, _new_vendor_id);   -- existing checks + insert triggers (conflicts, suspension)
   IF b.start_time IS NOT NULL THEN
@@ -175,7 +175,7 @@ BEGIN
     'legacy_shared_invoices', (SELECT count(*) FROM public.admin_legacy_shared_invoices()),
     'legacy_shared_invoices_undecided', (SELECT count(*) FROM public.admin_legacy_shared_invoices() WHERE latest_decision IS NULL),
     'money_drift_bookings', (SELECT count(*) FROM public.bookings b, public.booking_money(b.id) m
-                               WHERE b.paid_amount <> m.net OR b.refunded_amount <> m.refunded),
+                               WHERE b.paid_amount <> m.net + b.offline_paid_amount OR b.refunded_amount <> m.refunded),
     'suspended_partners', (SELECT count(*) FROM public.vendors WHERE suspended_at IS NOT NULL),
     'audit_chain', CASE WHEN to_regprocedure('public.admin_verify_audit_chain()') IS NULL THEN NULL
                         ELSE (SELECT to_jsonb(x) FROM public.admin_verify_audit_chain() x LIMIT 1) END);

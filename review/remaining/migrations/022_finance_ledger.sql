@@ -294,11 +294,11 @@ END $$;
 
 -- Admin view: figures for one booking, without personal data.
 CREATE OR REPLACE FUNCTION public.admin_booking_money(_booking_id uuid)
-RETURNS TABLE(paid numeric, refunded numeric, refund_pending numeric, net numeric, total numeric, refunds jsonb)
+RETURNS TABLE(paid numeric, refunded numeric, refund_pending numeric, net numeric, offline numeric, total numeric, refunds jsonb)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'not_authorized'; END IF;
-  RETURN QUERY SELECT m.paid, m.refunded, m.refund_pending, m.net, b.total_price,
+  RETURN QUERY SELECT m.paid, m.refunded, m.refund_pending, m.net + b.offline_paid_amount, b.offline_paid_amount, b.total_price,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('id', r.id, 'payment_id', r.payment_id, 'kind', r.kind, 'amount', r.amount,
              'status', r.status, 'reason', r.reason, 'created_at', r.created_at, 'provider_reference', r.provider_reference)
              ORDER BY r.created_at) FROM public.payment_refunds r WHERE r.booking_id = _booking_id), '[]'::jsonb)
