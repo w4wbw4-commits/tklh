@@ -24,7 +24,7 @@ interface Props {
 
 /** Shows one imported design exactly as made, inside its own page. */
 export const ReferenceFrame = forwardRef<ReferenceFrameHandle, Props>(function ReferenceFrame(
-  { templateId, data, reloadKey, guestName, editOn = false, className, title = "الدعوة", onFields, onPick, onStale, onRsvp },
+  { templateId, data, reloadKey, guestName, editOn = false, className, title = "Invitation", onFields, onPick, onStale, onRsvp },
   ref,
 ) {
   const frame = useRef<HTMLIFrameElement>(null);
