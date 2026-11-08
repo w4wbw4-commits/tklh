@@ -1,0 +1,39 @@
+"""Regression: re-run earlier ISOLATED suites UNCHANGED with candidates 022–025 appended after their own
+018+ list (only where the suite already loads 018, because 022 builds on 018). Results go to
+review/remaining/tests/regression/ so earlier phase evidence files are not overwritten.
+  python3 review/remaining/tests/regression_with_022_025.py <suite.py> [args]
+"""
+import sys, pathlib, runpy
+R = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(R / "harness"))
+import isodb
+
+NEW = sorted((R / "remaining/migrations").glob("02*.sql"))
+OUT = R / "remaining/tests/regression"; OUT.mkdir(exist_ok=True)
+suite = pathlib.Path(sys.argv[1]).resolve()
+
+_build, _summary = isodb.build, isodb.summary
+def build(db, extra=(), fixture=True):
+    extra = list(extra)
+    if any("018_" in str(p) for p in extra):
+        chain = [R/"phase3/migrations/019_security_hardening.sql", R/"phase4/migrations/020_audit_trail.sql", R/"phase6/migrations/021_rls_read_performance.sql"]
+        names = {pathlib.Path(p).name for p in extra}
+        extra += [p for p in chain + NEW if p.name not in names]
+        print("[regression] +", ", ".join(pathlib.Path(p).name[:3] for p in extra))
+    return _build(db, extra, fixture)
+def summary(path=None):
+    return _summary(OUT / (suite.stem + ".results.txt"))
+isodb.build, isodb.summary = build, summary
+
+if suite.name == "run_phase1.py":  # Phase 1 runner has its own migration loop
+    src = suite.read_text()
+    needle = 'sorted((ROOT/"migrations").glob("*.sql"))'
+    assert needle in src
+    EXTRA = [R/"phase2/migrations/018_booking_lifecycle.sql", R/"phase3/migrations/019_security_hardening.sql",
+             R/"phase4/migrations/020_audit_trail.sql", R/"phase6/migrations/021_rls_read_performance.sql"] + NEW
+    src = src.replace(needle, needle + " + __EXTRA__")
+    sys.argv = [str(suite)] + sys.argv[2:]
+    exec(compile(src, str(suite), "exec"), {"__name__": "__main__", "__file__": str(suite), "__EXTRA__": EXTRA})
+else:
+    sys.argv = [str(suite)] + sys.argv[2:]
+    runpy.run_path(str(suite), run_name="__main__")
