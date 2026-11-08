@@ -102,8 +102,8 @@ async def main():
         st_women = await check(box2, D1, "women")
         await shot(c2, "customer2_sections")
         record("A3 second customer: men section unavailable for every package", set(st_men) == {"unavailable"}, st_men)
-        record("A3a women section: the women package is still offered, the whole-venue package is not", st_women == ["unavailable", "available"] or sorted(st_women) == ["available", "unavailable"], st_women)
-        record("A3b only the offered package has a choose button", await box2.get_by_role("button", name=re.compile("^اختر")).count() == 1)
+        record("A3a women section: both packages (section «both» = usable for either section, and the women package) still offered", st_women == ["available", "available"], st_women)
+        record("A3b each offered package has a choose button", await box2.get_by_role("button", name=re.compile("^اختر")).count() == 2)
         pa = await signed_in(browser, "partner")
         await pa.goto(APP + "/partner/bookings")
         accept = pa.get_by_role("button", name="موافقة")
@@ -268,8 +268,8 @@ async def main():
                and sql(f"select reason from booking_reassignments where old_booking_id='{R}'") == "الشريك الأصلي اعتذر")
         pb = await signed_in(browser, "partner2")
         await pb.goto(APP + "/partner/bookings")
-        await expect(pb.get_by_role("button", name="موافقة")).to_have_count(1, timeout=25000)
-        record("E2 partner B sees the reassigned request in the partner screen", True)
+        await expect(pb.get_by_role("button", name="موافقة")).to_have_count(2, timeout=25000)   # D2 race winner + the reassigned request
+        record("E2 partner B sees the reassigned request in the partner screen (2 pending: race winner + reassigned)", True)
         st, rows = api("partner", "GET", f"bookings?id=eq.{NB}&select=id")
         record("E3 partner A cannot read partner B's new booking", st == 200 and rows == [], rows)
 
