@@ -29,7 +29,7 @@ const H = { Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/jso
 const PG = "postgres://review@127.0.0.1:54331/browser?sslmode=disable";
 const sql = (q: string) => { const r = Bun.spawnSync(["psql", "-XAtq", "-v", "ON_ERROR_STOP=1", PG, "-c", q]); if (r.exitCode !== 0) throw new Error(r.stderr.toString()); return r.stdout.toString().trim(); };
 sql("update profiles set contact_email = 'u-' || right(user_id::text, 4) || '@test.invalid'");
-sql("update profiles set contact_email = null where user_id = (select user_id from profiles order by user_id limit 1)");
+sql("update profiles set contact_email = null where user_id = (select recipient_user from notification_outbox where channel='email' order by created_at limit 1)");
 sql("update notification_outbox set status='pending', attempts=0, last_error=null, next_attempt_at=now() - interval '1 second' where channel='email'");
 const releasedBefore = Number(sql("select count(*) from payments where status='released'"));
 const due = async () => (await get("notification_outbox?select=id,status,channel&status=in.(pending,failed)")) as { id: string; status: string; channel: string }[];
