@@ -6,7 +6,7 @@ Prereq: EXTRA_OVERLAY=review/remaining/app-overlay start_env.sh + reset_browser.
 """
 import asyncio, json, re, sys, time
 from pathlib import Path
-_P1 = Path(__file__).resolve().parents[3] / "review/phase1-db/tests/browser"
+_P1 = Path(__file__).resolve().parents[3] / "phase1-db/tests/browser"
 _HERE = Path(__file__).resolve().parent
 exec(open(_P1 / "iso_ui.py").read().split("async def main():")[0])   # gate (runs now) + guard + helpers
 SHOTS = _HERE / "screenshots"; SHOTS.mkdir(exist_ok=True)
