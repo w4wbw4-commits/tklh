@@ -1,3 +1,7 @@
+## Current footer and planner presentation request (no publishing)
+- [x] Add commercial registration number 7054108936 to the bilingual footer; mobile browser check passed with external requests blocked.
+- [x] Hide the entire decor-choice section throughout the planner without deleting saved designs or catalog options; saved-design/package regressions passed (11/11), build OK.
+
 ## Hardening roadmap — phases 2–7 (isolated only; nothing deployed)
 - [x] Phase 2 cross-portal lifecycle (018) — review/phase2/REPORT.md
 - [x] Phase 3 security source review + isolated hardening (019) + containment proposal — review/phase3/REPORT.md

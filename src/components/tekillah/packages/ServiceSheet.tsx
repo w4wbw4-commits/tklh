@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Check, Minus, Plus, Image as ImageIcon, Package, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
@@ -16,13 +17,14 @@ export function Stepper({ label, value, step = 1, min = 0, onChange }: { label: 
 export function ServiceSheet({ service, onClose, onDone, openGallery }: { service: Service | null; onClose: () => void; onDone?: () => void; openGallery: (images: GalleryImage[], start: number) => void }) {
   const { tier, state, setState, engine, preview } = usePackage();
   const [filter, setFilter] = useState("all");
+  const { pathname } = useLocation();
   if (!service) return null;
   const recommendation = preview(tier).selections;
   const pick = (slot: Slot, id: string | null) => setState(s => ({ ...s, selections: { ...s.selections, [slot]: id, ...(slot === "kosha" && s.selections.kosha !== id ? { studio: undefined, studioV2: undefined } : {}) }, modified: true }));
   const quantity = (key: string, value: number) => setState(s => ({ ...s, quantities: { ...s.quantities, [key]: value }, modified: true }));
   const current = SVC_SLOTS[service].map(sl => slotLine(sl, state)).filter(Boolean);
   return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}><Dialog.Portal><Dialog.Overlay className="pkg-modal-overlay" /><Dialog.Content className="pkg-service-sheet pkg-scope" dir="rtl"><header className="pkg-sheet-header"><span className="pkg-kicker">باقة {TIER_NAMES[tier]}</span><Dialog.Title>{SERVICE_NAMES[service]}</Dialog.Title><Dialog.Description>{current.map(o => o?.name).join(" · ") || "اختر الخدمة المناسبة لليلتك"}</Dialog.Description><Button size="icon" variant="ghost" className="pkg-sheet-close" aria-label="إغلاق الخدمة" onClick={onClose}><X /></Button></header>
-    <div className="pkg-sheet-scroll">{service === "decor" && <DecorChoice />}<h3>اختيارك الحالي</h3><div className="pkg-current-picks">{current.map(o => o && <div key={o.id}>{o.img ? <div className="pkg-current-photo"><img src={assetUrl(o.img)} alt={o.name} />{o.temp && <TempPhotoDot />}</div> : <Package size={32} />}<strong>{o.name}</strong>{o.photos && <Button variant="link" onClick={() => openGallery(o.photos?.map(path => ({ path, title: o.name, description: o.description, group: "hall", temp: o.temp })) ?? [], 0)}>صور القاعة ({o.photos.length})</Button>}</div>)}</div>
+    <div className="pkg-sheet-scroll">{service === "decor" && pathname.replace(/\/$/, "") !== "/planner" && <DecorChoice />}<h3>اختيارك الحالي</h3><div className="pkg-current-picks">{current.map(o => o && <div key={o.id}>{o.img ? <div className="pkg-current-photo"><img src={assetUrl(o.img)} alt={o.name} />{o.temp && <TempPhotoDot />}</div> : <Package size={32} />}<strong>{o.name}</strong>{o.photos && <Button variant="link" onClick={() => openGallery(o.photos?.map(path => ({ path, title: o.name, description: o.description, group: "hall", temp: o.temp })) ?? [], 0)}>صور القاعة ({o.photos.length})</Button>}</div>)}</div>
       <h3>الخيارات</h3><p className="pkg-reason">{engine?.active ? "اخترناه على كلامك: " : "ليش اخترناه لك: "}{engine?.active ? (engine.why[service] || `${localSummary(engine)}${service === "decor" ? ". المدخل والطاولة على نفس ألوان الكوشة" : ""}`) : service === "hall" ? "قاعة تناسب عدد ضيوفك وتاريخ ليلتك ضمن مستوى الباقة." : service === "decor" ? "قطع متناسقة تكمل تفاصيل ليلتك ضمن مستوى الباقة." : "تغطية متكاملة لليلتك مع خيارات واضحة تقدر تبدّلها."}</p>
       {SVC_SLOTS[service].map(slot => { const currentCost = slotLine(slot, state)?.cost ?? 0; let options = optionsFor(slot, state); if (slot === "kosha") options = options.filter(o => filter === "all" || (filter === "featured" ? o.featured : o.cls === filter));
         return <section className="pkg-slot-options" key={slot}><h4>{SLOT_NAMES[slot]}</h4>{slot === "kosha" && <div className="pkg-filter-tabs">{[{ id: "all", title: "الكل" }, { id: "featured", title: "المختارة" }, { id: "A", title: "كبيرة" }, { id: "B", title: "مع ديكور" }, { id: "C", title: "بسيطة" }].map(f => <Button key={f.id} size="sm" variant={filter === f.id ? "default" : "ghost"} onClick={() => setFilter(f.id)}>{f.title}</Button>)}</div>}
