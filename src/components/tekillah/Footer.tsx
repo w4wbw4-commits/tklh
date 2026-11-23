@@ -176,10 +176,7 @@ export const Footer = () => {
           className="mt-10 flex flex-col items-center justify-between gap-3 pt-6 text-center text-[12px] sm:mt-14 sm:pt-7 sm:text-start sm:text-[13px] sm:flex-row"
           style={{ borderTop: rule, color: creamSoft }}
         >
-          <div className="space-y-1">
-            <p>© {new Date().getFullYear()} TKLH. {t("footer.rights")}</p>
-            <p>{t("footer.commercialRegistration")}: <bdi dir="ltr">7054108936</bdi></p>
-          </div>
+          <span>© {new Date().getFullYear()} TKLH. {t("footer.rights")}</span>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start sm:gap-x-5">
             <Link to="/terms-of-service" className="hover:opacity-70">{t("footer.terms")}</Link>
             <Link to="/privacy-policy" className="hover:opacity-70">{t("footer.privacy")}</Link>
