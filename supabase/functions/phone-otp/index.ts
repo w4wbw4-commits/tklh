@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
 
       // TODO: send `code` over SMS once a provider is connected.
-      const echo = (Deno.env.get("PHONE_OTP_DEV_ECHO") ?? "true") !== "false";
+      const echo = Deno.env.get("PHONE_OTP_DEV_ECHO") === "true";
       return json({ ok: true, ...(echo ? { devCode: code } : {}) });
     }
 

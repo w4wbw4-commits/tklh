@@ -880,7 +880,7 @@ if(window.TKB)TKB.event(EVENT);
 
   /* ===== появление при прокрутке ===== */
   document.querySelectorAll('[data-words]').forEach(function(el){
-    el.innerHTML=el.textContent.trim().split(/\s+/).map(function(w,i){return '<span class="w" style="--i:'+i+'">'+w+'</span>';}).join(' ');
+    el.innerHTML=el.textContent.trim().split(/\s+/).map(function(w,i){return '<span class="w" style="--i:'+i+'">'+w.replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';})+'</span>';}).join(' ');
     el.classList.add('rvw'); });
   var rv=[].slice.call(document.querySelectorAll('.rv,.rvw'));
   if(still||!('IntersectionObserver' in window)){ rv.forEach(function(el){el.classList.add('is-in');}); }
