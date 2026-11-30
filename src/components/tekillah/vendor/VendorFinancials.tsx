@@ -142,7 +142,11 @@ export const VendorFinancials = ({ vendorId }: { vendorId: string }) => {
       String(Number(b.total_price ?? 0)),
       String(Number(b.paid_amount ?? 0)),
     ]);
-    const escape = (s: string) => `"${s.replace(/"/g, '""')}"`;
+    // Neutralise spreadsheet formulas (=, +, -, @, tab, CR) planted in customer names.
+    const escape = (s: string) => {
+      const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const csv = "\uFEFF" + [header, ...rows].map((r) => r.map(escape).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
