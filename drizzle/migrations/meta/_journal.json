@@ -239,6 +239,13 @@
       "when": 1796054772664,
       "tag": "0033_harden_invoice_paid_status",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796055831982,
+      "tag": "0034_remove_phone_admin_autogrant_and_lock_payments",
+      "breakpoints": true
     }
   ]
 }
