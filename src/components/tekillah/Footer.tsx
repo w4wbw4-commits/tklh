@@ -30,6 +30,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { usersService } from "@/domain";
+import { PaymentMarks } from "./PaymentMarks";
 
 export const Footer = () => {
   const { t } = useTranslation();
@@ -174,11 +175,7 @@ export const Footer = () => {
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2 sm:justify-start" aria-label={t("footer.paymentMethods")}>
           <span className="me-2 text-[12px]" style={{ color: creamSoft }}>{t("footer.paymentMethods")}</span>
-          {["mada", "Apple Pay", "VISA", "Mastercard"].map((m) => (
-            <span key={m} dir="ltr" className="rounded px-2.5 py-1 text-[11px] font-bold tracking-wide" style={{ backgroundColor: cream, color: "hsl(var(--green))" }}>
-              {m}
-            </span>
-          ))}
+          <PaymentMarks />
         </div>
 
         <div

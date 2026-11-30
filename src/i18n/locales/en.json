@@ -1193,7 +1193,8 @@
     "escrowTitle": "Escrow protection",
     "escrowDesc": "Funds are held safely and released to the vendor once the service is delivered.",
     "badgeSecure": "100% Secure payment",
-    "badgeSaudi": "Saudi Payments certified"
+    "badgeSaudi": "Saudi Payments certified",
+    "overLimit": "This amount exceeds the online payment limit (150,000 SAR). Please contact the TKLH team to arrange payment."
   },
   "success": {
     "title": "Payment confirmed ✨",
@@ -1685,7 +1686,7 @@
     "agreePrefix": "I have read and agree to the",
     "mustAccept": "You must accept the Terms of Service & Privacy Policy to continue.",
     "lastUpdated": "Last updated: {{date}}",
-    "tosIntro": "Please read these Terms carefully before using TKLH. They govern your access to and use of our platform, including all bookings, payments, and content.",
+    "tosIntro": "Please read these Terms carefully before using TKLH. They govern your access to and use of our platform, including all bookings, payments, and content. TKLH is operated from Riyadh, Saudi Arabia, under Commercial Registration No. 7054108936.",
     "tosSections": [
       {
         "title": "1. About TKLH",
@@ -1716,7 +1717,7 @@
         "body": "These Terms may be updated from time to time. We'll notify users of material changes by email or in-app notification. Continued use of TKLH after an update constitutes acceptance of the new Terms."
       }
     ],
-    "privacyIntro": "This Privacy Policy explains how TKLH collects, uses, and safeguards your data in line with Saudi PDPL and international best practice.",
+    "privacyIntro": "This Privacy Policy explains how TKLH collects, uses, and safeguards your data in line with Saudi PDPL and international best practice. TKLH is operated from Riyadh, Saudi Arabia, under Commercial Registration No. 7054108936.",
     "privacySections": [
       {
         "title": "1. Data We Collect",
@@ -1748,7 +1749,7 @@
       }
     ],
     "refundTitle": "Refund & Cancellation Policy",
-    "refundIntro": "This policy explains how cancellations, refunds and disputes are handled on TKLH, in line with the Saudi E-commerce Law and the consumer-protection rules of the Ministry of Commerce.",
+    "refundIntro": "This policy explains how cancellations, refunds and disputes are handled on TKLH, in line with the Saudi E-commerce Law and the consumer-protection rules of the Ministry of Commerce. TKLH is operated from Riyadh, Saudi Arabia, under Commercial Registration No. 7054108936.",
     "refundSections": [
       {
         "title": "1. Vendor-Specific Terms",

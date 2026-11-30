@@ -13,6 +13,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { bookingsService, paymentsService } from "@/domain";
 import { fmtNumber, fmtDate } from "@/i18n/format";
 import { recordTermsAcceptance } from "@/lib/terms";
+import { checkChargeAmount } from "@/lib/payments/limits";
+import { PaymentMarks } from "@/components/tekillah/PaymentMarks";
 import type { Database } from "@/integrations/supabase/types";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"] & {
@@ -91,6 +93,10 @@ const Checkout = () => {
     if (!user || !booking) return;
     if (!acceptedTos) {
       toast.error(t("terms.mustAccept"));
+      return;
+    }
+    if (checkChargeAmount(split.total).ok === false) {
+      toast.error(t("checkout.overLimit"));
       return;
     }
     setSubmitting(true);
@@ -244,6 +250,8 @@ const Checkout = () => {
                 className="mt-4 h-12 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : t("checkout.payNow")}
               </Button>
+
+              <PaymentMarks className="mt-4 justify-center" />
 
               <div className="mt-5 flex items-center justify-center gap-3 text-[11px] text-foreground/55">
                 <span className="inline-flex items-center gap-1">
