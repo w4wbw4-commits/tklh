@@ -172,11 +172,23 @@ export const Footer = () => {
           </span>
         </Link>
 
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2 sm:justify-start" aria-label={t("footer.paymentMethods")}>
+          <span className="me-2 text-[12px]" style={{ color: creamSoft }}>{t("footer.paymentMethods")}</span>
+          {["mada", "Apple Pay", "VISA", "Mastercard"].map((m) => (
+            <span key={m} dir="ltr" className="rounded px-2.5 py-1 text-[11px] font-bold tracking-wide" style={{ backgroundColor: cream, color: "hsl(var(--green))" }}>
+              {m}
+            </span>
+          ))}
+        </div>
+
         <div
           className="mt-10 flex flex-col items-center justify-between gap-3 pt-6 text-center text-[12px] sm:mt-14 sm:pt-7 sm:text-start sm:text-[13px] sm:flex-row"
           style={{ borderTop: rule, color: creamSoft }}
         >
-          <span>© {new Date().getFullYear()} TKLH. {t("footer.rights")}</span>
+          <div className="flex flex-col items-center gap-1 sm:items-start">
+            <span>© {new Date().getFullYear()} TKLH. {t("footer.rights")}</span>
+            <span data-testid="footer-cr">{t("footer.cr")} · {t("footer.address")}</span>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start sm:gap-x-5">
             <Link to="/terms-of-service" className="hover:opacity-70">{t("footer.terms")}</Link>
             <Link to="/privacy-policy" className="hover:opacity-70">{t("footer.privacy")}</Link>
