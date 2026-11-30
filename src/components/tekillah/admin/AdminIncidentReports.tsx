@@ -26,7 +26,7 @@ interface IncidentRow {
 }
 
 const sign = async (path: string) => {
-  const { data } = await storageService.signedUrl(storageService.BUCKETS.incidentAttachments, path, 60 * 10);
+  const { data } = await storageService.signedUrl(storageService.BUCKETS.incidentAttachments, path, 60);
   return data?.signedUrl ?? null;
 };
 

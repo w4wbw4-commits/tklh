@@ -25,7 +25,7 @@ export const smsConfigured = (): boolean =>
 
 export const sendSms = async (phoneE164: string, message: string): Promise<SmsResult> => {
   if (!smsConfigured()) {
-    console.log(`[sms] no provider configured — message for ${phoneE164} not sent`);
+    console.log(`[sms] no provider configured — message for ***${phoneE164.slice(-2)} not sent`);
     return { delivered: false, reason: "no_provider" };
   }
 

@@ -661,7 +661,7 @@ if(window.TKB)TKB.event(EVENT);
   document.getElementById('skip').addEventListener('click',function(e){ e.stopPropagation(); started=true; finish(); });
 
   /* ===== заголовки по словам, дата счётчиком ===== */
-  document.querySelectorAll('h2.t').forEach(function(t){ var k=0; t.innerHTML=t.textContent.trim().split(/\s+/).map(function(w){ return '<span class="w"><span style="--i:'+(k++)+'">'+w+'</span></span>'; }).join(' '); });
+  document.querySelectorAll('h2.t').forEach(function(t){ var k=0; t.innerHTML=t.textContent.trim().split(/\s+/).map(function(w){ return '<span class="w"><span style="--i:'+(k++)+'">'+w.replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';})+'</span></span>'; }).join(' '); });
   document.querySelectorAll('[data-odo]').forEach(function(el){ var k=0; el.innerHTML=el.dataset.odo.split('').map(function(ch){
       if(!/\d/.test(ch))return '<span>'+ch+'</span>';
       var d=+ch, seq=[]; for(var j=0;j<10;j++)seq.push((d+1+j)%10); seq.push(d);   /* прокрутка через все цифры к нужной */

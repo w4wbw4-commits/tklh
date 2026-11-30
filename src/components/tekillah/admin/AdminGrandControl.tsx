@@ -28,7 +28,7 @@ interface FlaggedRow {
 
 const sign = async (bucket: string, path: string | null) => {
   if (!path) return null;
-  const { data } = await storageService.signedUrl(bucket as never, path, 60 * 5);
+  const { data } = await storageService.signedUrl(bucket as never, path, 60);
   return data?.signedUrl ?? null;
 };
 

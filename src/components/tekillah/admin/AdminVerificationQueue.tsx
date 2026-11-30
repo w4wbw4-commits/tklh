@@ -59,7 +59,7 @@ export const AdminVerificationQueue = () => {
 
   const signedDocUrl = async (bucket: string, path: string | null) => {
     if (!path) return null;
-    const { data } = await storageService.signedUrl(bucket as Parameters<typeof storageService.signedUrl>[0], path, 60 * 10);
+    const { data } = await storageService.signedUrl(bucket as Parameters<typeof storageService.signedUrl>[0], path, 60);
     return data?.signedUrl ?? null;
   };
 
