@@ -23,16 +23,16 @@ const ForgotPassword = () => {
     try {
       schema.parse(email);
     } catch (err) {
-      if (err instanceof z.ZodError) toast.error(err.errors[0].message);
+      if (err instanceof z.ZodError) toast.error(err.issues[0].message);
       return;
     }
     setSubmitting(true);
     const { error } = await authService.resetPasswordForEmail(email, `${window.location.origin}/reset-password`);
     setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
+    // Same answer whether or not the address has an account, and no
+    // technical error text is shown.
+    void error;
+    await authService.logAuthEvent("password_reset_requested");
     setSent(true);
     toast.success(t("auth.forgot.sentToast"));
   };

@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // AdminEditVendorDialog
@@ -194,7 +195,7 @@ export const AdminEditVendorDialog = ({ open, onOpenChange, vendorId, onSaved }:
     setUploading(true);
     const path = `${vendor.user_id}/admin-${Date.now()}-${sanitize(file.name)}`;
     const { error } = await storageService.upload(storageService.BUCKETS.vendorPortfolios, path, file);
-    if (error) { setUploading(false); toast.error(error.message); return; }
+    if (error) { setUploading(false); toast.error(userMessage(error)); return; }
     const publicUrl = storageService.publicUrl(storageService.BUCKETS.vendorPortfolios, path);
     setPortfolioUrls((prev) => [...prev, publicUrl]);
     setUploading(false);
@@ -292,7 +293,7 @@ export const AdminEditVendorDialog = ({ open, onOpenChange, vendorId, onSaved }:
     });
 
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     setVideo(data as VideoItem);
@@ -304,7 +305,7 @@ export const AdminEditVendorDialog = ({ open, onOpenChange, vendorId, onSaved }:
     if (!vendor || !video) return;
     const { error } = await vendorsService.deletePortfolioItem(video.id);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     setVideo(null);
@@ -342,7 +343,7 @@ export const AdminEditVendorDialog = ({ open, onOpenChange, vendorId, onSaved }:
       extra_services_en: extraServicesEn,
     });
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.vendors.saved"));
     onSaved?.();
     onOpenChange(false);

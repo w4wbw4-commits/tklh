@@ -1,3 +1,4 @@
+import { safeRedirectPath } from "@/lib/security/redirect";
 import { L } from "@/i18n/bilingual";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -19,7 +20,7 @@ import { formatSaudiLocal, normalizeSaudiPhone } from "@/lib/phone";
 const PartnerLogin = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const redirect = params.get("redirect") || "/partner";
+  const redirect = safeRedirectPath(params.get("redirect"), "/partner");
 
   const [phoneLocal, setPhoneLocal] = useState("");
   const [password, setPassword] = useState("");

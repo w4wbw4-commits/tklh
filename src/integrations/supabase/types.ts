@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          actor_id: string | null
+          actor_role: string | null
+          created_at: string
+          details: Json
+          event_type: string
+          id: number
+          ip_address: string | null
+          severity: string
+          subject: string | null
+          target_id: string | null
+          target_table: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          details?: Json
+          event_type: string
+          id?: never
+          ip_address?: string | null
+          severity?: string
+          subject?: string | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          details?: Json
+          event_type?: string
+          id?: never
+          ip_address?: string | null
+          severity?: string
+          subject?: string | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       booking_checklists: {
         Row: {
           booking_id: string
@@ -2083,6 +2128,18 @@ export type Database = {
         Args: { _application_id: string }
         Returns: string
       }
+      audit_request_header: { Args: { _name: string }; Returns: string }
+      audit_write: {
+        Args: {
+          _details: Json
+          _event: string
+          _severity: string
+          _subject: string
+          _table: string
+          _target: string
+        }
+        Returns: undefined
+      }
       availability_for_dates: {
         Args: { _from: string; _to: string }
         Returns: {
@@ -2151,6 +2208,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      log_auth_event: {
+        Args: { _event: string; _identifier?: string }
+        Returns: undefined
       }
       record_booking_payment: {
         Args: {

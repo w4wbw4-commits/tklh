@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useRef, useState } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
@@ -173,7 +174,7 @@ export const AdminAddVendorDialog = ({ adminUserId, onCreated }: Props) => {
     const { error } = await storageService.upload(storageService.BUCKETS.vendorPortfolios, path, file);
     if (error) {
       setImgUploading(false);
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     const publicUrl = storageService.publicUrl(storageService.BUCKETS.vendorPortfolios, path);
@@ -278,7 +279,7 @@ export const AdminAddVendorDialog = ({ adminUserId, onCreated }: Props) => {
       women_capacity: isVenue && womenCapacity !== "" ? Number(womenCapacity) : null,
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
 

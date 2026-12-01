@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, AlertOctagon, ExternalLink, CheckCircle2, XCircle, ImageIcon } from "lucide-react";
@@ -75,7 +76,7 @@ export const AdminIncidentReports = () => {
     });
     setBusyId(null);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(t("admin.incidents.updated"));

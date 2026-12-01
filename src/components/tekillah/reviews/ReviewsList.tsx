@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Trash2, MessageSquareText, Reply, Pencil, Flag } from "lucide-react";
@@ -82,7 +83,7 @@ export const ReviewsList = ({ vendorId, isAdmin, canReply, vendorUserId }: Props
 
   const removeReview = async (id: string) => {
     const { error } = await reviewsService.remove(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("reviews.success.deleted"));
     load();
   };
@@ -107,7 +108,7 @@ export const ReviewsList = ({ vendorId, isAdmin, canReply, vendorUserId }: Props
           review_id: reviewId, vendor_id: vendorId, vendor_user_id: vendorUserId, body,
         });
     setBusyId(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(existing ? t("reviews.success.replyUpdated") : t("reviews.success.replyPosted"));
     cancelReply();
     load();
@@ -115,7 +116,7 @@ export const ReviewsList = ({ vendorId, isAdmin, canReply, vendorUserId }: Props
 
   const deleteReply = async (replyId: string) => {
     const { error } = await reviewsService.removeReply(replyId);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("reviews.success.replyDeleted"));
     load();
   };

@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -39,7 +40,7 @@ export const ReportDialog = ({ open, onOpenChange, targetType, targetId }: Props
       details: details.trim().slice(0, 500) || null,
     });
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("report.success"));
     onOpenChange(false);
     setDetails("");

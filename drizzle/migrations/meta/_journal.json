@@ -260,6 +260,13 @@
       "when": 1796095132824,
       "tag": "0036_fix_booking_invoice_and_vendor_price_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796096872272,
+      "tag": "0037_security_audit_logs_and_function_lockdown",
+      "breakpoints": true
     }
   ]
 }

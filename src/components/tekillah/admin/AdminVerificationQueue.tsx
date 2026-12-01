@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -79,7 +80,7 @@ export const AdminVerificationQueue = () => {
       reviewed_by: u?.user?.id,
     });
     setBusyId(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.verify.approvedToast"));
   };
 
@@ -94,7 +95,7 @@ export const AdminVerificationQueue = () => {
       reviewed_by: u?.user?.id,
     });
     setBusyId(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.verify.rejectedToast"));
   };
 

@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
@@ -438,7 +439,7 @@ const PartnerOverview = () => {
                 ? await availabilityService.deleteAvailabilityById(manualId)
                 : await bookingsService.cancel(row.id, reason, user?.id ?? null, "vendor");
               if (error) {
-                toast.error(error.message);
+                toast.error(userMessage(error));
                 return;
               }
               toast.success(L("تم إلغاء الحجز وتحرير التاريخ", "Booking Cancelled & Date Released"));

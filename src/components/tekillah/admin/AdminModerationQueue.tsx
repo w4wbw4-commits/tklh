@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, ShieldCheck, Trash2, ClipboardList, CheckCircle2 } from "lucide-react";
@@ -79,7 +80,7 @@ export const AdminModerationQueue = () => {
     }
     const { error } = await reviewsService.setReportStatus(r.id, "approved");
     setBusy(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.moderation.approved"));
     load();
   };
@@ -93,7 +94,7 @@ export const AdminModerationQueue = () => {
     }
     const { error } = await reviewsService.setReportStatus(r.id, "removed");
     setBusy(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.moderation.removed"));
     load();
   };

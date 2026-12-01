@@ -16,11 +16,20 @@
 // ---------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { sendSms, smsConfigured } from "../_shared/sms.ts";
+import { z } from "npm:zod@4.6.6";
+import { withCors } from "../_shared/cors.ts";
+import { findUserByEmail, logAudit, maskPhone } from "../_shared/audit.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const BodySchema = z.object({
+  action: z.enum(["send-code", "register", "reset-password"]),
+  phone: z.string().max(20),
+  code: z.string().max(12).optional(),
+  password: z.string().max(200).optional(),
+  purpose: z.string().max(20).optional(),
+});
+
+// CORS headers are stamped on every response by `withCors`.
+const corsHeaders: Record<string, string> = {};
 
 const EMAIL_DOMAIN = "@phone.tekillah.app";
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -48,24 +57,27 @@ const randomDigits = (length: number) => {
 
 const phoneToEmail = (phone: string) => `${phone.replace(/\D+/g, "")}${EMAIL_DOMAIN}`;
 
-/** Same rule the UI enforces: 8+ chars with at least one letter and one digit. */
+/** Same rule the UI enforces (src/lib/security/password.ts): 10–72 chars with a lowercase letter, an uppercase letter and a digit. */
 const passwordOk = (value: unknown): value is string =>
-  typeof value === "string" && value.length >= 8 && value.length <= 72 &&
-  /[A-Za-z\u0600-\u06FF]/.test(value) && /\d/.test(value);
+  typeof value === "string" && value.length >= 10 && value.length <= 72 &&
+  /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
+  if (req.method !== "POST") return json({ error: "unknown_action" }, 405);
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!supabaseUrl || !serviceRoleKey) throw new Error("Missing backend configuration");
 
-    const body = await req.json().catch(() => null) as {
-      action?: string; phone?: string; code?: string; password?: string; purpose?: string;
-    } | null;
-
-    if (!body?.action || !body?.phone) return json({ error: "missing_fields" }, 400);
+    const raw = await req.json().catch(() => null);
+    if (!raw?.action || !raw?.phone) return json({ error: "missing_fields" }, 400);
+    const parsed = BodySchema.safeParse(raw);
+    if (!parsed.success) {
+      const field = parsed.error.issues[0]?.path[0];
+      return json({ error: field === "action" ? "unknown_action" : field === "phone" ? "invalid_phone" : field === "password" ? "weak_password" : "invalid_code" }, 400);
+    }
+    const body = parsed.data;
     const phone = String(body.phone);
     if (!/^\+9665\d{8}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
 
@@ -74,11 +86,7 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const findUser = async () => {
-      const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (error) throw error;
-      return data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase()) ?? null;
-    };
+    const findUser = () => findUserByEmail(admin, email);
 
     // ------------------------------------------------------------ send-code --
     if (body.action === "send-code") {
@@ -93,7 +101,10 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("phone", phone)
         .gte("created_at", since);
-      if ((count ?? 0) >= SEND_LIMIT_PER_HOUR) return json({ error: "rate_limited" }, 429);
+      if ((count ?? 0) >= SEND_LIMIT_PER_HOUR) {
+        await logAudit(admin, req, { event_type: "blocked_request", severity: "warn", subject: maskPhone(phone), details: { reason: "code_send_limit", flow: "partner" } });
+        return json({ error: "rate_limited" }, 429);
+      }
 
       const code = randomDigits(6);
       const { error } = await admin.from("phone_otp_challenges").insert({
@@ -139,11 +150,13 @@ Deno.serve(async (req) => {
     if ((challenge.attempts ?? 0) >= MAX_VERIFY_ATTEMPTS) {
       await admin.from("phone_otp_challenges")
         .update({ consumed_at: new Date().toISOString() }).eq("id", challenge.id);
+      await logAudit(admin, req, { event_type: "blocked_request", severity: "alert", subject: maskPhone(phone), details: { reason: "too_many_wrong_codes", flow: "partner" } });
       return json({ error: "rate_limited" }, 429);
     }
     if ((await sha256(String(body.code))) !== challenge.code_hash) {
       await admin.from("phone_otp_challenges")
         .update({ attempts: (challenge.attempts ?? 0) + 1 }).eq("id", challenge.id);
+      await logAudit(admin, req, { event_type: "login_failed", severity: "warn", subject: maskPhone(phone), details: { reason: "wrong_code", flow: "partner", action: body.action } });
       return json({ error: "invalid_code" }, 400);
     }
     // The challenge is consumed only after the account operation succeeds, so a
@@ -175,6 +188,7 @@ Deno.serve(async (req) => {
         { onConflict: "user_id" },
       );
       await consumeChallenge();
+      await logAudit(admin, req, { event_type: "account_created", actor_id: newUser.id, subject: maskPhone(phone), details: { flow: "partner" } });
       // Deliberately NO vendor role here — approval grants it.
       return json({ ok: true, userId: newUser.id, email });
     }
@@ -191,9 +205,10 @@ Deno.serve(async (req) => {
       throw updateError;
     }
     await consumeChallenge();
+    await logAudit(admin, req, { event_type: "password_changed", severity: "warn", actor_id: user.id, subject: maskPhone(phone), details: { flow: "partner", via: "code_reset" } });
     return json({ ok: true, userId: user.id, email });
   } catch (error) {
-    console.error("partner-auth failed:", error);
+    console.error("partner-auth failed:", error instanceof Error ? error.message : "error");
     return json({ error: "unexpected_error" }, 500);
   }
-});
+}));

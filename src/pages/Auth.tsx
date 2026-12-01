@@ -15,7 +15,7 @@ import { ArrowRight, Building2, CheckCircle2, Loader2, Phone, MessageSquareLock,
 import { Logo } from "@/components/tekillah/Logo";
 import { SEO } from "@/components/SEO";
 import { authService, usersService } from "@/domain";
-import { isAllowlistedAdmin } from "@/lib/admins";
+import { safeRedirectPath } from "@/lib/security/redirect";
 import { useAuth } from "@/hooks/useAuth";
 import {
   formatSaudiLocal,
@@ -33,7 +33,7 @@ const Auth = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const explicitRedirect = params.get("redirect");
+  const explicitRedirect = safeRedirectPath(params.get("redirect"), "") || null;
 
   // Decide where the user should land after auth:
   // - explicit `?redirect=` always wins (e.g. came from /dashboard guard)
@@ -42,10 +42,6 @@ const Auth = () => {
   // - else: go home.
   const computeRedirect = (emailHint?: string | null, phoneHint?: string | null) => {
     if (explicitRedirect) return explicitRedirect;
-    // Navigation hint only — /admin itself is gated by RequireAdmin + RLS.
-    const email = emailHint ?? user?.email;
-    const phone = phoneHint ?? user?.phone;
-    if (isAllowlistedAdmin({ email: email ?? undefined, phone: phone ?? undefined })) return "/admin";
     return isPendingPlanReady(loadPendingPlan()) ? "/dashboard" : "/";
   };
 

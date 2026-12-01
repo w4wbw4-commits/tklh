@@ -53,8 +53,11 @@ export const resetPartnerPassword = (phoneE164: string, code: string, password: 
   });
 
 /** Phone + password sign-in (phone maps to the account's synthetic email). */
-export const signInWithPhonePassword = (phoneE164: string, password: string) =>
-  authService.signInWithPassword(phoneToSyntheticEmail(phoneE164), password);
+export const signInWithPhonePassword = async (phoneE164: string, password: string) => {
+  const result = await authService.signInWithPassword(phoneToSyntheticEmail(phoneE164), password);
+  await authService.logAuthEvent(result.error ? "login_failed" : "login_success", phoneE164);
+  return result;
+};
 
 // ---- Application record ---------------------------------------------------
 

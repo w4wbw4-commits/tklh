@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { bookingsService } from "@/domain";
@@ -66,7 +67,7 @@ const PartnerChecklistsPage = () => {
   const toggle = async (item: Item) => {
     setItems(items.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)));
     const { error } = await bookingsService.setChecklistDone(item.id, !item.done);
-    if (error) { toast.error(error.message); setItems(items); }
+    if (error) { toast.error(userMessage(error)); setItems(items); }
   };
 
   const grouped = items.reduce<Record<string, Item[]>>((acc, i) => {

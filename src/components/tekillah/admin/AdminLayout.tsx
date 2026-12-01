@@ -21,6 +21,7 @@ import {
   UserPlus,
   ScrollText,
   Languages,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ export const adminNav: AdminNavItem[] = [
   // التشغيل
   { key: "late", labelKey: "admin.tabLate", fallback: "تنبيهات التأخر", Icon: AlertTriangle, tone: "danger", section: "ops" },
   { key: "incidents", labelKey: "admin.tabIncidents", fallback: "البلاغات", Icon: AlertOctagon, section: "ops" },
+  { key: "security", labelKey: "admin.tabSecurity", fallback: L("الأمان", "Security"), Icon: ShieldAlert, section: "ops" },
   // المالية
   { key: "payments", labelKey: "admin.tabPayments", fallback: "المدفوعات", Icon: Receipt, section: "money" },
   { key: "bookings", labelKey: "admin.tabBookings", fallback: L("الحجوزات", "Bookings"), Icon: ListChecks, section: "money" },

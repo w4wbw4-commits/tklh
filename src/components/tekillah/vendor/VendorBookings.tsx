@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { EventSchedule } from "@/components/tekillah/EventSchedule";
 import { useEffect, useMemo, useState } from "react";
@@ -93,7 +94,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
     const { error } = await bookingsService.setStatus(id, status);
     setActing(null);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       load(); // revert by reloading truth
       return;
     }
@@ -125,7 +126,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
         : await bookingsService.rejectWithReason(cancelTarget.id, finalReason, uid, "vendor");
     setActing(null);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(cancelMode === "cancel" ? L("تم إلغاء الحجز وإعادة التاريخ متاحاً", "Booking cancelled and date made available") : L("تم رفض الطلب وتحرير التاريخ", "Request rejected and date freed"));

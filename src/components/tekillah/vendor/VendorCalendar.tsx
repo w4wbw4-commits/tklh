@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -297,7 +298,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   const load = async () => {
     setLoading(true);
     const { data, error } = await availabilityService.listForVendor(vendorId);
-    if (error) toast.error(error.message);
+    if (error) toast.error(userMessage(error));
     setItems((data ?? []) as Row[]);
     setLoading(false);
   };
@@ -639,7 +640,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const { error } = await availabilityService.block(payload as never);
     setSubmitting(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     // Tie the invoice to the calendar day, so removing the hold cancels it.
@@ -781,7 +782,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     const { error } = await availabilityService.deleteAvailabilityById(existingForPicked.id);
     setSubmitting(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(L("تم فتح اليوم", "Day opened"));
@@ -802,7 +803,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     }
     const { error } = await availabilityService.deleteAvailabilityById(id);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(L("تم فتح التاريخ", "Date opened"));
@@ -828,7 +829,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
     if (row.women_status === "pending") patch.women_status = "booked";
     const { error } = await availabilityService.updateAvailabilityById(id, patch as never);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(L("تم تأكيد الحجز", "Booking confirmed"));

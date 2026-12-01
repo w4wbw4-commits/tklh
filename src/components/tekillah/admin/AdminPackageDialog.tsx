@@ -7,6 +7,7 @@
 // for both create and edit modes — distinguished by the optional `pkg` prop.
 // ---------------------------------------------------------------------------
 
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
 import { useTranslation } from "react-i18next";
@@ -165,7 +166,7 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
     const ext = sanitize(file.name.split(".").pop() ?? (kind === "image" ? "jpg" : "mp4"));
     const key = `${adminUserId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error } = await storageService.upload(storageService.BUCKETS.platformPackageMedia, key, file, false);
-    if (error) { toast.error(error.message); return null; }
+    if (error) { toast.error(userMessage(error)); return null; }
     return storageService.publicUrl(storageService.BUCKETS.platformPackageMedia, key);
   };
 
@@ -257,7 +258,7 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
       : await packagesService.insertPlatformPackage({ ...payload, created_by: adminUserId });
 
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(published
       ? t("admin.packages.form.published_toast")
       : t("admin.packages.form.saved"));
@@ -270,7 +271,7 @@ export const AdminPackageDialog = ({ open, onOpenChange, pkg, adminUserId, onSav
     setDeleting(true);
     const { error } = await packagesService.deletePlatformPackage(pkg.id);
     setDeleting(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.packages.form.deleted"));
     onSaved();
     onOpenChange(false);

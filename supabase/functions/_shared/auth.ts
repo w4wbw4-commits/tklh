@@ -9,10 +9,9 @@
 // ---------------------------------------------------------------------------
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-export const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// CORS headers are stamped on every response by `withCors` (./cors.ts), which
+// allows only TKLH's own origins; nothing here sets an origin.
+export const corsHeaders: Record<string, string> = {};
 
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

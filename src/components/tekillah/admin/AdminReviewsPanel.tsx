@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Trash2, MessageSquareText, Star } from "lucide-react";
@@ -69,14 +70,14 @@ export const AdminReviewsPanel = () => {
 
   const remove = async (id: string) => {
     const { error } = await reviewsService.remove(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("reviews.success.deleted"));
     load();
   };
 
   const removeReply = async (id: string) => {
     const { error } = await reviewsService.removeReply(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("reviews.success.replyDeleted"));
     load();
   };

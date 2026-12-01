@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
@@ -30,6 +31,7 @@ import { AdminPackagesPanel } from "@/components/tekillah/admin/AdminPackagesPan
 import { AdminPendingBookings } from "@/components/tekillah/admin/AdminPendingBookings";
 import { AdminVendorApplications } from "@/components/tekillah/admin/AdminVendorApplications";
 import { AdminLayout } from "@/components/tekillah/admin/AdminLayout";
+import { AdminSecurityPanel } from "@/components/tekillah/admin/AdminSecurityPanel";
 import { EmptyState } from "@/components/tekillah/EmptyState";
 import { usersService, bookingsService, paymentsService, leadsService } from "@/domain";
 
@@ -117,7 +119,7 @@ const Admin = () => {
     setReleasingId(id);
     const { error } = await paymentsService.release(id, user?.id as string);
     setReleasingId(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.releaseSuccess"));
   };
 
@@ -167,6 +169,7 @@ const Admin = () => {
       case "vendors":      return <AdminVendorsPanel />;
       case "late":         return <AdminLateAlerts />;
       case "incidents":    return <AdminIncidentReports />;
+      case "security":     return <AdminSecurityPanel />;
       case "interest":     return <AdminSignups />;
       case "reviews":
         return (

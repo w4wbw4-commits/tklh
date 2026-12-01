@@ -18,7 +18,7 @@ const errorText = (code: string) =>
     rate_limited: L("تم إرسال عدد كبير من الرموز، حاول بعد ساعة", "Too many codes sent, try again in an hour"),
     invalid_code: L("رمز التحقق غير صحيح", "Invalid verification code"),
     code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
-    weak_password: L("كلمة المرور يجب أن تكون 8 خانات على الأقل وتتضمن حرفًا ورقمًا", "Password must be at least 8 characters and include a letter and a number"),
+    weak_password: L("كلمة المرور يجب أن تكون 10 خانات على الأقل وتتضمن حرفًا إنجليزيًا صغيرًا وحرفًا كبيرًا ورقمًا", "Password must be at least 10 characters with a lowercase letter, an uppercase letter and a number and include a letter and a number"),
     pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
   })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
 
@@ -142,7 +142,7 @@ const PartnerForgotPassword = () => {
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder={L("8 خانات على الأقل، حرف ورقم", "At least 8 characters, letter and number")}
+              placeholder={L("10 خانات على الأقل: حرف صغير، حرف كبير، رقم", "At least 10 characters: lowercase, uppercase, number")}
               show={show}
               onToggle={() => setShow((s) => !s)}
               t={(k) => (k === "auth.hidePassword" ? L("إخفاء كلمة المرور", "Hide Password") : L("إظهار كلمة المرور", "Show Password"))}
@@ -151,7 +151,7 @@ const PartnerForgotPassword = () => {
 
           <Button
             onClick={submit}
-            disabled={busy || code.length !== 6 || password.length < 8}
+            disabled={busy || code.length !== 6 || password.length < 10}
             className="h-12 w-full rounded-full bg-primary-deep text-base text-primary-foreground hover:bg-primary-deep/90"
           >
             {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}

@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { SiteMenuSheet } from "./SiteMenuSheet";
-import { isAllowlistedAdmin } from "@/lib/admins";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 export const Navbar = () => {
   const { t, i18n } = useTranslation();
@@ -70,7 +70,7 @@ export const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isPrimaryAdmin = isAllowlistedAdmin(user);
+  const isPrimaryAdmin = useIsAdmin(user);
 
   // Diagnostic welcome toast — fires once per session for the primary admin.
   useEffect(() => {

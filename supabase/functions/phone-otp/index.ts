@@ -15,11 +15,22 @@
 // provider is connected, send the code from here and disable the echo.
 // ---------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { z } from "npm:zod@4.6.6";
+import { withCors } from "../_shared/cors.ts";
+import { findUserByEmail, logAudit, maskPhone } from "../_shared/audit.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// Shape and size limits for every request; the exact phone/code formats are
+// checked again below.
+const BodySchema = z.object({
+  action: z.enum(["send", "verify"]),
+  phone: z.string().max(20),
+  code: z.string().max(12).optional(),
+  displayName: z.string().max(200).nullish(),
+  contactEmail: z.string().max(320).nullish(),
+});
+
+// CORS headers are stamped on every response by `withCors`.
+const corsHeaders: Record<string, string> = {};
 
 const EMAIL_DOMAIN = "@phone.tekillah.app";
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -59,18 +70,17 @@ const randomPassword = () => {
 
 const phoneToEmail = (phone: string) => `${phone.replace(/\D+/g, "")}${EMAIL_DOMAIN}`;
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!supabaseUrl || !serviceRoleKey) throw new Error("Missing backend configuration");
 
-    const body = await req.json().catch(() => null) as
-      | { action?: string; phone?: string; code?: string; displayName?: string; contactEmail?: string }
-      | null;
-    if (!body?.action || !body?.phone) return json({ error: "Missing required fields" }, 400);
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: "Missing required fields" }, 400);
+    const body = parsed.data;
 
     const action = body.action;
     const phone = String(body.phone);
@@ -94,6 +104,7 @@ Deno.serve(async (req) => {
         .gte("created_at", since);
 
       if ((count ?? 0) >= SEND_LIMIT_PER_HOUR) {
+        await logAudit(admin, req, { event_type: "blocked_request", severity: "warn", subject: maskPhone(phone), details: { reason: "code_send_limit", flow: "customer" } });
         return json({ error: "Too many attempts, try later" }, 429);
       }
 
@@ -133,6 +144,7 @@ Deno.serve(async (req) => {
     }
     if ((challenge.attempts ?? 0) >= MAX_VERIFY_ATTEMPTS) {
       await admin.from("phone_otp_challenges").update({ consumed_at: new Date().toISOString() }).eq("id", challenge.id);
+      await logAudit(admin, req, { event_type: "blocked_request", severity: "alert", subject: maskPhone(phone), details: { reason: "too_many_wrong_codes", flow: "customer" } });
       return json({ error: "Too many attempts, try later" }, 429);
     }
 
@@ -141,6 +153,7 @@ Deno.serve(async (req) => {
         .from("phone_otp_challenges")
         .update({ attempts: (challenge.attempts ?? 0) + 1 })
         .eq("id", challenge.id);
+      await logAudit(admin, req, { event_type: "login_failed", severity: "warn", subject: maskPhone(phone), details: { reason: "wrong_code", flow: "customer" } });
       return json({ error: "Invalid code" }, 400);
     }
 
@@ -152,9 +165,7 @@ Deno.serve(async (req) => {
 
     const password = randomPassword();
 
-    const { data: usersData, error: listError } = await admin.auth.admin.listUsers();
-    if (listError) throw listError;
-    let user = usersData.users.find((entry) => entry.email?.toLowerCase() === email.toLowerCase()) ?? null;
+    let user = await findUserByEmail(admin, email);
 
     // Existing profile (if any) decides whether the client must collect
     // name + email before continuing.
@@ -218,10 +229,11 @@ Deno.serve(async (req) => {
     // The browser shows the "complete your profile" step whenever we still
     // lack a real name or a contact email for this account.
     const needsProfile = !finalName || !finalEmail;
+    await logAudit(admin, req, { event_type: "login_success", actor_id: user.id, subject: maskPhone(phone), details: { flow: "customer" } });
 
     return json({ ok: true, userId: user.id, email, password, needsProfile, displayName: finalName, contactEmail: finalEmail });
   } catch (error) {
-    console.error("phone-otp failed:", error);
+    console.error("phone-otp failed:", error instanceof Error ? error.message : "error");
     return json({ error: "Unexpected error" }, 500);
   }
-});
+}));

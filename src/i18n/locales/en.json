@@ -633,7 +633,7 @@
       "desc": "Choose a strong password to secure your account.",
       "newPassword": "New password",
       "confirmPassword": "Confirm new password",
-      "ruleLength": "At least 8 characters",
+      "ruleLength": "At least 10 characters with a lowercase letter, an uppercase letter and a number",
       "ruleMatch": "Both passwords match",
       "update": "Update password",
       "success": "Password updated. You can now sign in.",
@@ -1265,6 +1265,7 @@
     "tabPending": "Awaiting coordination",
     "tabLeads": "Recent leads",
     "tabLate": "Late alerts",
+    "tabSecurity": "Security",
     "tabIncidents": "Quality reports",
     "tabVendors": "Service Providers",
     "pending": {

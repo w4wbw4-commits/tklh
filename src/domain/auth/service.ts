@@ -7,7 +7,26 @@ import { db } from "@/domain/client";
 
 export const getSession = () => db.auth.getSession();
 export const getUser = () => db.auth.getUser();
-export const signOut = () => db.auth.signOut();
+/**
+ * Reports a sign-in event to the admin security log. The server masks the
+ * identifier and records the address; a logging failure never blocks sign-in.
+ */
+export const logAuthEvent = async (
+  event: "login_success" | "login_failed" | "logout" | "password_reset_requested" | "password_changed",
+  identifier?: string,
+) => {
+  try {
+    await db.rpc("log_auth_event", { _event: event, _identifier: identifier ?? null });
+  } catch {
+    /* best effort */
+  }
+};
+
+/** Signs out everywhere: the session is revoked on all devices. */
+export const signOut = async () => {
+  await logAuthEvent("logout");
+  return db.auth.signOut({ scope: "global" });
+};
 
 export const signInWithPassword = (email: string, password: string) =>
   db.auth.signInWithPassword({ email, password });
@@ -21,7 +40,11 @@ export const signUpWithPassword = (
 export const resetPasswordForEmail = (email: string, redirectTo?: string) =>
   db.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
 
-export const updatePassword = (password: string) => db.auth.updateUser({ password });
+export const updatePassword = async (password: string) => {
+  const result = await db.auth.updateUser({ password });
+  if (!result.error) await logAuthEvent("password_changed");
+  return result;
+};
 
 export const onAuthStateChange: typeof db.auth.onAuthStateChange = (cb) =>
   db.auth.onAuthStateChange(cb);

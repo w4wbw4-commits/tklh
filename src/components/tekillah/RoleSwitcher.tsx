@@ -5,7 +5,6 @@ import { ShieldCheck, Building2, Home, ChevronUp, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usersService } from "@/domain";
 import { useTranslation } from "react-i18next";
-import { isAllowlistedAdmin } from "@/lib/admins";
 import { Button } from "@/components/ui/button";
 
 
@@ -64,10 +63,6 @@ export const RoleSwitcher = () => {
   useEffect(() => {
     if (!user) {
       setIsAdmin(false);
-      return;
-    }
-    if (isAllowlistedAdmin(user)) {
-      setIsAdmin(true);
       return;
     }
     (async () => {

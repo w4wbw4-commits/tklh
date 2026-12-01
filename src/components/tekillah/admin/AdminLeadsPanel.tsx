@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { Loader2, Inbox, Phone as PhoneIcon, MessageSquare, BadgeCheck, ChevronDown, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,7 @@ export const AdminLeadsPanel = () => {
     setLoading(true);
     const { data, error } = await leadsService.listCustomerLeads(filter);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       setLeads([]);
     } else {
       setLeads((data ?? []) as LeadRow[]);
@@ -64,7 +65,7 @@ export const AdminLeadsPanel = () => {
 
   const updateStatus = async (id: string, next: LeadStatus) => {
     const { error } = await leadsService.updateLeadStatus(id, next);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.leads.statusUpdated"));
   };
 

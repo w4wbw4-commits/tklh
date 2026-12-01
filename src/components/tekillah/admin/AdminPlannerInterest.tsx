@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -101,7 +102,7 @@ export const AdminPlannerInterest = () => {
     setLoading(true);
     const { data, error } = await leadsService.listPlannerInterestForAdmin();
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       setRows([]);
     } else {
       setRows((data ?? []) as unknown as InterestRow[]);
@@ -118,7 +119,7 @@ export const AdminPlannerInterest = () => {
     const stamp = status === "contacted" || status === "awaiting_reply" ? new Date().toISOString() : undefined;
     const patch = stamp ? { status, contacted_at: stamp } : { status };
     const { error } = await leadsService.updatePlannerInterestStatus(id, patch);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     setRows((r) => r.map((x) => (x.id === id ? { ...x, status, contacted_at: stamp ?? x.contacted_at } : x)));
     toast.success(L("تم تحديث حالة المتابعة", "Follow-up Status Updated"));
   };
@@ -126,7 +127,7 @@ export const AdminPlannerInterest = () => {
   const saveNotes = async (id: string) => {
     const admin_notes = notesDraft[id] ?? "";
     const { error } = await leadsService.updatePlannerInterestNotes(id, admin_notes);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     setRows((r) => r.map((x) => (x.id === id ? { ...x, admin_notes } : x)));
     setNotesDraft((d) => { const n = { ...d }; delete n[id]; return n; });
     toast.success(L("تم حفظ الملاحظة", "Note saved"));

@@ -1,3 +1,4 @@
+import { isStrongPassword } from "@/lib/security/password";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -36,7 +37,7 @@ const ResetPassword = () => {
   }, []);
 
   const checks = useMemo(() => ({
-    length: pwd.length >= 8,
+    length: isStrongPassword(pwd),
     match: pwd.length > 0 && pwd === confirm,
   }), [pwd, confirm]);
 
@@ -49,7 +50,7 @@ const ResetPassword = () => {
     const { error } = await authService.updatePassword(pwd);
     setSubmitting(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("auth.reset.failed", { defaultValue: "تعذر تحديث كلمة المرور. اختر كلمة مرور أقوى وحاول مرة أخرى." }));
       return;
     }
     await authService.signOut();

@@ -7,7 +7,8 @@
 // database — never from the request body.
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { jsPDF } from "https://esm.sh/jspdf@2.5.1";
-import { adminClient, corsHeaders, getCaller, isAdmin, json, UUID_RE } from "../_shared/auth.ts";
+import { adminClient, getCaller, isAdmin, json, UUID_RE } from "../_shared/auth.ts";
+import { withCors } from "../_shared/cors.ts";
 
 type BookingRow = {
   id: string;
@@ -22,8 +23,7 @@ type BookingRow = {
   event: { title: string | null; city: string | null } | null;
 };
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
 
   try {
     const caller = await getCaller(req);
@@ -213,6 +213,6 @@ Deno.serve(async (req) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unexpected error";
     console.error("generate-invoice error:", msg);
-    return json({ error: msg }, 500);
+    return json({ error: "Unexpected error" }, 500);
   }
-});
+}));

@@ -56,7 +56,7 @@ export const CreateEventDialog = ({ open, onOpenChange, userId, onCreated }: Pro
     const parsed = schema.safeParse({
       title, event_date: eventDate, city, guest_count: guestCount, total_budget: budget,
     });
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setSubmitting(true);
     const { data, error } = await eventsService.createEventReturningId({
       customer_id: userId,

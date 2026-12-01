@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Eye, EyeOff, CalendarIcon, ShieldCheck, Briefcase, Pencil, Trash2 } from "lucide-react";
@@ -57,7 +58,7 @@ export const AdminVendorsPanel = () => {
     setLoading(true);
     const { data, error } = await vendorsService.listApprovedVendorsBasic();
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
     } else {
       setVendors((data ?? []) as VendorRow[]);
     }
@@ -84,7 +85,7 @@ export const AdminVendorsPanel = () => {
 
   const setVisibility = async (id: string, payload: { hidden: boolean; hidden_until: string | null }) => {
     const { error } = await vendorsService.updateVendorVisibility(id, payload);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(t("admin.vendors.visibilityUpdated"));
     await load();
   };

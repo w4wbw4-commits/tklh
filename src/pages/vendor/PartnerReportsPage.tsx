@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useMemo, useState } from "react";
 import { bookingsService, expensesService } from "@/domain";
@@ -125,7 +126,7 @@ const PartnerReportsPage = () => {
       label: form.label.trim(),
       amount,
     } as never);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تسجيل المصروف", "Expense Recorded"));
     setForm({ month: form.month, kind: form.kind, label: "", amount: "" });
     load();
@@ -133,7 +134,7 @@ const PartnerReportsPage = () => {
 
   const removeExpense = async (id: string) => {
     const { error } = await expensesService.remove(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     load();
   };
 

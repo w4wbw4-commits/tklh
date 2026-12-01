@@ -41,7 +41,7 @@ export const GuestManager = ({ event }: { event: EventRow }) => {
   const addGuest = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = guestSchema.safeParse({ name, phone, seats });
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setAdding(true);
     const { error } = await eventsService.addGuestSilent({
       event_id: event.id, customer_id: event.customer_id,

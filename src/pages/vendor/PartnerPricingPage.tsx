@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { availabilityService } from "@/domain";
@@ -35,12 +36,12 @@ const PartnerPricingPage = () => {
 
   const toggleActive = async (r: Rule) => {
     const { error } = await availabilityService.updatePricingRule(r.id, { active: !r.active });
-    if (error) toast.error(error.message); else fetchRules();
+    if (error) toast.error(userMessage(error)); else fetchRules();
   };
 
   const remove = async (id: string) => {
     const { error } = await availabilityService.deletePricingRule(id);
-    if (error) toast.error(error.message); else { toast.success(L("تم الحذف", "Deleted")); fetchRules(); }
+    if (error) toast.error(userMessage(error)); else { toast.success(L("تم الحذف", "Deleted")); fetchRules(); }
   };
 
   const addRule = async () => {
@@ -50,7 +51,7 @@ const PartnerPricingPage = () => {
       adjustment_percent: Number(newRule.adjustment_percent) || 0,
       start_date: newRule.start_date || null, end_date: newRule.end_date || null, active: true,
     });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تمت إضافة القاعدة", "Rule added"));
     setNewRule({ rule_type: "weekend", label: "", adjustment_percent: "20", start_date: "", end_date: "" });
     fetchRules();

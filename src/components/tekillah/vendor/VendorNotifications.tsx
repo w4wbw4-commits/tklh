@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -31,7 +32,7 @@ export const VendorNotifications = ({ userId }: Props) => {
   const load = async () => {
     setLoading(true);
     const { data, error } = await notificationsService.listForVendorUser(userId, 50);
-    if (error) toast.error(error.message);
+    if (error) toast.error(userMessage(error));
     setItems((data ?? []) as NotificationRow[]);
     setLoading(false);
   };
@@ -46,7 +47,7 @@ export const VendorNotifications = ({ userId }: Props) => {
     const ids = items.filter((i) => !i.read).map((i) => i.id);
     if (ids.length === 0) return;
     const { error } = await notificationsService.markManyRead(ids);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     load();
   };
 

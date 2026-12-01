@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { Loader2, Inbox, Building2, User, MessageSquare, Mail, ChevronDown, Trash2 } from "lucide-react";
@@ -67,7 +68,7 @@ export const AdminVendorApplications = () => {
     setLoading(true);
     const { data, error } = await leadsService.listVendorApplicationsForAdmin(filter);
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       setRows([]);
     } else {
       setRows((data ?? []) as ApplicationRow[]);
@@ -97,7 +98,7 @@ export const AdminVendorApplications = () => {
           load();
           return;
         }
-        toast.error(error.message);
+        toast.error(userMessage(error));
         return;
       }
       toast.success(L("تم قبول الطلب وتفعيل حساب المزود", "Request accepted and provider account activated"));
@@ -105,14 +106,14 @@ export const AdminVendorApplications = () => {
       return;
     }
     const { error } = await leadsService.updateVendorApplicationStatus(id, next);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تحديث حالة الطلب", "Request Status Updated"));
     load();
   };
 
   const removeApplication = async (id: string) => {
     const { error } = await leadsService.deleteVendorApplication(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم حذف الطلب من القائمة", "Order removed from list"));
     load();
   };

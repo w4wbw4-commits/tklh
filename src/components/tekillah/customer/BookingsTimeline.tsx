@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -177,7 +178,7 @@ export const BookingsTimeline = ({ event }: { event: EventRow }) => {
       cancelTarget.id, finalReason, auth?.user?.id ?? null, "customer",
     );
     setCancelling(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success("تم إلغاء الحجز وإعادة التاريخ متاحاً");
     setCancelTarget(null);
     load();

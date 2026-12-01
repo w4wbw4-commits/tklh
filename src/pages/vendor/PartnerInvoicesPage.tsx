@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { paymentsService } from "@/domain";
@@ -90,7 +91,7 @@ const PartnerInvoicesPage = () => {
       Number(inv.total),
       inv.booking_id ?? null,
     );
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تسجيل سداد المتبقي", "Remaining Payment Recorded"));
     load();
   };
@@ -130,7 +131,7 @@ const PartnerInvoicesPage = () => {
       // Snapshot the vendor's tax number so every invoice carries it automatically
       vendor_vat_number: vendor.vat_number ?? null,
     } as never);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم إصدار الفاتورة", "Invoice Issued"));
     setForm({ customer_name: "", customer_phone: "", amount: "", deposit: "", due_date: "", notes: "" });
     setOpen(false); load();

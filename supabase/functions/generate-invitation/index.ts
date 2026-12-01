@@ -5,10 +5,10 @@
 // in code. AI credits are only ever spent for a signed-in user who owns the
 // event being designed (or an admin). Prompt text is length-capped.
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { adminClient, corsHeaders, getCaller, isAdmin, json, safeText, UUID_RE } from "../_shared/auth.ts";
+import { adminClient, getCaller, isAdmin, json, safeText, UUID_RE } from "../_shared/auth.ts";
+import { withCors } from "../_shared/cors.ts";
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
 
   try {
     const caller = await getCaller(req);
@@ -88,6 +88,6 @@ Make sure all Arabic text is rendered cleanly and is fully legible.`;
   } catch (err) {
     const msg = err instanceof Error ? err.message : "خطأ غير متوقع";
     console.error("generate-invitation error:", msg);
-    return json({ error: msg }, 500);
+    return json({ error: "تعذر إنشاء الدعوة، حاول مرة أخرى." }, 500);
   }
-});
+}));

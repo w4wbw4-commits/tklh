@@ -1,5 +1,6 @@
 // Shared event-day schedule: every provider booked on the event sees the full
 // running order; a provider adds/removes only its own slots (enforced by RLS).
+import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState } from "react";
 import { Clock, Plus, Trash2, Loader2, AlertTriangle, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -70,14 +71,14 @@ export const EventSchedule = ({ eventId, vendorId, bookingId, compact }: Props) 
       title: title.trim(), start_time: start, end_time: end || null,
     });
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     setTitle(""); setStart(""); setEnd("");
     load();
   };
 
   const remove = async (id: string) => {
     const { error } = await eventsService.deleteScheduleItem(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     load();
   };
 

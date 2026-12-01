@@ -24,3 +24,8 @@
 - Online charges go through `checkChargeAmount` in `src/lib/payments/limits.ts` (owner-set per-transaction ceiling, integer halalas) so the gateway limit lives in one place.
 - Guard triggers that restrict direct user edits let writes made by other triggers through (`pg_trigger_depth() > 1`), so booking confirmation/cancellation can still issue or cancel its invoice; validation triggers check only the columns they are about, so unrelated updates never fail on old data.
 - The wizard ends at the catalog package only when every chosen service is in the catalog (`wizard/catalogServices.ts`); otherwise it ends at the interest form so no choice is dropped.
+
+- Security events live in one append-only `audit_logs` table (admin-read via RLS, no client writes): database triggers and edge functions write it, identifiers are masked, and audit failures never block the business write.
+- Edge functions wrap their handler in `withCors` (`_shared/cors.ts`), the single origin allowlist; handlers never set CORS headers themselves and never return upstream or database error text.
+- Admin status comes only from `has_role`; no phone/e-mail allowlist exists in app code. Screens show failures through `userMessage` (`src/lib/security/errors.ts`) so only messages raised by our own rules reach users.
+- The Content-Security-Policy is injected by `vite.config.ts` for production builds only (dev and preview need inline scripts); a new external script, frame or font host must be added there.

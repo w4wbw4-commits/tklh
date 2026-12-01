@@ -249,7 +249,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       iban: iban.toUpperCase(), google_maps_url: mapsUrl,
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
     setSaving(true);
@@ -314,7 +314,6 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       result = await vendorsService.updateVendorReturning(vendor.id, payload, RETURN_COLS);
     } else {
       result = await vendorsService.insertVendorReturning(payload, RETURN_COLS);
-      await usersService.ensureRole(userId, "vendor");
       if (!result.error) {
         await recordTermsAcceptance(userId, "vendor_onboarding", (result.data as VendorRow).id);
       }

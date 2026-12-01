@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useState } from "react";
 import { packagesService, availabilityService } from "@/domain";
@@ -185,7 +186,7 @@ export const VendorPackagesManager = ({
       sort_order: packages.length,
     } as never);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تمت إضافة الباقة — ستظهر للعملاء بعد اعتماد الإدارة", "Package added — will appear to customers after admin approval"));
     setForm(EMPTY_PKG);
     load();
@@ -212,7 +213,7 @@ export const VendorPackagesManager = ({
     setSaving(true);
     const { error } = await packagesService.updateVendorPackage(editing.id, pkgPatch(editForm) as never);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تحديث الباقة — تعديل باقة معتمدة يعيدها للمراجعة", "Package updated — Modifying an approved package sends it back for review"));
     setEditing(null);
     load();
@@ -220,7 +221,7 @@ export const VendorPackagesManager = ({
 
   const toggleActive = async (p: Pkg) => {
     const { error } = await packagesService.updateVendorPackage(p.id, { active: !p.active });
-    if (error) toast.error(error.message); else load();
+    if (error) toast.error(userMessage(error)); else load();
   };
 
   /** Deletes only when no booking references the package; otherwise archives. */
@@ -228,20 +229,20 @@ export const VendorPackagesManager = ({
     const { count } = await packagesService.countBookingsForPackage(p.id);
     if ((count ?? 0) > 0) {
       const { error } = await packagesService.archiveVendorPackage(p.id);
-      if (error) { toast.error(error.message); return; }
+      if (error) { toast.error(userMessage(error)); return; }
       toast.success(L("الباقة مرتبطة بحجوزات سابقة — تم أرشفتها وإخفاؤها عن العملاء", "Package linked to previous bookings — Archived and hidden from customers"));
       load();
       return;
     }
     const { error } = await packagesService.deleteVendorPackage(p.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم حذف الباقة", "Package deleted"));
     load();
   };
 
   const restorePackage = async (p: Pkg) => {
     const { error } = await packagesService.restoreVendorPackage(p.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تمت استعادة الباقة — فعّلها لتظهر للعملاء", "Package restored — activate to show to customers"));
     load();
   };
@@ -301,7 +302,7 @@ export const VendorPackagesManager = ({
       active: true,
       ...offerPatch(offer),
     } as never);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تفعيل العرض الموسمي", "Seasonal offer activated"));
     setOffer(EMPTY_OFFER);
     load();
@@ -328,7 +329,7 @@ export const VendorPackagesManager = ({
     setSaving(true);
     const { error } = await availabilityService.updatePricingRule(editingRule.id, offerPatch(ruleForm) as never);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم تحديث العرض", "Offer updated"));
     setEditingRule(null);
     load();
@@ -336,12 +337,12 @@ export const VendorPackagesManager = ({
 
   const toggleRule = async (r: Rule) => {
     const { error } = await availabilityService.updatePricingRule(r.id, { active: !r.active });
-    if (error) toast.error(error.message); else load();
+    if (error) toast.error(userMessage(error)); else load();
   };
 
   const removeRule = async (id: string) => {
     const { error } = await availabilityService.deletePricingRule(id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("تم حذف العرض", "Offer deleted"));
     load();
   };

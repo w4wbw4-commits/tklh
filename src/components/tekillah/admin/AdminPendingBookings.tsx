@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 // ---------------------------------------------------------------------------
 // Admin pending bookings tracker
@@ -80,7 +81,7 @@ export const AdminPendingBookings = () => {
     const { data: rows, error } = await bookingsService.listPendingWithDetails();
 
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       setLoading(false);
       return;
     }
@@ -164,7 +165,7 @@ export const AdminPendingBookings = () => {
       body: t("admin.pending.reminderBody", { date: fmtDate(eventDate) }),
     });
     if (error) {
-      toast.error(error.message);
+      toast.error(userMessage(error));
       return;
     }
     toast.success(t("admin.pending.reminderSent"));
@@ -488,7 +489,7 @@ const ReplaceVendor = ({ bookingId, category, excludeId }: { bookingId: string; 
     setBusy(true);
     const { error } = await bookingsService.adminReplaceVendor(bookingId, picked);
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(userMessage(error)); return; }
     toast.success(L("أُرسل الطلب للمزود البديل وأُبلغ العميل", "Request sent to alternative vendor and client notified"));
   };
   return (
