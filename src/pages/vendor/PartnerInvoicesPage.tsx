@@ -247,7 +247,8 @@ const PartnerInvoicesPage = () => {
                           <a href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle className="ml-1 h-4 w-4" /> {L(L("واتساب", "WhatsApp"), "WhatsApp")}</a>
                         </Button>
                       )}
-                      {remainingOf(inv) > 0 && (
+                      {/* Platform invoices are settled by confirmed payments only. */}
+                      {remainingOf(inv) > 0 && inv.source === "manual" && (
                         <Button size="sm" variant="outline" onClick={() => markPaid(inv)}><CheckCircle2 className="ml-1 h-4 w-4" /> {L(L("تسجيل سداد المتبقي", "Record Remaining Payment"), "Record Remaining Payment")}</Button>
                       )}
                     </div>

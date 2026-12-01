@@ -87,11 +87,17 @@ export const AdminVendorApplications = () => {
     if (next === "approved") {
       const { error } = await partnerService.approveApplication(id);
       if (error) {
-        toast.error(
-          error.message.includes("application_has_no_account")
-            ? L("هذا الطلب غير مرتبط بحساب — اطلب من المزود التسجيل عبر صفحة الشركاء", "This request is not linked to an account — Ask the provider to register via the partners page")
-            : error.message,
-        );
+        // Applications from the public join form have no account yet: record
+        // the approval so the request moves on; the portal account is created
+        // when the provider registers through the partner page.
+        if (error.message.includes("application_has_no_account")) {
+          const { error: statusError } = await leadsService.updateVendorApplicationStatus(id, next);
+          if (statusError) { toast.error(statusError.message); return; }
+          toast.success(L("تم قبول الطلب — لا يوجد حساب مرتبط به بعد، اطلب من المزود التسجيل عبر صفحة الشركاء لتفعيل لوحته", "Request approved — it has no account yet; ask the provider to register via the partners page to activate their portal"));
+          load();
+          return;
+        }
+        toast.error(error.message);
         return;
       }
       toast.success(L("تم قبول الطلب وتفعيل حساب المزود", "Request accepted and provider account activated"));

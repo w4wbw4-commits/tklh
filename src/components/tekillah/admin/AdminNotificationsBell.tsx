@@ -99,7 +99,8 @@ export const AdminNotificationsBell = ({ onOpenSignups, className }: Props) => {
           ) : (
             <ul className="divide-y divide-border">
               {items.map((n) => {
-                const isSignup = n.title.includes(L("رحلة التخطيط", "Planning journey"));
+                // Titles are stored in Arabic whatever the panel language is.
+                const isSignup = n.title.includes("رحلة التخطيط") || n.title.includes("Planning journey");
                 return (
                   <li key={n.id}>
                     <button

@@ -22,6 +22,8 @@ import {
 import type { VisionRef } from "./wizard/VisionReferences";
 import { EngineOverlay } from "./wizard/EngineOverlay";
 import { StepPackage } from "./wizard/StepPackage";
+import { StepComingSoon } from "./wizard/StepComingSoon";
+import { catalogServices, needsInterestForm } from "./wizard/catalogServices";
 import { usePackage } from "./packages/PackageContext";
 import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
 import { parseText, type Engine } from "@/lib/matching/understanding";
@@ -161,9 +163,12 @@ export const PlanningWizard = () => {
     const quick = quickRef.current;
     finishEngine(quick, serial);
   };
+  const interestOnly = needsInterestForm(selected);
   const goToFinal = async () => {
-    const serviceMap: Record<string, Service> = {hall:"hall",decor:"decor",dinner:"dinner",hospitality:"hosp",photography:"photo",band:"band",audio:"sound",cars:"cars"};
-    const services = [...new Set(selected.map(s => serviceMap[s]).filter((s): s is Service => !!s))];
+    // Services the package catalog cannot price go to the interest form, so
+    // no choice is dropped and the request can always be sent.
+    if (interestOnly) { setStep(3); requestAnimationFrame(scrollFormIntoView); return; }
+    const services = catalogServices(selected);
     const event: EventDetails = {date, men:splitGuests?menGuests:Math.ceil(guests/2), women:splitGuests?womenGuests:Math.floor(guests/2), type:eventType === "other"?"مناسبة أخرى":eventDef?.ar??"زواج"};
     if (visionPath === "self") { applyEngine(null,event,services,true);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
     const chips = Object.entries(blocks).map(([group,value]) => {
@@ -346,9 +351,9 @@ export const PlanningWizard = () => {
 
         <div
           ref={formAnchorRef}
-          className={step === 3 ? "mt-10 min-w-0" : "mt-10 grid gap-0 overflow-hidden rounded-3xl border border-border bg-card shadow-luxury lg:grid-cols-[minmax(0,340px),1fr]"}
+          className={step === 3 && !interestOnly ? "mt-10 min-w-0" : "mt-10 grid gap-0 overflow-hidden rounded-3xl border border-border bg-card shadow-luxury lg:grid-cols-[minmax(0,340px),1fr]"}
         >
-          {step < 3 && <WizardVisual step={step} variant="side" />}
+          {(step < 3 || interestOnly) && <WizardVisual step={Math.min(step, 2)} variant="side" />}
 
           <div className="flex min-w-0 flex-col">
             <div className="relative flex-1 overflow-hidden">
@@ -392,7 +397,8 @@ export const PlanningWizard = () => {
                     setVisionRefs={setVisionRefs}
                   />
                 )}
-                {step === 3 && <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} />}
+                {step === 3 && interestOnly && <StepComingSoon summary={summary} payload={payload} />}
+                {step === 3 && !interestOnly && <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} />}
               </AnimatePresence>
             </div>
 

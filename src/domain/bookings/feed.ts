@@ -327,7 +327,10 @@ export const dayFreeWindows = (
 ) => {
   const hhmm = (n: number) =>
     `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
-  const busy = daySlots(list)
+  const slots = daySlots(list);
+  // A platform booking without a set time holds the whole day.
+  if (slots.some((s) => s.row.source === "platform" && (!s.from || !s.to))) return [];
+  const busy = slots
     .map((s) => [toMinutes(s.from), toMinutes(s.to)] as const)
     .filter((p): p is readonly [number, number] => p[0] !== null && p[1] !== null)
     .sort((a, b) => a[0] - b[0]);

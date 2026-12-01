@@ -7,7 +7,7 @@ import { availabilityService, paymentsService, packagesService, vendorsService }
 import { dayBuckets, vendorHasSections } from "@/domain/availability/rules";
 import { isHourlyCategory, serviceWording } from "./serviceWording";
 import { useVendorBookingFeed } from "@/hooks/useVendorBookingFeed";
-import { daySlots, dayFreeWindows } from "@/domain/bookings/feed";
+import { daySlots, dayFreeWindows, holdsDate } from "@/domain/bookings/feed";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -563,7 +563,17 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
       const overlaps = prevSlots.some(
         (s) => form.event_time < (s.to ?? "23:59") && (form.end_time || "23:59") > s.from,
       );
-      if (overlaps && !existingForPicked?.booking_id) {
+      // Platform bookings of the same day also hold their time; one without
+      // a set time holds the whole day.
+      const startAt = form.event_time;
+      const endAt = form.end_time || "23:59";
+      const platformClash = (feedByDate.get(formatDate(picked)) ?? []).some(
+        (r) =>
+          r.source === "platform" &&
+          holdsDate(r.status) &&
+          (!r.start_time || !r.end_time || (startAt < r.end_time && endAt > r.start_time)),
+      );
+      if ((overlaps || platformClash) && !existingForPicked?.booking_id) {
         setSubmitting(false);
         toast.error(L("هذا الوقت محجوز مسبقاً في نفس اليوم — اختر وقتاً آخر", "This time is already booked on the same day — choose another time"));
         return;
@@ -841,7 +851,9 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
   // Does this vendor serve men/women sections independently? The database only
   // fills men_status/women_status for dual-section categories (halls,
   // photographers), so the split view follows the data, never a UI guess.
-  const hasSections = useMemo(() => vendorHasSections(items), [items]);
+  // Halls always have men/women sections, even before their first section
+  // booking exists; other trades follow the recorded data.
+  const hasSections = useMemo(() => category === "hall" || vendorHasSections(items), [items, category]);
 
   // Day colouring. Section-based trades keep the shared availability rules;
   // hourly trades are coloured from the booking feed, because one two-hour

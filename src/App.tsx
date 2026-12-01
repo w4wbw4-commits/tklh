@@ -65,6 +65,9 @@ const ShellRoutes = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/partner" replace />} />
         {partnerRoutes}
+        {/* Older links to the customer sign-in land on the partner sign-in. */}
+        <Route path="/auth" element={<Navigate to="/partner/login" replace />} />
+        <Route path="/login" element={<Navigate to="/partner/login" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     );
