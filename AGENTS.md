@@ -29,3 +29,5 @@
 - Edge functions wrap their handler in `withCors` (`_shared/cors.ts`), the single origin allowlist; handlers never set CORS headers themselves and never return upstream or database error text.
 - Admin status comes only from `has_role`; no phone/e-mail allowlist exists in app code. Screens show failures through `userMessage` (`src/lib/security/errors.ts`) so only messages raised by our own rules reach users.
 - The Content-Security-Policy is injected by `vite.config.ts` for production builds only (dev and preview need inline scripts); a new external script, frame or font host must be added there.
+- Phone verification codes are bound to the request that issued them: "send" returns a challenge reference (`src/lib/otpChallenge.ts`) that every verify call must carry, and code-sending never reveals whether a phone has an account (that check runs only after the code is proven).
+- Public review/reply read functions apply the same visibility as the public vendor listing (active, approved, not hidden, not flagged); stakeholders and admins are the only exceptions.

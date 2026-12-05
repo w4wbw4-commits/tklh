@@ -24,6 +24,7 @@ const BodySchema = z.object({
   action: z.enum(["send-code", "register", "reset-password"]),
   phone: z.string().max(20),
   code: z.string().max(12).optional(),
+  challengeId: z.string().uuid().optional(),
   password: z.string().max(200).optional(),
   purpose: z.string().max(20).optional(),
 });
@@ -91,9 +92,10 @@ Deno.serve(withCors(async (req) => {
     // ------------------------------------------------------------ send-code --
     if (body.action === "send-code") {
       const purpose = body.purpose === "reset" ? "reset" : "register";
-      const existing = await findUser();
-      if (purpose === "register" && existing) return json({ error: "phone_exists" }, 409);
-      if (purpose === "reset" && !existing) return json({ error: "no_account" }, 404);
+      // Whether the phone already has an account is NOT revealed here: every
+      // valid number gets the same answer, and the account check happens only
+      // after the code proves the caller owns the phone.
+      void purpose;
 
       const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const { count } = await admin
@@ -107,17 +109,18 @@ Deno.serve(withCors(async (req) => {
       }
 
       const code = randomDigits(6);
-      const { error } = await admin.from("phone_otp_challenges").insert({
+      const { data: created, error } = await admin.from("phone_otp_challenges").insert({
         phone,
         code_hash: await sha256(code),
         expires_at: new Date(Date.now() + OTP_TTL_MS).toISOString(),
-      });
+      }).select("id").single();
       if (error) throw error;
 
       const delivery = await sendSms(phone, `رمز تِكله: ${code}`);
       const echo = Deno.env.get("PHONE_OTP_DEV_ECHO") === "true";
       return json({
         ok: true,
+        challengeId: created.id,
         delivered: delivery.delivered,
         smsConfigured: smsConfigured(),
         ...(delivery.delivered || !echo ? {} : { devCode: code }),
@@ -131,9 +134,14 @@ Deno.serve(withCors(async (req) => {
     if (!body.code || !/^\d{6}$/.test(String(body.code))) return json({ error: "invalid_code" }, 400);
     if (!passwordOk(body.password)) return json({ error: "weak_password" }, 400);
 
+    // Only the browser that requested the code holds its reference, so nobody
+    // else can spend (and exhaust) this phone's attempts.
+    if (!body.challengeId) return json({ error: "invalid_code" }, 400);
+
     const { data: challenges, error: loadError } = await admin
       .from("phone_otp_challenges")
       .select("id, code_hash, attempts, expires_at")
+      .eq("id", body.challengeId)
       .eq("phone", phone)
       .is("consumed_at", null)
       .order("created_at", { ascending: false })

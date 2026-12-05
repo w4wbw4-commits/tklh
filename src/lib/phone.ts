@@ -6,6 +6,7 @@
 // password-derivation secret ships in the client bundle.
 // ---------------------------------------------------------------------------
 import { functionsService } from "@/domain";
+import { challengeFor, rememberChallenge } from "@/lib/otpChallenge";
 
 const SAUDI_DIAL_CODE = "+966";
 
@@ -41,8 +42,11 @@ const invokeOtp = async <T>(body: Record<string, unknown>): Promise<T> => {
  * Ask the server to issue a code. Returns the code only while SMS delivery is
  * not configured (the server decides via `PHONE_OTP_DEV_ECHO`).
  */
-export const requestOtp = async (phoneE164: string): Promise<{ devCode?: string }> =>
-  invokeOtp<{ ok: true; devCode?: string }>({ action: "send", phone: phoneE164 });
+export const requestOtp = async (phoneE164: string): Promise<{ devCode?: string }> => {
+  const res = await invokeOtp<{ ok: true; devCode?: string; challengeId?: string }>({ action: "send", phone: phoneE164 });
+  rememberChallenge(phoneE164, res.challengeId);
+  return res;
+};
 
 export interface VerifyOtpResult {
   userId: string;
@@ -68,6 +72,7 @@ export const verifyOtpAndGetCredentials = async (
   invokeOtp<{ ok: true } & VerifyOtpResult>({
     action: "verify",
     phone: phoneE164,
+    challengeId: challengeFor(phoneE164),
     code: code.trim(),
     ...(displayName ? { displayName } : {}),
     ...(contactEmail ? { contactEmail } : {}),

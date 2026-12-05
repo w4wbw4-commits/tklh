@@ -25,6 +25,7 @@ const BodySchema = z.object({
   action: z.enum(["send", "verify"]),
   phone: z.string().max(20),
   code: z.string().max(12).optional(),
+  challengeId: z.string().uuid().optional(),
   displayName: z.string().max(200).nullish(),
   contactEmail: z.string().max(320).nullish(),
 });
@@ -109,16 +110,16 @@ Deno.serve(withCors(async (req) => {
       }
 
       const code = randomDigits(6);
-      const { error } = await admin.from("phone_otp_challenges").insert({
+      const { data: created, error } = await admin.from("phone_otp_challenges").insert({
         phone,
         code_hash: await sha256(code),
         expires_at: new Date(Date.now() + OTP_TTL_MS).toISOString(),
-      });
+      }).select("id").single();
       if (error) throw error;
 
       // TODO: send `code` over SMS once a provider is connected.
       const echo = Deno.env.get("PHONE_OTP_DEV_ECHO") === "true";
-      return json({ ok: true, ...(echo ? { devCode: code } : {}) });
+      return json({ ok: true, challengeId: created.id, ...(echo ? { devCode: code } : {}) });
     }
 
     // ------------------------------------------------------------ verify ----
@@ -127,9 +128,15 @@ Deno.serve(withCors(async (req) => {
       return json({ error: "Invalid code" }, 400);
     }
 
+    // A code can only be tried by the browser that requested it: the unguessable
+    // reference returned by "send" is required, so a stranger who knows only the
+    // phone number cannot spend (and exhaust) someone else's attempts.
+    if (!body.challengeId) return json({ error: "Invalid code" }, 400);
+
     const { data: challenges, error: loadError } = await admin
       .from("phone_otp_challenges")
       .select("id, code_hash, attempts, expires_at, consumed_at")
+      .eq("id", body.challengeId)
       .eq("phone", phone)
       .is("consumed_at", null)
       .order("created_at", { ascending: false })

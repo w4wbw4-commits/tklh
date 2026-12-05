@@ -2,6 +2,7 @@ import { db } from "@/domain/client";
 import * as authService from "@/domain/auth/service";
 import * as storageService from "@/domain/storage/service";
 import { phoneToSyntheticEmail } from "@/lib/phone";
+import { challengeFor, rememberChallenge } from "@/lib/otpChallenge";
 import type { Database } from "@/integrations/supabase/types";
 
 // ---------------------------------------------------------------------------
@@ -38,18 +39,21 @@ export interface CodeDelivery {
   devCode?: string;
 }
 
-export const sendPartnerCode = (phoneE164: string, purpose: "register" | "reset") =>
-  invoke<CodeDelivery>({ action: "send-code", phone: phoneE164, purpose });
+export const sendPartnerCode = async (phoneE164: string, purpose: "register" | "reset") => {
+  const res = await invoke<CodeDelivery & { challengeId?: string }>({ action: "send-code", phone: phoneE164, purpose });
+  rememberChallenge(phoneE164, res.challengeId);
+  return res as CodeDelivery;
+};
 
 /** Creates the auth account only. No vendor role, no vendor profile. */
 export const registerPartnerAccount = (phoneE164: string, code: string, password: string) =>
   invoke<{ ok: true; userId: string; email: string }>({
-    action: "register", phone: phoneE164, code, password,
+    action: "register", phone: phoneE164, code, password, challengeId: challengeFor(phoneE164),
   });
 
 export const resetPartnerPassword = (phoneE164: string, code: string, password: string) =>
   invoke<{ ok: true; userId: string; email: string }>({
-    action: "reset-password", phone: phoneE164, code, password,
+    action: "reset-password", phone: phoneE164, code, password, challengeId: challengeFor(phoneE164),
   });
 
 /** Phone + password sign-in (phone maps to the account's synthetic email). */
