@@ -1,0 +1,1 @@
+- Isolated end-to-end checks run a copy of the app (`review/phase1-db/harness/browser/start_env.sh`: app-overlay over a /tmp copy, clean env, local PostgREST + stub gateway on the disposable DB); the sandbox exports hosted-backend VITE_* vars, so the copy must be started with a scrubbed environment and the served client checked before any browser test.
