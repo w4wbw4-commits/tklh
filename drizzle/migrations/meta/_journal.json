@@ -274,6 +274,20 @@
       "when": 1796458232545,
       "tag": "0038_harden_reviews_visibility_and_package_price",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796589652953,
+      "tag": "0039_phase9_survey_founding_seats",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796590656523,
+      "tag": "0040_phase9_survey_tighten_grants",
+      "breakpoints": true
     }
   ]
 }

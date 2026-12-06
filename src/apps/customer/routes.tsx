@@ -30,6 +30,8 @@ const VendorPublicPage = lazyWithRetry(() => import("@/pages/VendorPublicPage.ts
 const Invitations = lazyWithRetry(() => import("@/pages/Invitations.tsx"));
 const InvitationBuilder = lazyWithRetry(() => import("@/pages/InvitationBuilder.tsx"));
 const InviteGuest = lazyWithRetry(() => import("@/pages/InviteGuest.tsx"));
+const Survey = lazyWithRetry(() => import("@/pages/Survey.tsx"));
+const SurveySeat = lazyWithRetry(() => import("@/pages/SurveySeat.tsx"));
 
 /** Customer web app (tklh.sa) — marketing, planner, dashboard, checkout, legal. */
 export const customerRoutes = [
@@ -61,4 +63,6 @@ export const customerRoutes = [
   <Route key="/invitations/builder" path="/invitations/builder" element={<InvitationBuilder />} />,
   <Route key="/invitations/builder/:id" path="/invitations/builder/:id" element={<InvitationBuilder />} />,
   <Route key="/invite" path="/invite/:slug" element={<InviteGuest />} />,
+  <Route key="/survey" path="/survey" element={<Survey />} />,
+  <Route key="/survey/seat" path="/survey/seat" element={<SurveySeat />} />,
 ];

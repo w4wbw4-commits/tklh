@@ -50,6 +50,7 @@ export const adminNav: AdminNavItem[] = [
   // العملاء — كل التسجيلات في مكان واحد (تسجيلات رحلة التخطيط + العملاء المحتملون)
   { key: "interest", labelKey: "admin.tabInterest", fallback: L("تسجيلات رحلة التخطيط", "Planning Journey Logs"), Icon: ClipboardList, tone: "warning", section: "clients" },
   { key: "pending", labelKey: "admin.tabPending", fallback: "الحجوزات المعلقة", Icon: Hourglass, tone: "warning", section: "clients" },
+  { key: "survey", labelKey: "admin.tabSurvey", fallback: L("الاستبيان", "Survey"), Icon: ClipboardList, section: "clients" },
   // المزودون
   { key: "applications", labelKey: "admin.tabApplications", fallback: L("طلبات الانضمام", "Join requests"), Icon: UserPlus, tone: "warning", section: "vendors" },
   { key: "verification", labelKey: "admin.tabVerification", fallback: "التحقق", Icon: ShieldCheck, section: "vendors" },

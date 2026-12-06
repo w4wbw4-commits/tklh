@@ -564,6 +564,45 @@ export type Database = {
           },
         ]
       }
+      founding_seats: {
+        Row: {
+          consent_contact_at: string
+          created_at: string
+          id: string
+          response_id: string | null
+          seat_no: number | null
+          user_id: string
+          utm: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          consent_contact_at: string
+          created_at?: string
+          id?: string
+          response_id?: string | null
+          seat_no?: number | null
+          user_id: string
+          utm?: Json | null
+        }
+        Update: {
+          consent_contact_at?: string
+          created_at?: string
+          id?: string
+          response_id?: string | null
+          seat_no?: number | null
+          user_id?: string
+          utm?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founding_seats_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "survey_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guests: {
         Row: {
           created_at: string
@@ -1303,6 +1342,40 @@ export type Database = {
           rating?: number
           updated_at?: string
           vendor_id?: string
+        }
+        Relationships: []
+      }
+      survey_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          client_id: string | null
+          created_at: string
+          duration_s: number | null
+          id: string
+          name: string | null
+          path: string
+          utm: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          client_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          id?: string
+          name?: string | null
+          path: string
+          utm?: Json | null
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          client_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          id?: string
+          name?: string | null
+          path?: string
+          utm?: Json | null
         }
         Relationships: []
       }
@@ -2268,6 +2341,11 @@ export type Database = {
         Args: { _event_date: string; _vendor_id: string }
         Returns: undefined
       }
+      reserve_seat: {
+        Args: { response_id?: string; utm?: Json }
+        Returns: Json
+      }
+      seats_left: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       app_role: "customer" | "vendor" | "admin"

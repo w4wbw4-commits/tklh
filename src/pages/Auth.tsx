@@ -25,6 +25,11 @@ import {
   verifyOtpAndGetCredentials,
 } from "@/lib/phone";
 import { upsertCustomerLead } from "@/lib/leads";
+import { L } from "@/i18n/bilingual";
+import { SURVEY_SETTINGS } from "@/design/survey";
+import { FOUNDER_TEXT } from "@/design/founders";
+import { getSessionName, setContactConsent } from "@/lib/survey/session";
+import { trackSurvey } from "@/lib/survey/track";
 import { isPendingPlanReady, loadPendingPlan } from "@/lib/pendingPlan";
 
 type Stage = "choice" | "phone" | "otp" | "profile";
@@ -46,7 +51,13 @@ const Auth = () => {
   };
 
   const { user, loading: authLoading } = useAuth();
-  const [stage, setStage] = useState<Stage>("choice");
+  // Visitors arriving from the survey sign up for a founding membership: they start at the phone step
+  // and tick the contact consent there. The sign-in logic itself is unchanged.
+  const fromSurvey = explicitRedirect === "/survey/seat";
+  const [stage, setStage] = useState<Stage>(fromSurvey ? "phone" : "choice");
+  const [surveyConsent, setSurveyConsent] = useState(false);
+  const [surveyConsentError, setSurveyConsentError] = useState(false);
+  useEffect(() => { if (fromSurvey) trackSurvey("register_view"); }, [fromSurvey]);
   const [localInput, setLocalInput] = useState("");
   const [phoneE164, setPhoneE164] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
@@ -103,9 +114,14 @@ const Auth = () => {
       toast.error(t("auth.phone.errors.invalid"));
       return;
     }
+    if (fromSurvey && !surveyConsent) {
+      setSurveyConsentError(true);
+      return;
+    }
     setSubmitting(true);
     try {
       const { devCode } = await requestOtp(normalized);
+      if (fromSurvey) setContactConsent(true);
       setPhoneE164(normalized);
       setStage("otp");
       setResendCooldown(30);
@@ -160,7 +176,7 @@ const Auth = () => {
       // First-time user (or missing details): collect name + email before
       // sending them into the app.
       if (needsProfile) {
-        setFullName(displayName ?? "");
+        setFullName(displayName ?? (fromSurvey ? getSessionName() : ""));
         setContactEmail(savedEmail ?? "");
         setProfileError(null);
         setStage("profile");
@@ -221,6 +237,7 @@ const Auth = () => {
 
       holdForProfileRef.current = false;
       toast.success(t("auth.phone.profileSaved"));
+      if (fromSurvey) trackSurvey("sign_up", { method: "phone" });
 
       const hasPendingPlan = isPendingPlanReady(loadPendingPlan());
       if (hasPendingPlan) setSavingPlan(true);
@@ -414,6 +431,35 @@ const Auth = () => {
                     </div>
                     <p className="text-[11px] text-foreground/55">{t("auth.phone.hint")}</p>
                   </div>
+
+                  {fromSurvey && (
+                    <div className="space-y-3">
+                      <p className="text-xs text-foreground/70">
+                        {L(...FOUNDER_TEXT.helper).replace("{n}", String(SURVEY_SETTINGS.seats))}
+                      </p>
+                      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed text-foreground/80">
+                        <input
+                          type="checkbox"
+                          checked={surveyConsent}
+                          onChange={(e) => { setSurveyConsent(e.target.checked); if (e.target.checked) setSurveyConsentError(false); }}
+                          aria-describedby={surveyConsentError ? "survey-consent-error" : undefined}
+                          className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                        />
+                        <span>
+                          {L(...FOUNDER_TEXT.consentBefore)}
+                          <Link to={SURVEY_SETTINGS.privacyPath} target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-4">
+                            {L(...FOUNDER_TEXT.consentLink)}
+                          </Link>
+                          {L(...FOUNDER_TEXT.consentAfter)}
+                        </span>
+                      </label>
+                      {surveyConsentError && (
+                        <p id="survey-consent-error" role="alert" className="text-xs text-destructive">
+                          {L(...FOUNDER_TEXT.consentNeeded)}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   <Button
                     type="submit"

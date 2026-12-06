@@ -32,6 +32,7 @@ import { AdminPendingBookings } from "@/components/tekillah/admin/AdminPendingBo
 import { AdminVendorApplications } from "@/components/tekillah/admin/AdminVendorApplications";
 import { AdminLayout } from "@/components/tekillah/admin/AdminLayout";
 import { AdminSecurityPanel } from "@/components/tekillah/admin/AdminSecurityPanel";
+import { AdminSurveyPanel } from "@/components/tekillah/admin/AdminSurveyPanel";
 import { EmptyState } from "@/components/tekillah/EmptyState";
 import { usersService, bookingsService, paymentsService, leadsService } from "@/domain";
 
@@ -171,6 +172,7 @@ const Admin = () => {
       case "incidents":    return <AdminIncidentReports />;
       case "security":     return <AdminSecurityPanel />;
       case "interest":     return <AdminSignups />;
+      case "survey":       return <AdminSurveyPanel />;
       case "reviews":
         return (
           <div className="space-y-8">

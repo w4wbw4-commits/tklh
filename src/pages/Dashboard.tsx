@@ -20,6 +20,7 @@ import { PaymentsPanel } from "@/components/tekillah/customer/PaymentsPanel";
 import { CreateEventDialog } from "@/components/tekillah/customer/CreateEventDialog";
 import { EventCommandHeader } from "@/components/tekillah/customer/EventCommandHeader";
 import { GuestDashboard } from "@/components/tekillah/customer/GuestDashboard";
+import { FoundingBanner } from "@/components/tekillah/survey/FoundingBanner";
 
 import chairMark from "/tklh-chair-mark.png";
 import type { EventRow } from "@/components/tekillah/customer/types";
@@ -143,6 +144,7 @@ const Dashboard = () => {
 
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <FoundingBanner userId={user.id} />
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
           {!activeEvent ? (
             <div
