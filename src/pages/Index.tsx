@@ -1,5 +1,6 @@
-import React, { lazy, Suspense } from "react";
-import { Link } from "react-router-dom";
+import React, { lazy, Suspense, useEffect } from "react";
+import { scrollToHashSection } from "@/lib/scrollToSection";
+import { Link, useLocation } from "react-router-dom";
 
 import { Navbar } from "@/components/tekillah/Navbar";
 import { Hero } from "@/components/tekillah/Hero";
@@ -61,7 +62,7 @@ const Footer = lazyWithRetry(() =>
 // Reserves vertical space so lazy-loaded sections don't cause layout shift.
 const SectionSkeleton = React.forwardRef<HTMLDivElement, { minHeight?: string }>(
   ({ minHeight = "40vh" }, ref) => (
-    <div ref={ref} style={{ minHeight }} className="mx-auto flex w-full max-w-5xl items-center justify-center px-6 py-10" aria-label="جارٍ التحميل">
+    <div ref={ref} style={{ minHeight }} className="mx-auto flex w-full max-w-5xl items-center justify-center px-6 py-10" role="status" aria-label="جارٍ التحميل">
       <div className="h-full w-full animate-pulse rounded-3xl bg-muted/40" style={{ minHeight }} />
     </div>
   ),
@@ -69,6 +70,9 @@ const SectionSkeleton = React.forwardRef<HTMLDivElement, { minHeight?: string }>
 SectionSkeleton.displayName = "SectionSkeleton";
 
 const Index = () => {
+  // Links such as /#tklh-packages land on their section, clear of the header.
+  const { hash, key } = useLocation();
+  useEffect(() => { if (hash) scrollToHashSection(); }, [hash, key]);
   return (
     <main className="customer-home min-h-screen bg-background">
       <Preloader />

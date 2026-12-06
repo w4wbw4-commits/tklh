@@ -37,3 +37,8 @@
 - The single-service 10% rule lives only in `tenPercentRule` (`src/lib/packageDeals.ts`); single-service listings show `solo`, package contents charge `base`.
 - Car photos are files in `public/cars/` (`<slug>-1..4.webp` plus `-thumb`), switched on per car in `src/design/carPhotos.ts`; `assetUrl` passes site paths starting with `/` through, so the catalog bucket is not needed for them.
 - The survey keeps question data in `src/design/survey.ts` and rules in `src/lib/survey/logic.ts` (pure, tested); answers store the Arabic option text under `qN` keys whatever language was shown, the name stays in memory only (never browser storage), and membership numbers come only from the `reserve_seat` database function, never from client code.
+
+- Customer dialogs, sheets and lightboxes go through `Overlay`/`OverlayBar` (`src/components/tekillah/overlay`), and view-switching rows through `tabRow`, so focus return, the scroll lock and tab keys behave the same everywhere; bars inside an overlay are plain blocks, never `<header>`/`<footer>`.
+- Content pictures take their attributes from `catalogImg` (`src/design/images.ts`): catalog files are requested resized as WebP through the storage image resizer, so stored originals are never edited or re-uploaded.
+- Customer-only style fixes are scoped with `html[data-area="customer"]` (set by `useSiteArea`), so the partner portal and admin never inherit them; in-page section links use `scrollToSection` (header offset, stops on any user input).
+- The homepage opening screen is painted by `index.html` + `public/boot.js` (external file because the production content policy forbids inline scripts) and handed over to `Preloader`; brand fonts are WOFF2 with the OTF kept only as fallback.

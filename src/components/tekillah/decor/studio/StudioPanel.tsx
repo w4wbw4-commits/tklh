@@ -1,4 +1,5 @@
 import { Plus, Trash2, Check } from "lucide-react";
+import { catalogImg } from "@/design/images";
 import { Button } from "@/components/ui/button";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { Textarea } from "@/components/ui/textarea";
@@ -96,7 +97,7 @@ function StageTab({ api }: { api: PanelApi }) {
             const diff = k.price - original;
             return (
               <Button key={k.id} type="button" variant="ghost" className={`ks-base ${d.baseKosha === k.id ? "selected" : ""}`} aria-pressed={d.baseKosha === k.id} aria-label={`كوشة ${k.code}`} onClick={() => api.rebaseTo(k.id)}>
-                <img src={assetUrl(k.img)} alt={k.desc} loading="lazy" />
+                <img {...catalogImg(k.img, "thumb")} alt={k.desc} />
                 <strong>{k.code}</strong>
                 <span className={diff < 0 ? "decor-lower" : diff > 0 ? "decor-higher" : "pkg-gold"}>{api.originalBase === k.id ? "الحالية" : diff === 0 ? "نفس السعر" : `${diff > 0 ? "+" : "−"}${num(Math.abs(diff))}`}</span>
               </Button>

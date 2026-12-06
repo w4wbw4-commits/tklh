@@ -1,54 +1,64 @@
 /* Thmanyah Sans — brand font */
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('/__l5e/assets-v1/1c63fd9b-9f21-442e-8a85-db194706e240/thmanyahsans-Light.otf') format('opentype');
+  src: url('/__l5e/assets-v1/5fa3bb36-5173-4d01-9920-9c7432ebd1ba/thmanyahsans-Light.woff2') format('woff2'),
+       url('/__l5e/assets-v1/1c63fd9b-9f21-442e-8a85-db194706e240/thmanyahsans-Light.otf') format('opentype');
   font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('/__l5e/assets-v1/ffb36e18-64a1-471d-9d40-4d8b03d39ef7/thmanyahsans-Regular.otf') format('opentype');
+  src: url('/__l5e/assets-v1/2c3cbbb5-d29c-4eef-9811-c11671ce6018/thmanyahsans-Regular.woff2') format('woff2'),
+       url('/__l5e/assets-v1/ffb36e18-64a1-471d-9d40-4d8b03d39ef7/thmanyahsans-Regular.otf') format('opentype');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('/__l5e/assets-v1/daeb5d32-d880-44b7-8ac8-b2b82aa9d9f1/thmanyahsans-Medium.otf') format('opentype');
+  src: url('/__l5e/assets-v1/b3ac6166-f626-4afe-8632-1e9804eb8b1a/thmanyahsans-Medium.woff2') format('woff2'),
+       url('/__l5e/assets-v1/daeb5d32-d880-44b7-8ac8-b2b82aa9d9f1/thmanyahsans-Medium.otf') format('opentype');
   font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('/__l5e/assets-v1/7c4d2f3a-eb86-428e-8891-3d875c6ac003/thmanyahsans-Bold.otf') format('opentype');
+  src: url('/__l5e/assets-v1/07ce9d66-6364-49e5-a195-b9fbafdd3231/thmanyahsans-Bold.woff2') format('woff2'),
+       url('/__l5e/assets-v1/7c4d2f3a-eb86-428e-8891-3d875c6ac003/thmanyahsans-Bold.otf') format('opentype');
   font-weight: 700; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('/__l5e/assets-v1/98a9eb5a-1669-472c-8352-281313db11d3/thmanyahsans-Black.otf') format('opentype');
+  src: url('/__l5e/assets-v1/3e1c3521-58aa-4a11-99b0-69f622e12fcd/thmanyahsans-Black.woff2') format('woff2'),
+       url('/__l5e/assets-v1/98a9eb5a-1669-472c-8352-281313db11d3/thmanyahsans-Black.otf') format('opentype');
   font-weight: 900; font-style: normal; font-display: swap;
 }
 
 /* Thmanyah Serif Display — headings */
 @font-face {
   font-family: 'Thmanyah Serif Display';
-  src: url('/__l5e/assets-v1/2bc6a75d-c3b3-4c14-a8b8-69343d7236c1/thmanyahserifdisplay-Light.otf') format('opentype');
+  src: url('/__l5e/assets-v1/d0bf59c7-c2b3-4b09-b5c6-c083bd74032d/thmanyahserifdisplay-Light.woff2') format('woff2'),
+       url('/__l5e/assets-v1/2bc6a75d-c3b3-4c14-a8b8-69343d7236c1/thmanyahserifdisplay-Light.otf') format('opentype');
   font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Serif Display';
-  src: url('/__l5e/assets-v1/59dc5436-c82b-46af-bffd-b5e7306c70a7/thmanyahserifdisplay-Regular.otf') format('opentype');
+  src: url('/__l5e/assets-v1/90a92960-e5f9-4c60-a1db-fba40b59844f/thmanyahserifdisplay-Regular.woff2') format('woff2'),
+       url('/__l5e/assets-v1/59dc5436-c82b-46af-bffd-b5e7306c70a7/thmanyahserifdisplay-Regular.otf') format('opentype');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Serif Display';
-  src: url('/__l5e/assets-v1/4feda739-059e-4292-a555-f40b69a0ed09/thmanyahserifdisplay-Medium.otf') format('opentype');
+  src: url('/__l5e/assets-v1/8fb0a243-9e86-4d03-8f13-4fc9a531eed3/thmanyahserifdisplay-Medium.woff2') format('woff2'),
+       url('/__l5e/assets-v1/4feda739-059e-4292-a555-f40b69a0ed09/thmanyahserifdisplay-Medium.otf') format('opentype');
   font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Serif Display';
-  src: url('/__l5e/assets-v1/ecd6ea4f-da6d-428b-b5de-3bf85b029d91/thmanyahserifdisplay-Bold.otf') format('opentype');
+  src: url('/__l5e/assets-v1/96e9fff1-acf3-4fe3-af9c-a5e7867a7b64/thmanyahserifdisplay-Bold.woff2') format('woff2'),
+       url('/__l5e/assets-v1/ecd6ea4f-da6d-428b-b5de-3bf85b029d91/thmanyahserifdisplay-Bold.otf') format('opentype');
   font-weight: 700; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Thmanyah Serif Display';
-  src: url('/__l5e/assets-v1/c7e732b6-4d21-46be-b740-12d0f5723de5/thmanyahserifdisplay-Black.otf') format('opentype');
+  src: url('/__l5e/assets-v1/7cca73b3-4d11-4472-9e54-40b08c05ce51/thmanyahserifdisplay-Black.woff2') format('woff2'),
+       url('/__l5e/assets-v1/c7e732b6-4d21-46be-b740-12d0f5723de5/thmanyahserifdisplay-Black.otf') format('opentype');
   font-weight: 900; font-style: normal; font-display: swap;
 }
 
@@ -892,3 +902,17 @@ img, svg, video, canvas { max-width: 100%; }
   --decor-stroke-7: hsl(0 0% 0% / .22);
   --decor-stroke-8: hsl(0 0% 0% / .15);
 }
+
+/* Phase 1 foundation: customer pages only (the partner portal and admin keep their look).
+   Faint text utilities are lifted to at least 4.5:1 on the paper, card and muted surfaces. */
+html[data-area="customer"] .text-foreground\/40,
+html[data-area="customer"] .text-foreground\/45,
+html[data-area="customer"] .text-foreground\/50,
+html[data-area="customer"] .text-foreground\/55,
+html[data-area="customer"] .text-foreground\/60 { color: hsl(var(--foreground) / 0.72); }
+html[data-area="customer"] .text-primary\/55,
+html[data-area="customer"] .text-primary\/60 { color: hsl(var(--primary) / 0.72); }
+html[data-area="customer"] .text-green\/60 { color: hsl(var(--green) / 0.72); }
+
+/* No smooth scrolling underneath an open dialog, sheet or lightbox. */
+html[data-overlay-open] { scroll-behavior: auto !important; }

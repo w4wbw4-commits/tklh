@@ -27,7 +27,7 @@ export const WaxSeal = ({
     />
     <div className="absolute inset-[6px] rounded-full border border-[hsl(var(--gold))]/45" />
     <img
-      src="/tklh-chair-mark.png"
+      src="/tklh-chair-mark-s.png"
       alt=""
       aria-hidden
       className="relative w-[42%] opacity-90 brightness-0 invert"

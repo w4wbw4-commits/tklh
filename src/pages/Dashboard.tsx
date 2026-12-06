@@ -22,7 +22,7 @@ import { EventCommandHeader } from "@/components/tekillah/customer/EventCommandH
 import { GuestDashboard } from "@/components/tekillah/customer/GuestDashboard";
 import { FoundingBanner } from "@/components/tekillah/survey/FoundingBanner";
 
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 import type { EventRow } from "@/components/tekillah/customer/types";
 import { useTranslation } from "react-i18next";
 import { fmtDate } from "@/i18n/format";

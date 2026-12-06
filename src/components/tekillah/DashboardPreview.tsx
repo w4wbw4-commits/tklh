@@ -8,7 +8,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const hairline = "1px solid hsl(var(--green) / 0.22)";

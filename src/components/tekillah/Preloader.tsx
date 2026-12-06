@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import logoAsset from "/tklh-logo-light.png";
+import logoAsset from "/tklh-logo-light-s.webp";
 
 
 /**
@@ -21,6 +21,25 @@ const OLIVE = "#233324";
 export const Preloader = () => {
   const { t } = useTranslation();
   const [ready, setReady] = useState(false);
+  // On a fresh visit index.html has already painted this same screen (green + logo)
+  // before the app loaded. Then the logo stays that first picture: this component
+  // lays the slogan over it and fades both out together.
+  const [boot] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("tklh-home-boot"));
+
+  useEffect(() => {
+    if (!boot) return;
+    const html = document.documentElement;
+    html.classList.add("tklh-boot-live");
+    return () => html.classList.remove("tklh-home-boot", "tklh-boot-live", "tklh-boot-out");
+  }, [boot]);
+
+  useEffect(() => {
+    if (!boot || !ready) return;
+    const html = document.documentElement;
+    html.classList.add("tklh-boot-out");
+    const t = window.setTimeout(() => html.classList.remove("tklh-home-boot", "tklh-boot-live", "tklh-boot-out"), 600);
+    return () => window.clearTimeout(t);
+  }, [boot, ready]);
 
   useEffect(() => {
     const start = performance.now();
@@ -56,7 +75,7 @@ export const Preloader = () => {
     <div
       aria-hidden={ready}
       role="status"
-      className={`fixed inset-0 z-[9999] grid place-items-center bg-green transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[9999] grid place-items-center ${boot ? "bg-transparent" : "bg-green"} transition-all duration-500 ease-out ${
         ready ? "pointer-events-none scale-95 opacity-0" : "opacity-100"
       }`}
       style={{ willChange: "opacity, transform" }}
@@ -65,8 +84,12 @@ export const Preloader = () => {
         <img
           src={logoAsset}
           alt="TKLH تِكله"
+          width={480}
+          height={239}
+          decoding="async"
           className="h-24 w-auto sm:h-28 object-contain select-none"
           draggable={false}
+          style={boot ? { visibility: "hidden" } : undefined}
         />
         <span className="font-tagline text-lg font-medium tracking-wide text-cream sm:text-xl">
           {t("preloader.slogan")}

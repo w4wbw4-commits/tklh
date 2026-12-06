@@ -15,7 +15,7 @@ import { Reveal } from "@/components/tekillah/Reveal";
 import { ProblemSolutionAbout } from "@/components/tekillah/ProblemSolutionAbout";
 import { OccasionsSection } from "@/components/tekillah/OccasionsSection";
 import { SEO } from "@/components/SEO";
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 
 const Footer = lazy(() =>
   import("@/components/tekillah/Footer").then((m) => ({ default: m.Footer })),

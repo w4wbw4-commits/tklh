@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { LucideIcon } from "lucide-react";
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 
 interface EmptyStateProps {
   /** Kept for API compatibility — the official chair mark is used instead. */

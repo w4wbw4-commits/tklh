@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import lightLogo from "/tklh-logo-light.png";
+import lightLogo from "/tklh-logo-light-s.webp";
 
 /**
  * Brand Logo — official TKLH / تِكله lockup (Arabic wordmark + Latin "Tklh"
@@ -69,6 +69,9 @@ export const Logo = ({
         <img
           src={lightLogo}
           alt="TKLH تِكله"
+          width={480}
+          height={239}
+          decoding="async"
           className={`${MARK} h-8 w-auto object-contain select-none sm:h-9`}
           draggable={false}
         />

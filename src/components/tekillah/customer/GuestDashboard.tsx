@@ -9,7 +9,7 @@ import { Button as UIButton } from "@/components/ui/button";
 import {
   LayoutDashboard, Map, Users, Receipt, Radio, ListChecks, ArrowRight,
 } from "lucide-react";
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 
 /**
  * GuestDashboard — the visitor mode of /dashboard.

@@ -1,7 +1,8 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { Undo2, Redo2, RotateCcw, Download, Upload, Maximize2, ImageDown, ChevronUp, ChevronDown, AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { assetUrl } from "@/data/tklhCatalog";
+import { catalogImg } from "@/design/images";
+import { tabRow } from "@/components/tekillah/overlay/tabRow";
 import { num } from "@/lib/tklhPackages";
 import {
   historyReducer, initHistory, validateDesign, hasErrors, priceSplit, specText, designSpec, rebase, presetFor, parseDesign, findKosha, tryEdit,
@@ -135,6 +136,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
   };
 
   const label3d = threeState === "failed" ? null : view === "3d";
+  const studioTabs = tabRow({ ids: TABS.map(t => t.id), value: tab, onChange: (id: StudioTab) => { setTab(id); setSheetOpen(true); }, prefix: "ks-tab", label: "أقسام التصميم", panelId: "ks-tabpanel" });
   return (
     <div className={`pkg-scope kstudio kstudio-${variant}`} dir="rtl" onKeyDown={onKey}>
       {header}
@@ -174,17 +176,17 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
           </div>
           <p className="ks-help">{view === "2d" ? "اضغطي على أي قطعة لتعديلها، واسحبيها لمكان ثاني. بالكيبورد: Tab للتنقل، الأسهم للتحريك، وShift مع الأسهم للمقاس." : "اسحبي لتدوير الكاميرا، وكبّري بالعجلة أو بإصبعين. اضغطي على أي قطعة لتعديلها."}</p>
           {issues.length > 0 && <ul className="ks-issues" aria-live="polite">{issues.slice(0, 5).map((i, k) => <li key={k} className={i.level}><AlertTriangle size={14} />{i.message}<Button type="button" variant="link" size="sm" onClick={() => select(i.objectId)}>حدديها</Button></li>)}</ul>}
-          {base && <div className="ks-base-strip"><img src={assetUrl(base.img)} alt={base.desc} /><div><strong>الأساس: كوشة {base.code}</strong><p>{base.desc}</p><small>الصورة الحقيقية هي مرجع التنفيذ. الرسم والمعاينة للتوضيح فقط.</small></div></div>}
+          {base && <div className="ks-base-strip"><img {...catalogImg(base.img, "thumb")} alt={base.desc} /><div><strong>الأساس: كوشة {base.code}</strong><p>{base.desc}</p><small>الصورة الحقيقية هي مرجع التنفيذ. الرسم والمعاينة للتوضيح فقط.</small></div></div>}
         </section>
         <section className={`ks-panel ${sheetOpen ? "open" : ""}`} aria-label="خيارات التصميم">
           <Button type="button" variant="ghost" className="ks-sheet-handle" aria-expanded={sheetOpen} onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? <ChevronDown /> : <ChevronUp />}<span>الخيارات</span></Button>
-          <div className="ks-tabs" role="tablist" aria-label="أقسام التصميم">
-            {TABS.map(t => <Button key={t.id} type="button" role="tab" id={`ks-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="ks-tabpanel" variant="ghost" className={tab === t.id ? "active" : ""} onClick={() => { setTab(t.id); setSheetOpen(true); }}>{t.label}</Button>)}
+          <div className="ks-tabs" {...studioTabs.list}>
+            {TABS.map(t => <Button key={t.id} type="button" {...studioTabs.tab(t.id)} variant="ghost" className={tab === t.id ? "active" : ""} onClick={() => { setTab(t.id); setSheetOpen(true); }}>{t.label}</Button>)}
           </div>
           <div className="ks-panel-scroll" role="tabpanel" id="ks-tabpanel" aria-labelledby={`ks-tab-${tab}`}><StudioPanel api={api} tab={tab} /></div>
         </section>
       </div>
-      <footer className="ks-footer">
+      <div className="ks-footer">
         <div className="ks-price">
           <div><span>السعر الأساسي المعروف</span><strong>{split.knownBasePrice != null ? `${num(split.knownBasePrice)} ر.س` : "يحدده المنسق"}</strong>{split.baseCode && <small>كوشة {split.baseCode}</small>}</div>
           <p>{INCLUDED_NOTE}</p>
@@ -201,7 +203,7 @@ export function StudioEditor({ initial, variant, onCancel, onSave, onRequestQuot
           {onRequestQuote && <Button type="button" disabled={!!errors.length} onClick={() => save(onRequestQuote)}>طلب عرض سعر</Button>}
         </div>
         <p className="ks-status" role="status" aria-live="polite">{status}</p>
-      </footer>
+      </div>
     </div>
   );
 }

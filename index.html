@@ -28,15 +28,30 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <!-- Preload critical brand fonts -->
-    <link rel="preload" as="font" type="font/otf" crossorigin
-      href="/__l5e/assets-v1/ffb36e18-64a1-471d-9d40-4d8b03d39ef7/thmanyahsans-Regular.otf" />
-    <link rel="preload" as="font" type="font/otf" crossorigin
-      href="/__l5e/assets-v1/ecd6ea4f-da6d-428b-b5de-3bf85b029d91/thmanyahserifdisplay-Bold.otf" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+      href="/__l5e/assets-v1/2c3cbbb5-d29c-4eef-9811-c11671ce6018/thmanyahsans-Regular.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+      href="/__l5e/assets-v1/96e9fff1-acf3-4fe3-af9c-a5e7867a7b64/thmanyahserifdisplay-Bold.woff2" />
 
     <!-- Typography system: Tajawal (Arabic) + Inter (Latin / numerals) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" />
+    <!-- Loaded as a normal stylesheet by /boot.js so it never blocks the first paint. -->
+    <link rel="preload" as="style" id="tklh-web-fonts" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" />
+
+    <!-- Opening screen of the homepage, painted before the app loads (same look as the app's own). -->
+    <link rel="preload" as="image" href="/tklh-logo-light-s.webp" fetchpriority="high" />
+    <style>
+      .tklh-boot { display: none; }
+      html.tklh-home-boot .tklh-boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #163726; }
+      .tklh-boot img { height: 6rem; width: auto; margin-bottom: 44px; }
+      @media (min-width: 640px) { .tklh-boot img { height: 7rem; } }
+      html.tklh-boot-live .tklh-boot img { animation: tklhBootBreath 2.4s ease-in-out infinite; }
+      html.tklh-boot-out .tklh-boot { opacity: 0; transform: scale(.95); transition: opacity .5s ease-out, transform .5s ease-out; pointer-events: none; }
+      @keyframes tklhBootBreath { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+      @media (prefers-reduced-motion: reduce) { html.tklh-boot-live .tklh-boot img { animation: none; } html.tklh-boot-out .tklh-boot { transition: none; } }
+    </style>
+    <script src="/boot.js"></script>
 
 
 
@@ -243,6 +258,7 @@
   </head>
 
   <body>
+    <div class="tklh-boot" aria-hidden="true"><img src="/tklh-logo-light-s.webp" alt="" width="480" height="239" /></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

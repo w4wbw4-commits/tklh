@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { eventsService, bookingsService } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { fmtNumber, fmtDate } from "@/i18n/format";
-import chairMark from "/tklh-chair-mark.png";
+import chairMark from "/tklh-chair-mark-s.png";
 import type { EventRow } from "./types";
 
 /**

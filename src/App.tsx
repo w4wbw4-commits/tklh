@@ -18,6 +18,7 @@ import { customerRoutes } from "./apps/customer/routes";
 import { partnerRoutes } from "./apps/partner/routes";
 import { adminRoutes, adminAuthRoutes } from "./apps/admin/routes";
 import { PackageProvider } from "@/components/tekillah/packages/PackageContext";
+import { useSiteArea } from "@/lib/siteArea";
 
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
 
@@ -58,6 +59,7 @@ const RouteAwareTheme = ({ children }: { children: React.ReactNode }) => {
 const ShellRoutes = () => {
   // Subscribing to the language re-renders every page when it changes.
   useTranslation();
+  useSiteArea();
   const shell = resolveShell();
 
   if (shell === "partner") {
