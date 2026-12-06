@@ -42,3 +42,5 @@
 - Content pictures take their attributes from `catalogImg` (`src/design/images.ts`): catalog files are requested resized as WebP through the storage image resizer, so stored originals are never edited or re-uploaded.
 - Customer-only style fixes are scoped with `html[data-area="customer"]` (set by `useSiteArea`), so the partner portal and admin never inherit them; in-page section links use `scrollToSection` (header offset, stops on any user input).
 - The homepage opening screen is painted by `index.html` + `public/boot.js` (external file because the production content policy forbids inline scripts) and handed over to `Preloader`; brand fonts are WOFF2 with the OTF kept only as fallback.
+
+- Package stage/window display data lives in `src/design/packageNames.ts` and `decorLooks.ts`; prices come only from the price-file deal, so a look change never reprices.

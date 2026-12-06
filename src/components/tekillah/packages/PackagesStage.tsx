@@ -1,52 +1,61 @@
-import { useState } from "react";
-import { Overlay, OverlayBar } from "@/components/tekillah/overlay/Overlay";
-import { useNavigate } from "react-router-dom";
+import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, ArrowRight, ImageOff, MapPin, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Building2, Camera, Car, Coffee, Flame, Flower2, Music, Smartphone, Sparkles, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { V2, type Deal } from "@/data/tklhCatalog.v2";
-import { SECTIONS, dealLines, dealsOf, isLine, type Section } from "@/lib/packageDeals";
-import { num } from "@/lib/tklhPackages";
-import { usePackage } from "./PackageContext";
+import { SECTIONS, dealLines, dealsOf, type Section } from "@/lib/packageDeals";
+import { DEFAULT_EVENT, num } from "@/lib/tklhPackages";
+import { tabRow } from "@/components/tekillah/overlay/tabRow";
+import { FEATURED_LABEL, FEATURED_TIER, PACKAGE_NAMES, SECTION_NAMES, VENUE_EN } from "@/design/packageNames";
+import { STAGE_CARDS, lookByName, lookImage, type StageSpot } from "@/design/decorLooks";
+import { PackageWindow } from "./PackageWindow";
 import "@/styles/packages.css";
 import "@/styles/packages-stage.css";
+import "@/styles/stage.css";
 
-const SECTION_NAMES: Record<Section, [string, string]> = { men: ["الرجال", "Men"], women: ["النساء", "Women"], both: ["القسمين", "Both sections"] };
-const SECTION_TITLES: Record<Section, [string, string]> = { men: ["باقة جاهزة في الرياض · قسم الرجال", "Ready package in Riyadh · men's section"], women: ["باقة جاهزة في الرياض · قسم النساء", "Ready package in Riyadh · women's section"], both: ["باقة جاهزة في الرياض · القسمين", "Ready package in Riyadh · both sections"] };
-const GUESTS: Record<Section, [string, string]> = { men: ["100 رجل", "100 men"], women: ["100 امرأة", "100 women"], both: ["100 رجل و100 امرأة", "100 men and 100 women"] };
-const PICK: Deal["tier"] = "tklh";
+export const LINE_ICONS: Record<string, LucideIcon> = { "المكان": Building2, "الضيافة": Coffee, "العشاء": UtensilsCrossed, "التصوير": Camera, "التنسيق": Flower2, "الفرقة": Music, "سيارة العريس": Car, "البخور والعود": Flame, "الزفة": Sparkles, "المحتوى": Smartphone };
+const VENUE = V2.venues.find(v => v.id === "amsiya") ?? V2.venues[0];
 
-/** Homepage packages stage: 3 sections × الباقة 1 · 2 · 3 from the approved price file. A package opens in a dialog; booking continues on /package/:tier. */
+/** Guests the package prices are worked out for today (the project's own basis, per section). */
+export function guestsText(section: Section, ar: boolean) {
+  const men = ar ? `${num(DEFAULT_EVENT.men)} رجل` : `${num(DEFAULT_EVENT.men)} men`;
+  const women = ar ? `${num(DEFAULT_EVENT.women)} امرأة` : `${num(DEFAULT_EVENT.women)} women`;
+  return section === "men" ? men : section === "women" ? women : ar ? `${men} و${women}` : `${men} and ${women}`;
+}
+
+/** Homepage packages stage: 3 sections × الباقة 1 · 2 · 3 from the approved price file, each on a hand-held card. A card opens the package window. */
 export function PackagesStage() {
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
-  const navigate = useNavigate(); const { openDeal } = usePackage();
   const [section, setSection] = useState<Section>("both"); const [open, setOpen] = useState<Deal | null>(null);
-  const close = () => setOpen(null);
-  const sar = tx("ر.س", "SAR"); const Arrow = ar ? ArrowLeft : ArrowRight;
-  const packageName = (d: Deal) => tx(d.name, `Package ${d.name.replace(/\D/g, "")}`);
-  const book = (d: Deal) => { openDeal(d.tier, d.section); setOpen(null); navigate(`/package/${d.tier}`); };
-  const onTabKey = (e: React.KeyboardEvent) => { const step = e.key === "ArrowLeft" ? (ar ? 1 : -1) : e.key === "ArrowRight" ? (ar ? -1 : 1) : 0; if (!step) return; e.preventDefault(); const next = SECTIONS[(SECTIONS.indexOf(section) + step + SECTIONS.length) % SECTIONS.length]; setSection(next); document.getElementById(`pkg-tab-${next}`)?.focus(); };
-  return <section className="pkg-scope pkg-home pkg-stage" id="tklh-packages" dir={ar ? "rtl" : "ltr"}><div className="pkg-container">
-    <header className="pkg-section-heading"><span className="pkg-kicker">TKLH · PACKAGES</span><h2>{tx("اختر باقتك وحنا لك تكله!", "Pick your package and leave it to TKLH!")}</h2><p>{tx("قاعة، تنسيق، عشاء، ضيافة، تصوير وفرقة في باقة وحدة. افتح أي باقة وشوف كل خدمة بصورتها وسعرها، وبدّل اللي تبيه.", "Venue, decor, dinner, hospitality, photography and a band in one package. Open any package to see each service with its price, and swap what you like.")}</p><small>{tx(V2.basis, "100 guests per section, a Thursday, Amsiyat Ahla Al-Layali Hall, venue included")}</small></header>
-    <div className="pkg-stage-tabs" role="tablist" aria-label={tx("قسم الباقة", "Package section")} onKeyDown={onTabKey}>{SECTIONS.map(s => <button key={s} id={`pkg-tab-${s}`} type="button" role="tab" aria-selected={section === s} aria-controls="pkg-stage-panel" tabIndex={section === s ? 0 : -1} className={section === s ? "active" : ""} onClick={() => setSection(s)}>{tx(...SECTION_NAMES[s])}</button>)}</div>
-    <div className="pkg-home-grid" id="pkg-stage-panel" role="tabpanel" aria-labelledby={`pkg-tab-${section}`}>{dealsOf(section).map(d => { const pick = d.tier === PICK; const labs = [...new Set(dealLines(d).map(l => tx(l.lab, l.labEn)))];
-      return <article key={d.key} className={`pkg-home-card pkg-stage-card ${pick ? "recommended" : ""}`}>{pick && <span className="pkg-ribbon">{tx("اختيار تِكله", "TKLH's pick")}</span>}
-        <div className="pkg-home-card-body"><span className="pkg-kicker">{tx(...SECTION_TITLES[d.section])}</span><h3>{packageName(d)}</h3><div className="pkg-hall-line"><MapPin size={16} />{tx(V2.venueLine, "Amsiyat Ahla Al-Layali Hall · East Riyadh · or a resort of your choice")}</div><div className="pkg-chips">{labs.map(l => <span key={l}>{l}</span>)}</div>
-          <div className="pkg-card-total"><small>{tx("تبدأ من", "Starts from")} · {tx(...GUESTS[d.section])}</small><div><strong>{num(d.total)}</strong><span>{sar}</span></div></div>
-          <Button variant="ghost" className={pick ? "pkg-open featured" : "pkg-open"} aria-label={`${tx("افتح الباقة", "Open package")}: ${packageName(d)} · ${tx(...SECTION_NAMES[d.section])}`} onClick={() => setOpen(d)}>{tx("افتح الباقة", "Open package")} <Arrow /></Button></div>
-      </article>; })}</div>
-    <Overlay open={!!open} onClose={close} overlayClassName="pkg-modal-overlay" className="pkg-scope pkg-deal" dir={ar ? "rtl" : "ltr"}>{open && <>
-      <OverlayBar className="pkg-sheet-header"><span className="pkg-kicker">{tx(...SECTION_TITLES[open.section])}</span><Dialog.Title>{packageName(open)}{open.tier === PICK && <span className="pkg-deal-pick">{tx("اختيار تِكله", "TKLH's pick")}</span>}</Dialog.Title><Dialog.Description>{tx(V2.basis, "100 guests per section, a Thursday, Amsiyat Ahla Al-Layali Hall, venue included")}</Dialog.Description><Dialog.Close asChild><Button size="icon" variant="ghost" className="pkg-sheet-close" aria-label={tx("إغلاق الباقة", "Close package")}><X /></Button></Dialog.Close></OverlayBar>
-      <div className="pkg-sheet-scroll">
-        <div className="pkg-deal-venue"><div className="pkg-deal-venue-photo"><ImageOff aria-hidden="true" /><span>{tx("الصور الحقيقية قريبًا", "Real photos coming soon")}</span></div><p><MapPin size={16} aria-hidden="true" />{tx(V2.venueLine, "Amsiyat Ahla Al-Layali Hall · East Riyadh · or a resort of your choice")}</p></div>
-        <ul className="pkg-deal-lines">{open.lines.map((l, i) => isLine(l)
-          ? <li key={i} className="pkg-deal-line"><div><span className="pkg-deal-lab">{tx(l.lab, l.labEn)}{l.upgraded && <em>{tx("مطوّر", "Upgraded")}</em>}</span><p>{tx(l.name, l.nameEn)}</p></div><strong>{num(l.price)} <small>{sar}</small></strong></li>
-          : <li key={i} className="pkg-deal-head"><h3>{tx(l.head, l.headEn)}</h3><span>{tx(l.sub, l.subEn)}</span></li>)}</ul>
+  const sar = tx("ر.س", "SAR");
+  const tabs = tabRow<Section>({ ids: SECTIONS as readonly Section[], value: section, onChange: setSection, prefix: "pkg-tab", label: tx("قسم الباقة", "Package section"), panelId: "pkg-stage-panel" });
+  // The photo follows the card's place on screen: the hand on the outer side holds the outer card.
+  const spots: StageSpot[] = ar ? ["r", "c", "l"] : ["l", "c", "r"];
+  return <section className="pkg-scope stg-wrap" id="tklh-packages" dir={ar ? "rtl" : "ltr"}>
+    <div className="stg">
+      <img className="stg-bg" src={`/stage/c-${section}.webp`} alt="" width={1280} height={853} loading="lazy" decoding="async" />
+      <div className="pkg-container">
+        <div className="pkg-section-heading stg-heading"><span className="pkg-kicker">TKLH · PACKAGES</span><h2>{tx("اختر باقتك وحنا لك تكله!", "Pick your package and leave it to TKLH!")}</h2><p>{tx("قاعة، تنسيق، عشاء، ضيافة، تصوير وفرقة في باقة وحدة. افتح أي باقة وشوف كل خدمة بصورتها وسعرها، وبدّل اللي تبيه.", "Venue, decor, dinner, hospitality, photography and a band in one package. Open any package to see each service with its price, and swap what you like.")}</p><small>{tx(V2.basis, "100 guests per section, a Thursday, Amsiyat Ahla Al-Layali Hall, venue included")}</small></div>
+        <div className="stg-tabs" {...tabs.list}>{SECTIONS.map(s => <button key={s} type="button" {...tabs.tab(s)} className={section === s ? "active" : ""} onClick={() => setSection(s)}>{tx(...SECTION_NAMES[s])}</button>)}</div>
+        <div className="stg-row" {...tabs.panel}>{dealsOf(section).map((d, i) => {
+          const pick = d.tier === FEATURED_TIER; const name = tx(...PACKAGE_NAMES[d.tier]); const spot = spots[i]; const [cx, cy, cw, ch] = STAGE_CARDS[section][spot];
+          const lines = dealLines(d); const basics = [...new Map(lines.filter(l => !l.extra).map(l => [l.lab, l])).values()]; const extras = lines.filter(l => l.extra).length;
+          const look = lookByName(lines.find(l => l.look)?.look);
+          return <article key={d.key} className={`stg-hold spot-${spot}${pick ? " pick" : ""}${look ? "" : " plain"}`} style={{ "--cx": cx, "--cy": cy, "--cw": cw, "--ch": ch } as CSSProperties}>
+            <img className="stg-photo" src={`/stage/a-${section}-${spot}.webp`} alt="" width={1024} height={1536} loading="lazy" decoding="async" />
+            <button type="button" className="stg-card" aria-haspopup="dialog" aria-label={`${tx("افتح الباقة", "Open package")}: ${name} · ${tx(...SECTION_NAMES[section])} · ${num(d.total)} ${sar}`} onClick={() => setOpen(d)}>
+              {look && <img className="stg-arch" {...lookImage.cover(look.id)} alt="" loading="lazy" decoding="async" />}
+              <span className="stg-sec">{pick ? tx(...FEATURED_LABEL) : tx(...SECTION_NAMES[section])}</span>
+              <span className="stg-name">{name}</span>
+              <span className="stg-venue">{tx(VENUE.name, VENUE_EN)}</span>
+              <span className="stg-from">{tx("تبدأ من", "Starts from")}</span>
+              <span className="stg-price"><b>{num(d.total)}</b> {sar}</span>
+              <span className="stg-save">{tx(`توفر ${num(d.saving)} عن الحجز المنفصل`, `Saves ${num(d.saving)} on booking separately`)}</span>
+              <span className="stg-icons">{basics.map(l => { const Icon = LINE_ICONS[l.lab] ?? Sparkles; return <span key={l.lab}><Icon aria-hidden="true" /><i>{tx(l.lab, l.labEn)}</i></span>; })}{extras > 0 && <span className="more"><b>+{extras}</b><i>{tx("إضافات", "extras")}</i></span>}</span>
+            </button>
+          </article>; })}</div>
       </div>
-      <OverlayBar className="pkg-deal-footer"><div className="pkg-deal-total"><small>{tx("تبدأ من", "Starts from")} · {tx(...GUESTS[open.section])}</small><strong>{num(open.total)} <small>{sar}</small></strong><span className="pkg-deal-guest">{tx(`${num(open.perGuest)} ريال للضيف`, `SAR ${num(open.perGuest)} per guest`)}</span></div>
-        <p className="pkg-deal-compare">{tx("لو حجزتها خدمات منفصلة (بعد خصم 10%):", "Booked as separate services (after the 10% discount):")} <b>{num(open.separate)} {sar}</b> · {tx("الباقة توفر عليك", "The package saves you")} <b>{num(open.saving)} {sar}</b></p>
-        <Button className="pkg-deal-book" onClick={() => book(open)}>{tx("احجز الباقة", "Book the package")} <Arrow /></Button></OverlayBar>
-    </>}</Overlay>
-  </div></section>;
+    </div>
+    <p className="stg-basis">{tx(`أسعار مبدئية محسوبة لـ ${guestsText(section, true)} في ${VENUE.name}، وتشمل القاعة. تتغير حسب العدد والمكان والخدمات.`, `Preliminary prices worked out for ${guestsText(section, false)} at ${VENUE_EN}, venue included. They change with the guest count, the place and the services.`)}</p>
+    <PackageWindow deal={open} onClose={() => setOpen(null)} />
+  </section>;
 }
