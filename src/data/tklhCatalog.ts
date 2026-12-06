@@ -1,9 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
+import { V2 } from "./tklhCatalog.v2";
 
 export type DecorKind = "kosha" | "entrance" | "table" | "terrace" | "vip";
-export interface DecorItem { id: string; kind: DecorKind; code: string; desc: string; colors: string[]; tags: string[]; pal: number[]; img: string; price: number; cls?: "A" | "B" | "C"; featured?: boolean; type?: string }
-export interface Venue { id: string; name: string; type: string; area: string; capMen: number; capWomen: number; price: Record<"mid" | "we" | "fri", number | null>; mode: string; photos: string[]; tempPhotos: boolean }
+export interface DecorItem { id: string; kind: DecorKind; code: string; desc: string; colors: string[]; tags: string[]; pal: number[]; img: string; price: number; solo?: number; cls?: "A" | "B" | "C"; featured?: boolean; type?: string }
+export interface Venue { id: string; name: string; type: string; area: string; capMen: number; capWomen: number; price: Record<"mid" | "we" | "fri", number | null>; mode: string; photos: string[]; tempPhotos: boolean; solo?: Record<"mid" | "we" | "fri", number | null>; active?: boolean; photosPending?: boolean }
 export interface Catalog { bucket: string; palKeys: string[]; decor: DecorItem[]; venues: Venue[] }
+
+// The literal below keeps images, colours and tags. Display prices come from tklhCatalog.v2 (applied at the end of this file).
 
 export const CATALOG: Catalog = {
   "bucket": "platform-package-media",
@@ -2260,5 +2263,15 @@ export const CATALOG: Catalog = {
     }
   ]
 };
+
+// ---- Phase P: sale prices and venue list come from the approved price file (tklhCatalog.v2) ----
+for (const item of CATALOG.decor) { const p = V2.decor[item.id]; if (p) { item.price = p.base; item.solo = p.solo; } }
+const previousVenues = CATALOG.venues;
+/** Every venue kept in code; `active: false` ones (قاعة الأماكن، قاعة لومير) are hidden from customers, not deleted. */
+export const ALL_VENUES: Venue[] = [
+  ...V2.venues.map(v => { const old = previousVenues.find(o => o.id === v.id); return { id: v.id, name: v.name, type: v.type, area: v.area, capMen: v.men, capWomen: v.women, price: v.base, solo: v.solo, mode: v.mode, photos: v.photosPending ? [] : old?.photos ?? [], tempPhotos: !v.photosPending && (old?.tempPhotos ?? false), photosPending: v.photosPending, active: true }; }),
+  ...previousVenues.filter(o => !V2.venues.some(v => v.id === o.id)).map(o => ({ ...o, active: false })),
+];
+CATALOG.venues = ALL_VENUES.filter(v => v.active);
 
 export const assetUrl = (path: string) => supabase.storage.from(CATALOG.bucket).getPublicUrl(path).data.publicUrl;

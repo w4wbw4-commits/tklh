@@ -1,0 +1,55 @@
+/* Phase P packages stage, package dialog and photo placeholders. Uses the package tokens only. */
+.pkg-stage-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 auto 40px; padding: 6px; width: fit-content; max-width: 100%; border: 1px solid hsl(var(--package-gold) / .5); border-radius: 999px; }
+.pkg-stage-tabs button { min-height: 44px; min-width: 96px; padding: 0 20px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; color: inherit; background: transparent; cursor: pointer; }
+.pkg-stage-tabs button.active { background: hsl(var(--package-feature)); color: hsl(var(--package-paper)); }
+.pkg-stage-tabs button:focus-visible, .pkg-deal button:focus-visible, .pkg-car-colors button:focus-visible { outline: 2px solid hsl(var(--package-gold)); outline-offset: 2px; }
+.pkg-stage .pkg-home-grid { align-items: stretch; }
+.pkg-stage-card .pkg-home-card-body { display: flex; flex-direction: column; height: 100%; padding-top: 46px; }
+.pkg-stage-card .pkg-chips { min-height: 0; margin-bottom: auto; }
+.pkg-stage-card .pkg-open { min-height: 44px; }
+.pkg-deal { position: fixed; z-index: 51; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(720px, 94vw); max-height: 92dvh; display: flex; flex-direction: column; background: hsl(var(--package-paper)); border: 1px solid hsl(var(--package-gold) / .4); border-radius: 12px; box-shadow: var(--package-shadow); }
+.pkg-deal .pkg-sheet-header { position: relative; padding-inline-end: 64px; }
+.pkg-deal .pkg-sheet-close { top: 14px; left: auto; inset-inline-end: 14px; width: 44px; height: 44px; }
+.pkg-deal-pick { display: inline-block; margin-inline-start: 10px; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; vertical-align: middle; background: hsl(var(--package-feature)); color: hsl(var(--package-paper)); }
+.pkg-deal-venue { margin-bottom: 18px; }
+.pkg-deal-venue-photo { display: grid; place-items: center; align-content: center; gap: 8px; height: 132px; border: 1px dashed hsl(var(--package-gold)); border-radius: 8px; font-size: 13px; background: hsl(var(--package-gold) / .08); }
+.pkg-deal-venue p { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; line-height: 1.7; }
+.pkg-deal-lines { list-style: none; margin: 0; padding: 0; }
+.pkg-deal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 18px 0 8px; border-bottom: 1px solid hsl(var(--package-gold) / .5); }
+.pkg-deal-head h3 { font-size: 18px; margin: 0; }
+.pkg-deal-head span { font-size: 12px; }
+.pkg-deal-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid hsl(var(--package-gold) / .2); }
+.pkg-deal-line > div { min-width: 0; }
+.pkg-deal-lab { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.pkg-deal-lab em { font-style: normal; font-size: 11px; padding: 1px 8px; border-radius: 30px; border: 1px solid hsl(var(--package-gold)); }
+.pkg-deal-line p { font-size: 13px; line-height: 1.8; margin-top: 4px; }
+.pkg-deal-line > strong { flex-shrink: 0; font-size: 16px; white-space: nowrap; }
+.pkg-deal-line > strong small, .pkg-deal-total strong small { font-size: 12px; font-weight: 400; }
+.pkg-deal-footer { flex-shrink: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; padding: 16px 28px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid hsl(var(--package-gold) / .4); }
+.pkg-deal-total > small { display: block; font-size: 12px; }
+.pkg-deal-total strong { font-size: 26px; }
+.pkg-deal-compare { grid-column: 1 / -1; grid-row: 2; font-size: 13px; line-height: 1.8; }
+.pkg-deal-book { min-height: 44px; min-width: 150px; }
+.pkg-pending { display: block; color: hsl(var(--green)); font-size: 11px; line-height: 1.6; text-align: center; font-weight: 400; }
+.pkg-pending-card { padding: 14px; border: 1px dashed hsl(var(--package-gold)); border-radius: 8px; text-align: center; font-size: 13px; }
+.pkg-option-image.icon, .pkg-service-photo, .pv-image { flex-direction: column; align-content: center; gap: 6px; }
+.pkg-look-note { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding: 16px; margin-bottom: 18px; border: 1px solid hsl(var(--package-gold) / .6); border-radius: 8px; font-size: 14px; line-height: 1.8; }
+.pkg-look-note p { grid-column: 1 / -1; font-size: 12px; }
+.pkg-car-options { margin-top: 8px; }
+.pkg-car-colors { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0; }
+.pkg-car-colors button { min-height: 44px; gap: 8px; border: 1px solid hsl(var(--package-gold) / .45); }
+.pkg-car-colors button.selected { border-color: hsl(var(--green)); border-width: 2px; }
+.pkg-car-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid hsl(var(--green) / .5); }
+@media (max-width: 700px) {
+ .pkg-stage-tabs { margin-bottom: 26px; }
+ .pkg-stage-tabs button { min-width: 0; padding: 0 16px; font-size: 14px; }
+ .pkg-stage .pkg-home-grid { grid-template-columns: 1fr; }
+ .pkg-stage .pkg-home-card.recommended { transform: none; order: 0; }
+ .pkg-deal { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 94dvh; border-radius: 14px 14px 0 0; }
+ .pkg-deal .pkg-sheet-scroll { padding: 18px 16px; }
+ .pkg-deal-footer { grid-template-columns: 1fr; padding-inline: 16px; }
+ .pkg-deal-compare { grid-row: auto; font-size: 12px; }
+ .pkg-deal-total strong { font-size: 22px; }
+ .pkg-deal-footer { gap: 6px; padding-top: 12px; }
+ .pkg-deal-book { width: 100%; }
+}

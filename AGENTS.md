@@ -31,3 +31,7 @@
 - The Content-Security-Policy is injected by `vite.config.ts` for production builds only (dev and preview need inline scripts); a new external script, frame or font host must be added there.
 - Phone verification codes are bound to the request that issued them: "send" returns a challenge reference (`src/lib/otpChallenge.ts`) that every verify call must carry, and code-sending never reveals whether a phone has an account (that check runs only after the code is proven).
 - Public review/reply read functions apply the same visibility as the public vendor listing (active, approved, not hidden, not flagged); stakeholders and admins are the only exceptions.
+
+- Display prices come from `src/data/tklhCatalog.v2.ts` (approved sale price file: `base` inside a package, `solo` when bought alone, never recalculated, no cost or margin); `tklhCatalog.ts` keeps images and tags and takes its prices and venue list from it, and hidden venues stay in `ALL_VENUES` with `active: false`.
+- Ready packages are `DEALS` (section × tier) and the engine reproduces each one natively: `tierPick`/`tierServices` derive the package from the tier slug and the event's section, so an untouched package always totals its supplied lines; tier slugs stay `basic|tklh|premium` because the stored request tier depends on them. A package's decor look and car line are fixed line prices that drop once the customer changes that choice.
+- The single-service 10% rule lives only in `tenPercentRule` (`src/lib/packageDeals.ts`); single-service listings show `solo`, package contents charge `base`.
