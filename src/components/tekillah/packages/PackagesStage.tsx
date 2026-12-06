@@ -44,7 +44,7 @@ export function PackagesStage() {
           ? <li key={i} className="pkg-deal-line"><div><span className="pkg-deal-lab">{tx(l.lab, l.labEn)}{l.upgraded && <em>{tx("مطوّر", "Upgraded")}</em>}</span><p>{tx(l.name, l.nameEn)}</p></div><strong>{num(l.price)} <small>{sar}</small></strong></li>
           : <li key={i} className="pkg-deal-head"><h3>{tx(l.head, l.headEn)}</h3><span>{tx(l.sub, l.subEn)}</span></li>)}</ul>
       </div>
-      <footer className="pkg-deal-footer"><div className="pkg-deal-total"><small>{tx("تبدأ من", "Starts from")} · {tx(...GUESTS[open.section])}</small><strong>{num(open.total)} <small>{sar}</small></strong></div>
+      <footer className="pkg-deal-footer"><div className="pkg-deal-total"><small>{tx("تبدأ من", "Starts from")} · {tx(...GUESTS[open.section])}</small><strong>{num(open.total)} <small>{sar}</small></strong><span className="pkg-deal-guest">{tx(`${num(open.perGuest)} ريال للضيف`, `SAR ${num(open.perGuest)} per guest`)}</span></div>
         <p className="pkg-deal-compare">{tx("لو حجزتها خدمات منفصلة (بعد خصم 10%):", "Booked as separate services (after the 10% discount):")} <b>{num(open.separate)} {sar}</b> · {tx("الباقة توفر عليك", "The package saves you")} <b>{num(open.saving)} {sar}</b></p>
         <Button className="pkg-deal-book" onClick={() => book(open)}>{tx("احجز الباقة", "Book the package")} <Arrow /></Button></footer>
     </Dialog.Content>}</Dialog.Portal></Dialog.Root>

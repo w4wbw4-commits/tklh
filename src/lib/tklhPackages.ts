@@ -3,6 +3,7 @@ import { V2 } from "@/data/tklhCatalog.v2";
 import { completeDecor, linePrice, lookFor, lookOf, type Section } from "@/lib/packageDeals";
 import { studioText, type Studio, type DecorCall } from "@/lib/decorStudio";
 import type { DesignV2 } from "@/lib/decor/schema";
+import { carPhotos } from "@/design/carPhotos";
 
 // Tier slugs stay as they are (the stored request tier and /package/:tier depend on them): basic = الباقة 1, tklh = الباقة 2, premium = الباقة 3.
 export const TIERS = ["basic", "tklh", "premium"] as const;
@@ -19,12 +20,12 @@ export const DECOR_SLOTS: Slot[] = ["entrance", "table", "kosha", "terrace"];
 export const SLOT_NAMES: Record<Slot, string> = { hall: "القاعة", entrance: "مدخل الاستقبال", table: "طاولة الاستقبال", kosha: "الكوشة", terrace: "تعليقة السقف والممر (التراس)", dinner: "العشاء", photoM: "تصوير قسم الرجال", photoW: "تصوير قسم النساء", band: "الفرقة الشعبية", dj: "DJ قسم النساء", vip: "طاولات ضيافة VIP للممر", car: "سيارة العريس" };
 export const OPTIONAL_SLOTS: Slot[] = ["terrace", "photoM", "photoW", "band", "dj", "vip", "car"];
 export interface EventDetails { date: string; men: number; women: number; type: string }
-export const DEFAULT_EVENT: EventDetails = { date: "2026-11-19", men: 100, women: 100, type: "زواج" };
-/** `look` = a package's named decor look (one line price); `carFixed` = the package's car line price. Both drop as soon as the customer changes that choice. */
-export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; look?: string | null; carFixed?: { id: string; price: number } | null; carColor?: string; studio?: Studio; studioV2?: DesignV2; decorCall?: DecorCall; decorMode?: "call" | "studio" };
+export const DEFAULT_EVENT: EventDetails = { date: "2026-12-24", men: 100, women: 100, type: "زواج" };
+/** `look` = the package's decor line: its price follows the package level and stays when the customer changes pieces (`lookCustom`, estimated until the coordinator confirms). `carFixed` = the package's car line price (driver included); it applies whenever that car is the chosen one, whatever the driver switch says. */
+export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; look?: string | null; lookCustom?: boolean; carFixed?: { id: string; price: number } | null; carColor?: string; studio?: Studio; studioV2?: DesignV2; decorCall?: DecorCall; decorMode?: "call" | "studio" };
 export interface PackageState { event: EventDetails; selections: Selections; services: Service[]; quantities: Record<string, number>; modified: boolean }
 /** `cost` = price inside a package (base); `solo` = price when the service is bought alone. */
-export interface Option { id: string; name: string; description: string; cost: number; solo?: number; img?: string; photos?: string[]; temp?: boolean; available?: boolean; reason?: string; cls?: string; featured?: boolean; pending?: "venue" | "car" }
+export interface Option { id: string; name: string; description: string; cost: number; solo?: number; img?: string; thumb?: string; gallery?: string[]; galleryThumbs?: string[]; photos?: string[]; temp?: boolean; available?: boolean; reason?: string; cls?: string; featured?: boolean; pending?: "venue" | "car" }
 export interface Extra { key: string; name: string; description: string; unit: number; solo?: number; quantity: number; adjustable?: boolean; optional?: boolean }
 export const sale = (price: number) => price;
 export const num = (value: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
@@ -60,11 +61,11 @@ export function tierServices(tier: Tier, event: EventDetails): Service[] {
   return ORDER.filter(s => s === "hall" || s === "dinner" || s === "hosp" || s === "photo" || (s === "decor" && w) || (s === "band" && m && tier !== "basic") || (s === "cars" && m && tier === "premium"));
 }
 export const createPackage = (tier: Tier, event = DEFAULT_EVENT): PackageState => ({ event: { ...event }, selections: tierPick(tier, event), services: tierServices(tier, event), quantities: {}, modified: false });
-/** Leaving a package's decor look: the look price drops and the matching catalog pieces fill any empty decor slot. */
+/** Customising a package's decor: the decor line keeps the package price, the matching catalog pieces fill any empty decor slot, and the price is marked estimated. */
 export function clearLook(selections: Selections): Selections {
   const look = lookOf(selections.look); if (!look) return selections;
   const seed = { kosha: ({ A: "K-H19", B: "K-H21", C: "K-H3" } as const)[look.cls], ...completeDecor(look.cls) };
-  return { ...selections, look: null, kosha: selections.kosha ?? seed.kosha, entrance: selections.entrance ?? seed.entrance, table: selections.table ?? seed.table, terrace: selections.terrace ?? seed.terrace };
+  return { ...selections, lookCustom: true, kosha: selections.kosha ?? seed.kosha, entrance: selections.entrance ?? seed.entrance, table: selections.table ?? seed.table, terrace: selections.terrace ?? seed.terrace };
 }
 export function optionsFor(slot: Slot, state: PackageState): Option[] {
   const { event, selections } = state; const dt = dayType(event.date);
@@ -75,7 +76,7 @@ export function optionsFor(slot: Slot, state: PackageState): Option[] {
   if (slot === "photoW") return P.women.map((x, i) => ({ id: `pw${i + 1}`, name: x.n, description: [x.hours, ...x.includes].join(" · "), cost: x.base, solo: x.solo, featured: x.popular }));
   if (slot === "band") return [{ id: "b10", name: "فرقة 10 أشخاص", description: "عرضة نجدية وسامري · 4 ساعات", cost: V2.band.ten.base, solo: V2.band.ten.solo }, { id: "b14", name: "فرقة 14 شخص", description: "عرضة نجدية وسامري · 4 ساعات", cost: BAND14 }];
   if (slot === "dj") return [{ id: "djb", name: "DJ أساسي", description: "جهاز DJ + 2 سماعة + مشرفة", cost: 1220 }, { id: "djp", name: "DJ متقدم", description: "جهاز DJ + 4 سماعات + مشرفة", cost: 1760 }];
-  if (slot === "car") { const driver = !!selections._ex?.driver; return V2.cars.list.map((c, i) => { const id = carId(i); const fixed = selections.carFixed?.id === id && selections.car === id ? selections.carFixed.price : null; return { id, name: `${c.n} ${c.year}`, description: driver ? "مع سائق 12 ساعة" : "سعر اليوم", cost: fixed ?? (driver ? c.driver : c.base), solo: driver ? c.driver : c.solo, pending: "car" as const }; }); }
+  if (slot === "car") { const driver = !!selections._ex?.driver; const list = V2.cars.list.map((c, i) => { const id = carId(i); const p = carPhotos(c.en, c.year); const fixed = selections.carFixed?.id === id && selections.car === id ? selections.carFixed.price : null; return { id, name: `${c.n} ${c.year}`, description: driver ? "مع سائق 12 ساعة" : "سعر اليوم", cost: fixed ?? (driver ? c.driver : c.base), solo: driver ? c.driver : c.solo, thumb: p?.thumbs[0], gallery: p?.full, galleryThumbs: p?.thumbs, pending: p ? undefined : "car" as const }; }); return [...list.filter(o => o.gallery), ...list.filter(o => !o.gallery)]; }
   return [];
 }
 /** Quantity-priced items of a service. Coverage rules come from the price file: قهوجي لكل 300 رجل، صبّاب لكل 50 رجل، مقدمة ضيافة لكل 42 امرأة، ذبيحة لكل 20 رجل. */
@@ -92,8 +93,8 @@ export function extras(service: Service, event: EventDetails, selections?: Selec
     if (men > 0) list.push({ key: "cook", name: "طبخ الذبايح · قسم الرجال", description: `${D.cook.rule} · حنا نطبخ ونقدم مع المشاريب والجريش والقرصان`, unit: D.cook.base, solo: D.cook.solo, quantity: Math.ceil(men / 20), adjustable: true }, { key: "buffetM", name: "بوفيه الرجال", description: `${D.buffet.base} ريال للشخص`, unit: D.buffet.base, solo: D.buffet.solo, quantity: men, adjustable: true, optional: true });
     if (women > 0) list.push({ key: "buffetW", name: "بوفيه النساء", description: `12 سخان · ${D.buffet.base} ريال للشخص`, unit: D.buffet.base, solo: D.buffet.solo, quantity: women, adjustable: true });
   }
-  if (service === "photo" && women > 0 && (!selections || selections.photoW)) for (const x of V2.photography.womenAddons) list.push({ key: x.id, name: x.n, description: "إضافة على تصوير النساء", unit: x.base, solo: x.solo, quantity: 1, optional: true });
-  if (service === "band" && (!selections || selections.band)) list.push({ key: "bandx", name: "شخص إضافي للفرقة", description: "", unit: V2.band.extra.base, solo: V2.band.extra.solo, quantity: 1, adjustable: true, optional: true });
+  if (service === "photo" && women > 0 && (!selections || selections.photoW)) for (const x of V2.photography.womenAddons) list.push({ key: x.id, name: x.n, description: "إضافات تصوير النساء", unit: x.base, solo: x.solo, quantity: 1, optional: true });
+  if (service === "band" && (!selections || selections.band)) list.push({ key: "bandx", name: "شخص إضافي في الفرقة", description: "", unit: V2.band.extra.base, solo: V2.band.extra.solo, quantity: 1, adjustable: true, optional: true });
   return list;
 }
 export const slotLine = (slot: Slot, state: PackageState) => optionsFor(slot, state).find(o => o.id === state.selections[slot]);
@@ -107,7 +108,7 @@ export function svcTotal(service: Service, state: PackageState): number {
 /** What a service currently holds, in words, for cards, summaries and the WhatsApp follow-up. */
 export function svcLabel(service: Service, state: PackageState): string {
   const look = service === "decor" ? lookOf(state.selections.look) : null;
-  const picks = look ? [`تنسيق «${look.name}» كامل`] : SVC_SLOTS[service].map(slot => slotLine(slot, state)?.name).filter(Boolean) as string[];
+  const picks = look && !state.selections.lookCustom ? [`تنسيق «${look.name}» كامل`] : SVC_SLOTS[service].map(slot => slotLine(slot, state)?.name).filter(Boolean) as string[];
   if (service === "cars" && picks.length && state.selections._ex?.driver) picks[0] += " · مع سائق 12 ساعة";
   return [...picks, ...extrasOn(service, state).map(x => { const q = state.quantities[x.key] ?? x.quantity; return q > 1 ? `${num(q)} × ${x.name}` : x.name; })].join(" · ");
 }

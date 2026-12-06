@@ -19,7 +19,7 @@ export function saveDesign(p: PackageState, design: DesignV2): PackageState {
   return {
     ...p,
     services: p.services.includes("decor") ? p.services : [...p.services, "decor"],
-    selections: { ...p.selections, kosha: design.baseKosha, studio: toV1(design), studioV2: structuredClone(design), decorMode: "studio" },
+    selections: { ...p.selections, lookCustom: p.selections.look ? true : p.selections.lookCustom, kosha: design.baseKosha, studio: toV1(design), studioV2: structuredClone(design), decorMode: "studio" },
     modified: true,
   };
 }

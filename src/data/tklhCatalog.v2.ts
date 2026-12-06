@@ -6,7 +6,7 @@ export type DayKey = "mid" | "we" | "fri";
 export interface Price { base: number; solo: number }
 export interface DealLine { lab: string; labEn: string; name: string; nameEn: string; price: number; extra: boolean; upgraded?: boolean; look?: string }
 export interface DealHead { head: string; sub: string; headEn: string; subEn: string }
-export interface Deal { key: string; tier: "basic" | "tklh" | "premium"; section: "men" | "women" | "both"; name: string; total: number; separate: number; saving: number; lines: (DealLine | DealHead)[] }
+export interface Deal { key: string; tier: "basic" | "tklh" | "premium"; section: "men" | "women" | "both"; name: string; total: number; separate: number; saving: number; perGuest: number; lines: (DealLine | DealHead)[] }
 export const V2 = {
   venues: [
     {"id": "amsiya", "name": "قاعة أمسية أحلى الليالي", "type": "قاعة", "area": "شرق الرياض", "men": 300, "women": 250, "mode": "قسم رجال + قسم نساء", "base": {"mid": 10800, "we": 10800, "fri": 10800}, "solo": {"mid": 12420, "we": 12420, "fri": 12420}, "photosPending": true},
@@ -92,14 +92,14 @@ export const V2 = {
   venueLine: "قاعة أمسية أحلى الليالي · شرق الرياض · أو منتجع من اختيارك",
 };
 export const DEALS: Deal[] = [
-  { key: "m-basic", tier: "basic", section: "men", name: "الباقة 1", total: 13950, separate: 15700, saving: 1750, lines: [
+  { key: "m-basic", tier: "basic", section: "men", name: "الباقة 1", total: 13950, separate: 15700, saving: 1750, perGuest: 140, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},
     {"lab": "العشاء", "labEn": "Dinner", "name": "طبخ 5 ذبايح الذبيحة لـ 20 رجل · الذبايح عليكم وحنا نطبخ ونقدم مع المشاريب والجريش والقرصان · تبي بوفيه بدالها أو معها؟ 17 ريال للشخص", "nameEn": "Cooking 5 sheep: one sheep per 20 men · you bring the sheep, we cook and serve with drinks, jareesh and qursan · want a buffet instead or as well? SAR 17 per person", "price": 700, "extra": false},
     {"lab": "التصوير", "labEn": "Photography", "name": "تصوير الرجال · فوتو مصور واحد · 3 إلى 4 ساعات · الصور مفتوحة", "nameEn": "Men's photography · photo: one photographer · 3 to 4 hours · unlimited photos", "price": 1760, "extra": false},
   ] },
-  { key: "m-tklh", tier: "tklh", section: "men", name: "الباقة 2", total: 20830, separate: 22830, saving: 2000, lines: [
+  { key: "m-tklh", tier: "tklh", section: "men", name: "الباقة 2", total: 20830, separate: 22830, saving: 2000, perGuest: 208, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},
@@ -109,7 +109,7 @@ export const DEALS: Deal[] = [
     {"lab": "البخور والعود", "labEn": "Incense and oud", "name": "ركن بخور وعود · قسم الرجال مبخرة وعود عند الاستقبال · السعر تقديري", "nameEn": "Incense and oud corner · men's section: burner and oud at reception · estimated price", "price": 810, "extra": true},
     {"lab": "الفرقة", "labEn": "Band", "name": "فرقة 10 أشخاص عرضة نجدية وسامري · 4 ساعات", "nameEn": "Band of 10: Najdi ardah and samri · 4 hours", "price": 4320, "extra": true},
   ] },
-  { key: "m-plus", tier: "premium", section: "men", name: "الباقة 3", total: 31230, separate: 33590, saving: 2360, lines: [
+  { key: "m-plus", tier: "premium", section: "men", name: "الباقة 3", total: 31230, separate: 33590, saving: 2360, perGuest: 312, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},
@@ -120,7 +120,7 @@ export const DEALS: Deal[] = [
     {"lab": "الفرقة", "labEn": "Band", "name": "فرقة 14 شخص عرضة نجدية وسامري · 4 ساعات", "nameEn": "Band of 14: Najdi ardah and samri · 4 hours", "price": 6210, "extra": true},
     {"lab": "سيارة العريس", "labEn": "Groom's car", "name": "مرسيدس جي كلاس مع سائق 12 ساعة · تقدر تختار سيارة ثانية", "nameEn": "Mercedes G-Class with a driver for 12 hours · you can pick another car", "price": 3110, "extra": true},
   ] },
-  { key: "w-basic", tier: "basic", section: "women", name: "الباقة 1", total: 25880, separate: 28040, saving: 2160, lines: [
+  { key: "w-basic", tier: "basic", section: "women", name: "الباقة 1", total: 25880, separate: 28040, saving: 2160, perGuest: 259, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "التنسيق", "labEn": "Decor", "name": "تنسيق «دوائر الموف» كامل كوشة + مدخل + طاولة استقبال + تعليقة السقف · السعر تقديري", "nameEn": "Full \"Mauve Circles\" decor: kosha + entrance + reception table + ceiling piece · estimated price", "price": 7710, "extra": false, "look": "دوائر الموف"},
@@ -128,7 +128,7 @@ export const DEALS: Deal[] = [
     {"lab": "العشاء", "labEn": "Dinner", "name": "بوفيه النساء 12 سخان · 17 ريال للشخص × 100", "nameEn": "Women's buffet: 12 chafing dishes · SAR 17 per person × 100", "price": 1700, "extra": false},
     {"lab": "التصوير", "labEn": "Photography", "name": "تصوير النساء · 3 ساعات العرسان والأهل · ألبوم A4 فيه 30 صورة · فيديو الزفة الأولى · فلاش بكل اللقطات", "nameEn": "Women's photography · 3 hours: couple and family · A4 album with 30 photos · video of the first zaffa · USB drive with every shot", "price": 5130, "extra": false},
   ] },
-  { key: "w-tklh", tier: "tklh", section: "women", name: "الباقة 2", total: 34060, separate: 36690, saving: 2630, lines: [
+  { key: "w-tklh", tier: "tklh", section: "women", name: "الباقة 2", total: 34060, separate: 36690, saving: 2630, perGuest: 341, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "التنسيق", "labEn": "Decor", "name": "تنسيق «مصابيح العنّاب» كامل كوشة + مدخل + طاولة استقبال + تعليقة السقف + طاولات الضيوف · السعر تقديري", "nameEn": "Full \"Jujube Lanterns\" decor: kosha + entrance + reception table + ceiling piece + guest tables · estimated price", "price": 12100, "extra": false, "look": "مصابيح العنّاب"},
@@ -139,7 +139,7 @@ export const DEALS: Deal[] = [
     {"lab": "البخور والعود", "labEn": "Incense and oud", "name": "ركن بخور وعود · قسم النساء مبخرة وعود عند الاستقبال · السعر تقديري", "nameEn": "Incense and oud corner · women's section: burner and oud at reception · estimated price", "price": 810, "extra": true},
     {"lab": "الزفة", "labEn": "Zaffa", "name": "كشاف متابعة الزفة مع المشرفة المشغلة", "nameEn": "Zaffa follow spotlight with its operator", "price": 680, "extra": true},
   ] },
-  { key: "w-plus", tier: "premium", section: "women", name: "الباقة 3", total: 50740, separate: 54730, saving: 3990, lines: [
+  { key: "w-plus", tier: "premium", section: "women", name: "الباقة 3", total: 50740, separate: 54730, saving: 3990, perGuest: 507, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "التنسيق", "labEn": "Decor", "name": "تنسيق «أقواس العاج» كامل كوشة كبيرة + مدخل + طاولة استقبال + تعليقة السقف + طاولات الضيوف · السعر تقديري", "nameEn": "Full \"Ivory Arches\" decor: large kosha + entrance + reception table + ceiling piece + guest tables · estimated price", "price": 17160, "extra": false, "look": "أقواس العاج"},
@@ -151,7 +151,7 @@ export const DEALS: Deal[] = [
     {"lab": "الزفة", "labEn": "Zaffa", "name": "كشاف متابعة الزفتين مع المشرفة المشغلة", "nameEn": "Follow spotlight for both zaffas with its operator", "price": 1090, "extra": true},
     {"lab": "المحتوى", "labEn": "Content", "name": "العرض التسويقي + تصوير جوال 6 ساعات محتوى جاهز للسوشال", "nameEn": "Promo reel + 6 hours of phone filming: content ready for social media", "price": 4330, "extra": true},
   ] },
-  { key: "soft", tier: "basic", section: "both", name: "الباقة 1", total: 29030, separate: 31320, saving: 2290, lines: [
+  { key: "soft", tier: "basic", section: "both", name: "الباقة 1", total: 29030, separate: 31320, saving: 2290, perGuest: 145, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},
@@ -162,7 +162,7 @@ export const DEALS: Deal[] = [
     {"lab": "العشاء", "labEn": "Dinner", "name": "بوفيه النساء 12 سخان · 17 ريال للشخص × 100", "nameEn": "Women's buffet: 12 chafing dishes · SAR 17 per person × 100", "price": 1700, "extra": false},
     {"lab": "التصوير", "labEn": "Photography", "name": "تصوير النساء · 3 ساعات العرسان والأهل · ألبوم A4 فيه 30 صورة · فيديو الزفة الأولى · فلاش بكل اللقطات", "nameEn": "Women's photography · 3 hours: couple and family · A4 album with 30 photos · video of the first zaffa · USB drive with every shot", "price": 5130, "extra": false},
   ] },
-  { key: "royal", tier: "tklh", section: "both", name: "الباقة 2", total: 44090, separate: 47080, saving: 2990, lines: [
+  { key: "royal", tier: "tklh", section: "both", name: "الباقة 2", total: 44090, separate: 47080, saving: 2990, perGuest: 220, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},
@@ -178,7 +178,7 @@ export const DEALS: Deal[] = [
     {"lab": "البخور والعود", "labEn": "Incense and oud", "name": "ركن بخور وعود · قسم النساء مبخرة وعود عند الاستقبال · السعر تقديري", "nameEn": "Incense and oud corner · women's section: burner and oud at reception · estimated price", "price": 810, "extra": true},
     {"lab": "الزفة", "labEn": "Zaffa", "name": "كشاف متابعة الزفة مع المشرفة المشغلة", "nameEn": "Zaffa follow spotlight with its operator", "price": 680, "extra": true},
   ] },
-  { key: "arches", tier: "premium", section: "both", name: "الباقة 3", total: 71170, separate: 76840, saving: 5670, lines: [
+  { key: "arches", tier: "premium", section: "both", name: "الباقة 3", total: 71170, separate: 76840, saving: 5670, perGuest: 356, lines: [
     {"head": "أساسيات أي زواج", "sub": "المكان والتنسيق والضيافة والعشاء والتصوير", "headEn": "Essentials of any wedding", "subEn": "Venue, decor, hospitality, dinner and photography"},
     {"lab": "المكان", "labEn": "Venue", "name": "قاعة أمسية أحلى الليالي شرق الرياض · 300 رجل و250 امرأة · أو منتجع من اختيارك بفرق السعر", "nameEn": "Amsiyat Ahla Al-Layali Hall, East Riyadh · 300 men and 250 women · or a resort of your choice for the price difference", "price": 10800, "extra": false},
     {"lab": "الضيافة", "labEn": "Hospitality", "name": "قهوجي و2 صبابين قسم الرجال", "nameEn": "Coffee maker and 2 servers · men's section", "price": 690, "extra": false},

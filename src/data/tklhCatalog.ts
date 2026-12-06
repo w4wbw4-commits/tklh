@@ -2274,4 +2274,5 @@ export const ALL_VENUES: Venue[] = [
 ];
 CATALOG.venues = ALL_VENUES.filter(v => v.active);
 
-export const assetUrl = (path: string) => supabase.storage.from(CATALOG.bucket).getPublicUrl(path).data.publicUrl;
+// Paths starting with "/" are files served by the site itself (e.g. /cars/...), everything else lives in the catalog bucket.
+export const assetUrl = (path: string) => path.startsWith("/") ? path : supabase.storage.from(CATALOG.bucket).getPublicUrl(path).data.publicUrl;

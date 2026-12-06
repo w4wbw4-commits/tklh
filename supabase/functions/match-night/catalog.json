@@ -2128,24 +2128,20 @@
   ],
   "venues": [
     {
-      "id": "amaken",
-      "name": "قاعة الأماكن للمناسبات",
+      "id": "amsiya",
+      "name": "قاعة أمسية أحلى الليالي",
       "type": "قاعة",
-      "area": "الرمال",
-      "capMen": 120,
-      "capWomen": 120,
+      "area": "شرق الرياض",
+      "capMen": 300,
+      "capWomen": 250,
       "price": {
-        "mid": 11000,
-        "we": 13000,
-        "fri": 13000
+        "mid": 10800,
+        "we": 10800,
+        "fri": 10800
       },
-      "mode": "القاعة كاملة · قسمين منفصلين",
-      "photos": [
-        "halls/amaken-1.jpg",
-        "halls/amaken-2.jpg",
-        "halls/amaken-3.jpg"
-      ],
-      "tempPhotos": true
+      "mode": "قسم رجال + قسم نساء",
+      "photos": [],
+      "tempPhotos": false
     },
     {
       "id": "masina",
@@ -2205,28 +2201,6 @@
         "halls/kindah-2.jpg",
         "halls/kindah-3.jpg",
         "halls/kindah-4.jpg"
-      ],
-      "tempPhotos": true
-    },
-    {
-      "id": "lumiere",
-      "name": "قاعة لومير",
-      "type": "قاعة",
-      "area": "الرمال",
-      "capMen": 200,
-      "capWomen": 200,
-      "price": {
-        "mid": 30000,
-        "we": null,
-        "fri": null
-      },
-      "mode": "قسم رجال + قسم نساء",
-      "photos": [
-        "halls/lumiere-1.jpg",
-        "halls/lumiere-2.jpg",
-        "halls/lumiere-3.jpg",
-        "halls/lumiere-4.jpg",
-        "halls/lumiere-5.jpg"
       ],
       "tempPhotos": true
     },
