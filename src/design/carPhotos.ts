@@ -11,7 +11,7 @@ const SLUGS: Record<string, string> = {
   "Mercedes E200 2025": "e200-2025",
   "BMW 520i 2026": "bmw520i-2026",
 };
-export const CAR_PHOTO_SETS = ["gclass-2026", "rangerover-2025", "lx600-2026", "s450-2024", "bmw735-2024", "defender-2026"];
+export const CAR_PHOTO_SETS = ["gclass-2026", "rangerover-2025", "lx600-2026", "s450-2024", "bmw735-2024", "defender-2026", "e200-2025", "bmw520i-2026"];
 export const CAR_PHOTO_COUNT = 4;
 export const CAR_PHOTO_SIZE = { width: 1000, height: 750 };
 export const CAR_THUMB_SIZE = { width: 240, height: 180 };
