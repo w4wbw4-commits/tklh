@@ -5,7 +5,7 @@ import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import PartnerSalesPage from "./PartnerSalesPage";
-import { Card } from "@/components/ui/card";
+import { PortalCard } from "@/components/tekillah/vendor/portal/parts";
 import { Wallet, Clock, TrendingUp } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Line, LineChart } from "recharts";
 
@@ -53,46 +53,46 @@ const PartnerAnalyticsPage = () => {
     <PortalLayout>
       <PortalHeader title={L("التحليلات والمبيعات", "Analytics & Sales")} subtitle={L("الإيرادات والنمو، مع استيراد وتصدير مبيعاتك في مكان واحد", "Revenue & Growth, with sales import/export in one place")} />
       <PortalSubnav items={REPORTS_SUBNAV} />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="border-primary bg-primary p-5 text-primary-foreground"><Wallet className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.totalEarnings)}</div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("إجمالي الإيرادات ()", "Total Revenue ()"), "Total Revenue ()")}</div></Card>
-        <Card className="p-5"><Clock className="h-5 w-5 text-secondary" /><div className="mt-3 text-3xl font-black">{fmt(data.pendingPayments)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("مدفوعات معلقة ()", "Pending Payments ()"), "Pending Payments ()")}</div></Card>
-        <Card className="p-5">
-          <TrendingUp className={`h-5 w-5 ${data.growth >= 0 ? "text-primary" : "text-destructive"}`} />
-          <div className={`mt-3 text-3xl font-black ${data.growth >= 0 ? "text-primary" : "text-destructive"}`}>
+      <div className="tkpp-kpis three">
+        <PortalCard className="tkpp-kpi ink"><Wallet className="ic" /><span className="v">{fmt(data.totalEarnings)}</span><span className="l">{L(L("إجمالي الإيرادات ()", "Total Revenue ()"), "Total Revenue ()")}</span></PortalCard>
+        <PortalCard className="tkpp-kpi"><Clock className="ic" /><span className="v">{fmt(data.pendingPayments)}</span><span className="l">{L(L("مدفوعات معلقة ()", "Pending Payments ()"), "Pending Payments ()")}</span></PortalCard>
+        <PortalCard className="tkpp-kpi" data-trend={data.growth >= 0 ? "up" : "down"}>
+          <TrendingUp className="ic" />
+          <span className="v" dir="ltr">
             {data.growth >= 0 ? "+" : ""}{data.growth.toFixed(1)}%
-          </div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("نمو شهر/شهر", "MoM Growth"), "MoM Growth")}</div>
-        </Card>
+          </span>
+          <span className="l">{L(L("نمو شهر/شهر", "MoM Growth"), "MoM Growth")}</span>
+        </PortalCard>
       </div>
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <Card className="p-5">
-          <h3 className="mb-4 font-black">{L(L("الإيرادات الشهرية ()", "Monthly Revenue ()"), "Monthly Revenue ()")}</h3>
-          <div className="h-64">
+      <div className="tkpp-two">
+        <PortalCard>
+          <h3>{L(L("الإيرادات الشهرية ()", "Monthly Revenue ()"), "Monthly Revenue ()")}</h3>
+          <div className="tkpp-chart" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.monthly}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <Tooltip />
-                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--foreground) / .14)" vertical={false} />
+                <XAxis dataKey="month" stroke="hsl(var(--foreground) / .72)" fontSize={12} tickLine={false} />
+                <YAxis stroke="hsl(var(--foreground) / .72)" fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "hsl(var(--foreground) / .06)" }} />
+                <Bar dataKey="revenue" fill="hsl(var(--foreground))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </Card>
-        <Card className="p-5">
-          <h3 className="mb-4 font-black">{L(L("عدد الحجوزات الشهرية", "Monthly bookings count"), "Monthly bookings count")}</h3>
-          <div className="h-64">
+        </PortalCard>
+        <PortalCard>
+          <h3>{L(L("عدد الحجوزات الشهرية", "Monthly bookings count"), "Monthly bookings count")}</h3>
+          <div className="tkpp-chart" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.monthly}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--foreground) / .14)" vertical={false} />
+                <XAxis dataKey="month" stroke="hsl(var(--foreground) / .72)" fontSize={12} tickLine={false} />
+                <YAxis stroke="hsl(var(--foreground) / .72)" fontSize={12} allowDecimals={false} tickLine={false} axisLine={false} />
                 <Tooltip />
-                <Line type="monotone" dataKey="bookings" stroke="hsl(var(--secondary))" strokeWidth={3} dot={{ fill: "hsl(var(--primary))", r: 5 }} />
+                <Line type="monotone" dataKey="bookings" stroke="var(--accent-ink)" strokeWidth={2.5} dot={{ fill: "var(--accent-ink)", r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </PortalCard>
       </div>
       <PartnerSalesPage embedded />
     </PortalLayout>

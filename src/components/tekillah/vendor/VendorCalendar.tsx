@@ -143,7 +143,7 @@ const isPastDate = (date: string | Date) => {
 };
 
 const fmtAr = (s: string) =>
-  new Date(s).toLocaleDateString(L("ar-SA", "en-US"), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  new Date(s).toLocaleDateString(L("ar-SA-u-nu-latn", "en-US"), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 const STATUS_META = {
   blocked: { label: L("محجوب", "Blocked"), color: "bg-foreground/70 text-background", icon: Ban, dot: "bg-foreground/60" },
@@ -889,7 +889,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
 
   return (
-    <div className="space-y-6">
+    <div className="tkpcal space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-arabic text-2xl font-semibold text-foreground">
@@ -902,20 +902,20 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               </>
             ) : (
               <>
-                {L("اضغط على أي يوم لإضافة", "Click any day to add")} <span className="font-bold text-primary">{L("حجز محتمل", "Potential booking")}</span>،{" "}
+                {L("اضغط على أي يوم لإضافة", "Click any day to add")} <span className="font-bold text-primary">{L("حجز محتمل", "Potential booking")}</span>{L("،", ",")}{" "}
                 <span className="font-bold text-primary">{L("حجز مؤكد", "Confirmed booking")}</span>{L("، أو حجبه. الحجوزات القادمة من المنصة تُضاف\n                تلقائياً ويمكن التعرف عليها بختم خاص.", "or block it. Platform bookings are added\n                automatically and can be identified by a special stamp.")}
               </>
             )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge className="gap-1.5 rounded-full bg-primary px-3 py-1.5 text-primary-foreground">
+          <Badge data-tone="booked" className="tkpcal-count gap-1.5 rounded-full bg-primary px-3 py-1.5 text-primary-foreground">
             <CheckCircle2 className="h-3.5 w-3.5" /> {L("مؤكد:", "Confirmed:")} {stats.booked}
           </Badge>
-          <Badge className="gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-white">
+          <Badge data-tone="pending" className="tkpcal-count gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-white">
             <Clock className="h-3.5 w-3.5" /> {L("محتمل:", "Potential:")} {stats.pending}
           </Badge>
-          <Badge variant="secondary" className="gap-1.5 rounded-full px-3 py-1.5">
+          <Badge variant="secondary" data-tone="blocked" className="tkpcal-count gap-1.5 rounded-full px-3 py-1.5">
             <Ban className="h-3.5 w-3.5" /> {L("محجوب:", "Blocked:")} {stats.blocked}
           </Badge>
         </div>
@@ -923,7 +923,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto,1fr]">
         {/* Interactive calendar — click any day to open the sheet */}
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
+        <div className="tkpcal-card rounded-3xl border border-border bg-card p-5 shadow-card">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
             <CalendarDays className="h-4 w-4 text-primary" />
             {L("اختر اليوم لإدارته", "Select the day to manage it")}
@@ -935,43 +935,43 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
             modifiers={dayModifiers}
             modifiersClassNames={{
-              blocked: "!bg-foreground/15 !text-foreground line-through",
-              booked: "!bg-primary !text-primary-foreground font-bold",
-              pending: "!bg-amber-500/80 !text-white font-bold",
-              partial: "!bg-primary/25 !text-foreground ring-1 ring-inset ring-primary font-bold",
-              menBooked: "!bg-gradient-to-l !from-blue-500 !from-50% !to-transparent !to-50% font-bold",
-              womenBooked: "!bg-gradient-to-r !from-purple-500 !from-50% !to-transparent !to-50% font-bold",
-              menPending: "!bg-gradient-to-l !from-amber-500 !from-50% !to-transparent !to-50% font-bold",
-              womenPending: "!bg-gradient-to-r !from-orange-400 !from-50% !to-transparent !to-50% font-bold",
-              freeToday: "!bg-cream !text-foreground ring-2 ring-inset ring-amber-400 font-bold",
+              blocked: "!bg-foreground/15 !text-foreground line-through tkpcal-d-blocked",
+              booked: "!bg-primary !text-primary-foreground font-bold tkpcal-d-booked",
+              pending: "!bg-amber-500/80 !text-white font-bold tkpcal-d-pending",
+              partial: "!bg-primary/25 !text-foreground ring-1 ring-inset ring-primary font-bold tkpcal-d-partial",
+              menBooked: "!bg-gradient-to-l !from-blue-500 !from-50% !to-transparent !to-50% font-bold tkpcal-d-men",
+              womenBooked: "!bg-gradient-to-r !from-purple-500 !from-50% !to-transparent !to-50% font-bold tkpcal-d-women",
+              menPending: "!bg-gradient-to-l !from-amber-500 !from-50% !to-transparent !to-50% font-bold tkpcal-d-menp",
+              womenPending: "!bg-gradient-to-r !from-orange-400 !from-50% !to-transparent !to-50% font-bold tkpcal-d-womenp",
+              freeToday: "!bg-cream !text-foreground ring-2 ring-inset ring-amber-400 font-bold tkpcal-d-today",
             }}
             classNames={{ day_today: "font-bold" }}
 
-            className="pointer-events-auto rounded-2xl border border-border/60 bg-background p-3"
+            className="tkpcal-grid pointer-events-auto rounded-2xl border border-border/60 bg-background p-3"
           />
           <Button
             onClick={() => openDate(new Date())}
-            className="mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+            className="tkpp-btn mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Plus className="me-2 h-4 w-4" /> {hourly ? L("أضف موعداً اليوم", "Add an appointment today") : L("أضف حدثاً اليوم", "Add an event today")}
           </Button>
-          <div className="mt-4 space-y-1.5 text-xs text-foreground/70">
+          <div className="tkpcal-legend mt-4 space-y-1.5 text-xs text-foreground/70">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm border border-border bg-background" /> {L("يوم متاح بالكامل", "Day fully available")}
+              <span data-k="free" className="tkpcal-sw h-3 w-3 rounded-sm border border-border bg-background" /> {L("يوم متاح بالكامل", "Day fully available")}
             </div>
             {hourly ? (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> {L("يوجد موعد + فترات\n                  متاحة", "Appointment + available\n                  slots")}
+                  <span data-k="partial" className="tkpcal-sw h-3 w-3 rounded-sm bg-primary/25 ring-1 ring-inset ring-primary" /> {L("يوجد موعد + فترات\n                  متاحة", "Appointment + available\n                  slots")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary" /> {L("اليوم ممتلئ بالمواعيد", "Day fully booked")}
+                  <span data-k="booked" className="tkpcal-sw h-3 w-3 rounded-sm bg-primary" /> {L("اليوم ممتلئ بالمواعيد", "Day fully booked")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب بانتظار التأكيد", "Request awaiting confirmation")}
+                  <span data-k="pending" className="tkpcal-sw h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب بانتظار التأكيد", "Request awaiting confirmation")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> {L("اليوم محجوب يدوياً", "Day manually blocked")}
+                  <span data-k="blocked" className="tkpcal-sw h-3 w-3 rounded-sm bg-foreground/20" /> {L("اليوم محجوب يدوياً", "Day manually blocked")}
                 </div>
                 <p className="pt-1 text-[11px] leading-relaxed text-foreground/55">
                   {L("اليوم الذي فيه موعد يبقى متاحاً لمواعيد أخرى — اضغط على التاريخ لعرض الفترات المشغولة والمتاحة وإضافة\n                  موعد جديد.", "A day with an appointment remains available for other appointments — click the date to view busy and available slots and add\n                  a new appointment.")}
@@ -980,23 +980,23 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
             ) : (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-primary" /> {L("القسمان محجوزان", "Both sections booked")}
+                  <span data-k="booked" className="tkpcal-sw h-3 w-3 rounded-sm bg-primary" /> {L("القسمان محجوزان", "Both sections booked")}
                 </div>
                 {hasSections && (
                   <>
                     <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم الرجال محجوز", "Men's section booked")}
+                      <span data-k="men" className="tkpcal-sw h-3 w-3 rounded-sm bg-gradient-to-l from-blue-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم الرجال محجوز", "Men's section booked")}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم النساء محجوز", "Women's section booked")}
+                      <span data-k="women" className="tkpcal-sw h-3 w-3 rounded-sm bg-gradient-to-r from-purple-500 from-50% to-transparent to-50% ring-1 ring-border" /> {L("قسم النساء محجوز", "Women's section booked")}
                     </div>
                   </>
                 )}
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب غير مؤكد", "Unconfirmed request")}
+                  <span data-k="pending" className="tkpcal-sw h-3 w-3 rounded-sm bg-amber-500/80" /> {L("طلب غير مؤكد", "Unconfirmed request")}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-foreground/20" /> {L("محجوب يدوياً", "Manually blocked")}
+                  <span data-k="blocked" className="tkpcal-sw h-3 w-3 rounded-sm bg-foreground/20" /> {L("محجوب يدوياً", "Manually blocked")}
                 </div>
               </>
             )}
@@ -1014,7 +1014,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-muted/30 py-12 text-center text-sm text-foreground/55">
+            <div className="tkpcal-empty rounded-2xl border border-dashed border-border bg-muted/30 py-12 text-center text-sm text-foreground/55">
               <Sparkles className="mx-auto mb-2 h-5 w-5 text-primary/60" />
               {L("تقويمك مفتوح بالكامل — اضغط أي يوم في التقويم لإضافة حجز.", "Your calendar is fully open — click any day on the calendar to add a booking.")}
             </div>
@@ -1034,7 +1034,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
-                      className="group flex items-center justify-between gap-3 py-3"
+                      className="tkpcal-row group flex items-center justify-between gap-3 py-3"
                     >
                       <button
                         type="button"
@@ -1047,14 +1047,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                         disabled={isPast}
                         className="flex flex-1 items-center gap-3 rounded-xl px-2 py-1 text-start transition-colors hover:bg-muted/40 disabled:cursor-default disabled:hover:bg-transparent"
                       >
-                        <span className={`grid h-10 w-10 place-items-center rounded-xl ${meta.color}`}>
+                        <span data-st={it.status} className={`tkpcal-ic grid h-10 w-10 place-items-center rounded-xl ${meta.color}`}>
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-foreground">{fmtAr(it.date)}</span>
                             {fromPlatform && (
-                              <Badge variant="outline" className="rounded-full border-primary/40 text-[10px] text-primary">
+                              <Badge variant="outline" data-st="plain" className="tkpcal-st rounded-full border-primary/40 text-[10px] text-primary">
                                 <Sparkles className="me-1 h-2.5 w-2.5" /> {L("من المنصة", "From platform")}
                               </Badge>
                             )}
@@ -1067,14 +1067,14 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                         </div>
                       </button>
                       <div className="flex items-center gap-1.5">
-                        <Badge className={`rounded-full font-normal ${meta.color}`}>{meta.label}</Badge>
-                        {isPast && <Badge variant="outline" className="rounded-full text-muted-foreground">{L("للعرض فقط", "View only")}</Badge>}
+                        <Badge data-st={it.status} className={`tkpcal-st rounded-full font-normal ${meta.color}`}>{meta.label}</Badge>
+                        {isPast && <Badge variant="outline" data-st="plain" className="tkpcal-st rounded-full text-muted-foreground">{L("للعرض فقط", "View only")}</Badge>}
                         {!isPast && !fromPlatform && it.status === "pending" && (
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => confirmById(it.id)}
-                            className="h-8 rounded-full border-primary/40 px-3 text-xs text-primary hover:bg-primary/10"
+                            className="tkpp-btn gh sm h-8 rounded-full border-primary/40 px-3 text-xs text-primary hover:bg-primary/10"
                           >
                             <CheckCircle2 className="me-1 h-3.5 w-3.5" /> {L("تأكيد الحجز", "Confirm booking")}
                           </Button>
@@ -1084,7 +1084,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                             variant="ghost"
                             size="icon"
                             onClick={() => removeById(it.id)}
-                            className="h-8 w-8 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
+                            className="tkpcal-del h-8 w-8 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
                             aria-label={L("حذف", "Delete")}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1102,7 +1102,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
 
       {/* Day editor sheet */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-3xl" dir={L("rtl", "ltr")}>
+        <SheetContent className="tkpcal-sheet max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-3xl" dir={L("rtl", "ltr")}>
           <SheetHeader className="text-start">
             <SheetTitle className="flex items-center gap-2 font-arabic text-xl">
               <CalendarDays className="h-5 w-5 text-primary" />
@@ -1118,7 +1118,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
           <div className="mt-6 space-y-5">
             {wizard && (
               <ol className="grid grid-cols-3 gap-1.5">
-                {[hourly ? "الموعد والتوقيت" : "الموعد والقسم", "العميل والمبلغ", "المراجعة والحفظ"].map((l, i) => (
+                {[hourly ? L("الموعد والتوقيت", "Date & time") : L("الموعد والقسم", "Date & section"), L("العميل والمبلغ", "Client & amount"), L("المراجعة والحفظ", "Review & save")].map((l, i) => (
                   <li
                     key={l}
                     className={`rounded-xl border px-2 py-1.5 text-center text-[11px] font-bold ${

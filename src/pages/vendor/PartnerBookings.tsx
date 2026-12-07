@@ -36,7 +36,7 @@ const PartnerBookingsPage = () => {
       ) : !isApproved ? (
         <PortalEmpty title={L("الحجوزات تظهر بعد اعتماد ملفك من الإدارة.", "Bookings appear after your profile is approved by administration.")} />
       ) : (
-        <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
+        <Tabs key={initialTab} defaultValue={initialTab} dir={L("rtl", "ltr") as "rtl" | "ltr"} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="requests">
               {L("الطلبات", "Requests")}

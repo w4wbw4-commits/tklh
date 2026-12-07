@@ -66,7 +66,7 @@ html.dark[data-area="partner"],.dark .tk-portal{--card:color-mix(in srgb,hsl(var
 
 /* ---------- shell ---------- */
 .tk-portal{display:flex;width:100%;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--f-u)}
-.tk-portal :where(h1){font-family:var(--f-d);padding-bottom:0}
+.tk-portal :where(h1){font-family:var(--f-u);padding-bottom:0}
 .tk-portal :where(h2,h3,h4){font-family:var(--f-u);padding-bottom:0}
 :where(.tk-portal) main h2{font-size:22px;line-height:1.4;font-weight:700}
 :where(.tk-portal) main h3{font-size:18px;line-height:1.45;font-weight:700}
@@ -133,7 +133,7 @@ html.dark[data-area="partner"],.dark .tk-portal{--card:color-mix(in srgb,hsl(var
 .tkpp-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
 .tkpp-head>div{min-width:0}
 .tkpp-kick{display:block;font-size:13px;font-weight:700;line-height:1.6;color:var(--accent-ink)}
-.tk-portal .tkpp-head h1{margin:0;font-size:clamp(28px,1.4vw + 22px,40px);line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.tk-portal .tkpp-head h1{margin:0;font-size:clamp(24px,1vw + 20px,32px);line-height:1.4;font-weight:700;overflow-wrap:anywhere}
 .tkpp-lead{margin:4px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink2);max-width:68ch}
 .tkpp-sub{display:flex;gap:6px;margin:0 -16px 20px;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
 .tkpp-sub::-webkit-scrollbar{display:none}
@@ -274,4 +274,138 @@ html[data-area="partner"] [role="dialog"] :is(h2,h3){font-family:var(--f-u);font
 .tkpp-skel .row{display:grid;gap:16px}
 .tkpp-skel .r4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:900px){.tkpp-skel .r4{grid-template-columns:repeat(4,minmax(0,1fr))}.tkpp-skel .r2{grid-template-columns:3fr 2fr}}
+
+/* ---------- batch 2: English runs left to right ---------- */
+.tk-portal[dir="ltr"] .tkpp-ico.flip svg{transform:scaleX(-1)}
+.tk-portal[dir="ltr"] .tkpp-mail{text-align:start}
+
+/* ---------- batch 2: shared pieces for finance, checklists, calendar ---------- */
+.tk-portal .tkpp-btn.sm,html[data-area="partner"] [role="dialog"] .tkpp-btn.sm{min-height:44px;padding:0 14px;font-size:13px}
+.tk-portal .tkpp-btn.sm svg{width:15px;height:15px}
+.tkpp-ico.warn{color:var(--accent-ink)}
+.tkpp-gap{margin-bottom:14px}
+.tkpp-mono{font-variant-numeric:tabular-nums;letter-spacing:.02em;unicode-bidi:isolate}
+.tkpp-quiet{padding:24px 0;text-align:center}
+.tkpp-sect{margin-top:36px}
+.tkpp-sect>h2{margin-bottom:14px}
+.tkpp-kpis{margin-bottom:16px}
+@media (min-width:900px){.tkpp-kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tkpp-kpi .ic{width:20px;height:20px;stroke-width:1.6;color:var(--ink2);margin-bottom:6px}
+.tkpp-kpi.ink .l,.tkpp-kpi.ink .ic{color:color-mix(in srgb,var(--paper) 80%,transparent)}
+.tkpp-kpi .v{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums lining-nums}
+.tkpp-kpi[data-trend="down"] .v,.tkpp-kpi[data-trend="down"] .ic{color:var(--accent-ink)}
+.tkpp-kpi[data-trend="down"] .ic{transform:scaleY(-1)}
+.tkpp-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px;border-radius:12px;background:var(--paper2);overflow:hidden}
+@media (min-width:640px){.tkpp-minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.tkpp-minis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tkpp-minis>div{display:grid;gap:2px;padding:12px 16px;box-shadow:inset -1px -1px 0 var(--hair)}
+.tkpp-minis b{font-size:18px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums lining-nums}
+.tkpp-minis span{font-size:12.5px;line-height:1.6;color:var(--ink2)}
+.tkpp-split,.tkpp-two{display:grid;gap:16px;align-items:start}
+.tkpp-two{margin-bottom:16px}
+@media (min-width:1024px){.tkpp-split{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.tkpp-split.wide{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}.tkpp-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tkpp-form,html[data-area="partner"] [role="dialog"] .tkpp-form{display:grid;gap:14px;margin-top:14px}
+.tkpp-form label,html[data-area="partner"] [role="dialog"] .tkpp-form label{display:block;margin-bottom:6px;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink)}
+.tkpp-form>.tkpp-btn{width:100%}
+.tkpp-hint{margin:6px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.tkpp-rows li>div{min-width:0;display:grid;gap:2px}
+.tkpp-rows li>div b{font-weight:600;font-size:14px}
+.tkpp-rows li>div small{font-size:12.5px;color:var(--ink2);unicode-bidi:plaintext}
+.tkpp-form+.tkpp-rows{margin-top:18px;padding-top:6px;border-top:1px solid var(--hair)}
+.tkpp-chart{height:256px;margin-top:14px;font-family:var(--f-u)}
+.tkpp-chart .recharts-default-tooltip{border-radius:8px!important;border-color:var(--hair2)!important;background:var(--paper)!important;color:var(--ink)}
+
+/* tables: numbers end-aligned, key column, empty row, row actions */
+.tkpp-table th.num{text-align:end}
+.tkpp-table td{color:var(--ink2)}
+.tkpp-table td.key{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:start}
+.tkpp-table td.strong{font-weight:700;color:var(--ink)}
+.tkpp-table td .cell{display:grid;gap:4px;justify-items:start}
+.tkpp-table td .cell small{font-size:12.5px;color:var(--ink2)}
+.tkpp-table td.acts>div{display:flex;flex-wrap:wrap;gap:6px}
+.tkpp-table tr.none td{padding:40px 16px;text-align:center;color:var(--ink2)}
+.tkpp-table tr.none:hover{background:transparent}
+.tkpp-table tbody tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  .tkpp-table tr.none td{display:block}
+  .tkpp-table tr.none td::before,.tkpp-table td.acts::before{display:none}
+  .tkpp-table td .cell{justify-items:end}
+  .tkpp-table td.acts{padding-top:8px}
+}
+
+/* checklists */
+.tkpp-pick{display:grid;gap:6px;margin-top:12px}
+.tkpp-pick button{display:grid;gap:2px;min-height:56px;padding:8px 14px;border-radius:10px;text-align:start;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .25s,background-color .25s}
+.tkpp-pick button:hover{box-shadow:inset 0 0 0 1px var(--hair2)}
+.tkpp-pick button.on{background:var(--ink);color:var(--paper);box-shadow:none}
+.tkpp-pick b{font-size:14px;font-weight:700;unicode-bidi:plaintext}
+.tkpp-pick small{font-size:12.5px;color:var(--ink2)}
+.tkpp-pick button.on small{color:color-mix(in srgb,var(--paper) 78%,transparent)}
+.tkpp-progress.flat{padding:0;min-height:0}
+.tkpp-progress>em{font-style:normal;font-size:13px;color:var(--ink2);direction:ltr;unicode-bidi:isolate}
+.tkpp-tasks{display:grid;gap:18px;margin-top:20px}
+.tkpp-tasks h4{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.tkpp-tasks h4 i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--paper2)}
+.tkpp-tasks h4 svg{width:17px;height:17px;stroke-width:1.6}
+.tkpp-tasks label{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 10px;border-radius:8px;font-size:14.5px;line-height:1.6;cursor:pointer;transition:background-color .2s}
+.tkpp-tasks label:hover{background:var(--paper2)}
+.tkpp-tasks label[data-done="true"] span{color:var(--ink2);text-decoration:line-through}
+.tk-portal main button[role="checkbox"]{flex:none;width:22px;height:22px;min-width:0;min-height:0;border-radius:5px;border-color:var(--hair2)}
+.tk-portal main button[role="checkbox"][data-state="checked"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+/* calendar (shared component: hooks only take effect inside the portal) */
+.tk-portal .tkpcal-count{min-height:32px;padding:2px 12px;border:0;font-size:12.5px;font-weight:700;background:var(--paper2);color:var(--ink);box-shadow:none}
+.tk-portal .tkpcal-count[data-tone="booked"]{background:color-mix(in srgb,hsl(var(--booking-both)) 16%,transparent)}
+.tk-portal .tkpcal-count[data-tone="pending"]{background:color-mix(in srgb,var(--pgold) 24%,transparent)}
+.tk-portal .tkpcal .text-primary{color:var(--ink)}
+.tk-portal .tkpcal-grid{padding:0;border:0;background:transparent}
+.tk-portal .tkpcal-grid button{border-radius:8px}
+.tk-portal .tkpcal-d-booked{background:hsl(var(--booking-both))!important;color:hsl(var(--booking-both-foreground))!important}
+.tk-portal .tkpcal-d-pending{background:hsl(var(--booking-pending))!important;color:hsl(var(--booking-pending-foreground))!important}
+.tk-portal .tkpcal-d-blocked{background:var(--hair2)!important;color:var(--ink)!important}
+.tk-portal .tkpcal-d-partial{background:color-mix(in srgb,hsl(var(--booking-both)) 22%,transparent)!important;box-shadow:inset 0 0 0 1px hsl(var(--booking-both))!important}
+.tk-portal .tkpcal-d-men{background-image:linear-gradient(to left,color-mix(in srgb,hsl(var(--booking-men)) 42%,var(--paper)) 50%,transparent 50%)!important;color:var(--ink)!important}
+.tk-portal .tkpcal-d-women{background-image:linear-gradient(to right,color-mix(in srgb,hsl(var(--booking-women)) 42%,var(--paper)) 50%,transparent 50%)!important;color:var(--ink)!important}
+.tk-portal .tkpcal-d-menp{background-image:linear-gradient(to left,color-mix(in srgb,hsl(var(--booking-pending)) 55%,var(--paper)) 50%,transparent 50%)!important;color:var(--ink)!important}
+.tk-portal .tkpcal-d-womenp{background-image:linear-gradient(to right,color-mix(in srgb,hsl(var(--booking-pending)) 55%,var(--paper)) 50%,transparent 50%)!important;color:var(--ink)!important}
+.tk-portal .tkpcal-d-today{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pgold)!important}
+.tk-portal .tkpcal-legend{display:grid;gap:8px;font-size:13px;color:var(--ink2)}
+.tk-portal .tkpcal-legend p{font-size:12.5px;color:var(--ink2)}
+.tk-portal .tkpcal-sw{flex:none;width:14px;height:14px;border-radius:3px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--hair2)}
+.tk-portal .tkpcal-sw[data-k="booked"]{background:hsl(var(--booking-both));box-shadow:none}
+.tk-portal .tkpcal-sw[data-k="pending"]{background:hsl(var(--booking-pending));box-shadow:none}
+.tk-portal .tkpcal-sw[data-k="blocked"]{background:var(--hair2);box-shadow:none}
+.tk-portal .tkpcal-sw[data-k="partial"]{background:color-mix(in srgb,hsl(var(--booking-both)) 22%,transparent);box-shadow:inset 0 0 0 1px hsl(var(--booking-both))}
+.tk-portal .tkpcal-sw[data-k="men"]{background-image:linear-gradient(to left,color-mix(in srgb,hsl(var(--booking-men)) 42%,var(--paper)) 50%,transparent 50%)}
+.tk-portal .tkpcal-sw[data-k="women"]{background-image:linear-gradient(to right,color-mix(in srgb,hsl(var(--booking-women)) 42%,var(--paper)) 50%,transparent 50%)}
+.tk-portal .tkpcal-empty{border:0;border-radius:10px;background:var(--paper2);color:var(--ink2);padding:36px 20px;font-size:15px}
+.tk-portal .tkpcal ul{border-color:var(--hair)}
+.tk-portal .tkpcal ul>li{border-color:var(--hair)}
+.tk-portal .tkpcal-row{flex-wrap:wrap;gap:6px 12px;padding:8px 0}
+.tk-portal .tkpcal-row>button{min-height:56px;border-radius:10px;flex:1 1 240px}
+.tk-portal .tkpcal-row>button:hover:not(:disabled){background:var(--paper2)}
+.tk-portal .tkpcal-row>div{flex-wrap:wrap;margin-inline-start:auto}
+.tk-portal .tkpcal-ic{border-radius:50%;background:var(--paper2);color:var(--ink)}
+.tk-portal .tkpcal-ic[data-st="booked"]{background:hsl(var(--booking-both));color:hsl(var(--booking-both-foreground))}
+.tk-portal .tkpcal-ic[data-st="pending"]{background:hsl(var(--booking-pending));color:hsl(var(--booking-pending-foreground))}
+.tk-portal .tkpcal-ic[data-st="blocked"]{background:var(--hair2);color:var(--ink)}
+.tk-portal .tkpcal-st{min-height:26px;padding:2px 10px;border:0;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap;background:var(--paper2);color:var(--ink);box-shadow:none}
+.tk-portal .tkpcal-st[data-st="booked"]{background:color-mix(in srgb,hsl(var(--booking-both)) 16%,transparent)}
+.tk-portal .tkpcal-st[data-st="pending"]{background:color-mix(in srgb,var(--pgold) 24%,transparent)}
+.tk-portal .tkpcal-st[data-st="blocked"]{background:var(--hair2)}
+.tk-portal .tkpcal-st[data-st="plain"]{background:transparent;box-shadow:inset 0 0 0 1px var(--hair2);color:var(--ink2)}
+.tk-portal .tkpcal-row .tkpp-btn.sm{color:var(--ink)}
+.tk-portal .tkpcal-del{opacity:1;width:44px;height:44px;border-radius:50%;color:var(--accent-ink)}
+.tk-portal .tkpcal-del:hover{background:color-mix(in srgb,var(--wine) 10%,transparent)}
+.tk-portal .tkpcal-grid :is(div:has(>table),div:has(>div>table),table){width:100%}
+.tk-portal .tkpcal-grid :is(thead tr,tbody tr){display:flex;width:100%}
+.tk-portal .tkpcal-grid :is(th,td){flex:1 1 0;width:auto;min-width:0}
+.tk-portal .tkpcal-grid td button{width:100%;min-width:0}
+.tk-portal .tkpcal-grid button[name$="-month"]{width:44px;height:44px;border-radius:50%}
+@media (max-width:420px){.tk-portal .tkpcal-card{padding:14px 10px}}
+@media (min-width:1024px){.tk-portal main .tkpcal .tkpcal-card.rounded-3xl.border{min-width:360px}}
+html[data-area="partner"] .tkpcal-sheet{border-radius:12px}
+html[data-area="partner"] .tkpcal-sheet button.h-10{min-height:44px;padding-inline:20px;border-radius:999px}
+html[data-area="partner"] .tkpcal-sheet .bg-amber-500{background-color:hsl(var(--booking-pending));color:hsl(var(--booking-pending-foreground));border-color:transparent}
+html[data-area="partner"] .tkpcal-sheet ol>li{border-radius:999px;padding:6px 8px;font-size:12px;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.tk-portal *,.tk-portal *::before,.tk-portal *::after{animation:none!important;transition:none!important}}

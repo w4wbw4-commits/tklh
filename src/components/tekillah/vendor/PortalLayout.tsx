@@ -115,7 +115,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
   const badge = unread > 0 ? <b>{unread > 99 ? "99+" : unread}</b> : null;
 
   return (
-    <div dir="rtl" className="tk-portal">
+    <div dir={L("rtl", "ltr")} className="tk-portal">
       {/* Desktop sidebar */}
       <aside className="tkpp-side" data-collapsed={collapsed}>
         <div className="tkpp-brand">
@@ -131,14 +131,14 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             </Link>
           )}
           {!collapsed && (
-            <button type="button" onClick={toggleSidebar} className="tkpp-ico" aria-label={collapseLabel} title={collapseLabel}>
+            <button type="button" onClick={toggleSidebar} className="tkpp-ico flip" aria-label={collapseLabel} title={collapseLabel}>
               <PanelRightClose />
             </button>
           )}
         </div>
 
         {collapsed && (
-          <button type="button" onClick={toggleSidebar} className="tkpp-ico" aria-label={expandLabel} title={expandLabel}>
+          <button type="button" onClick={toggleSidebar} className="tkpp-ico flip" aria-label={expandLabel} title={expandLabel}>
             <PanelRightOpen />
           </button>
         )}
@@ -224,7 +224,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
           </Link>
           <button type="button" onClick={toggleLang} title={langLabel} aria-label={langLabel} className="tkpp-ico lang m">
             <Languages />
-            <span>{isAr ? "EN" : L("ع", "N")}</span>
+            <span>{isAr ? "EN" : L("ع", "AR")}</span>
           </button>
           <button type="button" onClick={handleLogout} title={logoutLabel} aria-label={logoutLabel} className="tkpp-ico m">
             <LogOut />

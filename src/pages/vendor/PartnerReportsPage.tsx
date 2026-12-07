@@ -5,8 +5,7 @@ import { bookingsService, expensesService } from "@/domain";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { PortalCard, PortalTable } from "@/components/tekillah/vendor/portal/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -195,37 +194,37 @@ const PartnerReportsPage = () => {
         title={L("التقارير الشهرية", "Monthly Reports")}
         subtitle={L("الإيرادات والمصاريف التشغيلية والإهلاك وصافي الربح شهراً بشهر", "Revenue, Operating Expenses, Depreciation, and Net Profit Month-by-Month")}
         action={
-          <Button onClick={exportExcel} disabled={rows.length === 0}>
-            <FileSpreadsheet className="ml-2 h-4 w-4" /> {L("تصدير Excel", "Export Excel")}
-          </Button>
+          <button type="button" className="tkpp-btn" onClick={exportExcel} disabled={rows.length === 0}>
+            <FileSpreadsheet /> {L("تصدير Excel", "Export Excel")}
+          </button>
         }
       />
       <PortalSubnav items={REPORTS_SUBNAV} />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-        <Card className="p-5">
-          <TrendingUp className="h-5 w-5 text-primary" />
-          <div className="mt-3 text-2xl font-black">{fmt(totals.revenue)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("إجمالي الإيرادات", "Total Revenue"), "Total Revenue")}</div>
-        </Card>
-        <Card className="p-5">
-          <TrendingDown className="h-5 w-5 text-destructive" />
-          <div className="mt-3 text-2xl font-black">{fmt(totals.operating)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("المصاريف التشغيلية", "Operational Expenses"), "Operational Expenses")}</div>
-        </Card>
-        <Card className="p-5">
-          <TrendingDown className="h-5 w-5 text-amber-600" />
-          <div className="mt-3 text-2xl font-black">{fmt(totals.depreciation)}</div>
-          <div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("الإهلاك", "Depreciation"), "Depreciation")}</div>
-        </Card>
-        <Card className="border-primary bg-primary p-5 text-primary-foreground">
-          <Wallet className="h-5 w-5 text-secondary" />
-          <div className="mt-3 text-2xl font-black">{fmt(net)}</div>
-          <div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("صافي الربح", "Net profit"), "Net profit")}</div>
-        </Card>
+      <div className="tkpp-kpis">
+        <PortalCard className="tkpp-kpi">
+          <TrendingUp className="ic" />
+          <span className="v">{fmt(totals.revenue)}</span>
+          <span className="l">{L(L("إجمالي الإيرادات", "Total Revenue"), "Total Revenue")}</span>
+        </PortalCard>
+        <PortalCard className="tkpp-kpi">
+          <TrendingDown className="ic" />
+          <span className="v">{fmt(totals.operating)}</span>
+          <span className="l">{L(L("المصاريف التشغيلية", "Operational Expenses"), "Operational Expenses")}</span>
+        </PortalCard>
+        <PortalCard className="tkpp-kpi">
+          <TrendingDown className="ic" />
+          <span className="v">{fmt(totals.depreciation)}</span>
+          <span className="l">{L(L("الإهلاك", "Depreciation"), "Depreciation")}</span>
+        </PortalCard>
+        <PortalCard className="tkpp-kpi ink">
+          <Wallet className="ic" />
+          <span className="v">{fmt(net)}</span>
+          <span className="l">{L(L("صافي الربح", "Net profit"), "Net profit")}</span>
+        </PortalCard>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-6">
+      <div className="tkpp-minis">
         {[
           { label: L("مؤكدة", "Confirmed"), value: totals.confirmed },
           { label: L("مكتملة", "Completed"), value: totals.completed },
@@ -234,63 +233,59 @@ const PartnerReportsPage = () => {
           { label: L("متوسط قيمة الحجز", "Average Booking Value"), value: fmt(avgValue) },
           { label: L("متوسط الإشغال", "Average Occupancy"), value: `${avgOccupancy}%` },
         ].map((s) => (
-          <Card key={s.label} className="p-4">
-            <div className="text-lg font-black">{s.value}</div>
-            <div className="mt-1 text-[11px] font-bold text-muted-foreground">{s.label}</div>
-          </Card>
+          <div key={s.label}>
+            <b>{s.value}</b>
+            <span>{s.label}</span>
+          </div>
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2">
-          <div className="overflow-x-auto">
-            <table className="stack-table w-full text-sm">
-              <thead className="border-b border-border bg-muted/60">
-                <tr className="text-right text-xs font-black text-foreground/70">
-                  <th className="p-4">{L(L("الشهر", "Month"), "Month")}</th>
-                  <th className="p-4">{L(L("الإيرادات", "Revenue"), "Revenue")}</th>
-                  <th className="p-4">{L(L("الحجوزات", "Bookings"), "Bookings")}</th>
-                  <th className="p-4">{L(L("ملغاة", "Canceled"), "Canceled")}</th>
-                  <th className="p-4">{L(L("متوسط الحجز", "Average Booking"), "Average Booking")}</th>
-                  <th className="p-4">{L(L("الإشغال", "Occupancy"), "Occupancy")}</th>
-                  <th className="p-4">{L(L("تشغيلية", "Operational"), "Operational")}</th>
-                  <th className="p-4">{L(L("إهلاك", "Depreciation"), "Depreciation")}</th>
-                  <th className="p-4">{L(L("صافي", "Net"), "Net")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 && (
-                  <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">{L(L("لا توجد بيانات بعد.", "No data yet."), "No data yet.")}</td></tr>
-                )}
-                {rows.map((r) => (
-                  <tr key={r.month} className="border-b border-border last:border-0 hover:bg-muted/40">
-                    <td data-label={L("الشهر", "Month")} className="p-4 font-mono font-bold text-primary" dir="ltr">{r.month}</td>
-                    <td data-label={L("الإيرادات", "Revenue")} className="p-4 font-black">{fmt(r.revenue)}</td>
-                    <td data-label={L("الحجوزات", "Bookings")} className="p-4">{r.bookings}</td>
-                    <td data-label={L("ملغاة", "Canceled")} className="p-4 text-muted-foreground">{r.cancelled}</td>
-                    <td data-label={L("متوسط الحجز", "Average Booking")} className="p-4 text-muted-foreground">{fmt(r.avgValue)}</td>
-                    <td data-label={L("الإشغال", "Occupancy")} className="p-4 text-muted-foreground">{r.occupancy}%</td>
-                    <td data-label={L("تشغيلية", "Operational")} className="p-4 text-muted-foreground">{fmt(r.operating)}</td>
-                    <td data-label={L("إهلاك", "Depreciation")} className="p-4 text-muted-foreground">{fmt(r.depreciation)}</td>
-                    <td data-label={L("صافي", "Net")} className="p-4 font-black">{fmt(r.revenue - r.operating - r.depreciation)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+      <div className="tkpp-split wide">
+        <PortalTable>
+          <thead>
+            <tr>
+              <th>{L(L("الشهر", "Month"), "Month")}</th>
+              <th className="num">{L(L("الإيرادات", "Revenue"), "Revenue")}</th>
+              <th className="num">{L(L("الحجوزات", "Bookings"), "Bookings")}</th>
+              <th className="num">{L(L("ملغاة", "Canceled"), "Canceled")}</th>
+              <th className="num">{L(L("متوسط الحجز", "Average Booking"), "Average Booking")}</th>
+              <th className="num">{L(L("الإشغال", "Occupancy"), "Occupancy")}</th>
+              <th className="num">{L(L("تشغيلية", "Operational"), "Operational")}</th>
+              <th className="num">{L(L("إهلاك", "Depreciation"), "Depreciation")}</th>
+              <th className="num">{L(L("صافي", "Net"), "Net")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr className="none"><td colSpan={9}>{L(L("لا توجد بيانات بعد.", "No data yet."), "No data yet.")}</td></tr>
+            )}
+            {rows.map((r) => (
+              <tr key={r.month}>
+                <td data-label={L("الشهر", "Month")} className="key" dir="ltr">{r.month}</td>
+                <td data-label={L("الإيرادات", "Revenue")} className="num strong">{fmt(r.revenue)}</td>
+                <td data-label={L("الحجوزات", "Bookings")} className="num">{r.bookings}</td>
+                <td data-label={L("ملغاة", "Canceled")} className="num">{r.cancelled}</td>
+                <td data-label={L("متوسط الحجز", "Average Booking")} className="num">{fmt(r.avgValue)}</td>
+                <td data-label={L("الإشغال", "Occupancy")} className="num">{r.occupancy}%</td>
+                <td data-label={L("تشغيلية", "Operational")} className="num">{fmt(r.operating)}</td>
+                <td data-label={L("إهلاك", "Depreciation")} className="num">{fmt(r.depreciation)}</td>
+                <td data-label={L("صافي", "Net")} className="num strong">{fmt(r.revenue - r.operating - r.depreciation)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </PortalTable>
 
-        <Card className="h-fit p-5">
-          <h3 className="mb-4 font-black">{L(L("تسجيل مصروف", "Record Expense"), "Record Expense")}</h3>
-          <div className="space-y-3">
+        <PortalCard>
+          <h3>{L(L("تسجيل مصروف", "Record Expense"), "Record Expense")}</h3>
+          <div className="tkpp-form">
             <div>
-              <Label>{L(L("الشهر", "Month"), "Month")}</Label>
-              <Input type="month" value={form.month} onChange={(e) => setForm({ ...form, month: e.target.value })} className="mt-1.5" dir="ltr" />
+              <Label htmlFor="exp-month">{L(L("الشهر", "Month"), "Month")}</Label>
+              <Input id="exp-month" type="month" value={form.month} onChange={(e) => setForm({ ...form, month: e.target.value })} dir="ltr" />
             </div>
             <div>
-              <Label>{L(L("النوع", "Type"), "Type")}</Label>
+              <Label htmlFor="exp-kind">{L(L("النوع", "Type"), "Type")}</Label>
               <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })}>
-                <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="exp-kind"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(KINDS).map(([k, label]) => (
                     <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -299,34 +294,34 @@ const PartnerReportsPage = () => {
               </Select>
             </div>
             <div>
-              <Label>{L(L("الوصف", "Description"), "Description")}</Label>
-              <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={L("كهرباء، صيانة، إهلاك أثاث…", "Electricity, maintenance, furniture depreciation…")} className="mt-1.5" />
+              <Label htmlFor="exp-label">{L(L("الوصف", "Description"), "Description")}</Label>
+              <Input id="exp-label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={L("كهرباء، صيانة، إهلاك أثاث…", "Electricity, maintenance, furniture depreciation…")} />
             </div>
             <div>
-              <Label>{L(L("المبلغ", "Amount"), "Amount")}</Label>
-              <Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="mt-1.5" dir="ltr" />
+              <Label htmlFor="exp-amount">{L(L("المبلغ", "Amount"), "Amount")}</Label>
+              <Input id="exp-amount" type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} dir="ltr" />
             </div>
-            <Button onClick={addExpense} className="w-full"><Plus className="ml-2 h-4 w-4" /> {L(L("إضافة", "Add"), "Add")}</Button>
+            <button type="button" className="tkpp-btn" onClick={addExpense}><Plus /> {L(L("إضافة", "Add"), "Add")}</button>
           </div>
 
           {expenses.length > 0 && (
-            <div className="mt-5 space-y-2 border-t border-border pt-4">
+            <ul className="tkpp-rows">
               {expenses.slice(0, 12).map((x) => (
-                <div key={x.id} className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 p-3 text-xs">
+                <li key={x.id}>
                   <div>
-                    <div className="font-bold">{x.label}</div>
-                    <div className="mt-0.5 text-muted-foreground" dir="ltr">
+                    <b>{x.label}</b>
+                    <small dir="ltr">
                       {monthKey(x.month)} · {KINDS[x.kind] ?? x.kind} · {fmt(Number(x.amount))}
-                    </div>
+                    </small>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => removeExpense(x.id)} className="text-destructive hover:bg-destructive/10">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+                  <button type="button" className="tkpp-ico warn" onClick={() => removeExpense(x.id)} aria-label={L("حذف", "Delete")} title={L("حذف", "Delete")}>
+                    <Trash2 />
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </Card>
+        </PortalCard>
       </div>
     </PortalLayout>
   );

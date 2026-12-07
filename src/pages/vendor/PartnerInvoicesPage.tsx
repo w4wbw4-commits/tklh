@@ -5,8 +5,8 @@ import { paymentsService } from "@/domain";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { PortalCard, PortalTable, StatusChip } from "@/components/tekillah/vendor/portal/parts";
+import type { ChipTone } from "@/components/tekillah/vendor/portal/tones";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -29,12 +29,7 @@ const PAY_LABEL: Record<PayState, string> = {
   unpaid: L("غير مدفوعة", "Unpaid"),
   cancelled: L("ملغاة", "Canceled"),
 };
-const PAY_CLASS: Record<PayState, string> = {
-  paid: "bg-primary/10 text-primary",
-  deposit: "bg-booking-pending/15 text-booking-pending",
-  unpaid: "bg-destructive/10 text-destructive",
-  cancelled: "bg-muted text-muted-foreground line-through",
-};
+const PAY_TONE: Record<PayState, ChipTone> = { paid: "confirmed", deposit: "pending", unpaid: "cancelled", cancelled: "plain" };
 const remainingOf = (inv: Invoice) => {
   const st = payState(inv);
   if (st === "paid" || st === "cancelled") return 0;
@@ -153,17 +148,17 @@ const PartnerInvoicesPage = () => {
         badge={L("ZATCA متوافق", "ZATCA Compliant")}
         action={
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button><Plus className="ml-2 h-4 w-4" /> {L(L("فاتورة جديدة", "New invoice"), "New invoice")}</Button></DialogTrigger>
+            <DialogTrigger asChild><button type="button" className="tkpp-btn"><Plus /> {L(L("فاتورة جديدة", "New invoice"), "New invoice")}</button></DialogTrigger>
             <DialogContent dir={L("rtl", "ltr")}>
               <DialogHeader><DialogTitle>{L(L("إصدار فاتورة يدوية", "Issue Manual Invoice"), "Issue Manual Invoice")}</DialogTitle></DialogHeader>
-              <div className="space-y-3">
+              <div className="tkpp-form">
                 <div><Label>{L(L("اسم العميل", "Client Name"), "Client Name")}</Label><Input value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
                 <div><Label>{L(L("الجوال", "Mobile"), "Mobile")}</Label><Input value={form.customer_phone} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} /></div>
                 <div>
                   <Label>{L(L("المبلغ شامل الضريبة ()", "Amount Incl. Tax ()"), "Amount Incl. Tax ()")}</Label>
                   <Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
                   {form.amount && (
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="tkpp-hint">
                       {L("صافي:", "Net:")} {fmt(parseFloat(form.amount) / 1.15)} {L(" + ضريبة 15%:", "VAT + 15%:")} {fmt(parseFloat(form.amount) - parseFloat(form.amount) / 1.15)} 
                     </p>
                   )}
@@ -176,90 +171,89 @@ const PartnerInvoicesPage = () => {
                   <div>
                     <Label>{L(L("موعد تسليم الدفعة الأخيرة", "Final Payment Due Date"), "Final Payment Due Date")}</Label>
                     <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="tkpp-hint">
                       {L("المتبقي:", "Remaining")} {fmt(parseFloat(form.amount) - parseFloat(form.deposit))} {L("ريال", "SAR")}
                     </p>
                   </div>
                 )}
                 <div><Label>{L(L("ملاحظات", "Notes"), "Notes")}</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-                <Button onClick={create} className="w-full">{L(L("إصدار", "Issue"), "Issue")}</Button>
+                <button type="button" className="tkpp-btn" onClick={create}>{L(L("إصدار", "Issue"), "Issue")}</button>
               </div>
             </DialogContent>
           </Dialog>
         }
       />
       <PortalSubnav items={REPORTS_SUBNAV} />
-      <Card className="mb-4 flex flex-wrap items-center gap-2 p-4 text-xs">
-        <span className="font-bold text-muted-foreground">{L(L("الرقم الضريبي للمؤسسة", "Organization Tax ID"), "Organization Tax ID")}</span>
-        {vendor?.vat_number ? (
-          <span dir="ltr" className="font-mono font-black text-primary">{vendor.vat_number}</span>
-        ) : (
-          <span className="text-muted-foreground">
-            {L("غير مسجّل — أضِفه من صفحة «بياناتي» ليظهر تلقائياً في كل فاتورة.", "Not registered — add it from the \"My Data\" page to appear automatically on every invoice.")}
-          </span>
-        )}
-      </Card>
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="p-5"><Receipt className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.count)}</div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("إجمالي الفواتير", "Total Invoices"), "Total Invoices")}</div></Card>
-        <Card className="border-primary bg-primary p-5 text-primary-foreground"><TrendingUp className="h-5 w-5 text-secondary" /><div className="mt-3 text-2xl font-black">{fmt(stats.total)} </div><div className="mt-1 text-xs font-bold text-primary-foreground/70">{L(L("إجمالي القيمة", "Total Value"), "Total Value")}</div></Card>
-        <Card className="p-5"><Calendar className="h-5 w-5 text-primary" /><div className="mt-3 text-2xl font-black">{fmt(stats.vat)} </div><div className="mt-1 text-xs font-bold text-muted-foreground">{L(L("ضريبة محصلة", "Tax collected"), "Tax collected")}</div></Card>
+      <div className="tkpp-note tkpp-gap">
+        <Receipt />
+        <span>
+          {L(L("الرقم الضريبي للمؤسسة", "Organization Tax ID"), "Organization Tax ID")}{" "}
+          {vendor?.vat_number ? (
+            <b dir="ltr" className="tkpp-mono">{vendor.vat_number}</b>
+          ) : (
+            <small>
+              {L("غير مسجّل — أضِفه من صفحة «بياناتي» ليظهر تلقائياً في كل فاتورة.", "Not registered — add it from the \"My Data\" page to appear automatically on every invoice.")}
+            </small>
+          )}
+        </span>
+      </div>
+      <div className="tkpp-kpis three">
+        <PortalCard className="tkpp-kpi"><Receipt className="ic" /><span className="v">{fmt(stats.count)}</span><span className="l">{L(L("إجمالي الفواتير", "Total Invoices"), "Total Invoices")}</span></PortalCard>
+        <PortalCard className="tkpp-kpi ink"><TrendingUp className="ic" /><span className="v">{fmt(stats.total)} </span><span className="l">{L(L("إجمالي القيمة", "Total Value"), "Total Value")}</span></PortalCard>
+        <PortalCard className="tkpp-kpi"><Calendar className="ic" /><span className="v">{fmt(stats.vat)} </span><span className="l">{L(L("ضريبة محصلة", "Tax collected"), "Tax collected")}</span></PortalCard>
       </div>
       {receivable > 0 && (
-        <Card className="mb-4 flex items-center gap-3 border-booking-pending/40 bg-booking-pending/10 p-4">
-          <Wallet className="h-5 w-5 text-booking-pending" />
-          <div className="text-sm font-bold">
-            {L("لديك", "You have")} {fmt(receivableCount)} {L("فواتير بمتبقي", "invoices with a remaining balance")} <span className="font-black">{fmt(receivable)} {L("ريال", "SAR")}</span> {L("لم يُحصَّل بعد", "uncollected")}
-          </div>
-        </Card>
+        <div className="tkpp-note tkpp-gap" data-tone="warn">
+          <Wallet />
+          <span>
+            {L("لديك", "You have")} {fmt(receivableCount)} {L("فواتير بمتبقي", "invoices with a remaining balance")} <b>{fmt(receivable)} {L("ريال", "SAR")}</b> {L("لم يُحصَّل بعد", "uncollected")}
+          </span>
+        </div>
       )}
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="tkpp-sub">
         {(["all", "paid", "deposit", "unpaid", "cancelled"] as const).map((k) => (
-          <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
+          <button key={k} type="button" aria-pressed={filter === k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>
             {k === "all" ? L(`الكل (${invoices.length})`, `All (${invoices.length})`) : `${PAY_LABEL[k]} (${counts[k]})`}
-          </Button>
+          </button>
         ))}
       </div>
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="stack-table w-full text-sm">
-            <thead className="border-b border-border bg-muted/60"><tr className="text-right text-xs font-black text-foreground/70"><th className="p-4">{L(L("رقم الفاتورة", "Invoice number"), "Invoice number")}</th><th className="p-4">{L(L("التاريخ", "Date"), "Date")}</th><th className="p-4">{L(L("العميل", "Client"), "Client")}</th><th className="p-4">{L(L("المبلغ", "Amount"), "Amount")}</th><th className="p-4">{L(L("حالة السداد", "Payment status"), "Payment status")}</th><th className="p-4">{L(L("المصدر", "Source"), "Source")}</th><th className="p-4"></th></tr></thead>
-            <tbody>
-              {invoices.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-muted-foreground">{L(L("لا توجد فواتير بعد. أصدر أول فاتورة 👆", "No invoices yet. Issue the first invoice 👆"), "No invoices yet. Issue the first invoice 👆")}</td></tr>}
-              {shown.map((inv) => (
-                <tr key={inv.id} className="border-b border-border last:border-0 hover:bg-muted/40">
-                  <td data-label={L("رقم الفاتورة", "Invoice number")} className="p-4 font-mono font-bold text-primary">{inv.invoice_number}</td>
-                  <td data-label={L("التاريخ", "Date")} className="p-4 text-muted-foreground">{new Date(inv.issue_date).toLocaleDateString(L("ar-SA", "en-US"))}</td>
-                  <td data-label={L("العميل", "Client")} className="p-4">{inv.customer_name || "-"}</td>
-                  <td data-label={L("المبلغ", "Amount")} className="p-4 font-black">{fmt(inv.total)} </td>
-                  <td data-label={L("حالة السداد", "Payment status")} className="p-4">
-                    <span className={`rounded-full px-2 py-1 text-[10px] font-black ${PAY_CLASS[payState(inv)]}`}>{PAY_LABEL[payState(inv)]}</span>
-                    {remainingOf(inv) > 0 && (
-                      <div className="mt-1 text-[11px] text-muted-foreground">
-                        {L("المتبقي", "Remaining")} {fmt(remainingOf(inv))}{inv.final_payment_due_date ? L(` · حتى ${inv.final_payment_due_date}`, ` · By ${inv.final_payment_due_date}`) : ""}
-                      </div>
-                    )}
-                  </td>
-                  <td data-label={L("المصدر", "Source")} className="p-4"><span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-black text-primary-deep">{inv.source === "auto" ? L("تلقائي", "Automatic") : L("يدوي", "Manual")}</span></td>
-                  <td data-label="" className="p-4">
-                    <div className="flex flex-wrap gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => downloadPDF(inv)} className="text-primary"><Download className="ml-1 h-4 w-4" /> PDF</Button>
-                      {inv.customer_phone && (
-                        <Button size="sm" variant="ghost" asChild className="text-primary">
-                          <a href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle className="ml-1 h-4 w-4" /> {L(L("واتساب", "WhatsApp"), "WhatsApp")}</a>
-                        </Button>
-                      )}
-                      {/* Platform invoices are settled by confirmed payments only. */}
-                      {remainingOf(inv) > 0 && inv.source === "manual" && (
-                        <Button size="sm" variant="outline" onClick={() => markPaid(inv)}><CheckCircle2 className="ml-1 h-4 w-4" /> {L(L("تسجيل سداد المتبقي", "Record Remaining Payment"), "Record Remaining Payment")}</Button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <PortalTable>
+        <thead><tr><th>{L(L("رقم الفاتورة", "Invoice number"), "Invoice number")}</th><th>{L(L("التاريخ", "Date"), "Date")}</th><th>{L(L("العميل", "Client"), "Client")}</th><th className="num">{L(L("المبلغ", "Amount"), "Amount")}</th><th>{L(L("حالة السداد", "Payment status"), "Payment status")}</th><th>{L(L("المصدر", "Source"), "Source")}</th><th></th></tr></thead>
+        <tbody>
+          {invoices.length === 0 && <tr className="none"><td colSpan={7}>{L(L("لا توجد فواتير بعد. أصدر أول فاتورة 👆", "No invoices yet. Issue the first invoice 👆"), "No invoices yet. Issue the first invoice 👆")}</td></tr>}
+          {shown.map((inv) => (
+            <tr key={inv.id}>
+              <td data-label={L("رقم الفاتورة", "Invoice number")} className="key">{inv.invoice_number}</td>
+              <td data-label={L("التاريخ", "Date")}>{new Date(inv.issue_date).toLocaleDateString(L("ar-SA-u-nu-latn", "en-US"))}</td>
+              <td data-label={L("العميل", "Client")}>{inv.customer_name || "-"}</td>
+              <td data-label={L("المبلغ", "Amount")} className="num strong">{fmt(inv.total)} </td>
+              <td data-label={L("حالة السداد", "Payment status")}>
+                <div className="cell">
+                  <StatusChip tone={PAY_TONE[payState(inv)]}>{payState(inv) === "cancelled" ? <s>{PAY_LABEL.cancelled}</s> : PAY_LABEL[payState(inv)]}</StatusChip>
+                  {remainingOf(inv) > 0 && (
+                    <small>
+                      {L("المتبقي", "Remaining")} {fmt(remainingOf(inv))}{inv.final_payment_due_date ? L(` · حتى ${inv.final_payment_due_date}`, ` · By ${inv.final_payment_due_date}`) : ""}
+                    </small>
+                  )}
+                </div>
+              </td>
+              <td data-label={L("المصدر", "Source")}><StatusChip tone="plain">{inv.source === "auto" ? L("تلقائي", "Automatic") : L("يدوي", "Manual")}</StatusChip></td>
+              <td data-label="" className="acts">
+                <div>
+                  <button type="button" className="tkpp-btn gh sm" onClick={() => downloadPDF(inv)}><Download /> PDF</button>
+                  {inv.customer_phone && (
+                    <a className="tkpp-btn gh sm" href={waLink(inv)} target="_blank" rel="noopener noreferrer"><MessageCircle /> {L(L("واتساب", "WhatsApp"), "WhatsApp")}</a>
+                  )}
+                  {/* Platform invoices are settled by confirmed payments only. */}
+                  {remainingOf(inv) > 0 && inv.source === "manual" && (
+                    <button type="button" className="tkpp-btn sm" onClick={() => markPaid(inv)}><CheckCircle2 /> {L(L("تسجيل سداد المتبقي", "Record Remaining Payment"), "Record Remaining Payment")}</button>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </PortalTable>
     </PortalLayout>
   );
 };

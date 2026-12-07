@@ -3,6 +3,7 @@ import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/
 import { BOOKINGS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
+import { PortalEmpty, PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 import { isHourlyCategory } from "@/components/tekillah/vendor/serviceWording";
 
 const PartnerCalendarPage = () => {
@@ -23,7 +24,7 @@ const PartnerCalendarPage = () => {
       />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
+        <PortalSkeleton kind="overview" />
       ) : vendor ? (
         <VendorCalendar
           vendorId={vendor.id}
@@ -33,9 +34,7 @@ const PartnerCalendarPage = () => {
           category={vendor.category}
         />
       ) : (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          {L("أكمل بياناتك أولاً من «بيانات خدمتي» للبدء بإدارة التقويم.", "Complete your profile first from \"My Service Details\" to manage the calendar.")}
-        </div>
+        <PortalEmpty title={L("أكمل بياناتك أولاً من «بيانات خدمتي» للبدء بإدارة التقويم.", "Complete your profile first from \"My Service Details\" to manage the calendar.")} />
       )}
     </PortalLayout>
   );

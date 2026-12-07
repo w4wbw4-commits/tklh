@@ -275,7 +275,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
       {loading ? (
         <PortalSkeleton kind="list" />
       ) : (
-        <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} className="w-full">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} dir={L("rtl", "ltr") as "rtl" | "ltr"} className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger
               value="new"
