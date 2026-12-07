@@ -18,10 +18,15 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
  * not from notification read state — so it keeps ringing until the partner
  * actually accepts or rejects the request. Realtime keeps the count live.
  */
-export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
+export const PartnerRequestAlert = ({ vendorId, onPending }: { vendorId: string; onPending?: (count: number) => void }) => {
   const { t } = useTranslation();
   const [pending, setPending] = useState(0);
   const [side, setSide] = useState<SideAlert[]>([]);
+
+  // The menu badge reads the same count, so the shell needs no query of its own.
+  useEffect(() => {
+    onPending?.(pending);
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let alive = true;

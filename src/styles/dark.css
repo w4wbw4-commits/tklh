@@ -47,10 +47,8 @@
 .dark img[src*="tklh-chair-mark"]{background:hsl(var(--foreground));-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;object-position:-999em -999em}
 
 /* partner portal: the selected item is champagne with dark text; switches and ticks follow */
-html.dark[data-area="partner"] .tkpp-nav a.on,
 html.dark[data-area="partner"] .tkpp-sub>.on,html.dark[data-area="partner"] .tkpp-sub>.on:hover,
 html.dark[data-area="partner"] .tkpp-pick button.on,
-html.dark[data-area="partner"] .tkpp-chip[data-tone="completed"],
 html.dark[data-area="partner"] .tk-portal main button[role="checkbox"][data-state="checked"],
 html.dark[data-area="partner"] .tk-portal .tkpv button[role="switch"][data-state="checked"],
 html.dark[data-area="partner"] .tk-portal .tkpv-rule button[role="switch"][data-state="checked"],

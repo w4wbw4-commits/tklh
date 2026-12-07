@@ -6,21 +6,12 @@ import { RiyalSymbol } from "../RiyalSymbol";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Loader2, Check, X, CalendarDays, Users, CheckCircle2, Ban } from "lucide-react";
+import { Check, X, CalendarDays, Users, CheckCircle2, Ban } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PortalEmpty, PortalSkeleton, StatusChip } from "@/components/tekillah/vendor/portal/parts";
 import { bookingTone } from "@/components/tekillah/vendor/portal/tones";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { BookingCancelDialog, SECTION_LABEL } from "@/components/tekillah/vendor/BookingCancelDialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { bookingsService, authService } from "@/domain";
 import { fmtDate, fmtNumber } from "@/i18n/format";
@@ -30,28 +21,6 @@ import type { UnifiedBooking } from "@/domain/bookings/feed";
 
 /** Rows come from the shared vendor booking feed (platform + manual merged). */
 type BookingRow = UnifiedBooking;
-
-const SECTION_LABEL: Record<string, string> = {
-  men: L("قسم الرجال", "Men's Section"),
-  women: L("قسم النساء", "Women's Section"),
-  both: L("القسمان معاً", "Both Sections Together"),
-};
-
-const REASON_EN: Record<string, string> = {
-  "طلب العميل الإلغاء": "Customer requested cancellation",
-  "تعارض في التاريخ": "Date conflict",
-  "عدم اكتمال الدفع": "Incomplete payment",
-  "ظرف طارئ لدى المزود": "Vendor emergency",
-  "سبب آخر": "Other reason",
-};
-
-const CANCEL_REASONS = [
-  "طلب العميل الإلغاء",
-  "تعارض في التاريخ",
-  "عدم اكتمال الدفع",
-  "ظرف طارئ لدى المزود",
-  "سبب آخر",
-];
 
 const isToday = (iso: string) => {
   const d = new Date(iso);
@@ -70,9 +39,6 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   // Cancellation dialog — a reason is mandatory before we release the date.
   const [cancelTarget, setCancelTarget] = useState<BookingRow | null>(null);
   const [cancelMode, setCancelMode] = useState<"cancel" | "reject">("cancel");
-  const [reasonChoice, setReasonChoice] = useState<string>(CANCEL_REASONS[0]);
-  const [reasonText, setReasonText] = useState("");
-
   const navigate = useNavigate();
   const load = reload;
 
@@ -100,34 +66,6 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const openCancel = (b: BookingRow, mode: "cancel" | "reject") => {
     setCancelTarget(b);
     setCancelMode(mode);
-    setReasonChoice(CANCEL_REASONS[0]);
-    setReasonText("");
-  };
-
-  const finalReason = reasonChoice === "سبب آخر" ? reasonText.trim() : reasonChoice;
-
-  const submitCancel = async () => {
-    if (!cancelTarget) return;
-    if (!finalReason) {
-      toast.error(L("يجب إدخال سبب الإلغاء", "Cancellation reason is required"));
-      return;
-    }
-    setActing(cancelTarget.id);
-    const { data: auth } = await authService.getUser();
-    const uid = auth?.user?.id ?? null;
-    const { error } =
-      cancelMode === "cancel"
-        ? await bookingsService.cancel(cancelTarget.id, finalReason, uid, "vendor")
-        : await bookingsService.rejectWithReason(cancelTarget.id, finalReason, uid, "vendor");
-    setActing(null);
-    if (error) {
-      toast.error(userMessage(error));
-      return;
-    }
-    toast.success(cancelMode === "cancel" ? L("تم إلغاء الحجز وإعادة التاريخ متاحاً", "Booking cancelled and date made available") : L("تم رفض الطلب وتحرير التاريخ", "Request rejected and date freed"));
-    setCancelTarget(null);
-    setTab("completed");
-    load();
   };
 
   const confirmAttendance = async (b: BookingRow) => {
@@ -314,62 +252,17 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
         </Tabs>
       )}
 
-      {/* Cancellation / rejection confirmation — reason is mandatory */}
-      <Dialog open={!!cancelTarget} onOpenChange={(o) => !o && setCancelTarget(null)}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader className="text-start">
-            <DialogTitle>{cancelMode === "cancel" ? L("إلغاء الحجز", "Cancel Booking") : L("رفض الطلب", "Reject Request")}</DialogTitle>
-            <DialogDescription>
-              {cancelTarget?.booking_section
-                ? L(`سيعود ${SECTION_LABEL[cancelTarget.booking_section] ?? ""} متاحاً في ${fmtDate(cancelTarget.event_date)}.`, `${SECTION_LABEL[cancelTarget.booking_section] ?? ""} will be available again on ${fmtDate(cancelTarget.event_date)}.`)
-                : L("سيعود هذا التاريخ متاحاً للعملاء فوراً.", "This date will be immediately available to customers.")}{" "}
-              {L("لن يُحذف الحجز — تبقى بياناته محفوظة في السجل.", "The booking will not be deleted — its data remains saved in the record.")}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div>
-              <Label className="mb-2 block text-xs font-bold">{L("سبب الإلغاء (إلزامي)", "Cancellation reason (mandatory)")}</Label>
-              <div className="grid gap-2">
-                {CANCEL_REASONS.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setReasonChoice(r)}
-                    className={`min-h-[44px] rounded-lg border px-3 py-2 text-start text-sm font-medium transition-colors ${
-                      reasonChoice === r
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border text-foreground/70 hover:border-primary/40"
-                    }`}
-                  >
-                    {L(r, REASON_EN[r] ?? r)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {reasonChoice === "سبب آخر" && (
-              <Textarea
-                value={reasonText}
-                onChange={(e) => setReasonText(e.target.value)}
-                placeholder={L("اكتب السبب بالتفصيل", "Write the reason in detail")}
-                rows={3}
-              />
-            )}
-          </div>
-          <DialogFooter className="gap-2 sm:justify-start">
-            <Button
-              onClick={submitCancel}
-              disabled={!finalReason || acting === cancelTarget?.id}
-              className="tkpp-btn"
-            >
-              {acting === cancelTarget?.id && <Loader2 className="me-1 h-4 w-4 animate-spin" />}
-              {cancelMode === "cancel" ? L("تأكيد الإلغاء", "Confirm Cancellation") : L("تأكيد الرفض", "Confirm Rejection")}
-            </Button>
-            <Button variant="outline" className="tkpp-btn gh" onClick={() => setCancelTarget(null)}>
-              {L("تراجع", "Go back")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Cancellation / rejection confirmation: reason is mandatory */}
+      <BookingCancelDialog
+        target={cancelTarget}
+        mode={cancelMode}
+        onClose={() => setCancelTarget(null)}
+        onDone={() => {
+          setCancelTarget(null);
+          setTab("completed");
+          load();
+        }}
+      />
     </div>
   );
 };

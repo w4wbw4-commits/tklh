@@ -1,9 +1,9 @@
 import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { availabilityService, bookingsService, reviewsService } from "@/domain";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
@@ -16,6 +16,8 @@ import { PartnerPulse } from "@/components/tekillah/vendor/PartnerPulse";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
 import { ProfileCompletionCard } from "@/components/tekillah/vendor/ProfileCompletionCard";
 import { PortalSkeleton, StatusChip } from "@/components/tekillah/vendor/portal/parts";
+import { BookingCancelDialog, SECTION_LABEL } from "@/components/tekillah/vendor/BookingCancelDialog";
+import { useTranslation } from "react-i18next";
 import { bookingTone } from "@/components/tekillah/vendor/portal/tones";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -26,6 +28,15 @@ import {
   CreditCard,
   ShieldCheck,
   CircleDot,
+  Clock,
+  CalendarCheck,
+  Wallet,
+  Star,
+  Check,
+  X,
+  CalendarDays,
+  ChevronLeft,
+  type LucideIcon,
 } from "lucide-react";
 
 const fmtMoney = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -34,11 +45,17 @@ type YearFilter = "all" | "booked" | "pending" | "free" | "men" | "women";
 
 const ACTIVE = ["pending", "confirmed", "completed"];
 
+/** Gregorian words with English digits, in the language on screen. */
+const dateWords = (iso: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(L("ar-SA-u-ca-gregory-nu-latn", "en-US"), options).format(new Date(`${iso}T00:00:00`));
+const dayWord = (n: number) => L(n >= 3 && n <= 10 ? "أيام" : "يوم", n === 1 ? "day" : "days");
+
 const monthLabel = (d: Date) => d.toLocaleDateString(L("ar-SA", "en-US"), { month: "short" });
 
 const PartnerOverview = () => {
   const { vendor, loading, user } = usePartnerVendor();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   // One shared feed (platform + manual bookings) — same data the bookings list
   // and the full-year view read, so every screen shows identical results.
   const { rows: bookings, byDate, reload } = useVendorBookingFeed(vendor?.id, "overview");
@@ -129,6 +146,34 @@ const PartnerOverview = () => {
     [bookings],
   );
 
+  const pendingCount = useMemo(() => bookings.filter((b) => b.status === "pending").length, [bookings]);
+  // The nearest confirmed booking from today on: the wine card at the top.
+  const next = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.event_date >= today && b.status === "confirmed")
+        .sort((a, b) => a.event_date.localeCompare(b.event_date))[0] ?? null,
+    [bookings, today],
+  );
+  const daysLeft = next ? Math.round((Date.parse(next.event_date) - Date.parse(today)) / 86_400_000) : 0;
+  const dayLink = (date: string) => `/partner/bookings?tab=calendar&date=${date}`;
+
+  // Accept and decline: the same calls and messages as the bookings list.
+  const [acting, setActing] = useState<string | null>(null);
+  const [declineTarget, setDeclineTarget] = useState<UnifiedBooking | null>(null);
+  const accept = async (id: string) => {
+    setActing(id);
+    const { error } = await bookingsService.setStatus(id, "confirmed");
+    setActing(null);
+    if (error) {
+      toast.error(userMessage(error));
+      void reload();
+      return;
+    }
+    toast.success(t("vendor.bookings.confirmed"));
+    void reload();
+  };
+
   // === Calendar grid (current month) ===
   const calendar = useMemo(() => {
     const now = new Date();
@@ -193,9 +238,9 @@ const PartnerOverview = () => {
   return (
     <PortalLayout>
       <PortalHeader
-        title={vendor ? L(`أهلاً ${vendor.business_name}`, `Hello, ${vendor.business_name}`) : L("النظرة العامة", "Overview")}
+        title={L("النظرة العامة", "Overview")}
         subtitle={serviceWording(vendor?.category).overviewSubtitle}
-        badge={L("لوحة الشريك", "Partner Dashboard")}
+        badge={vendor ? L(`أهلاً ${vendor.business_name}`, `Hello, ${vendor.business_name}`) : L("لوحة الشريك", "Partner Dashboard")}
       />
 
       {loading ? (
@@ -208,74 +253,131 @@ const PartnerOverview = () => {
           className="space-y-5"
         >
           <ProfileCompletionCard vendor={vendor} compact />
-          {/* KPIs */}
-          <div className="tkpp-kpis">
-            <Kpi label={L("عوائد الشهر", "Monthly revenue")} value={`${fmtMoney(stats.monthRevenue)} `} trend={`${stats.mom >= 0 ? "+" : ""}${stats.mom}%`} />
-            <Kpi label={L("حجوزات مؤكدة", "Confirmed bookings")} value={String(stats.confirmedCount)} trend={`+${stats.confirmedCount}`} />
-            <Kpi label={L("معدل الإشغال", "Occupancy Rate")} value={`${stats.occupancy}%`} trend={`${stats.occupancy}%`} />
-            <Kpi
-              label={L("تقييم العملاء", "Customer Reviews")}
-              value={rating.count ? rating.avg.toFixed(1) : "—"}
-              trend={rating.count ? L(`${rating.count} تقييم`, `${rating.count} reviews`) : L("لا تقييمات بعد", "No reviews yet")}
-              soft
-            />
+          {/* Next confirmed booking and the four figures */}
+          <div className="tkpp-hero">
+            <div className="tkpp-card tkpp-next">
+              <i className="mark" aria-hidden />
+              <p className="k">{L("أقرب حجز مؤكد", "Next confirmed booking")}</p>
+              {next ? (
+                <>
+                  <div className="row">
+                    <div>
+                      <span className="big">{daysLeft}</span>
+                      <span>{dayWord(daysLeft)}</span>
+                    </div>
+                    <dl>
+                      <dt>{L("التاريخ", "Date")}</dt>
+                      <dd>{dateWords(next.event_date, { weekday: "long", day: "numeric", month: "long" })}</dd>
+                      <dt>{L("الباقة", "Package")}</dt>
+                      <dd>{next.package_label ?? "—"}</dd>
+                      {next.booking_section && (
+                        <>
+                          <dt>{L("القسم", "Section")}</dt>
+                          <dd>{SECTION_LABEL[next.booking_section] ?? next.booking_section}</dd>
+                        </>
+                      )}
+                      {next.guest_count != null && (
+                        <>
+                          <dt>{t("vendor.bookings.guests")}</dt>
+                          <dd dir="ltr">{fmtMoney(Number(next.guest_count))}</dd>
+                        </>
+                      )}
+                    </dl>
+                  </div>
+                  <div className="btns">
+                    <Link to={dayLink(next.event_date)} className="tkpp-btn">
+                      {L("افتح الحجز", "Open booking")}
+                      <ChevronLeft className="flip" />
+                    </Link>
+                    {next.source !== "manual" && (
+                      <Link to="/partner/checklists" className="tkpp-btn gh">
+                        {L("قوائم التجهيز", "Checklists")}
+                      </Link>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="none">{L("لا توجد حجوزات قادمة.", "No upcoming bookings.")}</p>
+                  <div className="btns">
+                    <Link to={dayLink(today)} className="tkpp-btn">
+                      {L("حجز يدوي سريع", "Quick Manual Booking")}
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="tkpp-kpis">
+              <Kpi Icon={Clock} label={L("طلبات بانتظار ردك", "Requests awaiting your response")} value={String(pendingCount)} alert />
+              <Kpi Icon={CalendarCheck} label={L("حجوزات مؤكدة", "Confirmed bookings")} value={String(stats.confirmedCount)} note={`${L("معدل الإشغال", "Occupancy Rate")} ${stats.occupancy}%`} />
+              <Kpi
+                Icon={Wallet}
+                label={L("عوائد الشهر", "Monthly revenue")}
+                value={<>{fmtMoney(stats.monthRevenue)} <RiyalSymbol /></>}
+                note={<span dir="ltr">{`${stats.mom >= 0 ? "+" : ""}${stats.mom}% MoM`}</span>}
+              />
+              <Kpi
+                Icon={Star}
+                label={L("تقييم العملاء", "Customer Reviews")}
+                value={rating.count ? rating.avg.toFixed(1) : "—"}
+                note={rating.count ? L(`${rating.count} تقييم`, `${rating.count} reviews`) : L("لا تقييمات بعد", "No reviews yet")}
+              />
+            </div>
           </div>
 
-          {vendor && (
-            <PartnerPulse
-              vendorId={vendor.id}
-              businessName={vendor.business_name}
-              bookings={bookings}
-              onManageDate={setManageDate}
-            />
-          )}
-
-          <div className="grid gap-5 lg:grid-cols-5">
-            {/* Revenue chart */}
-            <div className="tkpp-card lg:col-span-3">
+          <div className="tkpp-main2">
+            {/* Requests waiting for the partner's answer */}
+            <div className="tkpp-card">
               <div className="tkpp-ch">
-                <div>
-                  <div>
-                    <h3><TrendingUp />{L(L("نمو العوائد الشهرية", "Monthly Revenue Growth"), "Monthly Revenue Growth")}</h3>
+                <h3>
+                  {L("يحتاج ردك", "Needs your reply")}
+                  {pendingCount > 0 && <StatusChip tone="pending">{pendingCount}</StatusChip>}
+                </h3>
+                <Link to="/partner/bookings" className="tkpp-link">
+                  {L("عرض الكل", "View All")}
+                </Link>
+              </div>
+              {pending.length === 0 ? (
+                <p className="tkpp-s tkpp-quiet">{L("لا طلبات معلقة.", "No pending requests.")}</p>
+              ) : (
+                pending.map((b) => (
+                  <div key={b.id} className="tkpp-req">
+                    <div className="tkpp-date">
+                      <b>{dateWords(b.event_date, { day: "numeric" })}</b>
+                      <span>{dateWords(b.event_date, { month: "long" })}</span>
+                    </div>
+                    <div>
+                      <h4>
+                        {[b.package_label, b.booking_section ? SECTION_LABEL[b.booking_section] : null].filter(Boolean).join(" · ") || "—"}
+                        <StatusChip tone="pending">{STATUS_LABEL.pending}</StatusChip>
+                      </h4>
+                      <p>
+                        {dateWords(b.event_date, { weekday: "long" })}
+                        {b.guest_count != null && <> · {t("vendor.bookings.guests")} <span dir="ltr">{fmtMoney(Number(b.guest_count))}</span></>}
+                        {" · "}
+                        <span className="amt">{fmtMoney(Number(b.total_price ?? 0))} <RiyalSymbol /></span>
+                      </p>
+                    </div>
+                    <div className="a">
+                      {b.source === "manual" ? (
+                        <Link to={dayLink(b.event_date)} className="tkpp-btn gh sm">
+                          <CalendarDays /> {L("إدارة اليوم في التقويم", "Manage day in calendar")}
+                        </Link>
+                      ) : (
+                        <>
+                          <button type="button" className="tkpp-btn gh sm" onClick={() => setDeclineTarget(b)} disabled={acting === b.id}>
+                            <X /> {t("vendor.bookings.reject")}
+                          </button>
+                          <button type="button" className="tkpp-btn sm" onClick={() => accept(b.id)} disabled={acting === b.id}>
+                            <Check /> {t("vendor.bookings.accept")}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <p className="tkpp-s">{L(L("آخر 7 أشهر — بآلاف", "Last 7 Months — in thousands"), "Last 7 Months — in thousands")} <RiyalSymbol /></p>
-                </div>
-                <StatusChip>
-                  {stats.mom >= 0 ? "+" : ""}
-                  {stats.mom}% MoM
-                </StatusChip>
-              </div>
-              <div className="mt-4">
-                <svg viewBox={`0 0 ${chartW} ${chartH}`} className="h-auto w-full">
-                  <defs>
-                    <linearGradient id="overviewArea" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  {[0.25, 0.5, 0.75].map((g) => (
-                    <line
-                      key={g}
-                      x1={pad}
-                      x2={chartW - pad}
-                      y1={pad + g * (chartH - pad * 2)}
-                      y2={pad + g * (chartH - pad * 2)}
-                      stroke="hsl(var(--border))"
-                      strokeDasharray="3 4"
-                    />
-                  ))}
-                  <path d={areaPath} fill="url(#overviewArea)" />
-                  <path d={linePath} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                  {stats.chart.map((p, i) => (
-                    <circle key={i} cx={xAt(i)} cy={yAt(p.v)} r="4" fill="hsl(var(--secondary))" stroke="hsl(var(--card))" strokeWidth="2" />
-                  ))}
-                  {stats.chart.map((p, i) => (
-                    <text key={p.month + i} x={xAt(i)} y={chartH - 6} textAnchor="middle" style={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}>
-                      {p.month}
-                    </text>
-                  ))}
-                </svg>
-              </div>
+                ))
+              )}
             </div>
 
             {/* Calendar — click anywhere to open the full-year view */}
@@ -292,18 +394,18 @@ const PartnerOverview = () => {
                   setYearOpen(true);
                 }
               }}
-              className="tkpp-card lg:col-span-2"
+              className="tkpp-card tkpp-cal"
             >
               <div className="tkpp-ch">
                 <div>
                   <h3><CalendarIcon />{L(L("حالة الحجوزات", "Booking status"), "Booking status")}</h3>
                 </div>
                 <span className="tkpp-s">
-                  {new Date().toLocaleDateString(L("ar-SA", "en-US"), { month: "long", year: "numeric" })}
+                  {new Date().toLocaleDateString(L("ar-SA-u-ca-gregory-nu-latn", "en-US"), { month: "long", year: "numeric" })}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-7 gap-1.5" dir={L("rtl", "ltr")}>
-                {[L("س", "S"), L("ح", "H"), L("ن", "N"), L("ث", "Th"), L("ر", "R"), L("خ", "Kh"), L("ج", "J")].map((d) => (
+                {[L("ح", "Su"), L("ن", "Mo"), L("ث", "Tu"), L("ر", "We"), L("خ", "Th"), L("ج", "Fr"), L("س", "Sa")].map((d) => (
                   <div key={d} className="text-center text-[10px] font-bold text-muted-foreground">
                     {d}
                   </div>
@@ -314,13 +416,13 @@ const PartnerOverview = () => {
                   ) : (
                     <div
                       key={i}
-                      className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-[11px] font-bold ${
+                      className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border text-[13px] font-bold ${
                         cell.status === "booked" && cell.section === "both"
                           ? sectionStyles.both
                           : cell.status === "booked" && cell.section
                             ? "border-border bg-booking-free text-booking-free-foreground"
                             : statusStyles[cell.status]
-                      } ${cell.today ? "ring-2 ring-primary/50 ring-offset-1 ring-offset-card" : ""}`}
+                      } ${cell.today ? "tkpp-today" : ""}`}
                     >
                       {cell.status === "booked" && cell.section && cell.section !== "both" && (
                         <span
@@ -359,25 +461,74 @@ const PartnerOverview = () => {
                     {label}
                   </button>
                 ))}
+                <span className="today"><span />{L("اليوم", "Today")}</span>
                 <b>{L(L("اعرض السنة كاملة ←", "View Full Year ←"), "View Full Year ←")}</b>
               </div>
             </div>
           </div>
 
-          {/* Upcoming & pending bookings */}
-          <div className="grid gap-5 md:grid-cols-2">
+          {vendor && (
+            <PartnerPulse
+              vendorId={vendor.id}
+              businessName={vendor.business_name}
+              bookings={bookings}
+              onManageDate={setManageDate}
+            />
+          )}
+
+          <div className="tkpp-main2">
+            {/* Revenue chart */}
+            <div className="tkpp-card">
+              <div className="tkpp-ch">
+                <div>
+                  <div>
+                    <h3><TrendingUp />{L(L("نمو العوائد الشهرية", "Monthly Revenue Growth"), "Monthly Revenue Growth")}</h3>
+                  </div>
+                  <p className="tkpp-s">{L(L("آخر 7 أشهر — بآلاف", "Last 7 Months — in thousands"), "Last 7 Months — in thousands")} <RiyalSymbol /></p>
+                </div>
+                <StatusChip>
+                  {stats.mom >= 0 ? "+" : ""}
+                  {stats.mom}% MoM
+                </StatusChip>
+              </div>
+              <div className="mt-4">
+                <svg viewBox={`0 0 ${chartW} ${chartH}`} className="h-auto w-full">
+                  <defs>
+                    <linearGradient id="overviewArea" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  {[0.25, 0.5, 0.75].map((g) => (
+                    <line
+                      key={g}
+                      x1={pad}
+                      x2={chartW - pad}
+                      y1={pad + g * (chartH - pad * 2)}
+                      y2={pad + g * (chartH - pad * 2)}
+                      stroke="hsl(var(--border))"
+                      strokeDasharray="3 4"
+                    />
+                  ))}
+                  <path d={areaPath} fill="url(#overviewArea)" />
+                  <path d={linePath} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  {stats.chart.map((p, i) => (
+                    <circle key={i} cx={xAt(i)} cy={yAt(p.v)} r="4" fill="hsl(var(--secondary))" stroke="hsl(var(--card))" strokeWidth="2" />
+                  ))}
+                  {stats.chart.map((p, i) => (
+                    <text key={p.month + i} x={xAt(i)} y={chartH - 6} textAnchor="middle" style={{ fontSize: 11, fill: "currentColor" }}>
+                      {p.month}
+                    </text>
+                  ))}
+                </svg>
+              </div>
+            </div>
+
             <BookingList
               title={L("الحجوزات القادمة", "Upcoming Bookings")}
               hint={L("أقرب المناسبات المحجوزة أو المعلقة", "Upcoming Booked or Pending Events")}
               rows={upcoming}
               emptyText={L("لا توجد حجوزات قادمة.", "No upcoming bookings.")}
-              onOpen={() => navigate("/partner/bookings")}
-            />
-            <BookingList
-              title={L("طلبات بانتظار ردك", "Requests awaiting your response")}
-              hint={L("أكّد أو اعتذر عن الطلبات المعلقة", "Approve or Decline Pending Requests")}
-              rows={pending}
-              emptyText={L("لا طلبات معلقة.", "No pending requests.")}
               onOpen={() => navigate("/partner/bookings")}
             />
           </div>
@@ -417,6 +568,16 @@ const PartnerOverview = () => {
               </div>
             </div>
           </div>
+
+          <BookingCancelDialog
+            target={declineTarget}
+            mode="reject"
+            onClose={() => setDeclineTarget(null)}
+            onDone={() => {
+              setDeclineTarget(null);
+              void reload();
+            }}
+          />
 
           <YearBookingsDialog
             open={yearOpen}
@@ -472,11 +633,11 @@ const PartnerOverview = () => {
   );
 };
 
-const Kpi = ({ label, value, trend }: { label: string; value: string; trend: string; soft?: boolean }) => (
-  <div className="tkpp-card tkpp-kpi">
-    <span className="l">{label}</span>
-    <span className="v">{value}</span>
-    <StatusChip>{trend}</StatusChip>
+const Kpi = ({ Icon, label, value, note, alert }: { Icon: LucideIcon; label: string; value: ReactNode; note?: ReactNode; alert?: boolean }) => (
+  <div className={`tkpp-card tkpp-kpi${alert ? " alert" : ""}`}>
+    <span className="l"><Icon />{label}</span>
+    <b className="v">{value}</b>
+    {note && <small>{note}</small>}
   </div>
 );
 

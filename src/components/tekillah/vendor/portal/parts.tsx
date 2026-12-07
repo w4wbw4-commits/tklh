@@ -30,8 +30,11 @@ export const PortalSkeleton = ({ kind = "list" }: { kind?: "overview" | "list" |
   <div className="tkpp-skel" role="status" aria-label={L("جارٍ التحميل…", "Loading…")}>
     {kind === "overview" && (
       <>
-        <div className="row r4">{[0, 1, 2, 3].map((i) => block(104, i))}</div>
-        <div className="row r2">{[0, 1].map((i) => block(300, i))}</div>
+        <div className="row r2h">
+          {block(250)}
+          <div className="row r4" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>{[0, 1, 2, 3].map((i) => block(116, i))}</div>
+        </div>
+        <div className="row r2h">{[0, 1].map((i) => block(300, i))}</div>
       </>
     )}
     {kind === "list" && (

@@ -60,3 +60,13 @@
 .tklg-up svg{width:20px;height:20px}
 @media (min-width:960px){.tklg-grid{grid-template-columns:260px minmax(0,1fr);gap:56px;align-items:start}.tklg-toc{position:sticky;top:84px;max-height:calc(100vh - 108px);overflow:auto}.tklg-main{padding-top:56px}}
 @media (prefers-reduced-motion:reduce){.tksn-card{animation:none}.tk-sign *,.tk-legal *{transition:none!important}}
+
+/* ---------- R4: partner sign-in pages follow the portal (same card, inputs and buttons); /auth and the legal pages keep theirs ---------- */
+.tk-sign.partner{--paper:#F1EBDD;--paper2:#EAE3D3;--s-card:#F5F0E5;--ink:#31361F;--ink2:rgba(49,54,31,.84);--ink3:rgba(49,54,31,.72);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.28);--f-d:'Thmanyah Serif Display','Noto Naskh Arabic',serif;--f-u:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif}
+.dark .tk-sign.partner{--paper:#31361F;--paper2:#3B4026;--s-card:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.84);--ink3:rgba(241,235,221,.72);--hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.24)}
+.tk-sign.partner .tksn-card{border:1px solid var(--hair);border-radius:22px}
+.tk-sign.partner .tksn-head h1{font-family:var(--f-d);font-size:clamp(26px,5.6vw,32px);line-height:1.3}
+.tk-sign.partner .tksn-kick{font-weight:500;color:var(--s-kick,#75602F)}
+.dark .tk-sign.partner .tksn-kick{color:#E3D2AF}
+.tk-sign.partner .tksn-card :is(input:not([type="checkbox"],[type="radio"],[type="file"]),select,textarea,button[role="combobox"]){min-height:46px;border-radius:14px;border-color:var(--hair2);background-color:var(--paper)}
+.tk-sign.partner .tksn-card :is(button,a):is(.bg-primary-deep,.bg-primary),.tk-sign.partner .tksn-card button[type="submit"]{border-radius:999px}

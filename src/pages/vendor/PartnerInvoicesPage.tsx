@@ -29,7 +29,7 @@ const PAY_LABEL: Record<PayState, string> = {
   unpaid: L("غير مدفوعة", "Unpaid"),
   cancelled: L("ملغاة", "Canceled"),
 };
-const PAY_TONE: Record<PayState, ChipTone> = { paid: "confirmed", deposit: "pending", unpaid: "cancelled", cancelled: "plain" };
+const PAY_TONE: Record<PayState, ChipTone> = { paid: "confirmed", deposit: "deposit", unpaid: "pending", cancelled: "cancelled" };
 const remainingOf = (inv: Invoice) => {
   const st = payState(inv);
   if (st === "paid" || st === "cancelled") return 0;

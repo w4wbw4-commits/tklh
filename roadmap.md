@@ -291,3 +291,6 @@
 - [x] Replica R2, screens 1 to 4: package window, services store, suggestion strip and 3D studio, order pill and drawer follow the final model; checkout and invoice leftover claims removed.
 - [x] Replica R2, screens 5 to 7: the three «ثبّت طلبك» steps, «لوحة زواجك» and its tabs, window open/close motion; driver ticked by default (Omar).
 - [ ] Later pass: dark mode across the customer site; the package window's card-to-window opening effect.
+- [x] Replica R3: dark mode across the site with the sun/moon switch (saved as `tklh-theme`).
+- [x] R4: partner portal in the site's look (floating side panel, phone bars, new overview, chips, sign-in pages), all 17 routes checked at 390 and 1440 in light and dark with a simulated partner.
+- [ ] Waiting on Omar (R4): the model parts with no data behind them (reply deadline, «مستحق لك», per-day price table, search, men/women guest split) and the long dash in the overview subtitle.

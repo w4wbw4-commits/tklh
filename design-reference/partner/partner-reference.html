@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة الشركاء · مرجع التصميم</title>
+<style>
+@font-face{font-family:TSD;src:url(a/thmanyahserifdisplay-Regular.otf);font-weight:400}
+@font-face{font-family:TSD;src:url(a/thmanyahserifdisplay-Bold.otf);font-weight:700}
+@font-face{font-family:TNS;src:url(a/thmanyahsans-Light.otf);font-weight:300}
+@font-face{font-family:TNS;src:url(a/thmanyahsans-Regular.otf);font-weight:400}
+@font-face{font-family:TNS;src:url(a/thmanyahsans-Medium.otf);font-weight:500}
+@font-face{font-family:TNS;src:url(a/thmanyahsans-Bold.otf);font-weight:700}
+@font-face{font-family:SAR;src:url(a/saudi_riyal.woff2)}
+:root{
+  color-scheme:light;
+  --paper:#F1EBDD;--paper2:#EAE3D3;--card:#F5F0E5;--rel:#F3EEE3;
+  --ink:#31361F;--ink2:rgba(49,54,31,.74);--ink3:rgba(49,54,31,.5);
+  --hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.24);
+  --wine:#46232A;--wine3:#5A2E37;--on-wine:#F1EBDD;--gold:#A08553;--acc:#A08553;
+  --hi:rgba(255,255,255,.85);--lo:rgba(94,75,44,.22);
+  --bar:#F7F2E7;--bar-ink:#31361F;
+  --ok:#3F5A3A;--ok-t:rgba(63,90,58,.12);--warn:#8A6A2E;--warn-t:rgba(160,133,83,.16);--no:#7A3B3B;--no-t:rgba(122,59,59,.1);
+  --f-d:TSD,"Noto Naskh Arabic",serif;--f-u:TNS,SAR,system-ui,sans-serif;
+  --r:22px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#31361F;--paper2:#3B4026;--card:#40462B;--rel:#41482C;
+  --ink:#F1EBDD;--ink2:rgba(241,235,221,.76);--ink3:rgba(241,235,221,.5);
+  --hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);
+  --wine:#6E2B37;--wine3:#80343F;--gold:#E3D2AF;--acc:#E3D2AF;
+  --hi:rgba(241,235,221,.09);--lo:rgba(0,0,0,.45);
+  --bar:#F1EBDD;--bar-ink:#31361F;
+  --ok:#B9CBA6;--ok-t:rgba(185,203,166,.14);--warn:#E3D2AF;--warn-t:rgba(227,210,175,.14);--no:#E0A9A9;--no-t:rgba(224,169,169,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.7 var(--f-u);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:var(--f-d);font-variant-numeric:tabular-nums}
+.sar{font-family:SAR;font-weight:400;font-size:.62em;margin-inline:2px}
+.k{font-size:13px;font-weight:500;color:var(--acc)}
+/* shell */
+.app{display:grid;grid-template-columns:272px 1fr;gap:24px;padding:16px 16px 40px;max-width:1440px;margin:auto}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);background:var(--bar);color:var(--bar-ink);border-radius:28px;padding:18px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.8),0 30px 60px -40px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid rgba(49,54,31,.12);margin-bottom:8px}
+.logo{width:74px;aspect-ratio:1920/955;background:#31361F;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.brand small{font-size:12px;color:rgba(49,54,31,.6);margin-inline-start:auto}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(49,54,31,.05);margin-bottom:8px}
+.who i{width:38px;height:38px;border-radius:50%;background:#31361F;color:#F1EBDD;display:grid;place-items:center;font-style:normal;font-family:var(--f-d);font-weight:700}
+.who b{display:block;font-size:14px}.who span{font-size:12px;color:rgba(49,54,31,.6)}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:999px;color:rgba(49,54,31,.78);text-decoration:none;font-size:14.5px}
+.nav a:hover{background:rgba(49,54,31,.06)}
+.nav a.on{background:#31361F;color:#F1EBDD;font-weight:500}
+.nav a .c{margin-inline-start:auto;min-width:22px;height:22px;border-radius:999px;background:#46232A;color:#F1EBDD;font-size:11.5px;display:grid;place-items:center;padding:0 6px}
+.nav a.on .c{background:#E3D2AF;color:#31361F}
+.nav h6{font-size:11.5px;font-weight:500;color:rgba(49,54,31,.5);padding:12px 12px 4px}
+.side .foot{margin-top:auto;display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(49,54,31,.12)}
+.tg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(49,54,31,.24)}
+.out{margin-inline-start:auto;font-size:13px;color:rgba(49,54,31,.65);display:flex;gap:6px;align-items:center}
+/* top */
+.top{display:flex;align-items:flex-end;gap:16px;padding:14px 4px 22px}
+.top h1{font-family:var(--f-d);font-weight:700;font-size:40px;line-height:1.15}
+.top p{color:var(--ink2);font-size:15px}
+.top .act{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.srch{height:44px;width:260px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair2);display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--ink3);font-size:14px}
+.ib{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair2)}
+.ib em{position:absolute;top:6px;inset-inline-end:7px;width:9px;height:9px;border-radius:50%;background:var(--wine);box-shadow:0 0 0 2px var(--card)}
+.btn{height:44px;padding:0 20px;border-radius:999px;background:var(--wine);color:var(--on-wine);display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:14.5px;white-space:nowrap}
+.btn:hover{background:var(--wine3)}
+.ghost{height:40px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair2);display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);padding:22px 24px;box-shadow:inset 1px 1px 0 var(--hi),0 24px 50px -40px var(--lo);border:1px solid var(--hair)}
+.card h3{font-family:var(--f-d);font-weight:700;font-size:22px;line-height:1.3}
+.card .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card .hd .more{margin-inline-start:auto;font-size:13.5px;color:var(--ink2);display:flex;align-items:center;gap:4px}
+.g{display:grid;gap:18px}
+.hero{grid-template-columns:1.35fr 1fr}
+.next{background:var(--wine);color:var(--on-wine);border:0;display:flex;flex-direction:column;justify-content:space-between;min-height:250px;position:relative;overflow:hidden}
+.next .k{color:#E3D2AF}
+.next .big{font-family:var(--f-d);font-weight:700;font-size:84px;line-height:1}
+.next .row{display:flex;align-items:flex-end;gap:22px}
+.next dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:14px;opacity:.9}
+.next dt{opacity:.7}.next .btns{display:flex;gap:10px;margin-top:18px}
+.next .btn{background:#F1EBDD;color:#46232A}.next .ghost{box-shadow:inset 0 0 0 1px rgba(241,235,221,.4)}
+.next .mark{position:absolute;inset-inline-end:28px;top:28px;width:150px;height:210px;opacity:.14;background:#F1EBDD;-webkit-mask:url(a/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(a/tklh-chair-mark-s.png) center/contain no-repeat}
+.kpis{grid-template-columns:1fr 1fr;gap:18px}
+.kpi{padding:20px 22px}
+.kpi>span{font-size:13.5px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.kpi b{display:block;white-space:nowrap;font-family:var(--f-d);font-weight:700;font-size:40px;line-height:1.2;margin-top:6px}
+.kpi small{font-size:12.5px;color:var(--ink3)}
+.kpi.alert{box-shadow:inset 0 0 0 1.5px var(--wine),0 24px 50px -40px var(--lo)}
+.kpi.alert b{color:var(--wine)}
+:root[data-theme="dark"] .kpi.alert{box-shadow:inset 0 0 0 1.5px #E3D2AF}
+:root[data-theme="dark"] .kpi.alert b{color:#E3D2AF}
+.main2{grid-template-columns:1.35fr 1fr;margin-top:18px}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-new{background:var(--warn-t);color:var(--warn)}
+.c-ok{background:var(--ok-t);color:var(--ok)}
+.c-dep{background:rgba(70,35,42,.1);color:var(--wine)}
+:root[data-theme="dark"] .c-dep{background:rgba(227,210,175,.1);color:#F1EBDD}
+.c-done{background:var(--hair);color:var(--ink2)}
+.c-no{background:var(--no-t);color:var(--no)}
+/* requests */
+.req{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px dashed var(--hair2)}
+.req:first-of-type{border-top:0}
+.date{width:58px;border-radius:14px;background:var(--paper2);text-align:center;padding:6px 0}
+.date b{display:block;font-family:var(--f-d);font-size:24px;line-height:1.1}.date span{font-size:11.5px;color:var(--ink2)}
+.req h4{font-size:15px;font-weight:700}.req p{font-size:13px;color:var(--ink2)}
+.req .t{font-size:12px;color:var(--wine);display:flex;align-items:center;gap:4px;margin-top:2px}
+:root[data-theme="dark"] .req .t{color:#E3D2AF}
+.req .a{display:flex;gap:8px}
+.req .a .btn{height:38px;padding:0 16px;font-size:13.5px}.req .a .ghost{height:38px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .dn{font-size:12px;color:var(--ink3);padding-bottom:4px}
+.cal i{font-style:normal;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:13.5px;position:relative}
+.cal i.b{background:var(--ink);color:var(--paper);font-weight:700}
+.cal i.h{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cal i.x{color:var(--ink3);text-decoration:line-through}
+.cal i.td{box-shadow:inset 0 0 0 1.5px var(--wine)}
+.cal i.f{background:var(--paper2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
+/* table */
+.tabs{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);width:max-content;margin-bottom:16px}
+.tabs button{white-space:nowrap;height:38px;padding:0 16px;border-radius:999px;font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.tabs button.on{background:var(--ink);color:var(--paper);font-weight:500}
+.tabs button em{font-style:normal;font-size:12px;opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;font-size:12.5px;color:var(--ink3);padding:0 12px 10px;border-bottom:1px solid var(--hair2);position:sticky;top:0;background:var(--card)}
+td{padding:14px 12px;border-bottom:1px solid var(--hair)}
+tr:hover td{background:rgba(160,133,83,.06)}
+td.n{text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+td .nm b{display:block;font-weight:700}td .nm span{font-size:12.5px;color:var(--ink2)}
+/* pricing */
+.pt td,.pt th{text-align:center}.pt th:first-child,.pt td:first-child{text-align:start}
+.in{height:46px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair2);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-variant-numeric:tabular-nums;min-width:120px}
+.in .sar{color:var(--ink3)}
+.field label{display:block;font-size:13.5px;font-weight:500;margin-bottom:6px}
+.field .hint{font-size:12.5px;color:var(--ink3);margin-top:6px}
+.note{display:flex;gap:10px;padding:14px 16px;border-radius:16px;background:var(--paper2);font-size:13.5px;color:var(--ink2)}
+.sv{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.app>div{min-width:0}
+.view{display:none}.view.on{display:block}
+.tbar{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;padding:12px 16px 96px}
+  .side{display:none}
+  .mtop{display:flex!important}
+  .top{flex-wrap:wrap;padding:10px 0 16px}.top h1{font-size:30px}.top .act{display:none}
+  .hero,.main2,.kpis{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr;gap:12px}.kpi b{font-size:30px}.kpi{padding:16px}
+  .next .big{font-size:64px}
+  .tbar{display:flex;position:fixed;bottom:12px;inset-inline:12px;height:64px;border-radius:999px;background:var(--bar);color:var(--bar-ink);justify-content:space-around;align-items:center;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);z-index:9}
+  .tbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:rgba(49,54,31,.65);text-decoration:none;position:relative}
+  .tbar a.on{color:#31361F;font-weight:700}
+  .tbar a.on::after{content:"";position:absolute;bottom:-7px;width:18px;height:3px;border-radius:3px;background:#46232A}
+  .tbar a .c{position:absolute;top:-4px;inset-inline-end:-8px;min-width:17px;height:17px;border-radius:999px;background:#46232A;color:#F1EBDD;font-size:10px;display:grid;place-items:center}
+  .req{grid-template-columns:auto 1fr}.req .a{grid-column:1/-1}
+  .req .a .btn,.req .a .ghost{flex:1;justify-content:center}
+  .tabs{width:100%;overflow-x:auto}
+  table.bk thead{display:none}
+  table.bk,table.bk tbody{display:block;width:100%}
+  table.bk tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--hair)}
+  table.bk td{padding:0;border:0;display:block;min-width:0}
+  table.bk td.n{text-align:start;align-self:center}
+  table.bk td:nth-child(1){order:1}table.bk td:nth-child(4){order:2;justify-self:end}table.bk td:nth-child(2){order:3;color:var(--ink2);font-size:13px}table.bk td:nth-child(3){order:4;justify-self:end;color:var(--ink2);font-size:13px}table.bk td:nth-child(5){order:5;font-family:var(--f-d);font-size:20px}table.bk td:nth-child(6){order:6;justify-self:end}
+  .pt{display:block;overflow-x:auto}
+}
+.mtop{display:none;align-items:center;gap:10px;height:60px;border-radius:999px;background:var(--bar);color:var(--bar-ink);padding:0 10px 0 14px;margin-bottom:6px}
+.mtop .ib{background:transparent;box-shadow:inset 0 0 0 1px rgba(49,54,31,.2);width:40px;height:40px;color:#31361F}
+.mtop .ib em{box-shadow:0 0 0 2px var(--bar)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+ <symbol id="i-pk" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12V4.5H11l9.5 9.5-7.5 7.5z"/><circle cx="7.6" cy="8.6" r="1.4"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+ <symbol id="i-inv" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l-4 4 4 4M10 12h10"/></symbol>
+ <symbol id="i-srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+ <symbol id="i-arr" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+</svg>
+
+<div class="app">
+ <aside class="side" aria-label="القائمة">
+  <div class="brand"><i class="logo"></i><small>بوابة الشركاء</small></div>
+  <div class="who"><i>ق</i><div><b>قاعة المثال</b><span>قاعة · الرياض</span></div></div>
+  <nav class="nav">
+   <a class="on" href="#overview"><svg><use href="#i-home"/></svg>نظرة عامة</a>
+   <a href="#bookings"><svg><use href="#i-book"/></svg>الحجوزات<span class="c">3</span></a>
+   <a href="#"><svg><use href="#i-cal"/></svg>التقويم</a>
+   <h6>خدماتك</h6>
+   <a href="#"><svg><use href="#i-pk"/></svg>الباقات</a>
+   <a href="#pricing"><svg><use href="#i-tag"/></svg>الأسعار</a>
+   <a href="#"><svg><use href="#i-list"/></svg>قوائم التجهيز</a>
+   <h6>حسابك</h6>
+   <a href="#"><svg><use href="#i-inv"/></svg>الفواتير</a>
+   <a href="#"><svg><use href="#i-chart"/></svg>التحليلات</a>
+   <a href="#"><svg><use href="#i-star"/></svg>التقييمات</a>
+   <a href="#"><svg><use href="#i-bell"/></svg>التنبيهات<span class="c">5</span></a>
+   <a href="#"><svg><use href="#i-user"/></svg>الملف</a>
+  </nav>
+  <div class="foot"><button class="tg" data-tg aria-label="الوضع الليلي"><svg><use href="#i-moon"/></svg></button><button class="tg" style="font-size:12px;font-weight:700">EN</button><a class="out"><svg><use href="#i-out"/></svg>خروج</a></div>
+ </aside>
+
+ <div>
+  <div class="mtop"><i class="logo" style="width:64px"></i><span style="font-size:13px;color:rgba(49,54,31,.6)">بوابة الشركاء</span><span style="margin-inline-start:auto"></span><button class="ib" data-tg aria-label="الوضع الليلي"><svg><use href="#i-moon"/></svg></button><button class="ib" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><em></em></button></div>
+
+  <!-- OVERVIEW -->
+  <section class="view on" id="v-overview">
+   <div class="top">
+    <div><p class="k">مساء الخير، قاعة المثال</p><h1>نظرة عامة</h1><p>عندك 3 طلبات تنتظر ردك اليوم.</p></div>
+    <div class="act"><div class="srch"><svg><use href="#i-srch"/></svg>ابحث برقم الطلب أو الاسم</div><button class="ib" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><em></em></button><button class="btn"><svg><use href="#i-plus"/></svg>سكّر يوم في التقويم</button></div>
+   </div>
+   <div class="g hero">
+    <div class="card next"><i class="mark"></i>
+     <div><p class="k">أقرب حجز مؤكد</p></div>
+     <div class="row"><div><span class="big num">6</span><div style="font-size:14px;opacity:.8">أيام</div></div>
+      <dl><dt>التاريخ</dt><dd>الخميس 17 ديسمبر</dd><dt>المناسبة</dt><dd>زواج · القسمين</dd><dt>الضيوف</dt><dd>300 رجال · 250 نساء</dd></dl></div>
+     <div class="btns"><button class="btn">افتح الحجز<svg><use href="#i-arr"/></svg></button><button class="ghost">قائمة التجهيز</button></div>
+    </div>
+    <div class="g kpis">
+     <div class="card kpi alert"><span><svg><use href="#i-clock"/></svg>تنتظر ردك</span><b class="num">3</b><small>رد خلال 24 ساعة</small></div>
+     <div class="card kpi"><span><svg><use href="#i-book"/></svg>مؤكدة هالشهر</span><b class="num">8</b><small>من 11 طلب</small></div>
+     <div class="card kpi"><span><svg><use href="#i-inv"/></svg>مستحق لك</span><b class="num"><span class="sar">&#x20C1;</span> 42,600</b><small>بعد خصم عمولة تِكله</small></div>
+     <div class="card kpi"><span><svg><use href="#i-star"/></svg>التقييم</span><b class="num">4.8</b><small>من 26 تقييم</small></div>
+    </div>
+   </div>
+   <div class="g main2">
+    <div class="card">
+     <div class="hd"><h3>يحتاج ردك</h3><span class="chip c-new">3 جديدة</span><a class="more">كل الطلبات<svg><use href="#i-arr"/></svg></a></div>
+     <div class="req"><div class="date"><b class="num">24</b><span>ديسمبر</span></div><div><h4>زواج · القسمين <span class="chip c-new">جديد</span></h4><p>الخميس · 250 رجال · 200 نساء · باقة 1</p><p class="t"><svg><use href="#i-clock"/></svg>باقي 18 ساعة على الرد</p></div><div class="a"><button class="ghost">اعتذر</button><button class="btn">أكّد التوفر</button></div></div>
+     <div class="req"><div class="date"><b class="num">31</b><span>ديسمبر</span></div><div><h4>زواج · قسم النساء <span class="chip c-new">جديد</span></h4><p>الخميس · 300 نساء · باقة 2</p><p class="t"><svg><use href="#i-clock"/></svg>باقي 9 ساعات على الرد</p></div><div class="a"><button class="ghost">اعتذر</button><button class="btn">أكّد التوفر</button></div></div>
+     <div class="req"><div class="date"><b class="num">7</b><span>يناير</span></div><div><h4>ملكة · قسم الرجال <span class="chip c-new">جديد</span></h4><p>الأربعاء · 120 رجال · خدمات لحالها</p><p class="t"><svg><use href="#i-clock"/></svg>باقي 22 ساعة على الرد</p></div><div class="a"><button class="ghost">اعتذر</button><button class="btn">أكّد التوفر</button></div></div>
+    </div>
+    <div class="card">
+     <div class="hd"><h3>ديسمبر</h3><a class="more">التقويم<svg><use href="#i-arr"/></svg></a></div>
+     <div class="cal">
+      <span class="dn">ح</span><span class="dn">ن</span><span class="dn">ث</span><span class="dn">ر</span><span class="dn">خ</span><span class="dn">ج</span><span class="dn">س</span>
+      <i></i><i></i><i>1</i><i>2</i><i class="b">3</i><i>4</i><i>5</i>
+      <i>6</i><i class="td">7</i><i>8</i><i>9</i><i class="b">10</i><i class="f">11</i><i>12</i>
+      <i>13</i><i>14</i><i class="x">15</i><i>16</i><i class="b">17</i><i>18</i><i>19</i>
+      <i>20</i><i>21</i><i>22</i><i>23</i><i class="h">24</i><i class="b">25</i><i>26</i>
+      <i>27</i><i>28</i><i>29</i><i>30</i><i class="h">31</i><i></i><i></i>
+     </div>
+     <div class="legend"><span><i style="background:var(--ink)"></i>محجوز</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--acc)"></i>طلب ينتظر</span><span><i style="background:var(--paper2)"></i>محجوز خارج تِكله</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--wine)"></i>اليوم</span></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- BOOKINGS -->
+  <section class="view" id="v-bookings">
+   <div class="top"><div><p class="k">طلبات عملاء تِكله</p><h1>الحجوزات</h1><p>كل طلب، وحالته، والخطوة الجاية.</p></div><div class="act"><div class="srch"><svg><use href="#i-srch"/></svg>ابحث برقم الطلب أو الاسم</div></div></div>
+   <div class="tabs"><button class="on">الكل <em>14</em></button><button>تنتظر ردك <em>3</em></button><button>مؤكدة <em>8</em></button><button>مكتملة <em>2</em></button><button>ملغاة <em>1</em></button></div>
+   <div class="card" style="padding:18px 20px">
+    <table class="bk">
+     <thead><tr><th>الطلب</th><th>التاريخ</th><th>الضيوف</th><th>الحالة</th><th style="text-align:end">المبلغ</th><th></th></tr></thead>
+     <tbody>
+      <tr><td><div class="nm"><b>TK-2412-018</b><span>زواج · القسمين · باقة 1</span></div></td><td>الخميس 24 ديسمبر</td><td>250 · 200</td><td><span class="chip c-new">تنتظر ردك</span></td><td class="n"><span class="sar">&#x20C1;</span> 18,200</td><td><button class="ghost" style="height:36px">افتح</button></td></tr>
+      <tr><td><div class="nm"><b>TK-2412-011</b><span>زواج · القسمين · باقة 2</span></div></td><td>الخميس 17 ديسمبر</td><td>300 · 250</td><td><span class="chip c-dep">العربون مدفوع</span></td><td class="n"><span class="sar">&#x20C1;</span> 26,400</td><td><button class="ghost" style="height:36px">افتح</button></td></tr>
+      <tr><td><div class="nm"><b>TK-2412-007</b><span>زواج · قسم الرجال</span></div></td><td>الخميس 10 ديسمبر</td><td>200 · 0</td><td><span class="chip c-ok">مؤكد</span></td><td class="n"><span class="sar">&#x20C1;</span> 9,800</td><td><button class="ghost" style="height:36px">افتح</button></td></tr>
+      <tr><td><div class="nm"><b>TK-2411-031</b><span>ملكة · قسم النساء</span></div></td><td>الخميس 3 ديسمبر</td><td>0 · 150</td><td><span class="chip c-done">مكتمل</span></td><td class="n"><span class="sar">&#x20C1;</span> 7,300</td><td><button class="ghost" style="height:36px">افتح</button></td></tr>
+      <tr><td><div class="nm"><b>TK-2411-026</b><span>زواج · القسمين</span></div></td><td>الأربعاء 25 نوفمبر</td><td>250 · 250</td><td><span class="chip c-no">ملغي</span></td><td class="n">-</td><td><button class="ghost" style="height:36px">افتح</button></td></tr>
+     </tbody>
+    </table>
+   </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="view" id="v-pricing">
+   <div class="top"><div><p class="k">خدماتك على تِكله</p><h1>الأسعار</h1><p>سعرك لتِكله لكل يوم. العميل يشوف سعر تِكله النهائي.</p></div></div>
+   <div class="card">
+    <div class="hd"><h3>القاعة</h3><span class="chip c-ok">ظاهرة للعملاء</span></div>
+    <table class="pt">
+     <thead><tr><th>القسم</th><th>وسط الأسبوع</th><th>الخميس</th><th>الجمعة</th><th>السعة</th></tr></thead>
+     <tbody>
+      <tr><td><b>قسم الرجال</b></td><td><div class="in">8,500<span class="sar">&#x20C1;</span></div></td><td><div class="in">11,000<span class="sar">&#x20C1;</span></div></td><td><div class="in">9,500<span class="sar">&#x20C1;</span></div></td><td><div class="in">300</div></td></tr>
+      <tr><td><b>قسم النساء</b></td><td><div class="in">9,000<span class="sar">&#x20C1;</span></div></td><td><div class="in">12,000<span class="sar">&#x20C1;</span></div></td><td><div class="in">10,000<span class="sar">&#x20C1;</span></div></td><td><div class="in">250</div></td></tr>
+     </tbody>
+    </table>
+    <div class="note" style="margin-top:16px"><svg><use href="#i-info"/></svg>أي تعديل على السعر يوصل فريق تِكله للمراجعة قبل ما يظهر للعملاء. الطلبات القائمة ما تتأثر.</div>
+    <div class="sv"><button class="ghost">إلغاء</button><button class="btn">أرسل للمراجعة</button></div>
+   </div>
+  </section>
+ </div>
+</div>
+
+<nav class="tbar">
+ <a class="on" href="#overview"><svg><use href="#i-home"/></svg>الرئيسية</a>
+ <a href="#bookings"><svg><use href="#i-book"/></svg>الحجوزات<span class="c">3</span></a>
+ <a href="#"><svg><use href="#i-cal"/></svg>التقويم</a>
+ <a href="#pricing"><svg><use href="#i-tag"/></svg>الأسعار</a>
+ <a href="#"><svg><use href="#i-menu"/></svg>المزيد</a>
+</nav>
+<script>
+const root=document.documentElement;
+document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'});
+function show(){const v=(location.hash||'#overview').slice(1);document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('.nav a,.tbar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',show);show();
+if(new URLSearchParams(location.search).get('t')==='dark')root.dataset.theme='dark';
+</script>
+</body>
+</html>
