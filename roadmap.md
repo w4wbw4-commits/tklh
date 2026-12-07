@@ -20,6 +20,11 @@
 
 # Task roadmap
 
+## Phase 8 visual pass — batches 1–2 (customer pages)
+- [x] Batch 1: `/weddings`, `/events`, `/conferences`, `/packages`, `/about` in the homepage rhythm; `/packages` and `/weddings` reuse the homepage package cards and window.
+- [ ] Batch 1 claims on the three occasion pages («الأولى», «أفضل», «حساب ضمان») — wait on Omar's answer; kept word for word meanwhile.
+- [ ] Batch 2: `/v/:vendorId` — waits on Omar: how «أضف لطلبك» should work for a partner that is not in the price file.
+
 ## Phase 8 visual pass — batch 6, partner portal (first, by Omar's priority)
 - [x] Shared shell (sidebar, top bar, phone tab bar, page header, cards, status chips, tables, forms, empty and loading states).
 - [x] Screens 1–2: overview `/partner`, bookings `/partner/bookings` (requests tab).

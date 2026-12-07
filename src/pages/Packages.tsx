@@ -1,33 +1,21 @@
-import { lazy, Suspense } from "react";
-import { Navbar } from "@/components/tekillah/Navbar";
-import { ScrollProgress } from "@/components/tekillah/ScrollProgress";
+import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/SEO";
+import { PageHero, PageShell } from "@/components/tekillah/page/PageParts";
+import { PackagesStage } from "@/components/tekillah/packages/PackagesStage";
 
-const PlatformPackages = lazy(() =>
-  import("@/components/tekillah/PlatformPackages").then((m) => ({ default: m.PlatformPackages })),
-);
-const Footer = lazy(() =>
-  import("@/components/tekillah/Footer").then((m) => ({ default: m.Footer })),
-);
-
+/** /packages: the homepage's package cards and window, priced from the approved price file only. */
 const Packages = () => {
+  const { t } = useTranslation();
   return (
-    <main className="min-h-screen bg-background">
+    <PageShell>
       <SEO
         title="باقات تِكله — اختر باقتك واحجز بضغطة"
         description="باقات منسّقة من فريق تِكله بأسعار واضحة وضمان أكيد. اختر الباقة المناسبة لمناسبتك واحجز فوراً."
         canonical="https://tklh.sa/packages"
       />
-      <ScrollProgress />
-      <Navbar />
-      <div className="h-24" aria-hidden />
-      <Suspense fallback={<div style={{ minHeight: "80vh" }} aria-hidden />}>
-        <PlatformPackages />
-      </Suspense>
-      <Suspense fallback={<div style={{ minHeight: "30vh" }} aria-hidden />}>
-        <Footer />
-      </Suspense>
-    </main>
+      <PageHero compact title={t("platformPackages.sectionKicker")} />
+      <PackagesStage />
+    </PageShell>
   );
 };
 
