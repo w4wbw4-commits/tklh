@@ -11,7 +11,6 @@ import { WhatsAppFab } from "@/components/tekillah/WhatsAppFab";
 import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
 import { PackagesStage } from "@/components/tekillah/packages/PackagesStage";
-import { ProviderSearch } from "@/components/tekillah/packages/ProviderSearch";
 import { ServicesSection } from "@/components/tekillah/store/ServicesSection";
 
 
@@ -101,7 +100,6 @@ const Index = () => {
           <OccasionsSection />
         </Suspense>
       </LazyVisible>
-      <ProviderSearch />
       <LazyVisible minHeight="50vh" fallback={<SectionSkeleton minHeight="50vh" />}>
         <Suspense fallback={<SectionSkeleton minHeight="50vh" />}>
           <UpcomingFeatures />

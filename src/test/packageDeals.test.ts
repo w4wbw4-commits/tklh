@@ -22,5 +22,14 @@ describe("10% rule (حنا لك تِكله)", () => {
     expect(r.total).toBe(18720); expect(r.discount).toBe(700);
   });
   it("counts all decor as one service", () => { const r = tenPercentRule([{ service: "decor", price: 7000 }, { service: "decor", price: 1100 }, { service: "photo", price: 5900 }]); expect(r.services).toEqual([{ service: "decor", full: 8100, discount: 0, charged: 8100 }, { service: "photo", full: 5900, discount: 590, charged: 5310 }]); });
-  it("never discounts a package line and gives no discount to a single service", () => { const r = tenPercentRule([{ service: "package", price: 44090, packageLine: true }, { service: "cars", price: 3110 }]); expect(r).toMatchObject({ packageTotal: 44090, discount: 0, total: 47200 }); });
+  it("keeps a package full price and discounts the first added service: 3,110 becomes 2,800", () => {
+    const r = tenPercentRule([{ service: "package", price: 44090, packageLine: true }, { service: "cars", price: 3110 }]);
+    expect(r.services).toEqual([{ service: "cars", full: 3110, discount: 310, charged: 2800 }]);
+    expect(r).toMatchObject({ packageTotal: 44090, discount: 310, total: 46890 });
+  });
+  it("discounts every added service with a package, keeping decor grouped", () => {
+    const r = tenPercentRule([{ service: "package", price: 44090, packageLine: true }, { service: "cars", price: 3110 }, { service: "decor", price: 7000 }, { service: "decor", price: 1100 }]);
+    expect(r.services).toEqual([{ service: "cars", full: 3110, discount: 310, charged: 2800 }, { service: "decor", full: 8100, discount: 810, charged: 7290 }]);
+    expect(r).toMatchObject({ packageTotal: 44090, discount: 1120, total: 54180 });
+  });
 });

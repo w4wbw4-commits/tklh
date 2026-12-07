@@ -20,6 +20,10 @@
 
 # Task roadmap
 
+## Phase 3 owner follow-up
+- [x] Apply the approved 10% discount to every individual service alongside a package and verify totals and WhatsApp.
+- [x] Hide the old homepage search, keeping its code unused, and verify the services section remains.
+
 ## Smart service availability — isolated audit and corrections
 - [x] Audit all customer discovery, partner calendar and admin visibility paths.
 - [x] Prepare shared option-scoped availability candidates without production changes.

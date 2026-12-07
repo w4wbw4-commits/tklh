@@ -25,6 +25,14 @@ describe("the order", () => {
     const t = orderTotals([BAND, { key: "pkg:m-tklh", qty: 1 }]);
     expect(t.groups[0]).toMatchObject({ cat: "pkg", full: 20830, discount: 0 }); expect(t.sub).toBe(20830 + 4970);
   });
+  it("package plus G-Class discounts the car to 2,800 and shares that total with WhatsApp", () => {
+    const lines: CartLine[] = [{ key: "pkg:royal", qty: 1 }, { key: "car:0", qty: 1 }];
+    const t = orderTotals(lines);
+    expect(t.groups.find(g => g.cat === "car")).toMatchObject({ full: 3110, discount: 310 });
+    expect(t).toMatchObject({ sub: 47200, discount: 310, total: 46890 });
+    const text = orderMessage(lines, { date: "", men: "", women: "" });
+    expect(text).toContain("الإجمالي: 46,890 ريال");
+  });
   it("keeps one venue, one car, one package and one photography package per section", () => {
     let lines = putLine([VENUE], { key: "venue:kindah", qty: 1 }); expect(lines.map(l => l.key)).toEqual(["venue:kindah"]);
     lines = putLine(putLine(lines, { key: "photo:m1", qty: 1 }), { key: "photo:w2", qty: 1 }); lines = putLine(lines, { key: "photo:m3", qty: 1 });

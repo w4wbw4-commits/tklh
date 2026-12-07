@@ -15,7 +15,7 @@ import { Money, useTx } from "./parts";
 /** The order drawer: lines grouped by service, the 10% tag on discounted groups, totals, event fields and the WhatsApp request. */
 export default function OrderDrawer() {
   const o = useOrder(); const { ar, tx, p, dir } = useTx(); const [name, setName] = useState(""); // for the request only: never stored and never sent
-  const t = o.totals; const hasPkg = t.groups.some(g => g.cat === "pkg"); const singles = t.groups.filter(g => g.cat !== "pkg").length;
+  const t = o.totals; const hasPkg = t.groups.some(g => g.cat === "pkg");
   const included = new Set(o.lines.filter(l => catOf(l.key) === "pkg").flatMap(l => packageIncludes(idOf(l.key))));
   const missing = CATS.filter(c => !t.groups.some(g => g.cat === c) && !included.has(c));
   const go = (cat?: (typeof CATS)[number]) => { o.closeDrawer(); o.openStore(cat); };
@@ -28,7 +28,7 @@ export default function OrderDrawer() {
         {g.items.map(i => <div className={`tkd-it${i.thumb ? " th" : ""}`} key={i.key}>{i.thumb && <img src={i.thumb} alt="" loading="lazy" decoding="async" {...CAR_THUMB_SIZE} />}
           <div>{p(i.name)}{i.qty > 1 ? ` × ${i.qty}` : ""}{p(i.detail) && <small>{p(i.detail)}</small>}</div><span><Money n={i.unit * i.qty} /></span>
           <button type="button" aria-label={tx(`احذف ${i.name[0]}`, `Remove ${i.name[1]}`)} onClick={() => o.remove(i.key)}><X aria-hidden="true" /></button></div>)}</section>)}
-      {missing.length > 0 && <div className="tkd-up">{hasPkg && !singles ? tx("كمّل باقتك:", "Complete your package:") : tx("أضف خدمة ثانية وخذ عليها خصم 10%:", "Add a second service and get 10% off it:")}
+      {missing.length > 0 && <div className="tkd-up">{hasPkg ? tx("كمّل باقتك، وأي خدمة تضيفها عليها خصم 10%", "Complete your package: every service you add gets 10% off") : tx("أضف خدمة ثانية وخذ عليها خصم 10%:", "Add a second service and get 10% off it:")}
         <div>{missing.map(c => <button key={c} type="button" onClick={() => go(c)}>{p(CAT_NAMES[c])}</button>)}</div></div>}
     </> : <p className="tkd-empty">{tx("طلبك فاضي. اختر أي خدمة من خدماتنا.", "Your order is empty. Pick any of our services.")}</p>}</div>
     <OverlayBar className="tkd-ft">{t.items.length ? <>

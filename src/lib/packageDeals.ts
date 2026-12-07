@@ -30,17 +30,19 @@ export const completeDecor = (cls: Look["cls"]) => { const [entrance, table, ter
 /**
  * «حنا لك تِكله» 10% rule for an order of single services: lines are grouped by service (all decor is one
  * service), the most expensive service stays at full price and every other service gets 10% off, rounded to
- * the nearest 10. A package line is never discounted. This is a customer discount, not a deposit or a fee.
+ * the nearest 10. With a package, every individual service gets the discount instead; the package line
+ * is never discounted. This is a customer discount, not a deposit or a fee.
  */
 export interface OrderLine { service: string; price: number; packageLine?: boolean }
 export interface ServiceCharge { service: string; full: number; discount: number; charged: number }
 export function tenPercentRule(lines: OrderLine[]): { services: ServiceCharge[]; packageTotal: number; discount: number; total: number } {
   const packageTotal = lines.filter(l => l.packageLine).reduce((s, l) => s + l.price, 0);
+  const hasPackage = lines.some(l => l.packageLine);
   const groups = new Map<string, number>();
   for (const l of lines) if (!l.packageLine) groups.set(l.service, (groups.get(l.service) ?? 0) + l.price);
   const top = [...groups.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const services = [...groups.entries()].map(([service, full]) => {
-    const charged = service === top ? full : Math.round(full * 0.9 / 10) * 10;
+    const charged = !hasPackage && service === top ? full : Math.round(full * 0.9 / 10) * 10;
     return { service, full, discount: full - charged, charged };
   });
   const discount = services.reduce((s, x) => s + x.discount, 0);
