@@ -58,7 +58,7 @@ export const GuestDashboard = () => {
 
       <main className="mx-auto max-w-6xl px-5 py-4 sm:px-6 sm:py-12">
         {/* The six real tabs — clickable, same visitor state on each */}
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <Tabs value={tab} onValueChange={setTab} dir={i18n.language?.startsWith("ar") ? "rtl" : "ltr"} className="w-full">
           <TabsList className="scroll-row h-auto w-full justify-start gap-1 rounded-2xl p-1 sm:grid sm:grid-cols-6">
             {tabs.map(({ v, Icon }) => (
               <TabsTrigger key={v} value={v} className="shrink-0 gap-2 rounded-xl px-3 py-2.5">

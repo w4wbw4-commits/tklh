@@ -63,13 +63,13 @@ const splitList = (value: string) =>
 
 const errorText = (code: string) =>
   ({
-    phone_exists: L("هذا الرقم مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور", "This number is already registered — log in or recover password"),
+    phone_exists: L("هذا الرقم مسجّل بالفعل، سجّل الدخول أو استعد كلمة المرور", "This number is already registered — log in or recover password"),
     no_account: L("لا يوجد حساب بهذا الرقم", "No account with this number"),
     rate_limited: L("عدد كبير من المحاولات، حاول بعد ساعة", "Too many attempts, try again in an hour"),
     invalid_code: L("رمز التحقق غير صحيح", "Invalid verification code"),
     code_expired: L("انتهت صلاحية الرمز، اطلب رمزًا جديدًا", "Code expired, request a new code"),
     weak_password: L("كلمة المرور يجب أن تكون 10 خانات على الأقل وتتضمن حرفًا إنجليزيًا صغيرًا وحرفًا كبيرًا ورقمًا", "Password must be at least 10 characters with a lowercase letter, an uppercase letter and a number"),
-    pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات — اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
+    pwned_password: L("كلمة المرور هذه شائعة ومكشوفة في تسريبات، اختر كلمة مرور أقوى", "This password is common and exposed in breaches — choose a stronger password"),
   })[code] ?? L("تعذر إكمال العملية، حاول مرة أخرى", "Could not complete operation, please try again");
 
 const PartnerRegister = () => {
@@ -124,7 +124,7 @@ const PartnerRegister = () => {
   const sendCode = async () => {
     const phone = normalizeSaudiPhone(phoneLocal);
     if (!phone) {
-      setPhoneError(L("الرقم غير صحيح — أدخل رقم جوال سعودي من 9 أرقام يبدأ بـ 5 (مثال: 5X XXX XXXX)", "Invalid number — enter a 9-digit Saudi mobile starting with 5 (e.g. 5X XXX XXXX)"));
+      setPhoneError(L("الرقم غير صحيح، أدخل رقم جوال سعودي من 9 أرقام يبدأ بـ 5 (مثال: 5X XXX XXXX)", "Invalid number — enter a 9-digit Saudi mobile starting with 5 (e.g. 5X XXX XXXX)"));
       return;
     }
     setPhoneError(null);
@@ -297,7 +297,7 @@ const PartnerRegister = () => {
     <PartnerAuthShell
       wide
       title={L("انضم كمزود خدمة | شركاء تِكله", "Join as a Service Provider | Tikkle Partners")}
-      description={L("سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات — مع مراجعة من فريق التحقق.", "Register your establishment with Tekle: Venues, Hospitality, Photography, Audio, Coordination, and Cars — with review from the verification team.")}
+      description={L("سجّل منشأتك في تِكله: قاعات، ضيافة، تصوير، صوتيات، تنسيق وسيارات، مع مراجعة من فريق التحقق.", "Register your establishment with Tekle: Venues, Hospitality, Photography, Audio, Coordination, and Cars — with review from the verification team.")}
       canonical="/partner/register"
       eyebrow={L("لوحة تحكم الشريك", "Partner Dashboard")}
       heading={step === 2 ? L("تأكيد رقم الجوال", "Confirm Mobile Number") : L("طلب الانضمام كمزود خدمة", "Request to join as a service provider")}
@@ -428,7 +428,7 @@ const PartnerRegister = () => {
           </div>
 
           <p className="rounded-2xl border border-accent/40 bg-accent/5 p-3 text-xs leading-relaxed text-foreground/70">
-            {L("سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي» — سيظهر لك مقياس يوضح نسبة اكتمال ملفك.", "Register now with just this data. Complete documents, prices, and photos later from 'My Data' — a progress bar will show your profile completion.")}
+            {L("سجّل الآن بهذه البيانات فقط، وأكمل الوثائق والأسعار والصور لاحقًا من «بياناتي»، سيظهر لك مقياس يوضح نسبة اكتمال ملفك.", "Register now with just this data. Complete documents, prices, and photos later from 'My Data' — a progress bar will show your profile completion.")}
           </p>
 
           <details className="group space-y-5 rounded-2xl border border-border p-4">
@@ -489,7 +489,7 @@ const PartnerRegister = () => {
           </div>
 
           <p className="rounded-2xl border border-border bg-muted/20 p-3 text-[11px] leading-relaxed text-foreground/60">
-            {L("مستندات الهوية والسجل التجاري تُحفظ في مساحة خاصة لا يراها إلا فريق التحقق — لا تُنشر للعملاء.", "Identity documents and commercial registration are stored in a private space accessible only to the verification team — not published to customers.")}
+            {L("مستندات الهوية والسجل التجاري تُحفظ في مساحة خاصة لا يراها إلا فريق التحقق، لا تُنشر للعملاء.", "Identity documents and commercial registration are stored in a private space accessible only to the verification team — not published to customers.")}
           </p>
 
           <div className="grid gap-5 sm:grid-cols-2">

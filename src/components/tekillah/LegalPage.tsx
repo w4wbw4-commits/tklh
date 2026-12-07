@@ -63,7 +63,7 @@ export const LegalPage = ({ title, intro, sections, canonical }: LegalPageProps)
         <div className="tklg-head">
           <i className="tklg-mark" aria-hidden="true" />
           <h1>{title}</h1>
-          <p className="tklg-date">{t("terms.lastUpdated", { date: "April 2026" })}</p>
+          <p className="tklg-date">{t("terms.lastUpdated", { date: isAr ? "أبريل 2026" : "April 2026" })}</p>
         </div>
 
         <div className="tklg-grid">

@@ -216,7 +216,6 @@ const Checkout = () => {
               <div className="flex items-center gap-3">
                 <Lock className="h-5 w-5 text-primary" />
                 <div>
-                  <div className="font-arabic text-sm font-semibold text-foreground">{t("checkout.escrowTitle")}</div>
                   <p className="text-xs text-foreground/65">{t("checkout.escrowDesc")}</p>
                 </div>
               </div>
@@ -254,9 +253,6 @@ const Checkout = () => {
               <PaymentMarks className="mt-4 justify-center" />
 
               <div className="mt-5 flex items-center justify-center gap-3 text-[11px] text-foreground/55">
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("checkout.badgeSecure")}
-                </span>
                 <span className="inline-flex items-center gap-1">
                   <BadgeCheck className="h-3.5 w-3.5 text-primary" /> {t("checkout.badgeSaudi")}
                 </span>

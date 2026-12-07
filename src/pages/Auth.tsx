@@ -395,7 +395,6 @@ const Auth = () => {
                         dir="ltr"
                         className="flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-secondary/50 px-3 text-sm font-medium text-foreground"
                       >
-                        <span aria-hidden>🇸🇦</span>
                         <span>+966</span>
                       </div>
                       <Input

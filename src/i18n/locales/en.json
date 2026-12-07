@@ -1161,7 +1161,7 @@
   "checkout": {
     "kicker": "Checkout",
     "title": "Pay securely to confirm your booking",
-    "subtitle": "Your data and payments are protected by TKLH's escrow system.",
+    "subtitle": "Your data and payments are protected at TKLH.",
     "activeMethods": "Available payment methods",
     "installments": "Installment services",
     "installmentsDesc": "We're enabling installment plans soon via certified partners.",
