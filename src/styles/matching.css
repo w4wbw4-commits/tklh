@@ -26,3 +26,14 @@
 @media(min-width:1001px){.engine-wizard .pkg-detail-layout{grid-template-columns:minmax(0,1fr) 320px}.engine-wizard .pkg-summary{position:sticky;top:100px;align-self:start}}
 @media(max-width:700px){.engine-wizard{padding-bottom:95px}}
 .engine-wizard .pkg-tier-tabs{border-radius:8px}.engine-wizard .pkg-mobile-bar{z-index:45}
+/* Phase 8, batch 3: the planner's result summary in the look of «راجع طلبك» (grouped lines, totals card, calm note). */
+.engine-wizard .tkk-rev{--accent-ink:hsl(348 33% 21%);display:grid;gap:12px;padding:20px;border-color:hsl(var(--foreground) / .14);border-radius:12px;background:hsl(var(--background))}
+.dark .engine-wizard .tkk-rev{--accent-ink:hsl(39 38% 78%)}
+.engine-wizard .tkk-rev>h2{margin:0;font-size:24px;line-height:1.35}
+.engine-wizard .tkk-rev>p{margin:-8px 0 0;font-size:13px;line-height:1.7;color:hsl(var(--foreground) / .84)}
+.engine-wizard .tkk-rev .tkk-it b{font-size:14px;line-height:1.6}
+.engine-wizard .tkk-rev .tkk-it>span{font-size:15px}
+.engine-wizard .tkk-rev .tkk-sum .tot b:last-child{font-size:22px}
+.engine-wizard .tkk-rev .tkk-calm{font-size:12.5px}
+.engine-wizard .tkk-rev .pkg-confirm{min-height:48px;margin-top:0;border-radius:999px;font-size:15px}
+.engine-wizard .pkg-mobile-bar button{min-height:44px;border-radius:999px;padding-inline:18px}

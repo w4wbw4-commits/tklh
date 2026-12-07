@@ -270,3 +270,5 @@
 - [x] Invitations: Arabic/English for all 15 imported designs (wording applied from outside, design pages untouched), builder + gallery in both languages, guest AR/EN switch
 
 - [x] Phase 8 batch 2: `/v/:vendorId` restyled; Tklh price and «أضف لطلبك» only for a venue whose name is exactly a price-file venue (Omar's rule), otherwise «اسأل عن التوفر». Today no provider name matches exactly.
+- [x] Phase 8 batch 3: planner result summary restyled like «راجع طلبك»; numbers and logic unchanged.
+- [ ] Phase 8 batch 4 (sign-in pages, partner sign-in pages, legal pages) and batch 5 (checkout, success, invoice, dashboard spacing): not started, next in line.
