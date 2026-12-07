@@ -497,3 +497,4 @@
 .tk-store.pkg-scope{color:var(--ink)}
 .tk-store.pkg-scope.tkcart-b{color:var(--paper)}
 .dark .tk-store.pkg-scope.tkcart-b{color:hsl(151 43% 15%)}
+.tkcart-b{white-space:nowrap}
