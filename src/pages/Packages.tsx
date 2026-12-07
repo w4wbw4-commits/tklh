@@ -9,8 +9,8 @@ const Packages = () => {
   return (
     <PageShell>
       <SEO
-        title="باقات تِكله — اختر باقتك واحجز بضغطة"
-        description="باقات منسّقة من فريق تِكله بأسعار واضحة وضمان أكيد. اختر الباقة المناسبة لمناسبتك واحجز فوراً."
+        title="باقات تِكله، اختر باقتك واحجز بضغطة"
+        description="باقات منسّقة من فريق تِكله بأسعار واضحة. اختر الباقة المناسبة لمناسبتك واحجز فوراً."
         canonical="https://tklh.sa/packages"
       />
       <PageHero compact title={t("platformPackages.sectionKicker")} />

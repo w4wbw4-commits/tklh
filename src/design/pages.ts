@@ -61,7 +61,7 @@ export const OCCASION_PAGES = {
       "Party and event planning in Saudi Arabia"
     ],
     "lead": [
-      "من حفلات التخرج وأعياد الميلاد إلى الفعاليات المؤسسية واستقبال المواليد — تكله يجمع لك منسقي الحفلات في الرياض وجدة والدمام في مكان واحد.",
+      "من حفلات التخرج وأعياد الميلاد إلى الفعاليات المؤسسية واستقبال المواليد، تكله يجمع لك منسقي الحفلات في الرياض وجدة والدمام في مكان واحد.",
       "From graduation parties and birthdays to corporate events and baby welcomes, TKLH brings event planners in Riyadh, Jeddah and Dammam together in one place."
     ],
     "listTitle": [

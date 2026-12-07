@@ -7,7 +7,7 @@ export default function WeddingsPage() {
   return (
     <PageShell>
       <Helmet>
-        <title>تنسيق زواج وأعراس بالسعودية — تكله tklh.sa</title>
+        <title>تنسيق زواج وأعراس بالسعودية، تكله tklh.sa</title>
         <meta
           name="description"
           content="منصة تكله (tklh.sa) لتنسيق حفلات الزواج والأعراس في الرياض وجدة والدمام: كوش، قاعات، ضيافة، تصوير، ودعوات. احجز باقتك الآن."
@@ -16,7 +16,7 @@ export default function WeddingsPage() {
         <link rel="canonical" href={url} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={url} />
-        <meta property="og:title" content="تنسيق زواج وأعراس بالسعودية — تكله" />
+        <meta property="og:title" content="تنسيق زواج وأعراس بالسعودية، تكله" />
         <meta property="og:description" content="منصة تكله لتنسيق حفلات الزواج: كوش، قاعات، ضيافة، تصوير، ودعوات." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",

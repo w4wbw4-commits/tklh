@@ -37,3 +37,64 @@
 .tkpg-end .tkpg-acts{margin-top:1.25rem}
 @media (max-width:640px){.tk-page .tkpg-cta{width:100%;max-width:22rem}}
 @media (prefers-reduced-motion:reduce){.tk-page .tkpg-cta{transition:none}}
+
+/* Phase 8, batch 2: public provider page (/v/:vendorId), in the layout of the store's venue window. */
+.tkpr{padding:clamp(6.5rem,5.8rem + 3vw,8.5rem) 0 clamp(3.5rem,2.6rem + 4vw,6rem)}
+.tkpr-top{display:grid;gap:clamp(1.5rem,1rem + 2.5vw,3rem);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.tkpr-gal{display:grid;gap:.5rem;min-width:0}
+.tkpr-main{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:hsl(var(--home-surface))}
+.tkpr-main .im{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;cursor:zoom-in}
+.tkpr-main .im:focus-visible{outline:2px solid hsl(var(--home-gold));outline-offset:-4px}
+.tkpr-main img{display:block;width:100%;height:100%;object-fit:cover}
+.tkpr-main.none{display:grid;place-items:center;align-content:center;gap:.75rem;color:hsl(var(--home-muted));font-size:.875rem}
+.tkpr-main.none i{width:72px;height:72px;background:hsl(var(--home-brand) / .55);-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat}
+.tkpr-main .nv,.tkpr-lb .nv,.tkpr-lb .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:hsl(42 42% 91% / .94);color:hsl(151 43% 15%);box-shadow:0 6px 16px -8px rgba(0,0,0,.45)}
+.tkpr-main .nv,.tkpr-lb .nv{top:50%;translate:0 -50%}
+.tkpr-main .nv.p,.tkpr-lb .nv.p{inset-inline-start:10px}.tkpr-main .nv.n,.tkpr-lb .nv.n{inset-inline-end:10px}
+.tkpr-main .nv svg,.tkpr-lb .nv svg,.tkpr-lb .x svg{width:18px;height:18px}
+.tkpr-main .ct,.tkpr-lb .ct{position:absolute;bottom:10px;left:50%;translate:-50% 0;font-size:.75rem;padding:3px 10px;border-radius:999px;background:rgba(20,15,10,.6);color:#F1EBDD;pointer-events:none}
+.tkpr-th{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tkpr-th button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:84px;height:63px;border-radius:8px;overflow:hidden;opacity:.6}
+.tkpr-th button[aria-pressed="true"]{opacity:1;outline:2px solid var(--pg-brand);outline-offset:-2px}
+.tkpr-th button:focus-visible{opacity:1;outline:2px solid hsl(var(--home-gold));outline-offset:1px}
+.tkpr-th img{display:block;width:100%;height:100%;object-fit:cover}
+.tkpr-in{display:grid;gap:1rem;align-content:start;min-width:0}
+.tk-page .tkpr-in h1{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:clamp(1.75rem,1.4rem + 1.6vw,2.75rem);line-height:1.3;color:var(--pg-brand);overflow-wrap:anywhere}
+.tkpr-in h1 svg{flex:none;width:1.5rem;height:1.5rem;color:var(--pg-gold)}
+.tk-page .tkpr-cap{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.9375rem;color:var(--pg-ink)}
+.tkpr-cap svg{flex:none;width:18px;height:18px;color:var(--pg-brand)}
+.tkpr-cap b{font-weight:600;color:hsl(var(--home-muted))}
+.tk-page .tkpr-bio{margin:0;font-size:1rem;line-height:1.9;color:var(--pg-ink);overflow-wrap:anywhere}
+.tkpr-days{width:100%;border-collapse:collapse;font-size:.9375rem;background:var(--pg-card);border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px hsl(var(--home-border))}
+.tkpr-days caption{caption-side:top;text-align:start;padding-bottom:.5rem;font-size:.8125rem;font-weight:600;color:hsl(var(--home-muted))}
+.tkpr-days :is(th,td){padding:.7rem 1rem;text-align:start;border-bottom:1px solid hsl(var(--home-border))}
+.tkpr-days tbody tr:last-child :is(th,td){border-bottom:0}
+.tkpr-days thead th{font-size:.8125rem;font-weight:600;color:hsl(var(--home-muted))}
+.tkpr-days tbody th{font-weight:500;color:var(--pg-ink)}
+.tkpr-days td{font-weight:700;color:var(--pg-brand)}
+.tkpr-sar{unicode-bidi:isolate;white-space:nowrap}.tkpr-sar small{font-size:.8em;font-weight:500}
+.tk-page .tkpr-price{margin:0;display:grid;gap:.15rem}
+.tkpr-price small{font-size:.8125rem;color:hsl(var(--home-muted))}
+.tkpr-price b{font-size:1.5rem;color:var(--pg-brand)}
+.tk-page .tkpr-price.quiet{font-size:.9375rem;font-weight:600;color:hsl(var(--home-muted))}
+.tkpr-inc{display:grid;gap:.75rem;padding-top:1rem;border-top:1px solid hsl(var(--home-border))}
+.tk-page .tkpr-inc h2{margin:0;font-size:1.0625rem;font-weight:700;line-height:1.5;color:var(--pg-brand)}
+.tk-page .tkpr-inc h3{margin:0;font-size:1rem;font-weight:700;color:var(--pg-ink)}
+.tkpr-inc ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.tkpr-inc li{display:flex;align-items:flex-start;gap:.5rem;font-size:.9375rem;line-height:1.7;color:var(--pg-ink)}
+.tkpr-inc li svg{flex:none;width:15px;height:15px;margin-top:.35rem;stroke-width:2.4;color:var(--pg-brand)}
+.tkpr-pk{display:grid;gap:.5rem;padding:1rem 1.125rem;border-radius:10px;background:var(--pg-card)}
+.tk-page .tkpr-pk p{margin:0;font-size:.9375rem;line-height:1.8;color:hsl(var(--home-muted))}
+.tkpr-acts{display:flex;flex-wrap:wrap;gap:.75rem;padding-top:.5rem}
+.tk-page .tkpr-acts .tkpg-cta{border:0;cursor:pointer;font-family:inherit;text-decoration:none}
+.tk-page .tkpr-acts span.tkpg-cta{cursor:default}
+.tk-page .tkpr-acts .tkpg-cta svg{width:1.125rem;height:1.125rem}
+.tkpr-state{display:grid;justify-items:center;gap:1.25rem;padding:4rem 0;text-align:center;font-weight:600;color:hsl(var(--home-muted))}
+.tkpr-lb-scrim{position:fixed;inset:0;z-index:70;background:hsl(155 41% 7% / .94)}
+.tkpr-lb{position:fixed;inset:0;z-index:71;display:grid;place-items:center;padding:64px 12px;outline:none}
+.tkpr-lb img{max-width:100%;max-height:calc(100dvh - 128px);width:auto;height:auto;object-fit:contain;border-radius:8px}
+.tkpr-lb .x{top:12px;inset-inline-end:12px}
+.tkpr-lb :is(.x,.nv):focus-visible{outline:2px solid hsl(39 38% 62%);outline-offset:2px}
+.tkpr-lb .ct{bottom:22px}
+@media (max-width:860px){.tkpr-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.tkpr-acts{display:grid;justify-items:stretch;padding-bottom:env(safe-area-inset-bottom,0px)}.tk-page .tkpr-acts .tkpg-cta{max-width:none}}

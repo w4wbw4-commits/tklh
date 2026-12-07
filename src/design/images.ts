@@ -21,9 +21,15 @@ const BOX: Record<Kind, { width: number; height: number }> = {
 const resized = (url: string, width: number) => `${url.replace("/object/public/", "/render/image/public/")}?width=${width}&resize=contain&quality=75`;
 
 export function catalogImg(path: string, kind: Kind = "card", eager = false) {
+  return sized(assetUrl(path), path.startsWith("/"), kind, eager);
+}
+/** Same attributes for a picture that is already a full address, such as a provider's own photos. */
+export function photoImg(url: string, kind: Kind = "card", eager = false) {
+  return sized(url, false, kind, eager);
+}
+function sized(url: string, local: boolean, kind: Kind, eager: boolean) {
   const base = { decoding: "async" as const, loading: eager ? ("eager" as const) : ("lazy" as const), ...BOX[kind] };
-  const url = assetUrl(path);
-  if (path.startsWith("/") || !url.includes("/object/public/")) return { src: url, ...base };
+  if (local || !url.includes("/object/public/")) return { src: url, ...base };
   return {
     src: resized(url, kind === "thumb" ? 480 : 960),
     srcSet: IMAGE_WIDTHS.map(w => `${resized(url, w)} ${w}w`).join(", "),

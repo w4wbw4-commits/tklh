@@ -7,7 +7,7 @@ export default function ConferencesPage() {
   return (
     <PageShell>
       <Helmet>
-        <title>إدارة وتنسيق مؤتمرات بالسعودية — تكله tklh.sa</title>
+        <title>إدارة وتنسيق مؤتمرات بالسعودية، تكله tklh.sa</title>
         <meta
           name="description"
           content="تكله (tklh.sa) لإدارة وتنسيق المؤتمرات وورش العمل والفعاليات المؤسسية في المملكة العربية السعودية: تخطيط، تسجيل، ضيافة، صوتيات، وبث مباشر."
@@ -16,7 +16,7 @@ export default function ConferencesPage() {
         <link rel="canonical" href={url} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={url} />
-        <meta property="og:title" content="إدارة وتنسيق مؤتمرات بالسعودية — تكله" />
+        <meta property="og:title" content="إدارة وتنسيق مؤتمرات بالسعودية، تكله" />
         <meta property="og:description" content="إدارة وتنظيم المؤتمرات وورش العمل والفعاليات المؤسسية في المملكة." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
