@@ -12,6 +12,7 @@ import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
 import { PackagesStage } from "@/components/tekillah/packages/PackagesStage";
 import { ProviderSearch } from "@/components/tekillah/packages/ProviderSearch";
+import { ServicesSection } from "@/components/tekillah/store/ServicesSection";
 
 
 
@@ -85,6 +86,7 @@ const Index = () => {
       <Navbar />
       <Hero />
       <PackagesStage />
+      <ServicesSection />
 
 
       <LazyVisible minHeight="50vh" fallback={<SectionSkeleton minHeight="50vh" />}>

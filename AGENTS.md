@@ -42,3 +42,4 @@
 - The homepage opening screen is painted by `index.html` + `public/boot.js` (external file because the production content policy forbids inline scripts) and handed over to `Preloader`; brand fonts are WOFF2 with the OTF kept only as fallback.
 
 - Package stage/window display data lives in `src/design/packageNames.ts` and `decorLooks.ts`; prices come only from the price-file deal, so a look change never reprices.
+- Store/order logic is one pure module (`src/lib/order/order.ts`): stored lines hold only key, quantity and options; names and prices resolve from the price file on read, totals only via `tenPercentRule`. Styles are scoped under `.tk-store`.

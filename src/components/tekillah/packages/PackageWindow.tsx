@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, ImageOff, MapPin, Sparkles, X } from "lucide-react";
@@ -11,18 +10,20 @@ import { DEFAULT_EVENT, num } from "@/lib/tklhPackages";
 import { ESSENTIALS_HEAD, FEATURED_LABEL, FEATURED_TIER, PACKAGE_NAMES, SECTION_TITLES, VENUE_LINE_EN, extrasHead, splitLine } from "@/design/packageNames";
 import { lookByName, lookLineName, looksOf } from "@/design/decorLooks";
 import { usePackage } from "./PackageContext";
+import { useOrder } from "@/components/tekillah/store/OrderContext";
 import { DecorLookView } from "./DecorLookView";
 import { LINE_ICONS, guestsText } from "./PackagesStage";
 
 /** The package window: what the package holds on one side, its decor look (or the venue for men's packages) on the other. Prices are read from the price file as they are. */
 export function PackageWindow({ deal, onClose }: { deal: Deal | null; onClose: () => void }) {
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
-  const navigate = useNavigate(); const { openDeal } = usePackage();
+  const { openDeal } = usePackage(); const { addPackage } = useOrder();
   const own = deal ? lookByName(deal.lines.filter(isLine).find(l => l.look)?.look) : null;
   const [lookId, setLookId] = useState<string | null>(null);
   useEffect(() => { setLookId(own?.id ?? null); }, [deal?.key]);
   const sar = tx("ر.س", "SAR"); const Arrow = ar ? ArrowLeft : ArrowRight;
-  const book = (d: Deal) => { openDeal(d.tier, d.section); onClose(); navigate(`/package/${d.tier}`); };
+  // «احجز الباقة»: the package goes into the order as one line (with the look chosen here) and the order drawer opens. /package/:tier still shows the same package.
+  const book = (d: Deal) => { openDeal(d.tier, d.section); onClose(); addPackage(d, lookId ?? own?.id ?? null); };
   const looks = deal ? looksOf(deal.section) : []; const look = looks.find(l => l.id === lookId) ?? own;
   const name = deal ? PACKAGE_NAMES[deal.tier] : PACKAGE_NAMES.basic;
   const date = new Intl.DateTimeFormat(ar ? "ar-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${DEFAULT_EVENT.date}T00:00:00Z`));

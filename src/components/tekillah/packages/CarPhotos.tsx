@@ -13,7 +13,7 @@ export function CarPhotos({ name, photos, thumbs }: { name: string; photos: stri
     setIndex(i => (i + ((dx < 0) !== rtl ? 1 : -1) + photos.length) % photos.length);
   };
   return <div className="pkg-car-photos">
-    <div className="pkg-car-main" onTouchStart={e => { startX.current = e.touches[0].clientX; }} onTouchEnd={swipe}><img src={photos[index]} alt={label(index)} decoding="async" {...CAR_PHOTO_SIZE} /></div>
+    <div className="pkg-car-main" tabIndex={0} role="group" aria-label={L("صور السيارة، بدّل بالأسهم", "Car photos, change with the arrow keys")} onKeyDown={e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); const rtl = getComputedStyle(e.currentTarget).direction === "rtl"; setIndex(i => (i + ((e.key === "ArrowLeft") === rtl ? 1 : -1) + photos.length) % photos.length); }} onTouchStart={e => { startX.current = e.touches[0].clientX; }} onTouchEnd={swipe}><img src={photos[index]} alt={label(index)} decoding="async" {...CAR_PHOTO_SIZE} /></div>
     <div className="pkg-car-strip" role="group" aria-label={L("صور السيارة", "Car photos")}>{thumbs.map((src, n) => <Button key={src} type="button" variant="ghost" aria-label={label(n)} aria-pressed={n === index} className={n === index ? "selected" : ""} onClick={() => setIndex(n)}><img src={src} alt="" loading="lazy" decoding="async" {...CAR_THUMB_SIZE} /></Button>)}</div>
   </div>;
 }

@@ -18,6 +18,7 @@ import { customerRoutes } from "./apps/customer/routes";
 import { partnerRoutes } from "./apps/partner/routes";
 import { adminRoutes, adminAuthRoutes } from "./apps/admin/routes";
 import { PackageProvider } from "@/components/tekillah/packages/PackageContext";
+import { OrderProvider } from "@/components/tekillah/store/OrderContext";
 import { useSiteArea } from "@/lib/siteArea";
 
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
@@ -109,6 +110,7 @@ const AppRoutes = () => {
         <HelmetProvider>
           <BrowserRouter>
             <PackageProvider>
+            <OrderProvider>
             <AuthProvider>
               <RouteAwareTheme>
                 <TooltipProvider>
@@ -121,6 +123,7 @@ const AppRoutes = () => {
                 </TooltipProvider>
               </RouteAwareTheme>
             </AuthProvider>
+            </OrderProvider>
             </PackageProvider>
           </BrowserRouter>
         </HelmetProvider>
