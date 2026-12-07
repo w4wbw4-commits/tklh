@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { z } from "zod";
@@ -41,10 +42,13 @@ const ForgotPassword = () => {
     <div className="min-h-screen bg-gradient-soft">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Logo />
-        <Link to="/auth" className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground">
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-          {t("auth.backToSignIn")}
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/auth" className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground">
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            {t("auth.backToSignIn")}
+          </Link>
+        </div>
       </header>
 
       <div className="mx-auto flex max-w-md flex-col items-center px-6 pb-20 pt-10">

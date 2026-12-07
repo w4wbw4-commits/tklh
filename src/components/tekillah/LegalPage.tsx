@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
@@ -53,9 +54,12 @@ export const LegalPage = ({ title, intro, sections, canonical }: LegalPageProps)
       <div className="tklg-top">
         <div>
           <Logo />
-          <Link to="/" className="tksn-home">
-            <PrevIcon aria-hidden="true" /> {t("common.backToHome")}
-          </Link>
+          <div className="tksn-acts">
+            <ThemeToggle />
+            <Link to="/" className="tksn-home">
+              <PrevIcon aria-hidden="true" /> {t("common.backToHome")}
+            </Link>
+          </div>
         </div>
       </div>
 

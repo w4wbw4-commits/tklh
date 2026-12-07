@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Clock, Copy, FileText, Home, LayoutGrid, MessageCircle, Printer, Star, Users, X, type LucideIcon } from "lucide-react";
 import { tabRow } from "@/components/tekillah/overlay/tabRow";
@@ -60,7 +61,7 @@ export default function WeddingPlan({ request: R, signedIn, top, eventsLink }: {
     <header className="tkp-bar"><Link to="/" aria-label={tx("تِكله، الرئيسية", "TKLH, home")}><i className="tkp-logo" aria-hidden="true" /></Link><span className="t">{tx("لوحة زواجك", "Your wedding dashboard")}</span>
       {eventsLink && <Link className="gh" to="/dashboard?view=events">{tx("حجوزاتك", "Your bookings")}</Link>}
       {!signedIn && <Link className="gh" to="/auth?redirect=/dashboard">{tx("سجّل دخولك", "Sign in")}</Link>}
-      <Link className="b" to="/">{tx("الرئيسية", "Home")}</Link></header>
+      <ThemeToggle /><Link className="b" to="/">{tx("الرئيسية", "Home")}</Link></header>
     <main className="tkp-wrap">
       {top}
       {!signedIn && <p className="tkp-note"><span>{tx("طلبك محفوظ على هذا الجهاز بس. سجّل دخولك عشان يكون حسابك جاهز.", "Your request is kept on this device only. Sign in so your account is ready.")}</span><Link to="/auth?redirect=/dashboard">{tx("سجّل دخولك", "Sign in")}</Link></p>}

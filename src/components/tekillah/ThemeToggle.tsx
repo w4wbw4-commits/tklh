@@ -1,50 +1,18 @@
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-import { forwardRef, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/lib/theme";
 
-/**
- * ThemeToggle — pill-shaped icon button that swaps between light and dark.
- * Uses `next-themes` (already a dependency via sonner) so the choice persists
- * across reloads. `forwardRef` lets it work as a child of Radix slots
- * (DialogTrigger, SheetTrigger autofocus, Tooltip, etc.) without warnings.
- */
-export const ThemeToggle = forwardRef<HTMLButtonElement, { className?: string }>(
-  ({ className = "" }, ref) => {
-    const { t } = useTranslation();
-    const { resolvedTheme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-
-    const isDark = mounted && resolvedTheme === "dark";
-    const label = isDark
-      ? t("nav.themeLight", { defaultValue: "وضع نهاري" })
-      : t("nav.themeDark", { defaultValue: "وضع ليلي" });
-
-    return (
-      <Button
-        ref={ref}
-        variant="ghost"
-        size="sm"
-        aria-label={label}
-        title={label}
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        className={`relative rounded-full text-foreground/80 hover:text-primary ${className}`}
-      >
-        {/* Cross-fade so the swap feels native */}
-        <Sun
-          className={`h-4 w-4 transition-all ${
-            isDark ? "scale-0 -rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"
-          }`}
-        />
-        <Moon
-          className={`absolute h-4 w-4 transition-all ${
-            isDark ? "scale-100 rotate-0 opacity-100" : "scale-0 rotate-90 opacity-0"
-          }`}
-        />
-      </Button>
-    );
-  },
-);
+/** The round light/dark button that sits beside the language button in every header: sun in light, moon in dark. */
+export const ThemeToggle = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(({ className = "", ...rest }, ref) => {
+  const { i18n } = useTranslation();
+  const { dark, toggle } = useTheme();
+  const label = i18n.language?.startsWith("ar") ? "الوضع الليلي" : "Dark mode";
+  return (
+    <button ref={ref} type="button" {...rest} className={`tk-theme ${className}`} aria-label={label} title={label} aria-pressed={dark} onClick={toggle}>
+      {dark
+        ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /></svg>
+        : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
+    </button>
+  );
+});
 ThemeToggle.displayName = "ThemeToggle";

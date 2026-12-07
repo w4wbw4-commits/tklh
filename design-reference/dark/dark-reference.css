@@ -1,0 +1,201 @@
+/* TKLH dark mode reference (v16 site). Tokens first, then per-component overrides.
+   Follows the system setting until the visitor presses the moon/sun button; the choice is saved in localStorage 'tklh-theme'.
+   @media (prefers-color-scheme:dark) :root:not([data-theme="light"]) = system dark; :root[data-theme="dark"] = chosen dark. */
+/* ===== from index.html (home) ===== */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --paper:#31361F; --paper2:#3B4026; --card:#40462B; --rel:#41482C;
+  --ink:#F1EBDD; --ink2:rgba(241,235,221,.76); --ink3:rgba(241,235,221,.5);
+  --hair:rgba(241,235,221,.1); --hair2:rgba(241,235,221,.22);
+  --wine:#5A2C35; --wine2:#3A1C22; --wine3:#6E3742; --gold:#E3D2AF;
+  --hi:rgba(241,235,221,.09); --lo:rgba(0,0,0,.45); --scrim:rgba(0,0,0,.6); --grain:.25}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kick{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .emb{filter:url(#embD)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tg .sun{display:none}:root:not([data-theme="light"]) .tg .moon{display:block}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rot{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pcard .tag{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pkt-th{background:#E3D2AF}:root:not([data-theme="light"]) .pkt button[aria-selected="true"]{color:#31361F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pkt-pg{background:rgba(33,36,21,.2)}:root:not([data-theme="light"]) .pkt-pg::after{background:#31361F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .owords span.on{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .msg h2 b{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ft{--fo:.22;--fb:#F1EBDD;--ff:rgba(49,54,31,.8);--fh:#6E2B37;--fl:#31361F;--fk:#6E2B37;--fline:rgba(49,54,31,.16)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .soon{--paper:#F1EBDD;--paper2:#EAE3D3;--card:#F5F0E5;--ink:#31361F;--ink2:rgba(49,54,31,.74);--ink3:rgba(49,54,31,.5);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.24);--hi:rgba(255,255,255,.85);--lo:rgba(94,75,44,.22);--wine:#46232A;--on-wine:#F1EBDD}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .btn{background:#6E2B37;border-color:#6E2B37;color:#F1EBDD}
+:root:not([data-theme="light"]) .btn:hover{background:#80343F;border-color:#80343F}
+:root:not([data-theme="light"]) .btn.ghost{background:transparent;color:var(--ink);border-color:rgba(227,210,175,.45)}
+:root:not([data-theme="light"]) .hero{background:radial-gradient(60% 70% at 28% 45%,rgba(227,210,175,.10),transparent 70%)}
+:root:not([data-theme="light"])[dir="ltr"] .hero{background:radial-gradient(60% 70% at 72% 45%,rgba(227,210,175,.10),transparent 70%)}
+:root:not([data-theme="light"]) .hstats{border-top-color:rgba(227,210,175,.3)}
+:root:not([data-theme="light"]) .hstats i{background:rgba(227,210,175,.35)}
+:root:not([data-theme="light"]) .prov{background:#2E331E}
+:root:not([data-theme="light"]) .mess{background:#3B4026}
+:root:not([data-theme="light"]) .pcard.feat{box-shadow:inset 1px 1px 0 var(--hi),0 0 0 1px rgba(227,210,175,.55),0 44px 70px -40px rgba(0,0,0,.7)}
+:root:not([data-theme="light"]) .pcard .pick,:root:not([data-theme="light"]) .pcard.feat .more{background:#E3D2AF;color:#31361F}
+:root:not([data-theme="light"]) .inv li i{background:#E3D2AF}
+:root:not([data-theme="light"]) .ocard .sv svg{stroke:#E3D2AF}
+:root:not([data-theme="light"]) .ocard .th button[aria-selected="true"] img{box-shadow:0 0 0 2px #E3D2AF}
+:root:not([data-theme="light"]) .hd{background:rgba(31,35,20,.92)}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dd svg path{stroke:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .df.up{color:#D8B98A}:root:not([data-theme="light"]) .df.dn{color:#C5CBAE}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stg-dots button[aria-current="true"]{background:#E3D2AF;color:#31361F;border-color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plan2 .tag{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ocard .foot .pk-sv b{color:#E3D2AF}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#31361F; --paper2:#3B4026; --card:#40462B; --rel:#41482C;
+  --ink:#F1EBDD; --ink2:rgba(241,235,221,.76); --ink3:rgba(241,235,221,.5);
+  --hair:rgba(241,235,221,.1); --hair2:rgba(241,235,221,.22);
+  --wine:#5A2C35; --wine2:#3A1C22; --wine3:#6E3742; --gold:#E3D2AF;
+  --hi:rgba(241,235,221,.09); --lo:rgba(0,0,0,.45); --scrim:rgba(0,0,0,.6); --grain:.25}
+:root[data-theme="dark"] .kick{color:#E3D2AF}
+:root[data-theme="dark"] .emb{filter:url(#embD)}
+:root[data-theme="dark"] .tg .sun{display:none}
+:root[data-theme="dark"] .tg .moon{display:block}
+:root[data-theme="dark"] .rot{color:#E3D2AF}
+:root[data-theme="dark"] .pcard .tag{color:#E3D2AF}
+:root[data-theme="dark"] .pkt-th{background:#E3D2AF}
+:root[data-theme="dark"] .pkt button[aria-selected="true"]{color:#31361F}
+:root[data-theme="dark"] .pkt-pg{background:rgba(33,36,21,.2)}
+:root[data-theme="dark"] .pkt-pg::after{background:#31361F}
+:root[data-theme="dark"] .owords span.on{color:#E3D2AF}
+:root[data-theme="dark"] .msg h2 b{color:#E3D2AF}
+:root[data-theme="dark"] .ft{--fo:.22;--fb:#F1EBDD;--ff:rgba(49,54,31,.8);--fh:#6E2B37;--fl:#31361F;--fk:#6E2B37;--fline:rgba(49,54,31,.16)}
+:root[data-theme="dark"] .soon{--paper:#F1EBDD;--paper2:#EAE3D3;--card:#F5F0E5;--ink:#31361F;--ink2:rgba(49,54,31,.74);--ink3:rgba(49,54,31,.5);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.24);--hi:rgba(255,255,255,.85);--lo:rgba(94,75,44,.22);--wine:#46232A;--on-wine:#F1EBDD}
+/* dark mode: champagne accents break the deep green */
+:root[data-theme="dark"] .btn{background:#6E2B37;border-color:#6E2B37;color:#F1EBDD}
+:root[data-theme="dark"] .btn:hover{background:#80343F;border-color:#80343F}
+:root[data-theme="dark"] .btn.ghost{background:transparent;color:var(--ink);border-color:rgba(227,210,175,.45)}
+:root[data-theme="dark"] .hero{background:radial-gradient(60% 70% at 28% 45%,rgba(227,210,175,.10),transparent 70%)}
+:root[data-theme="dark"][dir="ltr"] .hero{background:radial-gradient(60% 70% at 72% 45%,rgba(227,210,175,.10),transparent 70%)}
+:root[data-theme="dark"] .hstats{border-top-color:rgba(227,210,175,.3)}
+:root[data-theme="dark"] .hstats i{background:rgba(227,210,175,.35)}
+:root[data-theme="dark"] .prov{background:#2E331E}
+:root[data-theme="dark"] .mess{background:#3B4026}
+:root[data-theme="dark"] .pcard.feat{box-shadow:inset 1px 1px 0 var(--hi),0 0 0 1px rgba(227,210,175,.55),0 44px 70px -40px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .pcard .pick,:root[data-theme="dark"] .pcard.feat .more{background:#E3D2AF;color:#31361F}
+:root[data-theme="dark"] .inv li i{background:#E3D2AF}
+:root[data-theme="dark"] .ocard .sv svg{stroke:#E3D2AF}
+:root[data-theme="dark"] .ocard .th button[aria-selected="true"] img{box-shadow:0 0 0 2px #E3D2AF}
+:root[data-theme="dark"] .hd{background:rgba(31,35,20,.92)}
+:root[data-theme="dark"] .dd svg path{stroke:#E3D2AF}
+:root[data-theme="dark"] .df.up{color:#D8B98A}
+:root[data-theme="dark"] .df.dn{color:#C5CBAE}
+:root[data-theme="dark"] .stg-dots button[aria-current="true"]{background:#E3D2AF;color:#31361F;border-color:#E3D2AF}
+:root[data-theme="dark"] .plan2 .tag{color:#E3D2AF}
+:root[data-theme="dark"] .pain{background:#F3EDDF}
+:root[data-theme="dark"] .ocard .sv li.svh.ex b{color:#E3D2AF}
+:root[data-theme="dark"] .ocard .foot .pk-sv b{color:#E3D2AF}
+
+/* ===== from flow.css ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .hd .wrap{--paper:#F1EBDD;--ink:#31361F;--ink2:rgba(49,54,31,.76);--ink3:rgba(49,54,31,.5);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.26);--gold:#A08553;
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.6)}
+  :root:not([data-theme="light"]) .hd .btn{background:#6E2B37;border-color:#6E2B37;color:#F1EBDD}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hp-th{background:#E3D2AF}:root:not([data-theme="light"]) .hp-it.on{color:#31361F}
+  :root:not([data-theme="light"]) .hpill.we .hp-th{background:#6E2B37}:root:not([data-theme="light"]) .hpill.we .hp-we.on{color:#F1EBDD}}
+/* dark site: the bar turns beige, the button keeps the burgundy */
+:root[data-theme="dark"] .hd .wrap{--paper:#F1EBDD;--ink:#31361F;--ink2:rgba(49,54,31,.76);--ink3:rgba(49,54,31,.5);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.26);--gold:#A08553;
+  box-shadow:0 18px 40px -26px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.6)}
+:root[data-theme="dark"] .hd .btn{background:#6E2B37;border-color:#6E2B37;color:#F1EBDD}
+:root[data-theme="dark"] .hd .btn:hover{background:#80343F;border-color:#80343F}
+:root[data-theme="dark"] .hp-th{background:#E3D2AF}
+:root[data-theme="dark"] .hp-it.on{color:#31361F}
+:root[data-theme="dark"] .hpill.we .hp-th{background:#6E2B37}
+:root[data-theme="dark"] .hpill.we .hp-we.on{color:#F1EBDD}
+
+/* ===== from journey.css ===== */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#31361F;--paper2:#3B4026;--card-c:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.76);--ink3:rgba(241,235,221,.5);
+  --hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);--wine-c:#E3D2AF;--wine3:#EDE0C4;--on-wine:#31361F;--hi:rgba(241,235,221,.09);--lo:rgba(0,0,0,.45);
+  --gold-c:#E3D2AF;--sel-bg:#E3D2AF;--sel-fg:#31361F;--sel-ic:#31361F;--shadow-c:0 30px 50px -30px rgba(0,0,0,.7);
+  --background:73 27% 17%;--surface:73 27% 17%;--cream:74 25% 20%;--foreground:42 42% 91%;--card:73 24% 22%;--card-foreground:42 42% 91%;--popover:73 24% 22%;--popover-foreground:42 42% 91%;
+  --primary:40 49% 79%;--primary-foreground:73 27% 17%;--primary-deep:40 49% 79%;--secondary:72 23% 21%;--secondary-foreground:42 42% 91%;--muted:72 23% 21%;--muted-foreground:42 15% 70%;
+  --accent:74 21% 27%;--accent-foreground:42 42% 91%;--border:42 12% 26%;--input:42 10% 32%;--ring:40 49% 79%;--package-feature:42 42% 91%;--package-paper:73 24% 22%;--package-gold:40 49% 79%;--package-wine:40 41% 63%;--gold:40 41% 63%;--green:74 25% 10%;--wine:40 41% 63%}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tg .sun{display:none}:root:not([data-theme="light"]) .tg .moon{display:block}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hd{background:rgba(31,35,20,.92)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jx .hall{background:var(--paper)}
+  :root:not([data-theme="light"]) .jx .hw-w{fill:#41482C}:root:not([data-theme="light"]) .jx .hw-f{fill:#3B4026}:root:not([data-theme="light"]) .jx .hw-s{fill:#4C5336;stroke:rgba(0,0,0,.4)}
+  :root:not([data-theme="light"]) .jx .hw-g line{stroke:rgba(241,235,221,.07)}:root:not([data-theme="light"]) .jx .hw-c{fill:rgba(227,210,175,.1)}
+  :root:not([data-theme="light"]) .jx .ch{background:rgba(241,235,221,.18)}:root:not([data-theme="light"]) .jx .ch.on{background:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jx .hd{background:#31361F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jx .seats .ht{fill:#464B34;stroke:rgba(227,210,175,.6)}
+  :root:not([data-theme="light"]) .jx .seats .ht.e{stroke:rgba(241,235,221,.14)}
+  :root:not([data-theme="light"]) .jx .seats .hc,:root:not([data-theme="light"]) .jx .seats .hs{fill:#E3D2AF}
+  :root:not([data-theme="light"]) .jx .seats .hs.e{fill:#F1EBDD}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .jx-go,:root:not([data-theme="light"]) .jx .rz-confirm,:root:not([data-theme="light"]) .jx-call [type=submit],:root:not([data-theme="light"]) .jx-call-ok a{background:#6E2B37!important;color:#F1EBDD!important;border-color:#6E2B37!important}
+:root:not([data-theme="light"]) .jx-go:hover{background:#80343F!important}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tk-flex-w{--fx-on:#E3D2AF;--fx-on-fg:#31361F;--fx-acc:#E3D2AF;--fx-off:rgba(241,235,221,.22);--fx-card:#40462B}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sx-wrap{--sx-acc:#E3D2AF;--sx-on:#E3D2AF;--sx-on-fg:#31361F;--sx-card:#3A4027}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#31361F;--paper2:#3B4026;--card-c:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.76);--ink3:rgba(241,235,221,.5);
+  --hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);--wine-c:#E3D2AF;--wine3:#EDE0C4;--on-wine:#31361F;--hi:rgba(241,235,221,.09);--lo:rgba(0,0,0,.45);
+  --gold-c:#E3D2AF;--sel-bg:#E3D2AF;--sel-fg:#31361F;--sel-ic:#31361F;--shadow-c:0 30px 50px -30px rgba(0,0,0,.7);
+  --background:73 27% 17%;--surface:73 27% 17%;--cream:74 25% 20%;--foreground:42 42% 91%;--card:73 24% 22%;--card-foreground:42 42% 91%;--popover:73 24% 22%;--popover-foreground:42 42% 91%;
+  --primary:40 49% 79%;--primary-foreground:73 27% 17%;--primary-deep:40 49% 79%;--secondary:72 23% 21%;--secondary-foreground:42 42% 91%;--muted:72 23% 21%;--muted-foreground:42 15% 70%;
+  --accent:74 21% 27%;--accent-foreground:42 42% 91%;--border:42 12% 26%;--input:42 10% 32%;--ring:40 49% 79%;--package-feature:42 42% 91%;--package-paper:73 24% 22%;--package-gold:40 49% 79%;--package-wine:40 41% 63%;--gold:40 41% 63%;--green:74 25% 10%;--wine:40 41% 63%}
+:root[data-theme="dark"] .tg .sun{display:none}
+:root[data-theme="dark"] .tg .moon{display:block}
+:root[data-theme="dark"] .hd{background:rgba(31,35,20,.92)}
+:root[data-theme="dark"] .logo{background:var(--ink)}
+/* halls in dark mode */
+:root[data-theme="dark"] .jx .hall{background:var(--paper)}
+:root[data-theme="dark"] .jx .hw-w{fill:#41482C}
+:root[data-theme="dark"] .jx .hw-f{fill:#3B4026}
+:root[data-theme="dark"] .jx .hw-s{fill:#4C5336;stroke:rgba(0,0,0,.4)}
+:root[data-theme="dark"] .jx .hw-g line{stroke:rgba(241,235,221,.07)}
+:root[data-theme="dark"] .jx .hw-c{fill:rgba(227,210,175,.1)}
+:root[data-theme="dark"] .jx .ch{background:rgba(241,235,221,.18)}
+:root[data-theme="dark"] .jx .ch.on{background:#E3D2AF}
+:root[data-theme="dark"] .jx .hd{background:#31361F}
+:root[data-theme="dark"] .jx .seats .ht{fill:#464B34;stroke:rgba(227,210,175,.6)}
+:root[data-theme="dark"] .jx .seats .ht.e{stroke:rgba(241,235,221,.14)}
+:root[data-theme="dark"] .jx .seats .hc,:root[data-theme="dark"] .jx .seats .hs{fill:#E3D2AF}
+:root[data-theme="dark"] .jx .seats .hs.e{fill:#F1EBDD}
+/* dark mode: primary actions in burgundy, accents in beige, on the brand green */
+:root[data-theme="dark"] .jx-go,:root[data-theme="dark"] .jx .rz-confirm,:root[data-theme="dark"] .jx-call [type=submit],:root[data-theme="dark"] .jx-call-ok a{background:#6E2B37!important;color:#F1EBDD!important;border-color:#6E2B37!important}
+:root[data-theme="dark"] .jx-go:hover{background:#80343F!important}
+:root[data-theme="dark"] .tk-flex-w{--fx-on:#E3D2AF;--fx-on-fg:#31361F;--fx-acc:#E3D2AF;--fx-off:rgba(241,235,221,.22);--fx-card:#40462B}
+:root[data-theme="dark"] .jx-otherbox{background:#40462B}
+:root[data-theme="dark"] .sx-wrap{--sx-acc:#E3D2AF;--sx-on:#E3D2AF;--sx-on-fg:#31361F;--sx-card:#3A4027}
+:root[data-theme="dark"] .rz-look{background:#3A4027}
+:root[data-theme="dark"] .rz-look-act .p{background:#E3D2AF;color:#31361F}
+:root[data-theme="dark"] .jx-pk>span{background:#E3D2AF;color:#31361F}
+:root[data-theme="dark"] .rz-why{color:#E8B4BF}
+:root[data-theme="dark"] .rz-miss dd{color:#E8B4BF}
+
+/* ===== from shop.css ===== */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tks-hd .promo b{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tks-ft .save{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkpd-in li svg{stroke:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkcar-st{background:radial-gradient(90% 70% at 50% 40%,#4A5132 0%,#363C23 62%,#262A17 100%)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkcart-b{background:#E3D2AF;color:#31361F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkd-row.dis{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prov .promo-s b{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tks-d3 svg{stroke:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tks-xs .lk{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkv-in li svg{stroke:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tkh-t button{color:#E3D2AF}}
+:root[data-theme="dark"] .tks-hd .promo b{color:#E3D2AF}
+:root[data-theme="dark"] .tks-ft .save{color:#E3D2AF}
+:root[data-theme="dark"] .tkpd-in li svg{stroke:#E3D2AF}
+:root[data-theme="dark"] .tkcar-st{background:radial-gradient(90% 70% at 50% 40%,#4A5132 0%,#363C23 62%,#262A17 100%)}
+:root[data-theme="dark"] .tkcart-b{background:#E3D2AF;color:#31361F}
+:root[data-theme="dark"] .tkd-row.dis{color:#E3D2AF}
+:root[data-theme="dark"] .prov .promo-s b{color:#E3D2AF}
+:root[data-theme="dark"] .tks-d3 svg{stroke:#E3D2AF}
+:root[data-theme="dark"] .tks-xs .lk{color:#E3D2AF}
+:root[data-theme="dark"] .tkv-in li svg{stroke:#E3D2AF}
+:root[data-theme="dark"] .tkh-t button{color:#E3D2AF}
+
+/* ===== from plan.html ===== */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#31361F;--paper2:#3B4026;--card:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.8);--ink3:rgba(241,235,221,.66);--hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);--wine:#6E2B37;--gold:#E3D2AF;--hi:rgba(241,235,221,.08);--lo:rgba(0,0,0,.45);--ok:#A9C28F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar{background:#F1EBDD;color:#31361F}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kick{color:#E3D2AF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .task .who.me{color:#E3D2AF}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#31361F;--paper2:#3B4026;--card:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.8);--ink3:rgba(241,235,221,.66);--hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);--wine:#6E2B37;--gold:#E3D2AF;--hi:rgba(241,235,221,.08);--lo:rgba(0,0,0,.45);--ok:#A9C28F}
+:root[data-theme="dark"] .bar{background:#F1EBDD;color:#31361F}
+:root[data-theme="dark"] .kick{color:#E3D2AF}
+:root[data-theme="dark"] .task .who.me{color:#E3D2AF}

@@ -1,4 +1,5 @@
 import { isStrongPassword } from "@/lib/security/password";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -62,9 +63,12 @@ const ResetPassword = () => {
     <div className="min-h-screen bg-gradient-soft">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Logo />
-        <Link to="/" className="text-sm text-foreground/70 hover:text-foreground">
-          {t("common.backToHome")}
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/" className="text-sm text-foreground/70 hover:text-foreground">
+            {t("common.backToHome")}
+          </Link>
+        </div>
       </header>
 
       <div className="mx-auto flex max-w-md flex-col items-center px-6 pb-20 pt-10">

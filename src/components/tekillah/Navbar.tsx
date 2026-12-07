@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@/lib/theme";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
@@ -16,7 +18,10 @@ export const Navbar = () => {
   const isAr = i18n.language === "ar";
   const welcomedRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
-  const [navbarTheme, setNavbarTheme] = useState<"green" | "cream">("green");
+  const [sectionNav, setNavbarTheme] = useState<"green" | "cream">("green");
+  // Dark site: the bar turns beige with dark ink, as in the reference.
+  const { dark } = useTheme();
+  const navbarTheme = dark ? "cream" : sectionNav;
 
   // Detect which section is currently behind the fixed navbar and switch theme.
   useEffect(() => {
@@ -107,7 +112,7 @@ export const Navbar = () => {
         <div
           className={`flex items-center justify-between gap-2 rounded-full border px-3.5 py-1 transition-all duration-500 sm:px-4 sm:py-1.5 rtl:flex-row-reverse`}
           style={{
-            background: navbarTheme === "cream" ? "hsl(var(--cream))" : "#163726",
+            background: dark ? "#F1EBDD" : navbarTheme === "cream" ? "hsl(var(--cream))" : "#163726",
             borderColor:
               navbarTheme === "cream"
                 ? scrolled
@@ -121,7 +126,7 @@ export const Navbar = () => {
           <div className="flex shrink-0 items-center gap-2">
             <Logo
               variant={navbarTheme === "cream" ? "dark" : "light"}
-              className="[&_.logo-mark]:!h-7 sm:[&_.logo-mark]:!h-9"
+              className={`[&_.logo-mark]:!h-7 sm:[&_.logo-mark]:!h-9${dark ? " [&_.logo-mark]:!bg-[#31361F]" : ""}`}
             />
           </div>
 
@@ -157,6 +162,7 @@ export const Navbar = () => {
             {/* Hamburger pinned at the very END of the cluster — in RTL this
                 renders at the far-right (start edge), which is where the user
                 expects the primary menu in Arabic. Visible on every breakpoint. */}
+            <ThemeToggle className={navbarTheme === "cream" ? "nav on-cream" : "nav on-green"} />
             <SiteMenuSheet isPrimaryAdmin={isPrimaryAdmin} triggerTheme={navbarTheme === "cream" ? "cream" : "green"} />
           </div>
 

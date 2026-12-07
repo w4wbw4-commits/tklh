@@ -20,11 +20,17 @@
 
 # Task roadmap
 
+## Replica phase R3 — dark mode, as the v16 reference
+- [x] Switch in every header, device default, saved as `tklh-theme`, applied before first paint from `public/boot.js`.
+- [x] Exact dark colours and the shadcn mapping; customer pages, store, package window, confirm steps, dashboard, sign-in, legal, partner portal, admin.
+- [x] Dark pictures at 1440 and 390 with reference comparisons; contrast measured; light mode compared before and after.
+- [ ] Owner decisions: /survey and the /studio 2D drawing stay light-styled; muted text at 50% on the homepage and store is below AA. Waits on Omar.
+
 ## Replica phase R1 — customer homepage, exact copy of the approved final model
 - [x] Header pill and compact icon version; hero with rotating word, three-step pill, counts (+10 approved by Omar) and the oval mirror.
 - [x] «ليش تكله؟», «خدماتنا» tiles, «مميزات حلوة», «رسالتنا للمجتمع», wine footer; packages heading, tabs, basis line and one-card phone carousel.
 - [x] Side-by-side screenshots at 1440 and 390, English mode, no sideways scroll at 360 to 1920.
-- [ ] Dark mode across the customer site (Omar's decision, 7 Dec 2026): a later, larger pass over every customer page; the homepage light/dark button stays hidden until then. Waits on Omar sending that pass. Partner portal and admin stay light.
+- [x] Dark mode: done in R3 for the whole site, partner portal and admin included (Omar's R3 prompt).
 - [x] «عشان نكون الحل الأول»: kept word for word (Omar confirmed).
 
 ## Phase 8 visual pass — batches 1–2 (customer pages)

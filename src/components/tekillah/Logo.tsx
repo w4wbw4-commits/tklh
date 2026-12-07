@@ -62,7 +62,7 @@ export const Logo = ({
         <span
           role="img"
           aria-label="TKLH تِكله"
-          className={`${MARK} inline-block h-8 w-auto select-none bg-primary sm:h-9`}
+          className={`${MARK} inline-block h-8 w-auto select-none bg-primary dark:bg-foreground sm:h-9`}
           style={maskStyle}
         />
       ) : (

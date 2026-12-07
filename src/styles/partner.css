@@ -62,7 +62,7 @@
 html[data-area="partner"],.tk-portal{--paper:hsl(var(--background));--paper2:hsl(var(--secondary));--card:color-mix(in srgb,hsl(var(--background)) 86%,#fff);--ink:hsl(var(--foreground));--ink2:hsl(var(--foreground) / .84);--ink3:hsl(var(--foreground) / .72);
   --hair:hsl(var(--foreground) / .14);--hair2:hsl(var(--foreground) / .3);--hi:hsl(0 0% 100% / .55);--lo:hsl(var(--foreground) / .1);--wine:hsl(348 33% 21%);--wine3:hsl(348 33% 28%);--on-wine:hsl(42 42% 91%);
   --pgold:hsl(39 38% 52%);--accent-ink:var(--wine);--ease:cubic-bezier(.22,1,.36,1);--f-d:'SaudiRiyal','Reem Kufi',sans-serif;--f-u:'SaudiRiyal','IBM Plex Sans Arabic',sans-serif}
-html.dark[data-area="partner"],.dark .tk-portal{--card:color-mix(in srgb,hsl(var(--background)) 90%,#fff);--hi:hsl(0 0% 100% / .07);--lo:hsl(0 0% 0% / .3);--paper2:color-mix(in srgb,hsl(var(--background)) 94%,#fff);--accent-ink:hsl(39 38% 78%);--wine:hsl(348 36% 30%);--wine3:hsl(348 36% 36%)}
+html.dark[data-area="partner"],.dark .tk-portal{--card:#40462B;--paper2:#3B4026;--hi:rgba(241,235,221,.09);--lo:rgba(0,0,0,.45);--accent-ink:#E3D2AF;--pgold:#E3D2AF;--wine:#6E2B37;--wine3:#80343F;--on-wine:#F1EBDD}
 
 /* ---------- shell ---------- */
 .tk-portal{display:flex;width:100%;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--f-u)}

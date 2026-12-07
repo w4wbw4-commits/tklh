@@ -4,7 +4,6 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { ThemeProvider } from "next-themes";
 import { MotionConfig } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -20,6 +19,7 @@ import { adminRoutes, adminAuthRoutes } from "./apps/admin/routes";
 import { PackageProvider } from "@/components/tekillah/packages/PackageContext";
 import { OrderProvider } from "@/components/tekillah/store/OrderContext";
 import { useSiteArea } from "@/lib/siteArea";
+import "@/styles/dark.css";
 
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
 
@@ -31,24 +31,6 @@ const queryClient = new QueryClient();
 const RouteFallback = () => (
   <div className="min-h-screen bg-background" aria-hidden />
 );
-
-/**
- * RouteAwareTheme — keeps the whole site in the light brand palette.
- * Admin dashboard now shares the same warm cream + velvet green identity.
- */
-const RouteAwareTheme = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      forcedTheme="light"
-      enableSystem={false}
-      storageKey="tekillah-theme"
-    >
-      {children}
-    </ThemeProvider>
-  );
-};
 
 /**
  * ShellRoutes — host-aware route mounting.
@@ -112,7 +94,6 @@ const AppRoutes = () => {
             <PackageProvider>
             <OrderProvider>
             <AuthProvider>
-              <RouteAwareTheme>
                 <TooltipProvider>
                   <Toaster />
                   <Sonner />
@@ -121,7 +102,6 @@ const AppRoutes = () => {
                   </Suspense>
                   <RoleSwitcher />
                 </TooltipProvider>
-              </RouteAwareTheme>
             </AuthProvider>
             </OrderProvider>
             </PackageProvider>

@@ -1,4 +1,5 @@
 import { L } from "@/i18n/bilingual";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -182,6 +183,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
             <Languages className="me-2 h-4 w-4" />
             {isAr ? "English" : "العربية"}
           </Button>
+          <ThemeToggle className="ms-1" />
           <div className="truncate text-[11px] text-foreground/55" title={user?.email ?? ""}>
             {user?.email}
           </div>
@@ -208,6 +210,7 @@ export const AdminLayout = ({ active, onChange, badges = {}, headerAction, child
           </Link>
           <div className="flex items-center gap-1">
             <AdminNotificationsBell onOpenSignups={() => onChange("interest")} />
+            <ThemeToggle className="plain" />
             <Button size="sm" variant="ghost" onClick={toggleLang} aria-label={isAr ? "English" : "العربية"} className="text-foreground hover:bg-muted hover:text-foreground">
               <Languages className="h-4 w-4" />
             </Button>

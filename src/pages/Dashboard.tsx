@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -133,6 +134,7 @@ const Dashboard = () => {
             </span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             {events.length > 0 && (
               <select
                 value={activeEvent?.id ?? ""}

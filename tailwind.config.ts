@@ -28,6 +28,7 @@ export default {
         foreground: "hsl(var(--foreground))",
         surface: "hsl(var(--surface))",
         cream: "hsl(var(--cream))",
+        cta: { DEFAULT: "hsl(var(--cta))", hover: "hsl(var(--cta-hover))", foreground: "hsl(var(--cta-foreground))" },
         "text-muted": "hsl(var(--text-muted))",
         green: {
           DEFAULT: "hsl(var(--green))",

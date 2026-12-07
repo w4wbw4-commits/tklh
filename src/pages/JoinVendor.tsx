@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -114,12 +115,15 @@ const JoinVendor = () => {
       <header className="sticky top-0 z-30 border-b border-gold/20 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
           <Logo />
-          <Button variant="ghost" size="sm" asChild className="rounded-full text-foreground/70 hover:text-primary">
-            <Link to="/">
-              <Home className="me-1.5 h-4 w-4" />
-              <span className="hidden sm:inline">{t("common.main", { defaultValue: "الرئيسية" })}</span>
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="sm" asChild className="rounded-full text-foreground/70 hover:text-primary">
+              <Link to="/">
+                <Home className="me-1.5 h-4 w-4" />
+                <span className="hidden sm:inline">{t("common.main", { defaultValue: "الرئيسية" })}</span>
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 

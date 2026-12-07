@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, ArrowLeft, ArrowRight, Sparkles, Receipt } from "lucide-react";
@@ -35,6 +36,7 @@ const Success = () => {
       <header className="relative z-10 border-b border-border/60 bg-background/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Logo />
+          <ThemeToggle />
         </div>
       </header>
 

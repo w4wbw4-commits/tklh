@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight, Copy, Download, Film, MousePointerClick, Plus, RotateCcw, Save, Search, Share2, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -141,6 +142,7 @@ const InvitationBuilder = () => {
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-3 backdrop-blur">
         <Link to="/invitations" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowRight className="h-4 w-4 ltr:rotate-180" />{L("القوالب","Designs")}</Link>
         <h1 className="flex-1 text-center font-semibold text-foreground">{L("إنشاء دعوة","Create an invitation")}</h1>
+        <ThemeToggle />
         <Button size="sm" onClick={save}><Save className="me-1 h-4 w-4" />{saved ? L("حفظ","Save") : L("حفظ الدعوة","Save invitation")}</Button>
       </header>
 

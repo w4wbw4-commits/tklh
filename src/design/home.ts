@@ -8,8 +8,6 @@ export const HOME_NAV: { id: string; label: Pair }[] = [
   { id: "message", label: ["عن تِكله", "About Tklh"] },
 ];
 export const HOME_PLAN: Pair = ["خطّط واحجز", "Plan & book"];
-/** The model's light/dark button. Off while the whole site is locked to the light theme (App.tsx), so no control is shown that does nothing. */
-export const HOME_THEME_TOGGLE = false;
 
 export const HERO = {
   prefix: ["تِكله لـ", "Tklh for"] as Pair,

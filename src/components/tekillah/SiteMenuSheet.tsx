@@ -156,7 +156,7 @@ export const SiteMenuSheet = ({ isPrimaryAdmin, triggerTheme = "green" }: Props)
       </SheetTrigger>
       <SheetContent
         side={isAr ? "right" : "left"}
-        className="w-[88vw] max-w-sm border-[rgba(22,55,38,0.15)] bg-[#fafaf7] p-0 backdrop-blur-xl"
+        className="tk-menu w-[88vw] max-w-sm border-[rgba(22,55,38,0.15)] bg-[#fafaf7] p-0 backdrop-blur-xl"
       >
         <SheetHeader className="border-b border-[rgba(255,247,174,0.2)] bg-[#163726] px-5 py-4 text-start">
           <SheetTitle className="flex items-center justify-between gap-2">

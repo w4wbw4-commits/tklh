@@ -1,4 +1,5 @@
 import { L } from "@/i18n/bilingual";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { Logo } from "@/components/tekillah/Logo";
@@ -33,10 +34,13 @@ export const PartnerAuthShell = ({
       <Link to="/partner/login" className="flex items-center gap-2">
         <Logo />
       </Link>
-      <Link to="/" className="tksn-home" aria-label={L("الرئيسية", "Home")}>
-        <Home aria-hidden="true" />
-        <span className="hidden sm:inline">{L("الرئيسية", "Home")}</span>
-      </Link>
+      <div className="tksn-acts">
+        <ThemeToggle />
+        <Link to="/" className="tksn-home" aria-label={L("الرئيسية", "Home")}>
+          <Home aria-hidden="true" />
+          <span className="hidden sm:inline">{L("الرئيسية", "Home")}</span>
+        </Link>
+      </div>
     </header>
 
     <main className="tksn-main">

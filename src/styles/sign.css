@@ -3,6 +3,7 @@
 .tk-sign,.tk-legal{--paper:hsl(var(--background));--paper2:hsl(var(--secondary));--s-card:color-mix(in srgb,hsl(var(--background)) 86%,#fff);--ink:hsl(var(--foreground));--ink2:hsl(var(--foreground) / .84);--ink3:hsl(var(--foreground) / .72);
   --hair:hsl(var(--foreground) / .14);--hair2:hsl(var(--foreground) / .3);--hi:hsl(0 0% 100% / .55);--wine:hsl(348 33% 21%);--wine3:hsl(348 33% 28%);--on-wine:hsl(42 42% 91%);--s-gold:hsl(39 38% 52%);
   --ease:cubic-bezier(.22,1,.36,1);--f-d:'Reem Kufi',sans-serif;--f-u:'IBM Plex Sans Arabic',sans-serif;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:var(--f-u)}
+.dark .tk-sign,.dark .tk-legal{--s-card:#40462B;--paper2:#3B4026;--hi:rgba(241,235,221,.09);--wine:#6E2B37;--wine3:#80343F;--on-wine:#F1EBDD;--s-gold:#E3D2AF}
 .tk-sign :is(a,button,input,select,textarea,[tabindex]):focus-visible,.tk-legal :is(a,button):focus-visible{outline:2px solid var(--s-gold);outline-offset:2px}
 .tksn-mark,.tklg-mark{display:block;background:var(--ink);-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat}
 
@@ -10,6 +11,7 @@
 .tk-sign{display:flex;flex-direction:column}
 .tksn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:1120px;margin:0 auto;padding:14px 20px}
 .tksn-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;font-size:14px;color:var(--ink2);transition:background-color .25s,color .25s}
+.tksn-acts{display:flex;align-items:center;gap:8px}
 .tksn-home:hover{background:var(--paper2);color:var(--ink)}
 .tksn-home svg{width:16px;height:16px;flex:none}
 .tksn-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 16px calc(64px + env(safe-area-inset-bottom))}

@@ -1,0 +1,96 @@
+/* R3 dark mode. The tokens live in index.css (.dark) and in each scope's own stylesheet;
+   this file holds the light/dark button and the per-area fixes the tokens cannot reach.
+   Reference: design-reference/dark/dark-reference.css. Every rule here is under .dark, except the button. */
+
+/* ---- the light/dark button: same size and shape as the language button beside it ---- */
+.tk-theme{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:999px;border:1px solid hsl(var(--foreground) / .22);background:transparent;color:inherit;cursor:pointer;transition:background-color .25s,border-color .25s,color .25s}
+.tk-theme:hover{border-color:hsl(var(--foreground) / .45)}
+.tk-theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tk-theme:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+.tk-theme.plain{border-color:transparent;width:44px;height:44px}
+.tk-theme.nav{width:36px;height:36px}
+.tk-theme.nav.on-green{border-color:rgba(167,202,161,.35);background:#163726;color:#A7CAA1}
+.tk-theme.nav.on-green:hover{border-color:rgba(167,202,161,.65);background:#1f4532}
+.tk-theme.nav.on-cream{border-color:rgba(22,55,38,.22);background:#F1EBDD;color:#163726}
+.tk-theme.nav.on-cream:hover{border-color:rgba(22,55,38,.45);background:#e8e2d4}
+.dark .tk-theme.nav.on-cream{border-color:rgba(49,54,31,.26);color:#31361F}
+@media (pointer:coarse){.tk-theme,.tk-theme.nav{position:relative}.tk-theme::before{content:"";position:absolute;inset:-4px}}
+
+/* ---- customer pages that carry their own stone palette ---- */
+.dark .customer-home{--home-canvas:73 27% 17%;--home-surface:74 25% 20%;--home-surface-raised:73 24% 22%;--home-ink:42 42% 91%;--home-muted:42 30% 80%;--home-border:42 12% 30%;--home-brand:42 42% 91%;--home-brand-deep:74 25% 10%;--home-gold:40 49% 79%;
+  --brown-soft:42 20% 70%;--primary:40 49% 79%;--primary-foreground:73 27% 17%}
+
+/* primary and ghost actions on the inner customer pages */
+.dark .customer-home .home-cta{background-color:#6E2B37;color:#F1EBDD;box-shadow:none}
+.dark .customer-home .home-cta:hover{background-color:#80343F}
+.dark .tk-page .tkpg-cta.ghost{color:hsl(var(--home-ink));box-shadow:inset 0 0 0 1px rgba(227,210,175,.45)}
+.dark .tk-page .tkpg-cta.ghost:hover{background:transparent;box-shadow:inset 0 0 0 1px #E3D2AF}
+.dark .tk-page{--pg-gold:#E3D2AF}
+.dark .tkpg-card{box-shadow:inset 1px 1px 0 rgba(241,235,221,.09),0 24px 40px -36px rgba(0,0,0,.7)}
+.dark .tkpg-card>i,.dark .tkpg-card.col li svg{color:#E3D2AF}
+
+/* «لوحة زواجك»: the reference's own dark values (plan.html): beige bar, burgundy countdown, readable muted text */
+.dark .tk-plan{--ink2:rgba(241,235,221,.8);--ink3:rgba(241,235,221,.66);--wine:#6E2B37;--wine3:#80343F;--hi:rgba(241,235,221,.08);--accent-ink:#E3D2AF}
+.dark .tkp-bar{background:#F1EBDD;color:#31361F}
+.dark .tkp-bar a.gh{box-shadow:inset 0 0 0 1px rgba(49,54,31,.4)}
+.dark .tkp-bar .tk-theme{border-color:rgba(49,54,31,.26)}
+.dark .tk-plan .tkp-bar :is(a,button):focus-visible{outline-color:#6E2B37}
+.tkp-bar .tk-theme{border-color:rgba(241,235,221,.4)}
+
+/* store, package window, confirm steps: primary and ghost buttons (burgundy / champagne hairline) */
+.dark .tkb:not(.gh){background:#6E2B37;color:#F1EBDD}
+.dark .tkb:not(.gh):hover{background:#80343F}
+.dark .tkb.gh{box-shadow:inset 0 0 0 1px rgba(227,210,175,.45)}
+.dark .tkb.gh:hover{box-shadow:inset 0 0 0 1px #E3D2AF}
+
+/* the official chair mark, shown as a picture on empty states: in dark it is drawn in the ink colour through a mask of the same file */
+.dark img[src*="tklh-chair-mark"]{background:hsl(var(--foreground));-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;object-position:-999em -999em}
+
+/* partner portal: the selected item is champagne with dark text; switches and ticks follow */
+html.dark[data-area="partner"] .tkpp-nav a.on,
+html.dark[data-area="partner"] .tkpp-sub>.on,html.dark[data-area="partner"] .tkpp-sub>.on:hover,
+html.dark[data-area="partner"] .tkpp-pick button.on,
+html.dark[data-area="partner"] .tkpp-chip[data-tone="completed"],
+html.dark[data-area="partner"] .tk-portal main button[role="checkbox"][data-state="checked"],
+html.dark[data-area="partner"] .tk-portal .tkpv button[role="switch"][data-state="checked"],
+html.dark[data-area="partner"] .tk-portal .tkpv-rule button[role="switch"][data-state="checked"],
+html.dark[data-area="partner"] .tk-portal .tkpv button.rounded-full.border:is(.border-primary.text-primary,.border-primary.bg-primary),
+html.dark[data-area="partner"] .tkpv-dlg button.rounded-full.border.border-primary{background:#E3D2AF;border-color:#E3D2AF;color:#31361F}
+html.dark[data-area="partner"] .tk-portal [role="tab"][data-state="active"]{background:#E3D2AF!important;color:#31361F!important}
+html.dark[data-area="partner"] .tkpp-progress>i>i{background:#E3D2AF}
+
+/* package page: the phone total bar stays dark */
+.dark .pkg-mobile-bar{background:#262A17;color:#F1EBDD;box-shadow:0 -1px 0 rgba(241,235,221,.1)}
+.dark .pkg-mobile-bar button{background:#6E2B37;color:#F1EBDD}
+
+/* status colours written as fixed shades (pending, confirmed, info): lifted so they read on olive */
+.dark :is([class*="text-amber-6"],[class*="text-amber-7"],[class*="text-amber-8"]){color:#F0C27A}
+.dark :is([class*="text-emerald-6"],[class*="text-emerald-7"]){color:#A9C28F}
+.dark [class*="text-blue-7"]{color:#9CC3EE}
+.dark :is(.bg-amber-50,.bg-amber-100,[class*="bg-amber-50/"]){background-color:rgba(240,194,122,.14)}
+.dark .bg-emerald-100{background-color:rgba(169,194,143,.16)}
+.dark :is(.border-amber-200,[class*="border-amber-300/"]){border-color:rgba(240,194,122,.35)}
+
+/* the site menu (hamburger) */
+.dark .tk-menu{background:#31361F;border-color:rgba(241,235,221,.1)}
+.dark .tk-menu [class*="bg-[#163726]"]:not(.rounded-full){background:#262A17}
+.dark .tk-menu .rounded-2xl,.dark .tk-menu .rounded-2xl:hover{background:#40462B;border-color:rgba(241,235,221,.1);color:#F1EBDD}
+.dark .tk-menu .rounded-2xl:hover{background:#41482C;border-color:rgba(241,235,221,.22)}
+.dark .tk-menu .rounded-xl,.dark .tk-menu .group:hover .rounded-xl{background:rgba(241,235,221,.09);color:#E3D2AF}
+.dark .tk-menu .uppercase{color:rgba(241,235,221,.76)}
+.dark .tk-menu .rounded-full[class*="bg-[#163726]"]{background:#E3D2AF;color:#31361F}
+.dark .tk-menu :is(a,button):focus-visible{outline:2px solid #E3D2AF;outline-offset:2px}
+
+/* accent used as a text colour (green ink in light) reads as champagne in dark */
+.dark :is(.text-accent,[class*="text-accent/"]){color:#E3D2AF}
+
+/* the inner pages' footer stays a light band in dark, as the reference footer: beige paper, olive text, burgundy headings */
+.dark footer.bg-velvet{--cream:73 27% 11%;--gold:349 44% 30%;--green:42 42% 91%;background-color:#F1EBDD}
+.dark footer.bg-velvet .kicker{color:#6E2B37}
+.dark footer.bg-velvet :is(a,button):focus-visible{outline:2px solid #6E2B37;outline-offset:2px}
+.dark footer.bg-velvet img.logo-mark{background:#31361F;-webkit-mask:url(/tklh-logo-light-s.webp) center/contain no-repeat;mask:url(/tklh-logo-light-s.webp) center/contain no-repeat;object-position:-999em -999em}
+
+/* shared tabs: resting tabs use the secondary ink (the 70% champagne was just under AA) */
+.dark [role="tablist"].text-primary\/70{color:rgba(241,235,221,.8)}
+html.dark[data-area="partner"] .tkpp-card.ink{background:#41482C;color:#F1EBDD;box-shadow:inset 0 0 0 1px rgba(227,210,175,.55)}
+html.dark[data-area="partner"] .tkpp-card.ink :is(svg,small,span,p){color:inherit}

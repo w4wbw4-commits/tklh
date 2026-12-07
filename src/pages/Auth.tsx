@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -297,9 +298,12 @@ const Auth = () => {
 
       <header className="tksn-top">
         <Logo />
-        <Link to="/" className="tksn-home">
-          {t("common.backToHome")}
-        </Link>
+        <div className="tksn-acts">
+          <ThemeToggle />
+          <Link to="/" className="tksn-home">
+            {t("common.backToHome")}
+          </Link>
+        </div>
       </header>
 
       <main className="tksn-main">

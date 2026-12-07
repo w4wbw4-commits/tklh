@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -46,6 +47,7 @@ export const GuestDashboard = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <UIButton variant="ghost" size="sm" asChild className="rounded-full">
               <Link to="/">{t("common.home")}</Link>
             </UIButton>

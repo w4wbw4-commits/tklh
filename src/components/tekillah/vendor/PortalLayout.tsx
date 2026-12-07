@@ -1,4 +1,5 @@
 import { L } from "@/i18n/bilingual";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { PILLAR_ROUTES } from "@/components/tekillah/vendor/portalSubnav";
@@ -222,6 +223,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
             <Bell />
             {badge}
           </Link>
+          <ThemeToggle className="tkpp-ico plain" />
           <button type="button" onClick={toggleLang} title={langLabel} aria-label={langLabel} className="tkpp-ico lang m">
             <Languages />
             <span>{isAr ? "EN" : L("ع", "AR")}</span>

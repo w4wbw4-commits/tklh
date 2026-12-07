@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -128,6 +129,7 @@ const Invoice = () => {
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <ThemeToggle />
             <Button variant="ghost" size="sm" asChild className="rounded-full">
               <Link to="/dashboard"><PrevIcon className="me-1 h-4 w-4" /> {t("checkout.backToDashboard")}</Link>
             </Button>
