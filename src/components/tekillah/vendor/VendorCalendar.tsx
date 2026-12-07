@@ -1231,7 +1231,7 @@ export const VendorCalendar = ({ vendorId, vendorName, vendorVatNumber, vendorCr
                   ))}
                 </div>
                 <p className="mt-1.5 text-[11px] text-foreground/55">
-                  {L("«قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.", "One section\" books the entire day. Choosing men or women leaves the other section available to clients on the same date.")}
+                  {L("«قسم واحد» يحجز اليوم كامل. اختيار الرجال أو النساء يترك القسم الآخر متاحاً للعملاء في نفس التاريخ.", "\"One section\" books the entire day. Choosing men or women leaves the other section available to clients on the same date.")}
                 </p>
               </div>
             )}

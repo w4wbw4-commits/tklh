@@ -24,7 +24,7 @@
 - [x] Shared shell (sidebar, top bar, phone tab bar, page header, cards, status chips, tables, forms, empty and loading states).
 - [x] Screens 1–2: overview `/partner`, bookings `/partner/bookings` (requests tab).
 - [x] Screens 2b–7: bookings calendar tab, full calendar `/partner/calendar`, checklists, reports, invoices (table style), analytics; English runs left to right; plain sans titles.
-- [ ] Screens left: reviews, activity, pricing, packages, profile, notifications — wait on Omar sending the next batch.
+- [x] Screens 8–13: reviews, activity log, pricing, packages, profile (bank and document fields untouched), notifications.
 - [x] Invoices filter «ملغاة» shows the real cancelled count (Omar approved).
 - [ ] Sign-in pages (`/partner/login`, `/register`, `/forgot-password`, `/status`) — Omar: with batch 4, later.
 - [x] Day manager opens from the overview (Omar approved the fix).

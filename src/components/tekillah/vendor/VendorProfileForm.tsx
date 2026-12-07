@@ -505,7 +505,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
       <div className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
         <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
           <Wallet className="h-4 w-4 text-primary" /> {t("vendor.profile.pricingTitle")}
-          <Badge variant="secondary" className="ms-1 text-[10px]">{t("vendor.profile.required") ?? L("إلزامي", "Required")}</Badge>
+          <Badge variant="secondary" className="ms-1 text-[10px]">{L("إلزامي", "Required")}</Badge>
         </div>
         {isVenue && (
           <p className="mb-4 text-xs text-foreground/60">
@@ -818,7 +818,7 @@ export const VendorProfileForm = ({ userId, vendor, onSaved }: Props) => {
           value={cancellationPolicy}
           onChange={(e) => setCancellationPolicy(e.target.value.slice(0, 2000))}
           rows={7}
-          placeholder={L("- الإلغاء قبل 30 يوماً: استرجاع العربون كاملاً.\n- الإلغاء قبل 14 يوماً: استرجاع 50% من العربون.\n- الإلغاء قبل 7 أيام: العربون غير مسترجع.\n- التأخير عن الموعد أكثر من ساعة: غرامة 500 ريال.", "- Cancellation 30 days prior: Full deposit refund.\\n- Cancellation 14 days prior: 50% deposit refund.\\n- Cancellation 7 days prior: Deposit non-refundable.\\n- Late by more than one hour: 500 SAR penalty.")}
+          placeholder={L("- الإلغاء قبل 30 يوماً: استرجاع العربون كاملاً.\n- الإلغاء قبل 14 يوماً: استرجاع 50% من العربون.\n- الإلغاء قبل 7 أيام: العربون غير مسترجع.\n- التأخير عن الموعد أكثر من ساعة: غرامة 500 ريال.", "- Cancellation 30 days prior: Full deposit refund.\n- Cancellation 14 days prior: 50% deposit refund.\n- Cancellation 7 days prior: Deposit non-refundable.\n- Late by more than one hour: 500 SAR penalty.")}
         />
         <p className="mt-2 text-[11px] text-foreground/55">{cancellationPolicy.length} {L("/ 2000 حرف", "/ 2000 characters")}</p>
       </div>

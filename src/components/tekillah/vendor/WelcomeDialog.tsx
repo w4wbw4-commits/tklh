@@ -15,7 +15,7 @@ export const WelcomeDialog = ({ open, onOpenChange, vendor, onEnter }: Props) =>
   const isPending = vendor?.approval_status === "pending_approval";
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-md">
+      <DialogContent dir={L("rtl", "ltr")} className="tkpv-dlg max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-secondary text-primary-deep">
             <PartyPopper className="h-8 w-8" />

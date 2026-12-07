@@ -200,13 +200,13 @@ export const ReviewsList = ({ vendorId, isAdmin, canReply, vendorUserId }: Props
                       <AlertDialogTrigger asChild>
                         <Button size="sm" variant="ghost" className="rounded-full text-destructive hover:bg-destructive/10">
                           <Trash2 className="me-1 h-3.5 w-3.5" />
-                          {t("reviews.deleteReplyBtn")}
+                          {t("admin.reviews.deleteReplyBtn")}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>{t("reviews.deleteReplyConfirmTitle")}</AlertDialogTitle>
-                          <AlertDialogDescription>{t("reviews.deleteReplyConfirmDesc")}</AlertDialogDescription>
+                          <AlertDialogTitle>{t("admin.reviews.deleteReplyConfirmTitle")}</AlertDialogTitle>
+                          <AlertDialogDescription>{t("admin.reviews.deleteReplyConfirmDesc")}</AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel className="rounded-full">{t("reviews.reply.cancel")}</AlertDialogCancel>
@@ -214,7 +214,7 @@ export const ReviewsList = ({ vendorId, isAdmin, canReply, vendorUserId }: Props
                             onClick={() => deleteReply(reply.id)}
                             className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
-                            {t("reviews.deleteReplyConfirmCta")}
+                            {t("admin.reviews.deleteReplyConfirmCta")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

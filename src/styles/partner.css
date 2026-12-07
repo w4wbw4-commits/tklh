@@ -408,4 +408,116 @@ html[data-area="partner"] .tkpcal-sheet{border-radius:12px}
 html[data-area="partner"] .tkpcal-sheet button.h-10{min-height:44px;padding-inline:20px;border-radius:999px}
 html[data-area="partner"] .tkpcal-sheet .bg-amber-500{background-color:hsl(var(--booking-pending));color:hsl(var(--booking-pending-foreground));border-color:transparent}
 html[data-area="partner"] .tkpcal-sheet ol>li{border-radius:999px;padding:6px 8px;font-size:12px;line-height:1.5}
+/* ---------- batch 3: reviews, activity, pricing, packages, profile, notifications ----------
+   `.tkpv` is a page-level wrapper in the partner pages, so the shared components inside keep their own
+   classes for the legacy /vendor page and only look different here. `.tkpv-dlg` marks their dialogs. */
+.tk-portal .tkpv{display:grid;gap:16px;min-width:0}
+.tk-portal .tkpv>*{min-width:0}
+.tk-portal .tkpv .font-arabic{font-family:var(--f-u)}
+.tk-portal .tkpv .font-black{font-weight:700}
+.tk-portal .tkpv :is(.text-\[10px\],.text-\[11px\],.text-xs){font-size:12.5px;line-height:1.7}
+.tk-portal .tkpv :is(.text-muted-foreground,.text-foreground\/50,.text-foreground\/55,.text-foreground\/60,.text-foreground\/65,.text-foreground\/70,.text-foreground\/75){color:var(--ink2)}
+.tk-portal .tkpv :is(.text-primary,.text-primary-deep,.text-amber-700,.text-amber-800,.text-emerald-600,.text-emerald-700,.text-amber-700\/80){color:var(--ink)}
+.tk-portal .tkpv svg.text-primary{color:var(--ink2);stroke-width:1.6}
+.tk-portal .tkpv :is(.text-destructive,.text-destructive\/80){color:var(--accent-ink)}
+.tk-portal .tkpv .text-gold{color:var(--pgold)}
+/* cards and the rows inside them */
+.tk-portal .tkpv :is(.rounded-lg.border.bg-card,.rounded-3xl.border.border-border.bg-card,.rounded-2xl.border.bg-card){background:var(--card);border:0;border-radius:12px;box-shadow:inset 1px 1px 0 var(--hi),0 24px 40px -36px rgba(60,45,25,.55)}
+.tk-portal .tkpv .rounded-2xl.border.border-dashed.bg-card{box-shadow:inset 0 0 0 1px var(--hair2)}
+.tk-portal .tkpv .rounded-2xl.border.border-dashed:not(.bg-card){border-color:var(--hair2);border-radius:10px;background:var(--paper)}
+.tk-portal .tkpv :is(.rounded-xl.border.border-border,.rounded-2xl.border.border-border:is(.bg-secondary\/25,.bg-background,.bg-secondary\/40)){border:0;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair)}
+.tk-portal .tkpv .rounded-xl.border.border-border.opacity-70{opacity:.72}
+.tk-portal .tkpv :is(.rounded-xl,.rounded-lg):is(.bg-secondary\/40,.bg-background){border-radius:8px;background:var(--paper)}
+.tk-portal .tkpv h3.font-black{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.45}
+.tk-portal .tkpv h3 svg{width:19px;height:19px;flex:none}
+/* notes */
+.tk-portal .tkpv :is(.rounded-2xl,.rounded-xl).border:is(.border-amber-500\/30,.border-destructive\/30,.border-primary\/30){border:0;border-radius:10px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.tk-portal .tkpv .border-amber-500\/30{background:color-mix(in srgb,var(--pgold) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgold) 55%,transparent)}
+.tk-portal .tkpv .border-destructive\/30{background:color-mix(in srgb,var(--wine) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wine) 45%,transparent)}
+.tk-portal .tkpv .border-primary\/30{background:var(--paper2)}
+/* chips */
+.tk-portal .tkpv :is(span.rounded-full.bg-secondary,div.inline-flex.rounded-full.border.font-semibold){display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 10px;border:0;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap;vertical-align:middle;background:var(--paper2);color:var(--ink);box-shadow:none}
+.tk-portal .tkpv div.inline-flex.rounded-full.border.font-semibold.text-foreground{background:transparent;box-shadow:inset 0 0 0 1px var(--hair2);color:var(--ink2)}
+.tk-portal .tkpv div.inline-flex.rounded-full.bg-emerald-500\/15{background:color-mix(in srgb,hsl(var(--booking-both)) 16%,transparent)}
+.tk-portal .tkpv div.inline-flex.rounded-full.bg-amber-500\/15{background:color-mix(in srgb,var(--pgold) 24%,transparent)}
+.tk-portal .tkpv div.inline-flex.rounded-full.bg-destructive\/15{background:color-mix(in srgb,var(--wine) 12%,transparent);color:var(--accent-ink)}
+.tk-portal .tkpv div.inline-flex.rounded-full.border.font-semibold.bg-primary{background:var(--wine);color:var(--on-wine)}
+/* buttons: one filled wine pill, quiet pills, round icon buttons */
+.tk-portal .tkpv :is(button,a).bg-primary,html[data-area="partner"] .tkpv-dlg button.bg-primary{min-height:44px;height:auto;padding:0 20px;border:0;border-radius:999px;font-size:14.5px;font-weight:500;line-height:1.4;background:var(--wine);color:var(--on-wine);box-shadow:none;transition:background-color .25s}
+.tk-portal .tkpv :is(button,a).bg-primary:hover,html[data-area="partner"] .tkpv-dlg button.bg-primary:hover{background:var(--wine3)}
+.tk-portal .tkpv :is(button,a).bg-primary svg{margin:0 0 0 0;margin-inline-end:8px}
+.tk-portal .tkpv :is(label,a,button).rounded-full.border:not(.bg-primary),.tk-portal .tkpv button.border.border-input.bg-background:not([role="combobox"]),html[data-area="partner"] .tkpv-dlg button.rounded-full.border{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;font-size:13.5px;font-weight:500;line-height:1.4;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair2);transition:background-color .25s,color .25s}
+.tk-portal .tkpv :is(label,a,button).rounded-full.border:not(.bg-primary):hover{background:var(--paper2)}
+.tk-portal .tkpv button.rounded-full.border:is(.border-primary.text-primary,.border-primary.bg-primary),html[data-area="partner"] .tkpv-dlg button.rounded-full.border.border-primary{background:var(--ink);color:var(--paper);box-shadow:none;font-weight:700}
+.tk-portal .tkpv button:is(.h-9,.h-8):not(.bg-primary):not(.w-full){border-radius:999px;color:var(--ink2)}
+.tk-portal .tkpv button:is(.h-9,.h-8):not(.bg-primary):hover:not(:disabled){background:var(--paper2);color:var(--ink)}
+.tk-portal .tkpv button.text-destructive{color:var(--accent-ink)}
+.tk-portal .tkpv button[role="switch"],html[data-area="partner"] .tkpv-dlg button[role="switch"]{flex:none;min-height:0;background:var(--hair2);border-color:transparent}
+.tk-portal .tkpv button[role="switch"][data-state="checked"]{background:var(--ink)}
+.tk-portal :is(.tkpv,.tkpv-rule) button[role="switch"]{position:relative}
+.tk-portal :is(.tkpv,.tkpv-rule) button[role="switch"]::after{content:"";position:absolute;inset:-9px -2px}
+.tk-portal .tkpv button.h-9.px-3:not(.w-full){min-width:44px}
+.tk-portal .tkpv label:not(.rounded-full){font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink)}
+html[data-area="partner"] .tkpv-dlg{max-width:min(28rem,calc(100vw - 24px))}
+html[data-area="partner"] .tkpv-dlg label{font-size:13.5px;font-weight:600;color:var(--ink)}
+html[data-area="partner"] .tkpv-dlg :is(.text-\[11px\],.text-xs){font-size:12.5px;line-height:1.7;color:var(--ink2)}
+html[data-area="partner"] .tkpv-dlg button:not(.bg-primary):not(.rounded-full):not([role]){min-height:44px;border-radius:999px}
+html[data-area="partner"] .tkpv-dlg :is(.border-amber-500\/30,.border-primary\/20){border:0;border-radius:10px;background:var(--paper2)}
+html[data-area="partner"] .tkpv-dlg .bg-secondary{border-radius:50%;background:var(--paper2);color:var(--ink)}
+/* reviews */
+.tk-portal .tkpv-reviews .space-y-6>div:first-child h3{font-size:18px;font-weight:700}
+.tk-portal .tkpv-reviews .rounded-2xl.border.border-amber-400\/30{background:var(--card);border:0;border-radius:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgold) 60%,transparent)}
+.tk-portal .tkpv-reviews .grid.h-9.w-9{width:40px;height:40px;border-radius:50%;background:var(--paper2);color:var(--ink)}
+.tk-portal .tkpv-reviews .grid.h-9.w-9.bg-amber-400{background:var(--pgold);color:var(--ink)}
+.tk-portal .tkpv-reviews .grid.h-9.w-9+div>div:last-child{font-family:var(--f-d);font-size:22px;font-weight:700;line-height:1.35}
+.tk-portal .tkpv-reviews .border-s-4{border-color:var(--ink);border-radius:8px;background:var(--paper2)}
+.tk-portal .tkpv-reviews .border-s-4 span.rounded-full{min-height:24px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;background:var(--card);color:var(--ink)}
+.tk-portal .tkpv-reviews .rounded-xl.border.border-primary\/30{box-shadow:inset 0 0 0 1px var(--hair2)}
+.tk-portal .tkpv-reviews .uppercase{letter-spacing:0;text-transform:none}
+.tk-portal .tkpv-reviews .flex.justify-end{flex-wrap:wrap}
+/* activity log */
+.tk-portal .tkpv-filter{margin:0 0 6px;padding:0;flex-wrap:wrap;overflow:visible}
+.tkpv-log{list-style:none;margin:0;padding:0}
+.tkpv-log li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px dashed var(--hair2)}
+.tkpv-log li:first-child{border-top:0}
+.tkpv-log li>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--paper2)}
+.tkpv-log li svg{width:18px;height:18px;stroke-width:1.6}
+.tkpv-log li>div{flex:1 1 180px;min-width:0}
+.tkpv-log li b{display:block;font-size:14.5px;font-weight:700;line-height:1.6}
+.tkpv-log li .tkpp-s{margin:0;unicode-bidi:plaintext}
+.tkpv-log time{flex:none;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+@media (max-width:480px){.tkpv-log time{flex-basis:100%;padding-inline-start:52px;text-align:start}[dir="rtl"] .tkpv-log time{text-align:right}}
+/* pricing rules */
+.tkpv-rules{display:grid;gap:10px;margin-top:14px}
+.tkpv-rule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair)}
+.tkpv-rule>div{display:flex;align-items:center;gap:14px;min-width:0}
+.tkpv-rule .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;font-weight:700;line-height:1.6}
+.tkpv-rule .tkpp-s{margin:0}
+.tk-portal .tkpv-rule button[role="switch"]{flex:none;min-height:0;background:var(--hair2);border-color:transparent}
+.tk-portal .tkpv-rule button[role="switch"][data-state="checked"]{background:var(--ink)}
+/* packages */
+.tk-portal .tkpv-packages .rounded-lg.border.bg-card{padding:20px}
+.tk-portal .tkpv-packages .text-sm.font-bold{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;line-height:1.6}
+.tk-portal .tkpv-packages .text-sm.font-bold>span{margin:0}
+.tk-portal .tkpv-packages :is(.flex.items-center.gap-3,.flex.items-start.gap-3){min-width:0}
+.tk-portal .tkpv-packages .rounded-xl.border.border-border.flex{flex-wrap:wrap}
+/* profile */
+.tk-portal .tkpv-profile .space-y-8>:not([hidden])~:not([hidden]){margin-top:16px}
+.tk-portal .tkpv-profile .rounded-3xl.border.border-border.bg-card{padding:20px}
+@media (min-width:640px){.tk-portal .tkpv-profile .rounded-3xl.border.border-border.bg-card{padding:24px}}
+.tk-portal .tkpv-profile .rounded-3xl>.flex.items-center.text-sm.font-semibold,.tk-portal .tkpv-profile .rounded-3xl>.flex.flex-wrap.text-sm.font-semibold{flex-wrap:wrap;font-size:18px;font-weight:700;line-height:1.45}
+.tk-portal .tkpv-profile .rounded-3xl>.flex.text-sm.font-semibold>svg{width:19px;height:19px}
+.tk-portal .tkpv-profile button.h-12.rounded-full{min-height:48px}
+@media (max-width:640px){.tk-portal .tkpv-profile .flex.justify-end>button.h-12{width:100%}}
+/* notifications */
+.tk-portal .tkpv-notifs .rounded-3xl.border{overflow:hidden}
+.tk-portal .tkpv-notifs ul>li{border-color:var(--hair)}
+.tk-portal .tkpv-notifs li.bg-primary\/\[0\.03\]{background:color-mix(in srgb,var(--pgold) 12%,transparent)}
+.tk-portal .tkpv-notifs li>a{gap:14px;padding:16px 18px}
+.tk-portal .tkpv-notifs li>a:hover{background:var(--paper2)}
+.tk-portal .tkpv-notifs li>a>span:first-child{border-radius:50%;background:var(--paper2);color:var(--ink)}
+.tk-portal .tkpv-notifs li>a svg{stroke-width:1.6}
+.tk-portal .tkpv-notifs span.h-2.w-2{flex:none;width:9px;height:9px;background:var(--wine)}
+.tk-portal[dir] .tkpv-notifs .flex.items-center.justify-between{flex-wrap:wrap;gap:12px}
+.tk-portal .tkpv-notifs h2{font-size:22px;line-height:1.4;font-weight:700}
 @media (prefers-reduced-motion:reduce){.tk-portal *,.tk-portal *::before,.tk-portal *::after{animation:none!important;transition:none!important}}

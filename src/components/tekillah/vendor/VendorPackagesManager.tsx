@@ -77,7 +77,7 @@ const APPROVAL: Record<string, string> = {
 const daysLabel = (days: string[]) =>
   days.length === 0 || days.length === 7
     ? L("كل الأيام", "All Days")
-    : DAYS.filter((d) => days.includes(d.key)).map((d) => d.label).join("، ");
+    : DAYS.filter((d) => days.includes(d.key)).map((d) => d.label).join(L("، ", ", "));
 
 /** Weekday multi-select shared by the package and offer forms. */
 const DayPicker = ({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) => (
@@ -407,7 +407,7 @@ export const VendorPackagesManager = ({
       <div><Label>{L("الوصف", "Description")}</Label><Textarea rows={2} value={f.description} onChange={(e) => set({ ...f, description: e.target.value })} className="mt-1.5" /></div>
       <div>
         <Label>{L("المحتويات (سطر لكل عنصر)", "Contents (one item per line)")}</Label>
-        <Textarea rows={4} value={f.includes} onChange={(e) => set({ ...f, includes: e.target.value })} className="mt-1.5" placeholder={L("قاعة كاملة\nبوفيه ٢٠٠ شخص\nتنسيق ورد", "Full hall\\n200-person buffet\\nFlower arrangement")} />
+        <Textarea rows={4} value={f.includes} onChange={(e) => set({ ...f, includes: e.target.value })} className="mt-1.5" placeholder={L("قاعة كاملة\nبوفيه ٢٠٠ شخص\nتنسيق ورد", "Full hall\n200-person buffet\nFlower arrangement")} />
       </div>
       <div><Label>{L("سياسة الإلغاء", "Cancellation policy")}</Label><Textarea rows={2} value={f.cancellation_policy} onChange={(e) => set({ ...f, cancellation_policy: e.target.value })} className="mt-1.5" placeholder={L("إلغاء مجاني قبل ١٤ يوماً", "Free cancellation 14 days in advance")} /></div>
       <div><Label>{L("رابط صورة الباقة", "Package image link")}</Label><Input dir="ltr" value={f.image_url} onChange={(e) => set({ ...f, image_url: e.target.value })} className="mt-1.5" placeholder="https://" /></div>
@@ -517,7 +517,7 @@ export const VendorPackagesManager = ({
                         <div className="mt-0.5 text-xs text-muted-foreground">
                           {r.old_price ? L(`قبل: ${fmt(Number(r.old_price))} · `, `Before: ${fmt(Number(r.old_price))} · `) : ""}
                           {L("السعر بعد التعديل:", "Price after adjustment:")} {fmt(Number(adjusted))}
-                          {r.start_date && ` · من ${r.start_date}`}{r.end_date && ` إلى ${r.end_date}`}
+                          {r.start_date && L(` · من ${r.start_date}`, ` · from ${r.start_date}`)}{r.end_date && L(` إلى ${r.end_date}`, ` to ${r.end_date}`)}
                           {` · ${daysLabel(r.available_days ?? [])}`}
                         </div>
                         {r.terms && <div className="mt-1 text-xs text-muted-foreground">{r.terms}</div>}
@@ -557,7 +557,7 @@ export const VendorPackagesManager = ({
       )}
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto">
+        <DialogContent className="tkpv-dlg max-h-[85vh] max-w-md overflow-y-auto">
           <DialogHeader><DialogTitle>{L("تعديل الباقة", "Edit Package")}</DialogTitle></DialogHeader>
           <div className="space-y-3">{pkgFields(editForm, setEditForm)}</div>
           <DialogFooter>
@@ -568,7 +568,7 @@ export const VendorPackagesManager = ({
       </Dialog>
 
       <Dialog open={!!editingRule} onOpenChange={(v) => !v && setEditingRule(null)}>
-        <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto">
+        <DialogContent className="tkpv-dlg max-h-[85vh] max-w-md overflow-y-auto">
           <DialogHeader><DialogTitle>{L("تعديل العرض الموسمي", "Edit Seasonal Offer")}</DialogTitle></DialogHeader>
           <div className="space-y-3">{offerFields(ruleForm, setRuleForm)}</div>
           <DialogFooter>

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { SERVICES_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 import { VendorProfileForm } from "@/components/tekillah/vendor/VendorProfileForm";
 import { WelcomeDialog } from "@/components/tekillah/vendor/WelcomeDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,9 +40,9 @@ const PartnerProfilePage = () => {
       <PortalHeader title={L("بياناتي", "My Data")} subtitle={L("معلومات الشركة، السجل التجاري، والباقات", "Company info, Commercial Reg., & Packages")} />
       <PortalSubnav items={SERVICES_SUBNAV} />
       {loading || !user ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
+        <PortalSkeleton kind="list" />
       ) : (
-        <div className="space-y-5">
+        <div className="tkpv tkpv-profile">
           <ProfileCompletionCard vendor={vendor} />
           <VendorProfileForm userId={user.id} vendor={vendor} onSaved={handleSaved} />
         </div>

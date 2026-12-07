@@ -1,6 +1,7 @@
 import { L } from "@/i18n/bilingual";
 import { PortalLayout, PortalHeader } from "@/components/tekillah/vendor/PortalLayout";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 import { VendorNotifications } from "@/components/tekillah/vendor/VendorNotifications";
 import { serviceWording } from "@/components/tekillah/vendor/serviceWording";
 
@@ -10,9 +11,9 @@ const PartnerNotificationsPage = () => {
     <PortalLayout>
       <PortalHeader title={L("الإشعارات", "Notifications")} subtitle={serviceWording(vendor?.category).notificationsSubtitle} />
       {loading || !user ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
+        <PortalSkeleton kind="list" />
       ) : (
-        <VendorNotifications userId={user.id} />
+        <div className="tkpv tkpv-notifs"><VendorNotifications userId={user.id} /></div>
       )}
     </PortalLayout>
   );

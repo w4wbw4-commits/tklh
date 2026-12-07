@@ -220,7 +220,7 @@ const PartnerInvoicesPage = () => {
       <PortalTable>
         <thead><tr><th>{L(L("رقم الفاتورة", "Invoice number"), "Invoice number")}</th><th>{L(L("التاريخ", "Date"), "Date")}</th><th>{L(L("العميل", "Client"), "Client")}</th><th className="num">{L(L("المبلغ", "Amount"), "Amount")}</th><th>{L(L("حالة السداد", "Payment status"), "Payment status")}</th><th>{L(L("المصدر", "Source"), "Source")}</th><th></th></tr></thead>
         <tbody>
-          {invoices.length === 0 && <tr className="none"><td colSpan={7}>{L(L("لا توجد فواتير بعد. أصدر أول فاتورة 👆", "No invoices yet. Issue the first invoice 👆"), "No invoices yet. Issue the first invoice 👆")}</td></tr>}
+          {invoices.length === 0 && <tr className="none"><td colSpan={7}>{L("لا توجد فواتير بعد. أصدر أول فاتورة", "No invoices yet. Issue the first invoice")}</td></tr>}
           {shown.map((inv) => (
             <tr key={inv.id}>
               <td data-label={L("رقم الفاتورة", "Invoice number")} className="key">{inv.invoice_number}</td>

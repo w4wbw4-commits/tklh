@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { PortalLayout, PortalHeader, PortalSubnav } from "@/components/tekillah/vendor/PortalLayout";
 import { REPORTS_SUBNAV } from "@/components/tekillah/vendor/portalSubnav";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
+import { PortalCard, PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 import { activityService } from "@/domain";
 import { LogIn, CalendarPlus, CalendarX, CalendarCheck, Pencil } from "lucide-react";
 
@@ -48,49 +49,48 @@ const PartnerActivityPage = () => {
       <PortalHeader title={L("سجل العمليات", "Activity log")} subtitle={L("مواعيد تسجيل الدخول وكل إضافة أو تعديل أو إلغاء لحجز", "Login times and every addition, modification, or cancellation of a booking")} />
       <PortalSubnav items={REPORTS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
+        <PortalSkeleton kind="list" />
       ) : (
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="mb-3 flex gap-2">
+        <PortalCard>
+          <div className="tkpp-sub tkpv-filter">
             {([["all", L("الكل", "All")], ["login", L("تسجيلات الدخول", "Login Records")], ["bookings", L("الحجوزات", "Bookings")]] as const).map(([k, l]) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => setFilter(k)}
-                className={`rounded-full border px-3 py-1 text-xs font-bold ${
-                  filter === k ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground/70"
-                }`}
+                aria-pressed={filter === k}
+                className={filter === k ? "on" : ""}
               >
                 {l}
               </button>
             ))}
           </div>
           {shown.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">{L(L("لا توجد عمليات مسجلة بعد.", "No operations recorded yet."), "No operations recorded yet.")}</p>
+            <p className="tkpp-s tkpp-quiet">{L(L("لا توجد عمليات مسجلة بعد.", "No operations recorded yet."), "No operations recorded yet.")}</p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="tkpv-log">
               {shown.map((r) => {
                 const a = ACTION[r.action] ?? { label: r.action, Icon: Pencil };
                 const d = r.details ?? {};
                 return (
-                  <li key={r.id} className="flex items-start gap-3 py-2.5 text-sm">
-                    <a.Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold">{a.label}</div>
-                      <div className="text-xs text-muted-foreground">
+                  <li key={r.id}>
+                    <i aria-hidden><a.Icon /></i>
+                    <div>
+                      <b>{a.label}</b>
+                      <div className="tkpp-s">
                         {d.date ? L(`تاريخ المناسبة ${String(d.date)}`, `Event date ${String(d.date)}`) : device(d.user_agent)}
                         {d.reason ? L(` · السبب: ${String(d.reason)}`, ` · Reason: ${String(d.reason)}`) : ""}
                       </div>
                     </div>
-                    <time className="shrink-0 text-xs text-muted-foreground" dir="ltr">
-                      {new Date(r.created_at).toLocaleString(L("ar-SA-u-ca-gregory", "en-US"), { dateStyle: "medium", timeStyle: "short" })}
+                    <time dir="ltr">
+                      {new Date(r.created_at).toLocaleString(L("ar-SA-u-ca-gregory-nu-latn", "en-US"), { dateStyle: "medium", timeStyle: "short" })}
                     </time>
                   </li>
                 );
               })}
             </ul>
           )}
-        </div>
+        </PortalCard>
       )}
     </PortalLayout>
   );
