@@ -6,7 +6,7 @@ import { tabRow } from "@/components/tekillah/overlay/tabRow";
 import type { DecorItem } from "@/data/tklhCatalog";
 import { catalogImg } from "@/design/images";
 import { COLOUR_NAMES, DENSITIES, LIGHTS, PALETTES, PIECE_BASE, PIECE_KINDS, PIECE_NAMES, STUDIO_HEX, type PieceKind } from "@/design/studio";
-import { chosenKinds, completeFor, designSummary, findPiece, flowerColours, pieceName, type PieceDesign } from "@/lib/decor/pieces";
+import { chosenKinds, orderPieceKinds, completeFor, designSummary, findPiece, flowerColours, pieceName, type PieceDesign } from "@/lib/decor/pieces";
 import { catOf, idOf, packageIncludes, storeDecor } from "@/lib/order/order";
 import { num } from "@/lib/tklhPackages";
 import { buildWhatsappLink } from "@/lib/whatsapp";
@@ -51,8 +51,7 @@ function Body({ req }: { req: StudioRequest }) {
   const o = useOrder(); const { ar, tx, p, sar } = useTx(); const pkg = req.src === "pkg";
   const lists = useMemo(() => Object.fromEntries(PIECE_KINDS.map(k => [k, storeDecor(k)])) as Record<PieceKind, DecorItem[]>, []);
   // A package in the order already holds its kosha: from the store, the kosha tab is closed and no second kosha can be added.
-  const [locked] = useState(() => !pkg && o.lines.some(l => catOf(l.key) === "pkg" && packageIncludes(idOf(l.key)).includes("decor"))
-    && !o.lines.some(l => catOf(l.key) === "decor" && findPiece(idOf(l.key))?.kind === "kosha"));
+  const [locked] = useState(() => !pkg && o.lines.some(l => catOf(l.key) === "pkg" && packageIncludes(idOf(l.key)).includes("decor")));
   const open = (k: PieceKind) => !(locked && k === "kosha");
   const [start] = useState(() => {
     const ids: PieceDesign["ids"] = {}; for (const k of PIECE_KINDS) { const x = findPiece(req.design.ids[k]); if (x?.kind === k && open(k)) ids[k] = x.id; }
@@ -94,7 +93,8 @@ function Body({ req }: { req: StudioRequest }) {
     // pieces the customer swapped leave the order, then every chosen piece goes in with its choices
     Object.values(req.design.ids).forEach(id => { if (id && !Object.values(design.ids).includes(id)) o.remove(`decor:${id}`); });
     const { ids: _ids, look: _look, ...choices } = design;
-    kinds.forEach(k => o.put({ key: `decor:${d.ids[k]}`, qty: 1, studio: { ...choices, ids: {} } }, true));
+    const included = o.lines.some(l => catOf(l.key) === "pkg" && packageIncludes(idOf(l.key)).includes("decor"));
+    orderPieceKinds(design, included).forEach(k => o.put({ key: `decor:${d.ids[k]}`, qty: 1, studio: { ...choices, ids: {} } }, true));
     o.closeStudio();
   };
   const seg = <T extends string>(rows: readonly (readonly [T, readonly [string, string]])[], value: T, set: (v: T) => void, label: string) =>

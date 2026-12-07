@@ -24,6 +24,8 @@ export const isPieceKind = (kind: string): kind is PieceKind => (PIECE_KINDS as 
 export const findPiece = (id?: string | null): DecorItem | undefined => (id ? CATALOG.decor.find(d => d.id === id && isPieceKind(d.kind)) : undefined);
 export const pieceName = (x: DecorItem): Pair => [`${DECOR_SUB_NAMES[x.kind].one[0]} ${x.code}`, `${DECOR_SUB_NAMES[x.kind].one[1]} ${x.code}`];
 export const chosenKinds = (d: PieceDesign) => PIECE_KINDS.filter(k => findPiece(d.ids[k]));
+/** Store saves never add a kosha when the order already includes one in a package. */
+export const orderPieceKinds = (d: PieceDesign, koshaIncluded: boolean) => chosenKinds(d).filter(k => !koshaIncluded || k !== "kosha");
 
 /** The entrance or table that completes a kosha of this class, as the price file lists it. */
 export function completeFor(kind: PieceKind, koshaId: string | undefined, list: DecorItem[]): string | undefined {

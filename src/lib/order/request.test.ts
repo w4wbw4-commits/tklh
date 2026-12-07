@@ -3,7 +3,8 @@ import { DEALS } from "@/data/tklhCatalog.v2";
 import { buildRequest, checkContact, checkReview, EMPTY_CONTACT, hasVenue, isLocationLink, normalizePhone, packageDeal, parseRequest, requestDetails, requestMessage } from "@/lib/order/request";
 import type { CartLine } from "@/lib/order/order";
 
-const both1 = DEALS.find(d => d.section === "both" && d.tier === "basic")!;
+const both1 = DEALS.find(d => d.section === "both" && d.tier === "basic");
+if (!both1) throw new Error("The approved both-sections package 1 must exist");
 const pkgLines: CartLine[] = [{ key: `pkg:${both1.key}`, qty: 1 }];
 const svcLines: CartLine[] = [{ key: "band:b10", qty: 1 }, { key: "photo:m1", qty: 1 }];
 const form = { date: "2027-01-14", men: "100", women: "١٠٠" };

@@ -58,7 +58,7 @@ export default function BookingFlow() {
   const focusError = () => requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
   const set = (patch: Partial<Contact>, key?: keyof Errors) => { setC(x => ({ ...x, ...patch })); if (key && err[key]) setErr(({ [key]: _gone, ...rest }) => rest); };
   const count = (v: string) => toDigits(v).replace(/\D/g, "").slice(0, 4);
-  const msg = (key: keyof Errors) => (err[key] ? p(ERRORS[err[key]!]) : "");
+  const msg = (key: keyof Errors) => { const error = err[key]; return error ? p(ERRORS[error]) : ""; };
   const next = () => { const e = checkReview(o.form); setErr(e); if (Object.keys(e).length) focusError(); else setStep(2); };
   const locate = () => {
     if (!navigator.geolocation) { setErr(e => ({ ...e, location: "locDenied" })); return; }
@@ -144,18 +144,20 @@ export default function BookingFlow() {
         <button type="button" className={`tkb${ready2 ? "" : " dim"}`} aria-busy={busy} onClick={send}>{busy ? tx("نرسل طلبك…", "Sending your request…") : fail ? tx("جرّب مرة ثانية", "Try again") : tx("أرسل طلبي", "Send my request")}</button>
       </OverlayBar></>}
 
-    {step === 3 && req && <div className="tkk-bd"><div className="tkk-done">
+    {step === 3 && req && <><div className="tkk-bd"><div className="tkk-done">
       <div className="tkk-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" className="r0" /><circle cx="50" cy="50" r="46" className="r1" pathLength={1} /></svg><i /></div>
       <h4>{tx("وصل طلبك، وحنا لك تِكله", "Your request arrived, and TKLH has you covered")}</h4>
       <p>{tx("رقم طلبك ", "Your request number is ")}<b className="ltr">{req.ref}</b></p>
       <ol className="tkk-next">{STAGES.map((s, i) => <li key={i} className={i === 0 ? "on" : ""} aria-current={i === 0 ? "step" : undefined}><i>{i === 0 && <Check aria-hidden="true" />}</i><div><b>{p(s.long)}</b><small>{p(when[i])}</small></div></li>)}</ol>
-      <div className="tkk-acts">
+    </div></div>
+      <OverlayBar className="tkk-ft tkk-done-ft"><div className="tkk-acts">
         <Link className="tkb" to="/dashboard?view=request" onClick={close}><CalendarCheck aria-hidden="true" />{tx("افتح لوحة زواجك", "Open your wedding dashboard")}</Link>
         <a className="tkb gh" href={buildWhatsappLink({ message: requestMessage(req, ar) })} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("تابع على الواتساب", "Follow up on WhatsApp")}</a>
         <button type="button" className="tkb gh" onClick={printSummary}><Printer aria-hidden="true" />{tx("اطبع الملخص", "Print the summary")}</button>
       </div>
       <button type="button" className="tkk-close" onClick={close}>{tx("رجوع للموقع", "Back to the site")}</button>
+      </OverlayBar>
       <PrintSummary req={req} name={done?.name} />
-    </div></div>}
+    </>}
   </Overlay>;
 }
