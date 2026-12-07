@@ -20,6 +20,12 @@
 
 # Task roadmap
 
+## Phase 7 «ثبّت طلبك» and «لوحة زواجك»
+- [x] Phase 4 follow-ups: «داخل الباقة» in the package studio strip, locked kosha tab with a package, store bar line.
+- [x] Three-step confirmation saving through the existing tables; device-only dashboard; read-only «الطلبات» admin page.
+- [ ] Status and account link for requests — waits on Ahmad (database change).
+- [ ] Part D tracking `submit_request` — waits on Phase 6.
+
 ## Phase 4 decor studio «صمّم تنسيقك»
 - [x] Phase 3 follow-up: «داخل باقتك» on venue and kosha cards when a package is in the order.
 - [x] Three-piece 3D studio opened from store photos, the cross-sell cube button and the package window; design saved into the order line and WhatsApp.

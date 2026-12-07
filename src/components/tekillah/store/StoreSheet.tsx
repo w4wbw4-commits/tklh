@@ -42,7 +42,7 @@ export default function StoreSheet() {
       {xs}
       <div className="sum" aria-live="polite">{t.services
         ? <><small>{tx(`طلبك · ${t.services} ${t.services === 1 ? "خدمة" : "خدمات"}`, `Your order · ${t.services} ${t.services === 1 ? "service" : "services"}`)}</small><b><Money n={t.total} /></b>
-          <span className="save">{t.discount ? tx(`وفّرت ${num(t.discount)} ريال بخصم حنا لك تِكله`, `You saved SAR ${num(t.discount)} with the TKLH discount`) : tx("أضف خدمة ثانية وخذ عليها خصم 10%", "Add a second service and get 10% off it")}</span></>
+          <span className="save">{t.discount ? tx(`وفّرت ${num(t.discount)} ريال بخصم حنا لك تِكله`, `You saved SAR ${num(t.discount)} with the TKLH discount`) : t.groups.some(g => g.cat === "pkg") ? tx("كمّل باقتك، وأي خدمة تضيفها عليها خصم 10%", "Complete your package: every service you add gets 10% off") : tx("أضف خدمة ثانية وخذ عليها خصم 10%", "Add a second service and get 10% off it")}</span></>
         : <><small>{tx("اختر الخدمة اللي تبيها، وتقدر تاخذها لحالها", "Pick the service you want. You can take it on its own")}</small><b><Money n={0} /></b></>}</div>
       <button type="button" className="tkb gh" onClick={o.closeStore}>{tx("كمّل التصفح", "Keep browsing")}</button>
       <button type="button" className="tkb" disabled={!o.lines.length} onClick={o.openDrawer}>{tx("أكمل الطلب", "Continue the order")}<Arrow aria-hidden="true" /></button>

@@ -25,6 +25,8 @@ interface Ctx {
   openStudioFromOrder: (focusId?: string) => void;
   store: StoreState; openStore: (cat?: Cat, sub?: DecorSub) => void; closeStore: () => void;
   drawer: boolean; openDrawer: () => void; closeDrawer: () => void; bump: number;
+  /** «ثبّت طلبك». The name typed in the drawer is handed over in memory only: it is never stored. */
+  booking: boolean; openBooking: () => void; closeBooking: () => void; name: string; setName: (name: string) => void; clear: () => void;
 }
 const Context = createContext<Ctx | null>(null);
 export const useOrder = () => { const value = useContext(Context); if (!value) throw new Error("useOrder must be used within OrderProvider"); return value; };
@@ -32,6 +34,7 @@ export const useOrder = () => { const value = useContext(Context); if (!value) t
 const StoreSheet = lazy(() => import("./StoreSheet"));
 const OrderDrawer = lazy(() => import("./OrderDrawer"));
 const PieceStudio = lazy(() => import("@/components/tekillah/decor/studio/PieceStudio"));
+const BookingFlow = lazy(() => import("@/components/tekillah/booking/BookingFlow"));
 
 export function OrderProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(load);
@@ -39,7 +42,8 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [guests, setGuestsState] = useState({ men: DEFAULT_EVENT.men, women: DEFAULT_EVENT.women });
   const [store, setStore] = useState<StoreState>({ open: false, cat: "venue", sub: "kosha" });
   const [drawer, setDrawer] = useState(false); const [bump, setBump] = useState(0);
-  const [seen, setSeen] = useState({ store: false, drawer: false, studio: false });
+  const [seen, setSeen] = useState({ store: false, drawer: false, studio: false, booking: false });
+  const [booking, setBooking] = useState(false); const [name, setName] = useState("");
   const [studio, setStudio] = useState<StudioRequest | null>(null);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, lines })); } catch { /* private browsing */ } }, [lines]);
   const totals = useMemo(() => orderTotals(lines, dayOf(form.date)), [lines, form.date]);
@@ -67,12 +71,14 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       value.openStudio({ src: "shop", design, focus: focus && isPieceKind(focus.kind) ? focus.kind : undefined });
     },
     store, openStore, closeStore: () => setStore(s => ({ ...s, open: false })), drawer, openDrawer, closeDrawer: () => setDrawer(false), bump,
+    booking, openBooking: () => { setSeen(s => ({ ...s, booking: true })); setBooking(true); }, closeBooking: () => setBooking(false), name, setName,
+    clear: () => { setLines([]); setName(""); },
   };
   return <Context.Provider value={value}>{children}<OrderLayer seen={seen} /></Context.Provider>;
 }
 
 /** The floating order pill (customer homepage only) and the lazily loaded store sheet and order drawer. */
-function OrderLayer({ seen }: { seen: { store: boolean; drawer: boolean; studio: boolean } }) {
+function OrderLayer({ seen }: { seen: { store: boolean; drawer: boolean; studio: boolean; booking: boolean } }) {
   const { pathname } = useLocation(); const { lines } = useOrder();
   const host = typeof window === "undefined" ? "" : window.location.hostname;
   const home = pathname === "/" && !host.startsWith("partner.") && !host.startsWith("admin.");
@@ -82,5 +88,6 @@ function OrderLayer({ seen }: { seen: { store: boolean; drawer: boolean; studio:
     <Suspense fallback={null}>{seen.store && <StoreSheet />}</Suspense>
     <Suspense fallback={null}>{seen.drawer && <OrderDrawer />}</Suspense>
     <Suspense fallback={null}>{seen.studio && <PieceStudio />}</Suspense>
+    <Suspense fallback={null}>{seen.booking && <BookingFlow />}</Suspense>
   </>;
 }

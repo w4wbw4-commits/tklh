@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,12 +28,19 @@ import { useTranslation } from "react-i18next";
 import { fmtDate } from "@/i18n/format";
 import { clearPendingPlan, isPendingPlanReady, loadPendingPlan } from "@/lib/pendingPlan";
 import { finalisePlan } from "@/lib/finalisePlan";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import { loadRequests } from "@/lib/order/request";
+
+// «لوحة زواجك» for a request sent from this device (Phase 7); the dashboard below stays as it is for customers with bookings.
+const WeddingPlan = lazyWithRetry(() => import("@/components/tekillah/plan/WeddingPlan"));
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading: authLoading, signOut } = useAuth();
   const [events, setEvents] = useState<EventRow[]>([]);
+  const [request] = useState(() => loadRequests()[0] ?? null);
+  const [params] = useSearchParams();
   const [activeEvent, setActiveEvent] = useState<EventRow | null>(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [tab, setTab] = useState("overview");
@@ -98,6 +105,20 @@ const Dashboard = () => {
       </div>
     );
   }
+  const spinner = (
+    <div className="grid min-h-screen place-items-center bg-gradient-soft">
+      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    </div>
+  );
+  // The request kept on this device opens first for visitors and for customers without bookings; ?view= switches either way.
+  const view = params.get("view");
+  if (request && view !== "events" && (!user || events.length === 0 || view === "request")) {
+    return (
+      <Suspense fallback={spinner}>
+        <WeddingPlan request={request} signedIn={!!user} eventsLink={!!user} top={user ? <FoundingBanner userId={user.id} /> : undefined} />
+      </Suspense>
+    );
+  }
   if (!user) return <GuestDashboard />;
 
 
@@ -145,6 +166,14 @@ const Dashboard = () => {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <FoundingBanner userId={user.id} />
+        {request && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+            <span>{i18n.language?.startsWith("en") ? "Your latest request " : "طلبك الأخير "}<b dir="ltr">{request.ref}</b></span>
+            <Button asChild variant="outline" size="sm" className="h-11 rounded-full">
+              <Link to="/dashboard?view=request">{i18n.language?.startsWith("en") ? "Open your wedding dashboard" : "افتح لوحة زواجك"}</Link>
+            </Button>
+          </div>
+        )}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
           {!activeEvent ? (
             <div

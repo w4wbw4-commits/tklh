@@ -37,10 +37,11 @@
 - The survey keeps question data in `src/design/survey.ts` and rules in `src/lib/survey/logic.ts` (pure, tested); answers store the Arabic option text under `qN` keys whatever language was shown, the name stays in memory only (never browser storage), and membership numbers come only from the `reserve_seat` database function, never from client code.
 
 - Customer dialogs, sheets and lightboxes go through `Overlay`/`OverlayBar` (`src/components/tekillah/overlay`), and view-switching rows through `tabRow`, so focus return, the scroll lock and tab keys behave the same everywhere; bars inside an overlay are plain blocks, never `<header>`/`<footer>`.
-- Content pictures take their attributes from `catalogImg` (`src/design/images.ts`): catalog files are requested resized as WebP through the storage image resizer; stored originals are never edited.
-- Customer-only style fixes are scoped with `html[data-area="customer"]` (`useSiteArea`), so partner and admin never inherit them; section links use `scrollToSection` (header offset, stops on user input).
-- The homepage opening screen is painted by `index.html` + `public/boot.js` (external: the production content policy forbids inline scripts), then handed to `Preloader`; brand fonts are WOFF2, OTF as fallback.
+- Content pictures use `catalogImg` (`src/design/images.ts`): resized WebP via the storage image resizer; stored originals are never edited.
+- Customer-only style fixes: `html[data-area="customer"]` (`useSiteArea`), never inherited by partner/admin; section links use `scrollToSection`.
+- Homepage opening screen: `index.html` + external `public/boot.js` (production forbids inline scripts), then `Preloader`; brand fonts WOFF2.
 
 - Package stage/window display data: `src/design/packageNames.ts`, `decorLooks.ts`; prices only from the price-file deal, so a look never reprices.
 - Store/order logic is one pure module (`src/lib/order/order.ts`): stored lines hold only key, quantity and options; names and prices resolve from the price file on read, totals only via `tenPercentRule`. Styles: `.tk-store`.
 - «صمّم تنسيقك» (`studio/PieceStudio.tsx`, `lib/decor/pieces.ts`) is a view of the same studio; three.js loads only via `import()`; a design rides on the order line
+- Confirmed orders save via `domain/orderRequests` into existing JSON columns (package → `package_requests`, else `planner_interest`); the device copy never holds phone or location.

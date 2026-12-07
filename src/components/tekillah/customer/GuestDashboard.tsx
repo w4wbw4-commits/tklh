@@ -20,7 +20,7 @@ import chairMark from "/tklh-chair-mark-s.png";
  * strongest marketing message on the site: their seat is waiting.
  */
 export const GuestDashboard = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [tab, setTab] = useState("overview");
 
   const tabs = [
@@ -118,6 +118,9 @@ export const GuestDashboard = () => {
                 {t("customer.guest.cta")}
                 <ArrowRight className="ms-2 h-5 w-5 rtl:rotate-180" />
               </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="w-full rounded-full px-8 text-base sm:w-auto">
+              <Link to="/#tklh-packages">{t("customer.guest.packages", { defaultValue: i18n.language?.startsWith("en") ? "See the packages" : "شوف الباقات" })}</Link>
             </Button>
             <Link
               to="/auth?redirect=/dashboard"

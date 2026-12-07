@@ -92,6 +92,8 @@
 .tkz-pal button{min-height:44px}
 .tkz-rm{min-height:44px;display:inline-flex;align-items:center}
 .tkz-ls small{direction:ltr;unicode-bidi:isolate}
+.tkz-ls small.in{direction:inherit;unicode-bidi:normal}
+.tkz-pc button.in{cursor:default;color:var(--ink3);background:var(--paper2)}
 .tkz-ft .sum b .sar{font-size:.55em}
 .tkz-lb{background:transparent}
 .tkz-saved{display:block;flex:1 1 100%;font-size:12.5px;line-height:1.6;color:hsl(var(--foreground) / .84)}
