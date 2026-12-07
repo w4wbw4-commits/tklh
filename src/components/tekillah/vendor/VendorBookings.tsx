@@ -1,15 +1,16 @@
 import { userMessage } from "@/lib/security/errors";
 import { L } from "@/i18n/bilingual";
 import { EventSchedule } from "@/components/tekillah/EventSchedule";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { RiyalSymbol } from "../RiyalSymbol";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Loader2, Check, X, CalendarDays, Users, Inbox, CheckCircle2, Ban } from "lucide-react";
-import { EmptyState } from "@/components/tekillah/EmptyState";
+import { Loader2, Check, X, CalendarDays, Users, CheckCircle2, Ban } from "lucide-react";
+import { Link } from "react-router-dom";
+import { PortalEmpty, PortalSkeleton, StatusChip } from "@/components/tekillah/vendor/portal/parts";
+import { bookingTone } from "@/components/tekillah/vendor/portal/tones";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
@@ -34,12 +35,6 @@ const SECTION_LABEL: Record<string, string> = {
   men: L("قسم الرجال", "Men's Section"),
   women: L("قسم النساء", "Women's Section"),
   both: L("القسمان معاً", "Both Sections Together"),
-};
-
-const sectionBadgeFor = (section: BookingRow["booking_section"]) => {
-  if (section === "men") return "border-booking-men bg-booking-men text-booking-men-foreground";
-  if (section === "women") return "border-booking-women bg-booking-women text-booking-women-foreground";
-  return "border-booking-both bg-booking-both text-booking-both-foreground";
 };
 
 const REASON_EN: Record<string, string> = {
@@ -151,119 +146,105 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   const renderList = (rows: BookingRow[]) => {
     if (rows.length === 0) {
       return (
-        <EmptyState
-          icon={Inbox}
+        <PortalEmpty
           title={t("vendor.bookings.empty")}
-          description={t("vendor.bookings.emptyDesc")}
+          action={
+            <Link to={`/partner/bookings?tab=calendar&date=${new Date().toISOString().slice(0, 10)}`} className="tkpp-btn gh">
+              {L("حجز يدوي سريع", "Quick Manual Booking")}
+            </Link>
+          }
         />
       );
     }
     return (
-      <div className="space-y-3">
+      <div className="tkpp-list">
         {rows.map((b, i) => (
           <motion.div key={b.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
-            className={`rounded-2xl border bg-card p-4 shadow-card ${
-              b.status === "pending"
-                ? "border-booking-pending"
-                : b.booking_section === "men"
-                  ? "border-booking-men"
-                  : b.booking_section === "women"
-                    ? "border-booking-women"
-                    : b.booking_section === "both"
-                      ? "border-booking-both"
-                      : "border-border"
-            }`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            className="tkpp-card tkpp-bk"
+            data-bar={b.status === "pending" ? "pending" : b.booking_section ?? undefined}>
+            <div className="top">
               <div>
-                <div className="font-arabic text-sm font-semibold text-foreground" dir="ltr">
-                  #{b.id.slice(0, 8).toUpperCase()}
-                </div>
-                <div className="text-[11px] text-foreground/55">{b.package_label ?? "—"}</div>
+                <div className="id">#{b.id.slice(0, 8).toUpperCase()}</div>
+                <div className="sub">{b.package_label ?? "—"}</div>
                 {b.source === "manual" && (
-                  <div className="text-[11px] text-foreground/55">
+                  <div className="sub">
                     {b.customer_name || L("بدون اسم", "Unnamed")}
                     {b.invoice_number ? L(` · فاتورة ${b.invoice_number}`, ` · Invoice ${b.invoice_number}`) : ""}
                   </div>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {b.source === "manual" && (
-                  <Badge variant="outline" className="rounded-full border-primary/30 text-[10px] text-primary">
-                    {L("حجز يدوي", "Manual Booking")}
-                  </Badge>
-                )}
+              <div className="chips">
+                {b.source === "manual" && <StatusChip>{L("حجز يدوي", "Manual Booking")}</StatusChip>}
                 {b.booking_section && (
-                  <Badge variant="outline" className={`rounded-full text-[10px] ${sectionBadgeFor(b.booking_section)}`}>
-                    {SECTION_LABEL[b.booking_section] ?? b.booking_section}
-                  </Badge>
+                  <StatusChip tone={b.booking_section}>{SECTION_LABEL[b.booking_section] ?? b.booking_section}</StatusChip>
                 )}
-                <Badge className={badgeFor(b.status)}>{t(`customer.bookingStatus.${b.status}`)}</Badge>
+                <StatusChip tone={bookingTone(b.status)}>{t(`customer.bookingStatus.${b.status}`)}</StatusChip>
               </div>
             </div>
             {(b.status === "cancelled" || b.status === "rejected") && b.cancellation_reason && (
-              <div className="mt-3 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-[11px] text-foreground/70">
-                <span className="font-bold text-destructive">{L("سبب الإلغاء:", "Cancellation Reason:")} </span>
+              <div className="why">
+                <b>{L("سبب الإلغاء:", "Cancellation Reason:")} </b>
                 {b.cancellation_reason}
-                <span className="ms-2 text-foreground/50">
+                <span className="ms-2">
                   ({b.cancelled_by_role === "customer" ? L("بواسطة العميل", "By customer") : b.cancelled_by_role === "admin" ? L("بواسطة الإدارة", "By management") : L("بواسطة مزود الخدمة", "By service provider")}
                   {b.cancelled_at ? ` · ${fmtDate(b.cancelled_at)}` : ""})
                 </span>
               </div>
             )}
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+            <div className="tkpp-stats">
               <Stat icon={CalendarDays} label={t("vendor.bookings.eventDate")} value={fmtDate(b.event_date)} />
               <Stat icon={Users} label={t("vendor.bookings.guests")} value={fmtNumber(Number(b.guest_count ?? 0))} />
-              <Stat label={t("vendor.bookings.amount")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} highlight />
+              <Stat label={t("vendor.bookings.amount")} value={<>{fmtNumber(Number(b.total_price ?? 0))} <RiyalSymbol /></>} highlight />
             </div>
             {b.source !== "manual" && b.event_id && (b.status === "pending" || b.status === "confirmed") && (
               <details className="mt-3">
-                <summary className="cursor-pointer text-xs font-semibold text-primary">{L("جدول يوم المناسبة مع باقي المزودين", "Event day schedule with other providers")}</summary>
+                <summary className="tkpp-link" style={{ display: "inline-flex", cursor: "pointer" }}>{L("جدول يوم المناسبة مع باقي المزودين", "Event day schedule with other providers")}</summary>
                 <div className="mt-2"><EventSchedule eventId={b.event_id} vendorId={vendorId} bookingId={b.id} compact /></div>
               </details>
             )}
             {b.source === "manual" && (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="tkpp-acts">
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => navigate(`/partner/bookings?tab=calendar&date=${b.event_date}`)}
-                  className="rounded-full border-primary/40 text-primary hover:bg-primary/10"
+                  className="tkpp-btn gh"
                 >
-                  <CalendarDays className="me-1 h-4 w-4" /> {L("إدارة اليوم في التقويم", "Manage day in calendar")}
+                  <CalendarDays /> {L("إدارة اليوم في التقويم", "Manage day in calendar")}
                 </Button>
               </div>
             )}
             {b.source !== "manual" && b.status === "pending" && (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="tkpp-acts">
                 <Button size="sm" onClick={() => setStatus(b.id, "confirmed")} disabled={acting === b.id}
-                  className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  <Check className="me-1 h-4 w-4" /> {t("vendor.bookings.accept")}
+                  className="tkpp-btn">
+                  <Check /> {t("vendor.bookings.accept")}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => openCancel(b, "reject")} disabled={acting === b.id}
-                  className="rounded-full text-destructive hover:bg-destructive/10">
-                  <X className="me-1 h-4 w-4" /> {t("vendor.bookings.reject")}
+                  className="tkpp-btn gh warn">
+                  <X /> {t("vendor.bookings.reject")}
                 </Button>
               </div>
             )}
             {b.source !== "manual" && b.status === "confirmed" && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="tkpp-acts">
                 {b.attendance_confirmed_at ? (
-                  <Badge className="bg-primary/15 text-primary border-primary/20">
-                    <CheckCircle2 className="me-1 h-3 w-3" /> {t("vendor.bookings.attendanceConfirmed")}
-                  </Badge>
+                  <StatusChip tone="plain">
+                    <CheckCircle2 /> {t("vendor.bookings.attendanceConfirmed")}
+                  </StatusChip>
                 ) : (
                   <>
                     <Button
                       size="sm"
                       onClick={() => confirmAttendance(b)}
                       disabled={acting === b.id || !isToday(b.event_date)}
-                      className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      className="tkpp-btn"
                     >
-                      <CheckCircle2 className="me-1 h-4 w-4" /> {t("vendor.bookings.confirmAttendance")}
+                      <CheckCircle2 /> {t("vendor.bookings.confirmAttendance")}
                     </Button>
                     {!isToday(b.event_date) && (
-                      <span className="text-[11px] text-foreground/55">{t("vendor.bookings.attendanceLockedHint")}</span>
+                      <span className="hint">{t("vendor.bookings.attendanceLockedHint")}</span>
                     )}
                   </>
                 )}
@@ -272,9 +253,9 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                   variant="outline"
                   onClick={() => openCancel(b, "cancel")}
                   disabled={acting === b.id}
-                  className="rounded-full border-destructive/30 text-destructive hover:bg-destructive/10"
+                  className="tkpp-btn gh warn"
                 >
-                  <Ban className="me-1 h-4 w-4" /> {L("إلغاء الحجز", "Cancel Booking")}
+                  <Ban /> {L("إلغاء الحجز", "Cancel Booking")}
                 </Button>
               </div>
             )}
@@ -287,47 +268,45 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-arabic text-2xl font-semibold text-foreground">{t("vendor.bookings.title")}</h2>
-        <p className="mt-1 text-sm text-foreground/65">{t("vendor.bookings.subtitle")}</p>
+        <h2>{t("vendor.bookings.title")}</h2>
+        <p className="tkpp-s">{t("vendor.bookings.subtitle")}</p>
       </div>
 
       {loading ? (
-        <div className="grid place-items-center rounded-2xl border border-border bg-card p-12">
-          <Loader2 className="h-5 w-5 animate-spin text-primary" />
-        </div>
+        <PortalSkeleton kind="list" />
       ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card p-1 shadow-card">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger
               value="new"
-              className="rounded-xl gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="gap-1"
             >
               {t("vendor.bookings.tabs.new")}
-              <span className="ms-1 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-semibold" dir="ltr">
+              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[11px] font-semibold" dir="ltr">
                 {fmtNumber(grouped.newOnes.length)}
               </span>
             </TabsTrigger>
             <TabsTrigger
               value="active"
-              className="rounded-xl gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="gap-1"
             >
               {t("vendor.bookings.tabs.active")}
-              <span className="ms-1 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-semibold" dir="ltr">
+              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[11px] font-semibold" dir="ltr">
                 {fmtNumber(grouped.active.length)}
               </span>
             </TabsTrigger>
             <TabsTrigger
               value="completed"
-              className="rounded-xl gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="gap-1"
             >
               {t("vendor.bookings.tabs.completed")}
-              <span className="ms-1 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-semibold" dir="ltr">
+              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[11px] font-semibold" dir="ltr">
                 {fmtNumber(grouped.completed.length)}
               </span>
             </TabsTrigger>
           </TabsList>
 
-          <div className="mt-6">
+          <div className="mt-4">
             <TabsContent value="new">{renderList(grouped.newOnes)}</TabsContent>
             <TabsContent value="active">{renderList(grouped.active)}</TabsContent>
             <TabsContent value="completed">{renderList(grouped.completed)}</TabsContent>
@@ -356,7 +335,7 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
                     key={r}
                     type="button"
                     onClick={() => setReasonChoice(r)}
-                    className={`rounded-xl border px-3 py-2 text-start text-xs font-bold transition-colors ${
+                    className={`min-h-[44px] rounded-lg border px-3 py-2 text-start text-sm font-medium transition-colors ${
                       reasonChoice === r
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border text-foreground/70 hover:border-primary/40"
@@ -380,12 +359,12 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
             <Button
               onClick={submitCancel}
               disabled={!finalReason || acting === cancelTarget?.id}
-              className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="tkpp-btn"
             >
               {acting === cancelTarget?.id && <Loader2 className="me-1 h-4 w-4 animate-spin" />}
               {cancelMode === "cancel" ? L("تأكيد الإلغاء", "Confirm Cancellation") : L("تأكيد الرفض", "Confirm Rejection")}
             </Button>
-            <Button variant="outline" className="rounded-full" onClick={() => setCancelTarget(null)}>
+            <Button variant="outline" className="tkpp-btn gh" onClick={() => setCancelTarget(null)}>
               {L("تراجع", "Go back")}
             </Button>
           </DialogFooter>
@@ -395,18 +374,12 @@ export const VendorBookings = ({ vendorId }: { vendorId: string }) => {
   );
 };
 
-const Stat = ({ icon: Icon, label, value, highlight }: { icon?: typeof CalendarDays; label: string; value: string; highlight?: boolean }) => (
+const Stat = ({ icon: Icon, label, value, highlight }: { icon?: typeof CalendarDays; label: string; value: ReactNode; highlight?: boolean }) => (
   <div>
-    <div className="text-[10px] uppercase tracking-wider text-foreground/50 inline-flex items-center gap-1">
-      {Icon && <Icon className="h-3 w-3" />}{label}
-    </div>
-    <div className={`font-arabic ${highlight ? "font-semibold text-primary" : "font-medium text-foreground"}`} dir="ltr">{value}</div>
+    <span className="k">
+      {Icon && <Icon />}
+      {label}
+    </span>
+    <span className={`val ${highlight ? "hi" : ""}`}>{value}</span>
   </div>
 );
-
-const badgeFor = (s: string) => {
-  if (s === "confirmed") return "border-booking-both bg-booking-both text-booking-both-foreground";
-  if (s === "pending") return "border-booking-pending bg-booking-pending text-booking-pending-foreground";
-  if (s === "completed") return "border-booking-both bg-booking-both text-booking-both-foreground";
-  return "bg-destructive/15 text-destructive border-destructive/20";
-};

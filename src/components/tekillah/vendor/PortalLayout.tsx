@@ -17,16 +17,15 @@ import {
   Tags,
   Plus,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
 import { activityService, notificationsService } from "@/domain";
 import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorServiceSwitcher } from "./VendorServiceSwitcher";
 import { PartnerRequestAlert } from "@/components/tekillah/vendor/PartnerRequestAlert";
-import chairMark from "@/assets/tklh-chair.png";
+import "@/styles/partner.css";
 
-// Sidebar layout for the partner (vendor) portal — inspired by Ahad Laila
-// Uses our semantic tokens (primary = olive, secondary = warm beige).
+// Shell of the partner portal: sidebar, top bar, phone tab bar. Look comes from
+// `src/styles/partner.css` (paper, ink, wine); the logic below is unchanged.
 
 interface NavItem {
   to: string;
@@ -107,251 +106,152 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
     navigate("/");
   };
 
+  const title = t("portal.title", { defaultValue: L("لوحة تحكم الشريك", "Partner Dashboard") });
+  const bellLabel = t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") });
+  const logoutLabel = t("common.logout", { defaultValue: L("تسجيل الخروج", "Log Out") });
+  const collapseLabel = t("portal.sidebar.collapse", { defaultValue: L("طي القائمة", "Collapse Menu") });
+  const expandLabel = t("portal.sidebar.expand", { defaultValue: L("فتح القائمة", "Expand Menu") });
+  const quickLabel = L("حجز يدوي سريع", "Quick Manual Booking");
+  const badge = unread > 0 ? <b>{unread > 99 ? "99+" : unread}</b> : null;
+
   return (
-    <div dir="rtl" className="flex min-h-screen w-full bg-muted/30">
+    <div dir="rtl" className="tk-portal">
       {/* Desktop sidebar */}
-      <aside
-        className={`sticky top-0 hidden h-screen flex-col bg-primary text-primary-foreground transition-all duration-300 ease-out md:flex ${
-          collapsed ? "w-16 px-2 py-4" : "w-64 p-5"
-        }`}
-      >
-        <div className={`mb-6 flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
+      <aside className="tkpp-side" data-collapsed={collapsed}>
+        <div className="tkpp-brand">
           {!collapsed && (
-            <Link to="/partner" className="flex items-center gap-2.5">
-              <Logo variant="light" />
-              <img
-                src={chairMark}
-                alt=""
-                aria-hidden
-                className="h-7 w-7 shrink-0 rounded-md object-contain"
-                draggable={false}
-              />
-              <span className="text-[11px] font-black leading-tight text-secondary">
-                {t("portal.title", { defaultValue: L("لوحة تحكم الشريك", "Partner Dashboard") })}
-              </span>
+            <Link to="/partner">
+              <Logo tone="olive" />
+              <small>{title}</small>
             </Link>
           )}
           {collapsed && (
-            <Link to="/" className="flex items-center justify-center">
-              <img
-                src={chairMark}
-                alt={L("تِكله", "Tekillah")}
-                className="h-8 w-8 rounded-md object-contain"
-                draggable={false}
-              />
+            <Link to="/" aria-label={L("تِكله", "Tekillah")} title={L("تِكله", "Tekillah")}>
+              <i className="tkpp-mark" aria-hidden />
             </Link>
           )}
           {!collapsed && (
-            <button
-              onClick={toggleSidebar}
-              className="rounded-lg p-1.5 text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground"
-              aria-label={t("portal.sidebar.collapse", { defaultValue: L("طي القائمة", "Collapse Menu") })}
-              title={t("portal.sidebar.collapse", { defaultValue: L("طي القائمة", "Collapse Menu") })}
-            >
-              <PanelRightClose className="h-5 w-5" />
+            <button type="button" onClick={toggleSidebar} className="tkpp-ico" aria-label={collapseLabel} title={collapseLabel}>
+              <PanelRightClose />
             </button>
           )}
         </div>
 
         {collapsed && (
-          <button
-            onClick={toggleSidebar}
-            className="mx-auto mb-4 rounded-lg p-1.5 text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            aria-label={t("portal.sidebar.expand", { defaultValue: L("فتح القائمة", "Expand Menu") })}
-            title={t("portal.sidebar.expand", { defaultValue: L("فتح القائمة", "Expand Menu") })}
-          >
-            <PanelRightOpen className="h-5 w-5" />
+          <button type="button" onClick={toggleSidebar} className="tkpp-ico" aria-label={expandLabel} title={expandLabel}>
+            <PanelRightOpen />
           </button>
         )}
 
-        <Link
-          to={quickBookingHref}
-          title={L("حجز يدوي سريع", "Quick Manual Booking")}
-          className={`mb-4 flex items-center justify-center rounded-xl bg-gold font-black text-primary-deep shadow-card transition-opacity hover:opacity-90 ${
-            collapsed ? "h-10 w-10 self-center" : "gap-2 px-3 py-2.5 text-sm"
-          }`}
-        >
-          <Plus className="h-4 w-4" />
-          {!collapsed && L("حجز يدوي سريع", "Quick Manual Booking")}
+        <Link to={quickBookingHref} title={quickLabel} aria-label={quickLabel} className="tkpp-btn">
+          <Plus />
+          {!collapsed && quickLabel}
         </Link>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav className="tkpp-nav">
           {partnerNav.map(({ to, labelKey, fallback, Icon }) => (
             <NavLink
               key={to}
               to={to}
               end
               title={t(labelKey, { defaultValue: fallback })}
-              className={() =>
-                `flex items-center rounded-xl transition-colors ${
-                  collapsed
-                    ? "justify-center px-2 py-2.5"
-                    : "gap-3 px-3 py-2.5 text-sm font-bold"
-                } ${
-                  pillarActive(to)
-                    ? "bg-primary-foreground text-primary"
-                    : "text-primary-foreground/80 hover:bg-primary-foreground/10"
-                }`
-              }
+              aria-label={t(labelKey, { defaultValue: fallback })}
+              className={() => (pillarActive(to) ? "on" : "")}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon />
               {!collapsed && <span>{t(labelKey, { defaultValue: fallback })}</span>}
             </NavLink>
           ))}
         </nav>
 
-        <div className={`mt-6 space-y-3 border-t border-primary-foreground/15 pt-5 ${collapsed ? "flex flex-col items-center" : ""}`}>
-          <div
-            className={`flex items-center ${collapsed ? "justify-center" : "gap-2"}`}
-            title={statusLabel}
-            aria-label={statusLabel}
-          >
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span
-                className={`absolute inline-flex h-full w-full rounded-full opacity-60 ${
-                  isApproved ? "bg-emerald-400" : "bg-red-400"
-                } animate-ping`}
-              />
-              <span
-                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
-                  isApproved ? "bg-emerald-400" : "bg-red-500"
-                }`}
-              />
+        <div className="tkpp-foot">
+          {collapsed ? (
+            <span className="tkpp-live" data-ok={isApproved} title={statusLabel} aria-label={statusLabel} role="img">
+              <i />
             </span>
-            {!collapsed && (
-              <span className="truncate text-xs font-bold text-primary-foreground/75">{statusLabel}</span>
-            )}
-          </div>
-          {!collapsed && (
-            <div className="truncate text-xs text-primary-foreground/60" title={user?.email ?? ""}>
-              {user?.email}
-            </div>
+          ) : (
+            <>
+              <span className="tkpp-live" data-ok={isApproved} title={statusLabel}>
+                <i aria-hidden />
+                <span className="truncate">{statusLabel}</span>
+              </span>
+              <span className="tkpp-mail" title={user?.email ?? ""}>
+                {user?.email}
+              </span>
+            </>
           )}
-          <Button
-            variant="secondary"
-            className={`border-0 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 ${
-              collapsed ? "h-9 w-9 justify-center rounded-full p-0" : "w-full"
-            }`}
-            onClick={toggleLang}
-            title={langLabel}
-            aria-label={langLabel}
-          >
-            <Languages className={`h-4 w-4 ${collapsed ? "" : "ml-2"}`} />
-            {!collapsed && langLabel}
-          </Button>
-          <Button
-            variant="secondary"
-            className={`border-0 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 ${
-              collapsed ? "h-9 w-9 justify-center rounded-full p-0" : "w-full"
-            }`}
-            onClick={handleLogout}
-            title={t("common.logout", { defaultValue: L("تسجيل الخروج", "Log Out") })}
-          >
-            <LogOut className={`h-4 w-4 ${collapsed ? "" : "ml-2"}`} />
-            {!collapsed && t("common.logout", { defaultValue: L("تسجيل الخروج", "Log Out") })}
-          </Button>
+          {collapsed ? (
+            <>
+              <button type="button" className="tkpp-ico" onClick={toggleLang} title={langLabel} aria-label={langLabel}>
+                <Languages />
+              </button>
+              <button type="button" className="tkpp-ico" onClick={handleLogout} title={logoutLabel} aria-label={logoutLabel}>
+                <LogOut />
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="tkpp-btn gh" onClick={toggleLang} title={langLabel} aria-label={langLabel}>
+                <Languages />
+                {langLabel}
+              </button>
+              <button type="button" className="tkpp-btn gh" onClick={handleLogout} title={logoutLabel}>
+                <LogOut />
+                {logoutLabel}
+              </button>
+            </>
+          )}
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Persistent notifications bell — top-left of every partner page */}
-        <Link
-          to="/partner/notifications"
-          className="fixed left-4 top-4 z-40 hidden h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 md:flex"
-          aria-label={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
-          title={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
-        >
-          <Bell className="h-5 w-5" />
-          {unread > 0 && (
-            <span className="absolute -left-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-black text-destructive-foreground">
-              {unread > 99 ? "99+" : unread}
+      <div className="tkpp-body">
+        {/* Top bar: account status and the notifications bell on every page */}
+        <div className="tkpp-top">
+          <Link to="/partner" className="who">
+            <Logo tone="olive" />
+            <small>{title}</small>
+            <span className="tkpp-live" data-ok={isApproved} title={statusLabel} aria-label={statusLabel} role="img">
+              <i />
             </span>
-          )}
-        </Link>
-
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-10 flex items-center justify-between bg-primary p-4 text-primary-foreground md:hidden">
-          <Link to="/partner" className="flex items-center gap-2">
-            <Logo variant="light" />
-            <img
-              src={chairMark}
-              alt=""
-              aria-hidden
-              className="h-6 w-6 shrink-0 rounded-md object-contain"
-              draggable={false}
-            />
-            <span className="text-[10px] font-black leading-tight text-secondary">
-              {t("portal.title", { defaultValue: L("لوحة تحكم الشريك", "Partner Dashboard") })}
-            </span>
-            <span
-              className={`h-2 w-2 shrink-0 rounded-full ${isApproved ? "bg-emerald-400" : "bg-red-500"}`}
-              title={statusLabel}
-              aria-label={statusLabel}
-            />
           </Link>
-          <div className="flex items-center gap-1">
-          <Link
-            to="/partner/notifications"
-            className="relative flex h-9 w-9 items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
-            aria-label={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
-            title={t("portal.nav.notifications", { defaultValue: L("الإشعارات", "Notifications") })}
-          >
-            <Bell className="h-4 w-4" />
-            {unread > 0 && (
-              <span className="absolute -left-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-black text-destructive-foreground">
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
+          <span className="tkpp-live d" data-ok={isApproved}>
+            <i aria-hidden />
+            <span>{statusLabel}</span>
+          </span>
+          <Link to="/partner/notifications" className="tkpp-ico" aria-label={bellLabel} title={bellLabel}>
+            <Bell />
+            {badge}
           </Link>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={toggleLang}
-            title={langLabel}
-            aria-label={langLabel}
-            className="text-primary-foreground hover:bg-primary-foreground/10"
-          >
-            <Languages className="h-4 w-4" />
-            <span className="ms-1 text-[11px] font-bold">{isAr ? "EN" : L("ع", "N")}</span>
-          </Button>
-          <Button size="sm" variant="ghost" onClick={handleLogout} className="text-primary-foreground hover:bg-primary-foreground/10">
-            <LogOut className="h-4 w-4" />
-          </Button>
-          </div>
-        </header>
+          <button type="button" onClick={toggleLang} title={langLabel} aria-label={langLabel} className="tkpp-ico lang m">
+            <Languages />
+            <span>{isAr ? "EN" : L("ع", "N")}</span>
+          </button>
+          <button type="button" onClick={handleLogout} title={logoutLabel} aria-label={logoutLabel} className="tkpp-ico m">
+            <LogOut />
+          </button>
+        </div>
 
-        {/* Mobile bottom nav */}
-        <nav className="fixed bottom-0 start-0 end-0 z-20 flex overflow-x-auto border-t border-border bg-card md:hidden">
+        {/* Phone tab bar */}
+        <nav className="tkpp-tabbar">
           {partnerNav.slice(0, 6).map(({ to, labelKey, fallback, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end
-              className={() =>
-                `flex min-w-[68px] flex-1 flex-col items-center gap-1 py-2 text-[10px] font-bold ${
-                  pillarActive(to) ? "text-primary" : "text-foreground/60"
-                }`
-              }
-            >
-              <Icon className="h-4 w-4" />
-              <span className="truncate">{t(labelKey, { defaultValue: fallback })}</span>
+            <NavLink key={to} to={to} end className={() => (pillarActive(to) ? "on" : "")}>
+              <Icon />
+              <span>{t(labelKey, { defaultValue: fallback })}</span>
             </NavLink>
           ))}
         </nav>
 
-        {/* Mobile quick manual booking */}
-        <Link
-          to={quickBookingHref}
-          aria-label={L("حجز يدوي سريع", "Quick Manual Booking")}
-          className="fixed bottom-20 start-4 z-30 flex items-center gap-1.5 rounded-full bg-gold px-4 py-3 text-sm font-black text-primary-deep shadow-card md:hidden"
-        >
-          <Plus className="h-4 w-4" /> {L("حجز يدوي", "Manual Booking")}
+        {/* Phone quick manual booking */}
+        <Link to={quickBookingHref} aria-label={quickLabel} className="tkpp-btn tkpp-fab">
+          <Plus /> {L("حجز يدوي", "Manual Booking")}
         </Link>
 
-        <main className="flex-1 p-5 pb-24 md:p-8 md:pb-8">
-          <VendorServiceSwitcher />
-          {vendor?.id && <PartnerRequestAlert vendorId={vendor.id} />}
-          {children}
+        <main className="tkpp-main">
+          <div className="tkpp-wrap">
+            <VendorServiceSwitcher />
+            {vendor?.id && <PartnerRequestAlert vendorId={vendor.id} />}
+            {children}
+          </div>
         </main>
       </div>
     </div>
@@ -369,16 +269,11 @@ export const PortalHeader = ({
   badge?: string;
   action?: ReactNode;
 }) => (
-  <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+  <div className="tkpp-head">
     <div>
-      {badge && (
-        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-black text-primary-deep">
-          <span aria-label="partner">🤝</span>
-          {badge}
-        </span>
-      )}
-      <h1 className="text-2xl font-black text-foreground md:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1 text-sm text-foreground/65">{subtitle}</p>}
+      {badge && <span className="tkpp-kick">{badge}</span>}
+      <h1>{title}</h1>
+      {subtitle && <p className="tkpp-lead">{subtitle}</p>}
     </div>
     {action}
   </div>
@@ -394,23 +289,11 @@ export const PortalSubnav = ({
 }: {
   items: { to: string; label: string }[];
 }) => (
-  <div className="-mx-4 -mt-3 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+  <nav className="tkpp-sub">
     {items.map(({ to, label }) => (
-      <NavLink
-        key={to}
-        to={to}
-        end
-        className={({ isActive }) =>
-          `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
-            isActive
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-card text-foreground/70 hover:border-primary hover:text-primary"
-          }`
-        }
-      >
+      <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? "on" : "")}>
         {label}
       </NavLink>
     ))}
-  </div>
+  </nav>
 );
-

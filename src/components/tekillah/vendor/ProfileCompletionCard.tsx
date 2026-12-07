@@ -49,19 +49,12 @@ export const ProfileCompletionCard = ({ vendor, compact = false }: { vendor: Ven
   if (pct >= 100 && compact) return null;
   if (compact)
     return (
-      <Link
-        to="/partner/profile"
-        dir={L("rtl", "ltr")}
-        className="fixed left-3 top-20 z-40 flex w-36 flex-col gap-1.5 rounded-xl border border-accent/40 bg-card/95 p-2.5 shadow-md backdrop-blur transition-colors hover:border-accent"
-        aria-label={L(`أكملت ${pct}% من ملفك`, `Profile ${pct}% complete`)}
-      >
-        <span className="flex items-center justify-between gap-1 text-[11px] font-bold text-primary-deep">
-          {L("أكملت ملفك", "Profile")}
-          <span className="font-display text-sm text-accent">{pct}%</span>
-        </span>
-        <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <span className="block h-full rounded-full bg-primary-deep" style={{ width: `${pct}%` }} />
-        </span>
+      <Link to="/partner/profile" className="tkpp-card tkpp-progress" aria-label={L(`أكملت ${pct}% من ملفك`, `Profile ${pct}% complete`)}>
+        <span>{L("أكملت ملفك", "Profile")}</span>
+        <b>{pct}%</b>
+        <i aria-hidden>
+          <i style={{ width: `${pct}%` }} />
+        </i>
       </Link>
     );
   const msg =

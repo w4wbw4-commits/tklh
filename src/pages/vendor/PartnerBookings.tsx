@@ -5,7 +5,8 @@ import { usePartnerVendor } from "@/hooks/usePartnerVendor";
 import { VendorBookings } from "@/components/tekillah/vendor/VendorBookings";
 import { VendorCalendar } from "@/components/tekillah/vendor/VendorCalendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { PortalEmpty, PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 
 const PartnerBookingsPage = () => {
   const { vendor, loading } = usePartnerVendor();
@@ -22,26 +23,29 @@ const PartnerBookingsPage = () => {
       <PortalHeader title={L("الحجوزات", "Bookings")} subtitle={L("الطلبات الواردة، التقويم والحجز اليدوي", "Incoming Requests, Calendar & Manual Booking")} />
       <PortalSubnav items={BOOKINGS_SUBNAV} />
       {loading ? (
-        <div className="grid place-items-center py-24 text-muted-foreground">{L(L("جارٍ التحميل…", "Loading…"), "Loading…")}</div>
+        <PortalSkeleton kind="list" />
       ) : !vendor ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          {L("أكمل بياناتك أولاً من تبويب «بياناتي».", "Complete your profile first from the \"My Data\" tab.")}
-        </div>
+        <PortalEmpty
+          title={L("أكمل بياناتك أولاً من تبويب «بياناتي».", "Complete your profile first from the \"My Data\" tab.")}
+          action={
+            <Link to="/partner/profile" className="tkpp-btn gh">
+              {L("بياناتي", "My Data")}
+            </Link>
+          }
+        />
       ) : !isApproved ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
-          {L("الحجوزات تظهر بعد اعتماد ملفك من الإدارة.", "Bookings appear after your profile is approved by administration.")}
-        </div>
+        <PortalEmpty title={L("الحجوزات تظهر بعد اعتماد ملفك من الإدارة.", "Bookings appear after your profile is approved by administration.")} />
       ) : (
         <Tabs key={initialTab} defaultValue={initialTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-card p-1 shadow-card">
-            <TabsTrigger value="requests" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="requests">
               {L("الطلبات", "Requests")}
             </TabsTrigger>
-            <TabsTrigger value="calendar" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <TabsTrigger value="calendar">
               {L("التقويم والحجز اليدوي", "Calendar & Manual Booking")}
             </TabsTrigger>
           </TabsList>
-          <div className="mt-6">
+          <div className="mt-5">
             <TabsContent value="requests"><VendorBookings vendorId={vendor.id} /></TabsContent>
             <TabsContent value="calendar">
               <VendorCalendar

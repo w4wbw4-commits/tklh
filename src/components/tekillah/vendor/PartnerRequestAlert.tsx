@@ -105,14 +105,14 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
   if (pending === 0 && side.length === 0) return null;
 
   const sideStrip = side.length > 0 && (
-    <div className="mb-5 grid gap-2">
+    <div className="tkpp-notes">
       {side.map(({ key, to, icon: Icon, title }) => (
         <Link
           key={key}
           to={to}
-          className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-foreground transition-colors hover:bg-primary/10"
+          className="tkpp-note"
         >
-          <Icon className="h-4 w-4 shrink-0 text-primary" />
+          <Icon />
           <span className="min-w-0">{title}</span>
         </Link>
       ))}
@@ -127,25 +127,23 @@ export const PartnerRequestAlert = ({ vendorId }: { vendorId: string }) => {
       to="/partner/bookings"
       role="alert"
       aria-live="polite"
-      className="mb-5 flex items-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 px-4 py-3 transition-colors hover:bg-destructive/15"
+      className="tkpp-note"
+      data-tone="late"
+      style={{ marginBottom: 8 }}
     >
-
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/50" />
-        <BellRing className="relative h-4 w-4 animate-bounce" />
-      </span>
+      <BellRing />
       <div className="min-w-0">
-        <div className="text-sm font-black text-foreground">
+        <div>
           {t("portal.alerts.pendingTitle", {
             defaultValue: L("لديك {{count}} طلب حجز بانتظار ردك", "You have {{count}} booking request(s) awaiting your response"),
             count: pending,
           })}
         </div>
-        <div className="text-xs text-foreground/70">
+        <small>
           {t("portal.alerts.pendingBody", {
             defaultValue: L("التنبيه يبقى ظاهراً حتى تقبل الطلب أو ترفضه.", "This alert will remain visible until you accept or reject the request."),
           })}
-        </div>
+        </small>
       </div>
     </Link>
     {sideStrip}

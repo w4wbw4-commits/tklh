@@ -77,14 +77,11 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
       {pendingCount > 0 && (
         <button
           onClick={() => navigate("/partner/bookings?tab=requests")}
-          className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-start ${
-            isLate
-              ? "border-destructive/40 bg-destructive/10"
-              : "border-booking-pending/40 bg-booking-pending/10"
-          }`}
+          className="tkpp-note"
+          data-tone={isLate ? "late" : "warn"}
         >
-          <AlertTriangle className={`h-5 w-5 shrink-0 ${isLate ? "text-destructive" : "text-booking-pending"}`} />
-          <span className="text-sm font-bold">
+          <AlertTriangle />
+          <span>
             {isLate
               ? L(`طلب حجز متأخر: بانتظار ردّك منذ ${waitingHours} ساعة (${pendingCount} طلب) — بادر بالرد الآن`, `Late booking request: Awaiting your response for ${waitingHours} hours (${pendingCount} requests) — Respond now`)
               : L(`لديك ${pendingCount} طلب حجز بانتظار ردّك — الرد السريع يحفظ لك العميل`, `You have ${pendingCount} booking requests awaiting your response — Prompt replies retain customers`)}
@@ -95,29 +92,29 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
       <div className="grid gap-3 md:grid-cols-3">
         <button
           onClick={() => navigate("/partner/invoices")}
-          className="rounded-2xl border border-border bg-card p-4 text-start md:col-span-1"
+          className="tkpp-card md:col-span-1"
         >
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2">
             <Wallet className="h-5 w-5" />
             <span className="text-sm font-black">{L(L("الدفعات المتبقية", "Remaining Payments"), "Remaining Payments")}</span>
           </div>
-          <div className="mt-2 text-2xl font-black">{fmt(receivables.total)}</div>
-          <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+          <div className="tkpp-kpi" style={{ padding: 0 }}><span className="v">{fmt(receivables.total)}</span></div>
+          <div className="tkpp-s">
             <div>{L("مستحق هذا الأسبوع:", "Due this week:")} {fmt(receivables.dueSoon)} ({receivables.dueCount} {L("فاتورة)", "Invoice)")}</div>
             {receivables.overdue > 0 && (
-              <div className="font-bold text-destructive">{L("متأخر السداد:", "Overdue:")} {fmt(receivables.overdue)}</div>
+              <div className="font-bold" style={{ color: "var(--accent-ink)" }}>{L("متأخر السداد:", "Overdue:")} {fmt(receivables.overdue)}</div>
             )}
           </div>
         </button>
 
         <button
           onClick={() => onManageDate(today)}
-          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 text-start"
+          className="tkpp-card flex items-center gap-3"
         >
-          <CalendarX className="h-5 w-5 text-primary" />
+          <CalendarX className="h-5 w-5 shrink-0" />
           <div>
             <div className="text-sm font-black">{L(L("إغلاق أو فتح يوم اليوم", "Close or Open Today's Day"), "Close or Open Today's Day")}</div>
-            <div className="text-xs text-muted-foreground">{L(L("إدارة توفر اليوم بضغطة", "Manage Day Availability with one click"), "Manage Day Availability with one click")}</div>
+            <div className="tkpp-s">{L(L("إدارة توفر اليوم بضغطة", "Manage Day Availability with one click"), "Manage Day Availability with one click")}</div>
           </div>
         </button>
 
@@ -125,12 +122,12 @@ export const PartnerPulse = ({ vendorId, businessName, bookings, onManageDate }:
           href={shareLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 text-start"
+          className="tkpp-card flex items-center gap-3"
         >
-          <Share2 className="h-5 w-5 text-primary" />
+          <Share2 className="h-5 w-5 shrink-0" />
           <div>
             <div className="text-sm font-black">{L(L("مشاركة عبر واتساب", "Share via WhatsApp"), "Share via WhatsApp")}</div>
-            <div className="text-xs text-muted-foreground">{L(L("أرسل رابط الحجز لعملائك", "Send booking link to clients"), "Send booking link to clients")}</div>
+            <div className="tkpp-s">{L(L("أرسل رابط الحجز لعملائك", "Send booking link to clients"), "Send booking link to clients")}</div>
           </div>
         </a>
       </div>
