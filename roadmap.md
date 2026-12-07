@@ -20,6 +20,11 @@
 
 # Task roadmap
 
+## Phase 4 decor studio «صمّم تنسيقك»
+- [x] Phase 3 follow-up: «داخل باقتك» on venue and kosha cards when a package is in the order.
+- [x] Three-piece 3D studio opened from store photos, the cross-sell cube button and the package window; design saved into the order line and WhatsApp.
+- [ ] Omar's review of the made-up English labels and of the 3D look on a real mid-range phone — waits on the owner.
+
 ## Phase 3 owner follow-up
 - [x] Apply the approved 10% discount to every individual service alongside a package and verify totals and WhatsApp.
 - [x] Hide the old homepage search, keeping its code unused, and verify the services section remains.

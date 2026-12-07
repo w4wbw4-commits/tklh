@@ -23,7 +23,7 @@ export const KOSHA_FILTERS: [id: string, name: Pair][] = [
   ["all", ["الكل", "All"]], ["A", ["فئة A · كبيرة", "Class A · large"]], ["B", ["فئة B · مع ديكور", "Class B · with decor"]], ["C", ["فئة C · ناعمة", "Class C · soft"]],
 ];
 /** The 3D studio entry points in the store (photo zone, «شوفها 3D» chip, banner, cube button) stay hidden until Phase 4 builds the studio. */
-export const STUDIO_FROM_STORE = false;
+export const STUDIO_FROM_STORE = true;
 
 export const PROMO: { before: Pair; bold: Pair; after: Pair } = {
   before: ["كل خدمة تضيفها بعد الأولى عليها", "Every service you add after the first gets"],

@@ -5,7 +5,8 @@ import { CATALOG, type DecorItem } from "@/data/tklhCatalog";
 import { V2 } from "@/data/tklhCatalog.v2";
 import { catalogImg } from "@/design/images";
 import { DECOR_SUBS, DECOR_SUB_NAMES, KOSHA_FILTERS, STUDIO_FROM_STORE, type DecorSub } from "@/design/store";
-import { catOf, decorName, idOf, storeDecor } from "@/lib/order/order";
+import { catOf, decorName, idOf, packageIncludes, storeDecor } from "@/lib/order/order";
+import { isPieceKind } from "@/lib/decor/pieces";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { useOrder } from "./OrderContext";
 import { Money, useTx } from "./parts";
@@ -25,12 +26,21 @@ export function DecorTab() {
   </>;
 }
 
+/** A package in the order already holds its kosha: those cards say «داخل باقتك» instead of offering to add it again. */
+const usePackageDecor = () => { const o = useOrder(); return o.lines.some(l => catOf(l.key) === "pkg" && packageIncludes(idOf(l.key)).includes("decor")); };
+
 function DecorCard({ item: x }: { item: DecorItem }) {
   const o = useOrder(); const { ar, tx, p } = useTx(); const key = `decor:${x.id}`; const on = o.has(key);
-  return <button type="button" className={`tkc${on ? " on" : ""}`} aria-pressed={on} onClick={() => (on ? o.remove(key) : o.put({ key, qty: 1 }))}>
-    <span className="im"><img {...catalogImg(x.img, "thumb")} alt="" />{x.cls && <span className="cls">{tx(`فئة ${x.cls}`, `Class ${x.cls}`)}</span>}</span>
-    <span className="tx"><b>{p(decorName(x))}</b>{ar && <small>{x.desc}</small>}<span className="pr"><span><Money n={x.solo ?? 0} /></span><span className="add">{on ? tx("مضافة", "Added") : tx("أضف", "Add")}</span></span></span>
-  </button>;
+  const inPackage = usePackageDecor() && x.kind === "kosha" && !on;
+  const studio = STUDIO_FROM_STORE && isPieceKind(x.kind) && !inPackage; const name = p(decorName(x));
+  const photo = <><img {...catalogImg(x.img, "thumb")} alt="" />{x.cls && <span className="cls">{tx(`فئة ${x.cls}`, `Class ${x.cls}`)}</span>}{studio && <span className="d3b"><Box aria-hidden="true" />{tx("شوفها 3D", "See it in 3D")}</span>}</>;
+  const text = <><b>{name}</b>{ar && <small>{x.desc}</small>}<span className="pr"><span><Money n={x.solo ?? 0} /></span>{inPackage ? <span className="in">{tx("داخل باقتك", "In your package")}</span> : <span className="add">{on ? tx("مضافة", "Added") : tx("أضف", "Add")}</span>}</span></>;
+  // the photo opens the studio on this piece; the text adds it to the order (or takes it out)
+  return <div className={`tkc tkc3${on ? " on" : ""}${inPackage ? " inpk" : ""}`}>
+    {studio ? <button type="button" className="im" aria-haspopup="dialog" aria-label={tx(`صمّم ${name} وشوفها 3D`, `Design ${name} and see it in 3D`)} onClick={() => o.openStudioFromOrder(x.id)}>{photo}</button> : <span className="im">{photo}</span>}
+    {inPackage ? <span className="tx">{text}</span>
+      : <button type="button" className="tx" aria-pressed={on} aria-label={on ? tx(`${name} مضافة · شيلها`, `${name} is added · remove it`) : tx(`أضف ${name}`, `Add ${name}`)} onClick={() => (on ? o.remove(key) : o.put({ key, qty: 1 }))}>{text}</button>}
+  </div>;
 }
 
 /** Slim strip in the bottom bar once a kosha is in the order: the pieces that complete the kosha's class (from the price file). */
@@ -49,6 +59,7 @@ export function CrossSell({ onHide }: { onHide: () => void }) {
       <img {...catalogImg(x.img, "thumb")} alt="" /><span><b>{p(decorName(x))}</b><small><span className="ltr">{(x.solo ?? 0).toLocaleString("en-US")}</span> {sar}</small></span><i><Plus aria-hidden="true" /></i></button>)}</div>
     <span className="ac">{suggest.length > 1 && <button type="button" className="lk" onClick={() => suggest.forEach(x => o.put({ key: `decor:${x.id}`, qty: 1 }))}>{tx("أضف الكل", "Add all")}</button>}
       <a className="lk" href={call} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" style={{ display: "inline", marginInlineEnd: 4, verticalAlign: "-2px" }} />{tx("كلّم منسق تِكله", "Talk to a TKLH coordinator")}</a>
+      {STUDIO_FROM_STORE && <button type="button" className="ic cube" aria-haspopup="dialog" aria-label={tx("صمّم تنسيقك وشوفه 3D", "Design your decor and see it in 3D")} onClick={() => o.openStudioFromOrder()}><Box aria-hidden="true" /></button>}
       <button type="button" className="ic" aria-label={tx("إخفاء الاقتراح", "Hide the suggestion")} onClick={onHide}><X aria-hidden="true" /></button></span>
   </div>;
 }

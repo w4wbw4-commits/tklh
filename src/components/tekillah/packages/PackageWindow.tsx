@@ -9,29 +9,40 @@ import { isLine } from "@/lib/packageDeals";
 import { DEFAULT_EVENT, num } from "@/lib/tklhPackages";
 import { ESSENTIALS_HEAD, FEATURED_LABEL, FEATURED_TIER, PACKAGE_NAMES, SECTION_TITLES, VENUE_LINE_EN, extrasHead, splitLine } from "@/design/packageNames";
 import { lookByName, lookLineName, looksOf } from "@/design/decorLooks";
+import { DEFAULT_DESIGN, designSummary, type PieceDesign } from "@/lib/decor/pieces";
 import { usePackage } from "./PackageContext";
+import "@/styles/studio-pieces.css";
 import { useOrder } from "@/components/tekillah/store/OrderContext";
 import { DecorLookView } from "./DecorLookView";
 import { LINE_ICONS, guestsText } from "./PackagesStage";
 
+/** Designs saved in «صمّم تنسيقك» for a package, kept for this visit only (nothing is stored until the package goes into the order). */
+const savedDesigns = new Map<string, PieceDesign>();
+
 /** The package window: what the package holds on one side, its decor look (or the venue for men's packages) on the other. Prices are read from the price file as they are. */
 export function PackageWindow({ deal, onClose }: { deal: Deal | null; onClose: () => void }) {
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
-  const { openDeal } = usePackage(); const { addPackage } = useOrder();
+  const { openDeal } = usePackage(); const { addPackage, openStudio, lineOf } = useOrder();
+  const [, redraw] = useState(0);
   const own = deal ? lookByName(deal.lines.filter(isLine).find(l => l.look)?.look) : null;
   const [lookId, setLookId] = useState<string | null>(null);
   useEffect(() => { setLookId(own?.id ?? null); }, [deal?.key]);
   const sar = tx("ر.س", "SAR"); const Arrow = ar ? ArrowLeft : ArrowRight;
   // «احجز الباقة»: the package goes into the order as one line (with the look chosen here) and the order drawer opens. /package/:tier still shows the same package.
-  const book = (d: Deal) => { openDeal(d.tier, d.section); onClose(); addPackage(d, lookId ?? own?.id ?? null); };
   const looks = deal ? looksOf(deal.section) : []; const look = looks.find(l => l.id === lookId) ?? own;
+  // a design belongs to the look it was made for: another look starts from that look's own pieces
+  const kept = deal ? savedDesigns.get(deal.key) ?? lineOf(`pkg:${deal.key}`)?.studio : undefined;
+  const design = kept && look && kept.look === look.id ? kept : null;
+  const book = (d: Deal) => { openDeal(d.tier, d.section); onClose(); addPackage(d, look?.id ?? null, design); };
   const name = deal ? PACKAGE_NAMES[deal.tier] : PACKAGE_NAMES.basic;
   const date = new Intl.DateTimeFormat(ar ? "ar-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${DEFAULT_EVENT.date}T00:00:00Z`));
   let heads = 0;
   return <Overlay open={!!deal} onClose={onClose} overlayClassName="pkg-modal-overlay" className={`pkg-scope pkm${look ? "" : " plain"}`} dir={ar ? "rtl" : "ltr"}>{deal && <>
     <Dialog.Close asChild><Button size="icon" variant="ghost" className="pkm-x" aria-label={tx("إغلاق الباقة", "Close package")}><X /></Button></Dialog.Close>
     <div className="pkm-media">{look
-      ? <DecorLookView look={look} looks={looks} onPick={setLookId} ar={ar} />
+      ? <DecorLookView look={look} looks={looks} onPick={setLookId} ar={ar} saved={design ? designSummary(design)[ar ? 0 : 1] : null}
+          onStudio={pieces => openStudio({ src: "pkg", pkName: name, design: design ?? { ...DEFAULT_DESIGN, base: { ...DEFAULT_DESIGN.base }, ids: { ...pieces }, look: look.id },
+            onSave: d => { savedDesigns.set(deal.key, { ...d, look: look.id }); redraw(n => n + 1); } })} />
       : <div className="pkm-venue"><ImageOff aria-hidden="true" /><span>{tx("الصور الحقيقية قريبًا", "Real photos coming soon")}</span></div>}</div>
     <div className="pkm-info">
       <span className="pkm-kicker">{tx(...SECTION_TITLES[deal.section])}</span>

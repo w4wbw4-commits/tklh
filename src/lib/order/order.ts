@@ -4,6 +4,7 @@ import { dealLines, tenPercentRule } from "@/lib/packageDeals";
 import { DEFAULT_EVENT, dayType, num } from "@/lib/tklhPackages";
 import { carPhotos } from "@/design/carPhotos";
 import { DECOR_LOOKS, lookLineName } from "@/design/decorLooks";
+import { designSummary, isPieceKind, parsePieceDesign, pieceDetail, type PieceDesign } from "@/lib/decor/pieces";
 import { PACKAGE_NAMES, VENUE_EN } from "@/design/packageNames";
 import { CAR_MAX_DAYS, DECOR_SUB_NAMES, PHOTO_EN, ROLES, VENUE_NAME_EN, VENUE_WORDS_EN, type Cat, type DecorSub, type OrderCat, type Pair, type RoleId } from "@/design/store";
 
@@ -13,7 +14,8 @@ import { CAR_MAX_DAYS, DECOR_SUB_NAMES, PHOTO_EN, ROLES, VENUE_NAME_EN, VENUE_WO
  * carry an old price, a cost, or any personal data.
  * Keys: venue:<id> · decor:<id> · hosp:<role> · dinner:cook|buffet · photo:m1..m5|w1..w3|x-… · band:b10|extra · car:<index> · pkg:<deal key>
  */
-export interface CartLine { key: string; qty: number; color?: number; driver?: boolean; look?: string }
+/** `studio`: the choices made in «صمّم تنسيقك» (a decor piece keeps its own; a package keeps the whole design). */
+export interface CartLine { key: string; qty: number; color?: number; driver?: boolean; look?: string; studio?: PieceDesign }
 export interface OrderItem { key: string; cat: OrderCat; id: string; qty: number; name: Pair; detail: Pair; unit: number; thumb?: string }
 export interface OrderForm { date: string; men: string; women: string }
 
@@ -50,7 +52,7 @@ export function resolve(line: CartLine, day: DayKey = "mid"): OrderItem | null {
   }
   if (cat === "decor") {
     const x = CATALOG.decor.find(d => d.id === id);
-    return x && x.solo != null ? item(decorName(x), [x.desc, ""], x.solo) : null;
+    return x && x.solo != null ? item(decorName(x), line.studio && isPieceKind(x.kind) ? pieceDetail(x.kind, line.studio) : [x.desc, ""], x.solo) : null;
   }
   if (cat === "hosp") {
     const role = ROLES[id as RoleId]; const price = V2.hospitality[id as RoleId]; if (!role || !price) return null;
@@ -85,7 +87,8 @@ export function resolve(line: CartLine, day: DayKey = "mid"): OrderItem | null {
     const deal = DEALS.find(d => d.key === id); if (!deal) return null;
     const look = line.look ? DECOR_LOOKS.find(l => l.id === line.look) : undefined; const g = packageGuests(deal.section); const guests = guestsPair(g.men, g.women);
     const venue = V2.venues.find(v => v.id === "amsiya")?.name ?? ""; const lookName = look ? lookLineName(look) : (["", ""] as Pair);
-    return item(PACKAGE_NAMES[deal.tier], [[SECTION_TEXT[deal.section][0], venue, guests[0], lookName[0]].filter(Boolean).join(" · "), [SECTION_TEXT[deal.section][1], VENUE_EN, guests[1], lookName[1]].filter(Boolean).join(" · ")], deal.total);
+    const mine = line.studio && look ? designSummary(line.studio) : null; // the customer's own design: the package price does not change
+    return item(PACKAGE_NAMES[deal.tier], [[SECTION_TEXT[deal.section][0], venue, guests[0], lookName[0], mine ? `تنسيقك: ${mine[0]}` : ""].filter(Boolean).join(" · "), [SECTION_TEXT[deal.section][1], VENUE_EN, guests[1], lookName[1], mine ? `Your design: ${mine[1]}` : ""].filter(Boolean).join(" · ")], deal.total);
   }
   return null;
 }
@@ -111,6 +114,7 @@ export function sanitize(raw: unknown): CartLine[] {
     const x = r as CartLine; const qty = Math.min(5000, Math.max(1, Math.floor(Number(x.qty)) || 1));
     const line: CartLine = { key: x.key, qty };
     if (Number.isInteger(x.color)) line.color = x.color; if (typeof x.driver === "boolean") line.driver = x.driver; if (typeof x.look === "string") line.look = x.look.slice(0, 8);
+    const studio = parsePieceDesign(x.studio); if (studio && (catOf(x.key) === "decor" || catOf(x.key) === "pkg")) line.studio = studio;
     if (resolve(line)) lines = putLine(lines, line);
   }
   return lines;

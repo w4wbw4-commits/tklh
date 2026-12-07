@@ -8,6 +8,7 @@ import { catOf } from "@/lib/order/order";
 import { num } from "@/lib/tklhPackages";
 import "@/styles/packages.css";
 import "@/styles/store.css";
+import "@/styles/studio-pieces.css";
 import { useOrder } from "./OrderContext";
 import { Money, useTx } from "./parts";
 import { VenueTab } from "./VenueTab";

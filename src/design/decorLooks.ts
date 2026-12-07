@@ -52,8 +52,8 @@ export const LOOK_PIECES: Record<LookFamily, { kosha: string; entrance: string; 
   royal: { kosha: "K-H19", entrance: "E-A113", table: "R-H1110" },
   arches: { kosha: "K-H20", entrance: "E-A110", table: "R-H1112" },
 };
-/** «خصّص الألوان وشوفه 3D» stays hidden until the Phase 4 studio is connected to the package window. */
-export const STUDIO_FROM_PACKAGE = false;
+/** «خصّص الألوان وشوفه 3D» in the package window opens the studio with the look's three pieces. */
+export const STUDIO_FROM_PACKAGE = true;
 
 export const lookLineName = (look: DecorLook): Pair => [`تنسيق «${look.name}» كامل`, `Full "${look.nameEn}" decor`];
 export const lookImage = {

@@ -6,7 +6,7 @@ import { TempPhotoDot } from "@/components/tekillah/packages/PackageGallery";
 import type { Venue } from "@/data/tklhCatalog";
 import { catalogImg } from "@/design/images";
 import { VENUE_NAME_EN, VENUE_WORDS_EN } from "@/design/store";
-import { storeVenues, venuePrice } from "@/lib/order/order";
+import { catOf, idOf, packageIncludes, storeVenues, venuePrice } from "@/lib/order/order";
 import { PACKAGE_VENUE, num } from "@/lib/tklhPackages";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { useOrder } from "./OrderContext";
@@ -14,8 +14,12 @@ import { Money, useTx } from "./parts";
 
 const en = (word: string) => VENUE_WORDS_EN[word] ?? word;
 
+/** A package in the order already holds its venue: the cards say «داخل باقتك» instead of offering to book another one. */
+const usePackageVenue = () => { const o = useOrder(); return o.lines.some(l => catOf(l.key) === "pkg" && packageIncludes(idOf(l.key)).includes("venue")); };
+
 export function VenueTab() {
   const o = useOrder(); const { tx } = useTx(); const [open, setOpen] = useState<string | null>(null);
+  const inPackage = usePackageVenue();
   const venues = storeVenues(); const soon = tx("الصور الحقيقية قريبًا", "Real photos coming soon");
   return <>
     <div className="tks-lede"><p>{tx("القاعة الأساسية لباقاتنا أمسية أحلى الليالي، أو منتجع من اختيارك. السعر لليلة كاملة بقسمين.", "Our packages' main hall is Amsiyat Ahla Al-Layali, or a resort of your choice. The price is for a full night with both sections.")}</p></div>
@@ -24,7 +28,7 @@ export function VenueTab() {
         <span className={`im${n ? "" : " none"}`}>{n ? <><img {...catalogImg(v.photos[0], "thumb")} alt="" />{v.tempPhotos && <TempPhotoDot />}</> : <><Building2 aria-hidden="true" /><span>{soon}</span></>}
           {v.id === PACKAGE_VENUE && <span className="cls">{tx("قاعة باقاتنا", "Our packages' hall")}</span>}{n > 1 && <span className="vn">{tx(`${n} صور`, `${n} photos`)}</span>}</span>
         <span className="tx"><b>{name}</b><small>{tx(`${v.type} · ${v.area} · ${num(v.capMen)} رجل و${num(v.capWomen)} امرأة`, `${en(v.type)} · ${en(v.area)} · ${num(v.capMen)} men and ${num(v.capWomen)} women`)}</small>
-          <span className="pr"><span>{price != null ? <Money n={price} /> : tx("السعر عند التأكيد", "Price on confirmation")}</span><span className="add">{on ? tx("مضافة", "Added") : tx("التفاصيل", "Details")}</span></span></span>
+          <span className="pr"><span>{price != null ? <Money n={price} /> : tx("السعر عند التأكيد", "Price on confirmation")}</span>{inPackage && !on ? <span className="in">{tx("داخل باقتك", "In your package")}</span> : <span className="add">{on ? tx("مضافة", "Added") : tx("التفاصيل", "Details")}</span>}</span></span>
       </button>; })}</div>
     <VenueWindow venue={venues.find(v => v.id === open) ?? null} onClose={() => setOpen(null)} />
   </>;
@@ -32,7 +36,7 @@ export function VenueTab() {
 
 /** Venue details: photos (arrows, thumbnails, swipe, arrow keys), capacity, day prices when they differ, add to the order or ask on WhatsApp. */
 function VenueWindow({ venue: v, onClose }: { venue: Venue | null; onClose: () => void }) {
-  const o = useOrder(); const { ar, tx, dir } = useTx(); const [at, setAt] = useState(0); const startX = useRef<number | null>(null); const shown = useRef<string | null>(null);
+  const o = useOrder(); const inPackage = usePackageVenue(); const { ar, tx, dir } = useTx(); const [at, setAt] = useState(0); const startX = useRef<number | null>(null); const shown = useRef<string | null>(null);
   if (v && shown.current !== v.id) { shown.current = v.id; if (at !== 0) setAt(0); }
   const pics = v?.photos ?? []; const i = Math.min(at, Math.max(0, pics.length - 1));
   const move = (by: number) => setAt(n => (Math.min(n, pics.length - 1) + by + pics.length) % pics.length);
@@ -61,7 +65,8 @@ function VenueWindow({ venue: v, onClose }: { venue: Venue | null; onClose: () =
         <ul><li><Check aria-hidden="true" /><span>{tx(v.mode, en(v.mode))}</span></li><li><Check aria-hidden="true" /><span>{tx("السعر لليلة كاملة بالقسمين", "The price is for a full night with both sections")}</span></li></ul>
         {!same && mid != null && we != null && fri != null && <div className="tkv-days"><div><small>{tx("وسط الأسبوع", "Midweek")}</small><b><Money n={mid} /></b></div><div><small>{tx("نهاية الأسبوع", "Weekend")}</small><b><Money n={we} /></b></div><div><small>{tx("الجمعة", "Friday")}</small><b><Money n={fri} /></b></div></div>}
         <div className="tkv-buy"><div className="tkcar-pr"><small>{same ? tx("سعر الليلة", "Price for the night") : tx("يبدأ من", "Starts from")}</small><b>{mid != null ? <Money n={mid} /> : tx("السعر عند التأكيد", "Price on confirmation")}</b></div>
-          <div className="tkx-act"><button type="button" className="tkb" aria-pressed={on} onClick={() => (on ? o.remove(key) : o.put({ key, qty: 1 }))}>{on ? <><Check aria-hidden="true" />{tx("مضافة لطلبك · شيلها", "In your order · remove")}</> : tx("احجزها في طلبك", "Book it in your order")}</button>
+          <div className="tkx-act">{inPackage && !on ? <span className="tkb gh" role="status">{tx("داخل باقتك", "In your package")}</span>
+            : <button type="button" className="tkb" aria-pressed={on} onClick={() => (on ? o.remove(key) : o.put({ key, qty: 1 }))}>{on ? <><Check aria-hidden="true" />{tx("مضافة لطلبك · شيلها", "In your order · remove")}</> : tx("احجزها في طلبك", "Book it in your order")}</button>}
             <a className="tkb gh" href={ask} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("اسأل عن التوفر", "Ask about availability")}</a></div></div>
       </div></>; };
   return <Overlay open={!!v} onClose={onClose} overlayClassName="tkv-scrim" className="tk-store pkg-scope tkv-p" dir={dir} aria-describedby={undefined}>{body()}</Overlay>;
