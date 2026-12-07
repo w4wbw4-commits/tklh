@@ -1,0 +1,1 @@
+- Sign-in and legal pages share `src/styles/sign.css` (`.tk-sign`, `.tk-legal`) with their own token names (`--s-card`, `--s-gold`), because redefining `--card`/`--gold` breaks the Tailwind classes used inside those forms; `/terms` and `/privacy` render the same `LegalPage` as the long-named routes.

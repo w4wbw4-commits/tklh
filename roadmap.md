@@ -271,4 +271,7 @@
 
 - [x] Phase 8 batch 2: `/v/:vendorId` restyled; Tklh price and «أضف لطلبك» only for a venue whose name is exactly a price-file venue (Omar's rule), otherwise «اسأل عن التوفر». Today no provider name matches exactly.
 - [x] Phase 8 batch 3: planner result summary restyled like «راجع طلبك»; numbers and logic unchanged.
-- [ ] Phase 8 batch 4 (sign-in pages, partner sign-in pages, legal pages) and batch 5 (checkout, success, invoice, dashboard spacing): not started, next in line.
+- [x] Planner result: a selected package shows its fixed price and contents without line prices (Omar, 7 Dec 2026).
+- [x] Phase 8 batch 4: `/auth`, the four partner sign-in pages and the legal pages restyled (centred card, chair mark, contents list); wording and sign-in logic unchanged.
+- [x] Phase 8 batch 5: `/checkout`, `/success`, `/invoice`, `/dashboard` checked; spacing fixes only (invoice toolbar on phones, consent tick box, visitor dashboard tabs and padding).
+- [ ] Waiting on Omar: `/forgot-password` and `/reset-password` restyle, existing texts flagged in the batch 4/5 report (escrow wording on checkout, «ليلتك» on the invoice, long dash and flag emoji on sign-in).

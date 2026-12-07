@@ -125,9 +125,9 @@ const Invoice = () => {
     <div className="min-h-screen bg-gradient-soft">
       {/* Toolbar (hidden on print) */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             <Button variant="ghost" size="sm" asChild className="rounded-full">
               <Link to="/dashboard"><PrevIcon className="me-1 h-4 w-4" /> {t("checkout.backToDashboard")}</Link>
             </Button>

@@ -11,14 +11,15 @@ interface Props {
 export const TermsCheckbox = ({ checked, onCheckedChange, id = "tos" }: Props) => {
   const { t } = useTranslation();
   return (
-    <div className="flex items-start gap-2 rounded-2xl border border-border bg-secondary/40 p-3">
+    <div className="flex items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-3">
       <Checkbox
         id={id}
         checked={checked}
         onCheckedChange={(v) => onCheckedChange(Boolean(v))}
-        className="mt-0.5"
+        data-slot="tiny"
+        className="mt-0.5 h-5 w-5 shrink-0"
       />
-      <label htmlFor={id} className="cursor-pointer text-xs leading-relaxed text-foreground/75">
+      <label htmlFor={id} className="min-w-0 cursor-pointer text-xs leading-relaxed text-foreground/75">
         {t("terms.agreePrefix")}{" "}
         <Link to="/terms" target="_blank" className="font-semibold text-primary underline-offset-2 hover:underline">
           {t("terms.tosLink")}

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ALL_VENUES, CATALOG } from "@/data/tklhCatalog";
 import { V2 } from "@/data/tklhCatalog.v2";
-import { createPackage, grand, dayType, venueState, optionsFor, extras, deposit, paymentSchedule, weekdaySaving, svcTotal, clearLook, DEFAULT_EVENT } from "@/lib/tklhPackages";
+import { createPackage, packageServices, grand, dayType, venueState, optionsFor, extras, deposit, paymentSchedule, weekdaySaving, svcTotal, clearLook, DEFAULT_EVENT } from "@/lib/tklhPackages";
 
 describe("Catalog package pricing", () => {
   it("keeps the 65 decor codes and prices them from the price file", () => { expect(CATALOG.decor).toHaveLength(65); for (const x of CATALOG.decor) { expect(x.price).toBe(V2.decor[x.id].base); expect(x.solo).toBe(V2.decor[x.id].solo); expect(x.img).toBeTruthy(); } });
   it("shows the five active venues and keeps the two hidden ones in code", () => { expect(CATALOG.venues.map(v => v.id)).toEqual(["amsiya", "masina", "aseeb2", "kindah", "aseeb1"]); expect(ALL_VENUES.filter(v => v.active === false).map(v => v.id).sort()).toEqual(["amaken", "lumiere"]); });
   it("prices قاعة أمسية at 10,800 in a package and 12,420 alone, every day", () => { const v = CATALOG.venues[0]; expect(v).toMatchObject({ capMen: 300, capWomen: 250, area: "شرق الرياض", photosPending: true }); expect(v.price).toEqual({ mid: 10800, we: 10800, fri: 10800 }); expect(v.solo).toEqual({ mid: 12420, we: 12420, fri: 12420 }); });
   it("old tier slugs total the القسمين packages", () => { expect(grand(createPackage("basic"))).toBe(29030); expect(grand(createPackage("tklh"))).toBe(44090); expect(grand(createPackage("premium"))).toBe(71170); });
+  it("a package picked in the planner keeps its fixed price whatever services were ticked", () => { const picked = packageServices("tklh", DEFAULT_EVENT, ["hall", "photo"]); expect(picked).toEqual(["hall", "decor", "dinner", "hosp", "photo", "band"]); const total = grand({ ...createPackage("tklh"), services: picked }); expect(total).toBe(44090); expect(deposit(total)).toBe(9000); expect(packageServices("basic", DEFAULT_EVENT, ["cars"])).toContain("cars"); expect(grand({ ...createPackage("basic"), services: packageServices("basic", DEFAULT_EVENT, ["cars"]) })).toBe(29030); });
   it("classifies week days exactly", () => { expect(dayType("2026-11-19")).toBe("we"); expect(dayType("2026-11-20")).toBe("fri"); expect(dayType("2026-11-21")).toBe("we"); expect(dayType("2026-11-18")).toBe("mid"); });
   it("disables oversized halls", () => { expect(venueState(CATALOG.venues[1], { date: "2026-11-18", men: 130, women: 100, type: "زواج" }).ok).toBe(false); });
   it("applies the coverage rules: قهوجي لكل 300 رجل، صبّاب لكل 50، مقدمة ضيافة لكل 42 امرأة، ذبيحة لكل 20 رجل", () => {

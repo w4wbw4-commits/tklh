@@ -1,10 +1,9 @@
 import { L } from "@/i18n/bilingual";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Home } from "lucide-react";
 import { Logo } from "@/components/tekillah/Logo";
-import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
+import "@/styles/sign.css";
 
 interface PartnerAuthShellProps {
   title: string;
@@ -27,46 +26,31 @@ interface PartnerAuthShellProps {
 export const PartnerAuthShell = ({
   title, description, canonical, eyebrow, heading, sub, wide, children, footer,
 }: PartnerAuthShellProps) => (
-  <div className="min-h-screen bg-gradient-soft">
+  <div className="tk-sign partner" dir={L("rtl", "ltr")}>
     <SEO title={title} description={description} canonical={canonical} />
 
-    <header className="sticky top-0 z-30 border-b border-gold/20 bg-background/80 backdrop-blur-xl">
-      <div className={`mx-auto flex items-center justify-between px-4 py-3 sm:px-6 ${wide ? "max-w-4xl" : "max-w-xl"}`}>
-        <Link to="/partner/login" className="flex items-center gap-2">
-          <Logo />
-        </Link>
-        <Button variant="ghost" size="sm" asChild className="rounded-full text-foreground/70 hover:text-primary">
-          <Link to="/">
-            <Home className="me-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">{L("الرئيسية", "Home")}</span>
-          </Link>
-        </Button>
-      </div>
+    <header className="tksn-top">
+      <Link to="/partner/login" className="flex items-center gap-2">
+        <Logo />
+      </Link>
+      <Link to="/" className="tksn-home" aria-label={L("الرئيسية", "Home")}>
+        <Home aria-hidden="true" />
+        <span className="hidden sm:inline">{L("الرئيسية", "Home")}</span>
+      </Link>
     </header>
 
-    <main className={`mx-auto px-4 pb-20 pt-8 sm:px-6 ${wide ? "max-w-4xl" : "max-w-xl"}`}>
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
-          {eyebrow}
-        </span>
-        <h1 className="mt-4 font-arabic text-2xl font-black leading-[1.45] text-primary-deep sm:text-3xl">
-          {heading}
-        </h1>
-        {sub ? (
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-[1.7] text-foreground/70">{sub}</p>
-        ) : null}
-      </motion.div>
+    <main className="tksn-main">
+      <section className={`tksn-card${wide ? " wide" : ""}`}>
+        <div className="tksn-head">
+          <i className="tksn-mark" aria-hidden="true" />
+          <span className="tksn-kick">{eyebrow}</span>
+          <h1>{heading}</h1>
+          {sub ? <p className="tksn-sub">{sub}</p> : null}
+        </div>
+        <div className="tksn-body">{children}</div>
+      </section>
 
-      <motion.section
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.08 }}
-        className="mt-8 space-y-5 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-8"
-      >
-        {children}
-      </motion.section>
-
-      {footer ? <div className="mt-6 text-center text-sm text-foreground/60">{footer}</div> : null}
+      {footer ? <div className="tksn-foot">{footer}</div> : null}
     </main>
   </div>
 );

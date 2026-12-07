@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { loadPendingPlan } from "@/lib/pendingPlan";
-import { createPackage, DEFAULT_EVENT, TIERS, type PackageState, type Tier, type EventDetails } from "@/lib/tklhPackages";
+import { createPackage, packageServices, DEFAULT_EVENT, TIERS, type PackageState, type Tier, type EventDetails } from "@/lib/tklhPackages";
 import type { Section } from "@/lib/packageDeals";
 import { computePackage, suggestTier, emptySelections } from "@/lib/matching/ranking";
 import { applyEvent, dropSignal, type Engine, type Signal } from "@/lib/matching/understanding";
@@ -27,7 +27,7 @@ export function PackageProvider({children}:{children:ReactNode}){
  const selectTier=(tier:Tier)=>setShared(p=>p.tier===tier?p:{...p,tier,state:make(p,tier)});
  const openDeal=(tier:Tier,section:Section)=>setShared(p=>{const event={...p.state.event,men:section==="women"?0:GUESTS,women:section==="men"?0:GUESTS};return{tier,state:keepDecor(createPackage(tier,event),p.state),engine:null};});
  const changeEvent=(patch:Partial<EventDetails>)=>setShared(p=>({...p,state:make(p,p.tier,{...p.state.event,...patch})}));
- const applyEngine=(engine:Engine|null,event:EventDetails,services?:PackageState["services"],manual=false)=>{const ev=engine?applyEvent(engine,event):event;const tier=manual?"basic":suggestTier(engine,ev,services);setShared(p=>{const next=computePackage(tier,ev,engine,services);if(manual)next.selections=emptySelections();return{tier,state:keepDecor(next,p.state),engine,manual};});return ev;};
+ const applyEngine=(engine:Engine|null,event:EventDetails,services?:PackageState["services"],manual=false)=>{const ev=engine?applyEvent(engine,event):event;const tier=manual?"basic":suggestTier(engine,ev,services);setShared(p=>{const next=computePackage(tier,ev,engine,services&&!manual&&!engine?.active?packageServices(tier,ev,services):services);if(manual)next.selections=emptySelections();return{tier,state:keepDecor(next,p.state),engine,manual};});return ev;};
   const removeSignal=(signal:Signal)=>setShared(p=>{if(!p.engine)return p;const engine=dropSignal(p.engine,signal);return{...p,engine,state:p.manual?p.state:keepDecor(computePackage(p.tier,p.state.event,engine,p.state.services),p.state)};});
   const clearEngine=()=>setShared(p=>({...p,engine:null,state:p.manual?p.state:keepDecor(computePackage(p.tier,p.state.event,null,p.state.services),p.state)}));
  const preview=(tier:Tier)=>computePackage(tier,shared.state.event,shared.engine,kept(shared));

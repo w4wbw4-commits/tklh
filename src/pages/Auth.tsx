@@ -11,9 +11,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { ArrowRight, Building2, CheckCircle2, Loader2, Phone, MessageSquareLock, Pencil, UserRound, Mail } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Loader2, Pencil, UserRound, Mail } from "lucide-react";
 import { Logo } from "@/components/tekillah/Logo";
 import { SEO } from "@/components/SEO";
+import "@/styles/sign.css";
 import { authService, usersService } from "@/domain";
 import { safeRedirectPath } from "@/lib/security/redirect";
 import { useAuth } from "@/hooks/useAuth";
@@ -268,7 +269,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-gradient-soft">
+    <div className="tk-sign">
       <SEO
         title="تسجيل الدخول | TKLH"
         description="سجل الدخول إلى منصة تِكله TKLH عبر رقم جوالك السعودي لإدارة مناسبتك وحجوزاتك."
@@ -294,38 +295,18 @@ const Auth = () => {
         )}
       </AnimatePresence>
 
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+      <header className="tksn-top">
         <Logo />
-        <Link to="/" className="text-sm text-foreground/70 hover:text-foreground">
+        <Link to="/" className="tksn-home">
           {t("common.backToHome")}
         </Link>
       </header>
 
-      <div className="mx-auto flex max-w-md flex-col items-center px-6 pb-20 pt-10">
-        {/* Official TKLH lockup */}
-        <div className="mb-6 flex justify-center">
-          <Logo className="scale-125" />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full"
-        >
-          <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              {stage === "choice" ? (
-                <UserRound className="h-6 w-6" />
-              ) : stage === "phone" ? (
-                <Phone className="h-6 w-6" />
-              ) : stage === "otp" ? (
-                <MessageSquareLock className="h-6 w-6" />
-              ) : (
-                <UserRound className="h-6 w-6" />
-              )}
-            </div>
-            <h1 className="font-arabic text-2xl font-semibold text-foreground sm:text-3xl">
+      <main className="tksn-main">
+          <div className="tksn-card">
+            <div className="tksn-head">
+              <i className="tksn-mark" aria-hidden="true" />
+              <h1>
               {stage === "choice"
                 ? t("auth.choice.title")
                 : stage === "phone"
@@ -334,7 +315,7 @@ const Auth = () => {
                   ? t("auth.phone.otpTitle")
                   : t("auth.phone.profileTitle")}
             </h1>
-            <p className="mt-2 text-sm text-foreground/65">
+              <p className="tksn-sub">
               {stage === "choice"
                 ? t("auth.choice.subtitle")
                 : stage === "phone"
@@ -343,9 +324,8 @@ const Auth = () => {
                   ? t("auth.phone.otpSubtitle", { phone: phoneE164 })
                   : t("auth.phone.profileSubtitle")}
             </p>
-          </div>
+            </div>
 
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-luxury sm:p-8">
             <AnimatePresence mode="wait">
               {stage === "choice" ? (
                 <motion.div
@@ -631,12 +611,11 @@ const Auth = () => {
               )}
             </AnimatePresence>
 
-            <p className="mt-6 text-center text-[11px] leading-relaxed text-foreground/55">
+            <p className="tksn-note">
               {t("auth.phone.legal")}
             </p>
           </div>
-        </motion.div>
-      </div>
+      </main>
     </div>
   );
 };

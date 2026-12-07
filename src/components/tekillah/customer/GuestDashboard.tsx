@@ -59,7 +59,7 @@ export const GuestDashboard = () => {
       <main className="mx-auto max-w-6xl px-5 py-4 sm:px-6 sm:py-12">
         {/* The six real tabs — clickable, same visitor state on each */}
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="scroll-row h-auto w-full gap-1 rounded-2xl p-1 sm:grid sm:grid-cols-6">
+          <TabsList className="scroll-row h-auto w-full justify-start gap-1 rounded-2xl p-1 sm:grid sm:grid-cols-6">
             {tabs.map(({ v, Icon }) => (
               <TabsTrigger key={v} value={v} className="shrink-0 gap-2 rounded-xl px-3 py-2.5">
                 <Icon className="h-4 w-4" strokeWidth={1.6} /> {t(`customer.tabs.${v}`)}
@@ -69,7 +69,7 @@ export const GuestDashboard = () => {
         </Tabs>
 
         {/* The emptiness is the message — fits in the first screen on mobile */}
-        <section className="mt-4 rounded-3xl px-5 py-8 text-center sm:mt-10 sm:px-12 sm:py-24"
+        <section className="mt-4 rounded-3xl px-5 py-8 text-center sm:mt-8 sm:px-12 sm:py-14"
           style={{ ...hairline, backgroundColor: "hsl(var(--cream))" }}>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -94,7 +94,7 @@ export const GuestDashboard = () => {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.35, ease: "easeOut" }}
-            className="mx-auto mt-5 max-w-[19ch] font-arabic text-2xl font-bold leading-tight text-primary sm:mt-10 sm:max-w-none sm:text-5xl"
+            className="mx-auto mt-5 max-w-[19ch] font-arabic text-2xl font-bold leading-tight text-primary sm:mt-8 sm:max-w-none sm:text-5xl"
           >
             {t("customer.guest.title")}
           </motion.h1>

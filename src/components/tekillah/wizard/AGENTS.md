@@ -1,0 +1,1 @@
+- A ready package reached from the planner takes its services from `packageServices` (package contents plus the customer's picks), so the summary total is always the package's fixed price; the summary hides line prices only while the package is untouched.
