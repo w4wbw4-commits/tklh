@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CalendarClock, Copy, Home, LayoutGrid, MessageCircle, Printer, Receipt, Star, Users, X, type LucideIcon } from "lucide-react";
-import { Logo } from "@/components/tekillah/Logo";
+import { Clock, Copy, FileText, Home, LayoutGrid, MessageCircle, Printer, Star, Users, X, type LucideIcon } from "lucide-react";
 import { tabRow } from "@/components/tekillah/overlay/tabRow";
 import { CAR_THUMB_SIZE } from "@/design/carPhotos";
 import { CITY, STAGES, confirmWindow } from "@/design/booking";
@@ -17,7 +16,7 @@ import "@/styles/packages.css";
 import "@/styles/store.css";
 import "@/styles/booking.css";
 
-const ICONS: Record<PlanTab, LucideIcon> = { ov: Home, tl: CalendarClock, vd: LayoutGrid, gs: Users, iv: Receipt, dy: Star };
+const ICONS: Record<PlanTab, LucideIcon> = { ov: Home, tl: Clock, vd: LayoutGrid, gs: Users, iv: FileText, dy: Star };
 const TAB_IDS = PLAN_TABS.map(t => t[0]);
 const DAY = 864e5;
 
@@ -58,17 +57,17 @@ export default function WeddingPlan({ request: R, signedIn, top, eventsLink }: {
   };
 
   return <div className="tk-store pkg-scope tk-plan" dir={dir}>
-    <div className="tkp-bar"><div className="tkp-wrap"><Link to="/" aria-label={tx("الرئيسية", "Home")}><Logo /></Link><span className="t">{tx("لوحة زواجك", "Your wedding dashboard")}</span>
-      {eventsLink && <Link className="tkb gh" to="/dashboard?view=events">{tx("حجوزاتك", "Your bookings")}</Link>}
-      {!signedIn && <Link className="tkb gh" to="/auth?redirect=/dashboard">{tx("سجّل دخولك", "Sign in")}</Link>}
-      <Link className="tkb" to="/">{tx("الرئيسية", "Home")}</Link></div></div>
+    <header className="tkp-bar"><Link to="/" aria-label={tx("تِكله، الرئيسية", "TKLH, home")}><i className="tkp-logo" aria-hidden="true" /></Link><span className="t">{tx("لوحة زواجك", "Your wedding dashboard")}</span>
+      {eventsLink && <Link className="gh" to="/dashboard?view=events">{tx("حجوزاتك", "Your bookings")}</Link>}
+      {!signedIn && <Link className="gh" to="/auth?redirect=/dashboard">{tx("سجّل دخولك", "Sign in")}</Link>}
+      <Link className="b" to="/">{tx("الرئيسية", "Home")}</Link></header>
     <main className="tkp-wrap">
       {top}
       {!signedIn && <p className="tkp-note"><span>{tx("طلبك محفوظ على هذا الجهاز بس. سجّل دخولك عشان يكون حسابك جاهز.", "Your request is kept on this device only. Sign in so your account is ready.")}</span><Link to="/auth?redirect=/dashboard">{tx("سجّل دخولك", "Sign in")}</Link></p>}
       <section className="tkp-hero" aria-label={tx("طلبك", "Your request")}>
         <div className="tkp-card"><span className="tkp-kick">{tx("لوحة زواجك", "Your wedding dashboard")}</span>
           <h1>{R.firstName ? tx(`زواج ${R.firstName}`, `${R.firstName}'s wedding`) : tx("زواجك", "Your wedding")}</h1>
-          <div className="tkp-meta"><span>{longDate(R.date, ar)}</span><span>{p(CITY)}</span><span>{guestsText(R.men, R.women, ar)}</span><span>{tx("طلب رقم ", "Request ")}<b className="ltr">{R.ref}</b></span></div>
+          <div className="tkp-meta"><span>{longDate(R.date, ar)}</span><span>{p(CITY)}</span><span>{R.men > 0 && R.women > 0 ? tx(`${num(R.men)} رجل · ${num(R.women)} امرأة`, `${num(R.men)} men · ${num(R.women)} women`) : guestsText(R.men, R.women, ar)}</span><span>{tx("طلب رقم ", "Request ")}<b className="ltr">{R.ref}</b></span></div>
           <ol className="tkp-steps" aria-label={tx("مراحل حجزك", "Stages of your booking")}>{STAGES.map((s, i) =>
             <li key={i} className={i === 0 ? "on" : ""} aria-current={i === 0 ? "step" : undefined}><i className="ltr">{i + 1}</i><span>{p(s.short)}</span></li>)}</ol>
         </div>
@@ -83,19 +82,22 @@ export default function WeddingPlan({ request: R, signedIn, top, eventsLink }: {
         {tab === "ov" && <div className="tkp-grid">
           <div className="tkp-card tkp-next wide"><span className="tkp-pill">{tx("الخطوة الجاية", "The next step")}</span>
             <h3>{confirmWindow ? tx(`نأكد التوفر ${confirmWindow[0]}`, `We confirm availability ${confirmWindow[1]}`) : p(STAGES[1].long)}</h3>
-            <p className="tkp-s">{tx("نكلم القاعة والمزودين على تاريخك ونرجع لك. بعدها تدفع العربون ونثبّت حجزك. ما يندفع شي قبل التأكيد.", "We talk to the venue and the providers about your date and get back to you. Then you pay the deposit and we fix your booking. Nothing is paid before confirmation.")}</p>
+            <p className="tkp-s">{tx("نكلم القاعة والمزودين على تاريخك، ونرسل لك التأكيد على الواتساب. بعدها تدفع العربون ونثبّت حجزك. ما يندفع شي قبل التأكيد.", "We talk to the venue and the providers about your date, and send you the confirmation on WhatsApp. Then you pay the deposit and we fix your booking. Nothing is paid before confirmation.")}</p>
             <div className="tkp-acts"><a className="tkb" href={ask} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("اسأل عن طلبك", "Ask about your request")}</a>
               <button type="button" className="tkb gh" onClick={() => jump("tl")}>{tx("شوف خطتك", "See your plan")}</button></div></div>
           <div className="tkp-card"><h3>{tx("طلبك", "Your request")}</h3>
             <dl className="tkp-kv"><div><dt>{tx("البنود", "Items")}</dt><dd>{R.items.length}</dd></div><div><dt>{tx("الإجمالي المبدئي", "Preliminary total")}</dt><dd><Money n={R.total} /></dd></div><div><dt>{tx("العربون بعد التأكيد", "Deposit after confirmation")}</dt><dd><Money n={R.deposit} /></dd></div></dl>
-            <div className="tkp-acts"><button type="button" className="tkb gh" onClick={() => jump("iv")}><Receipt aria-hidden="true" />{tx("التفاصيل", "Details")}</button></div></div>
+            <div className="tkp-acts"><button type="button" className="tkb gh" onClick={() => jump("iv")}><FileText aria-hidden="true" />{tx("التفاصيل", "Details")}</button></div></div>
           <div className="tkp-card"><h3>{tx("مهامك", "Your tasks")}</h3><div className="tkp-big">{doneN} / {mine.length}</div>
             <div className="tkp-bar2" aria-hidden="true"><i style={{ width: `${mine.length ? (doneN / mine.length) * 100 : 0}%` }} /></div>
             <p className="tkp-s">{tx("علّم اللي خلّصته.", "Tick what you have finished.")}</p>
-            <div className="tkp-acts"><button type="button" className="tkb gh" onClick={() => jump("tl")}><CalendarClock aria-hidden="true" />{tx("الخط الزمني", "Timeline")}</button></div></div>
+            <div className="tkp-acts"><button type="button" className="tkb gh" onClick={() => jump("tl")}><Clock aria-hidden="true" />{tx("الخط الزمني", "Timeline")}</button></div></div>
           <div className="tkp-card"><h3>{tx("الضيوف", "Guests")}</h3>
             <dl className="tkp-kv"><div><dt>{tx("رجال", "Men")}</dt><dd>{num(R.men)}</dd></div><div><dt>{tx("نساء", "Women")}</dt><dd>{num(R.women)}</dd></div><div><dt>{tx("في قائمتك", "On your list")}</dt><dd>{num(listed("m") + listed("w"))}</dd></div></dl>
             <div className="tkp-acts"><button type="button" className="tkb gh" onClick={() => jump("gs")}><Users aria-hidden="true" />{tx("القائمة", "The list")}</button></div></div>
+          <div className="tkp-card"><h3>{tx("منسقك", "Your coordinator")}</h3>
+            <div className="tkp-coord"><span className="av" aria-hidden="true"><i /></span><div><b>{tx("يتعيّن بعد العربون", "Assigned after the deposit")}</b><p className="tkp-s">{tx("منسق واحد معك من أول جلسة لين آخر الليلة.", "One coordinator with you from the first session to the end of the night.")}</p></div></div>
+            <div className="tkp-chips">{[...new Set(R.items.map(i => i.cat))].map(c => <span key={c}>{p(CAT_NAMES[c])}</span>)}</div></div>
         </div>}
 
         {tab === "tl" && <div className="tkp-tl">{groups.map(g => <section key={g.id}><h4>{p(g.title)}<small>{g.before == null ? tx("الحين", "Now") : g.before === 0 ? longDate(R.date, ar) : before(g.before)}</small></h4>
@@ -106,15 +108,16 @@ export default function WeddingPlan({ request: R, signedIn, top, eventsLink }: {
         {tab === "vd" && <div className="tkp-vend">{R.items.map((i, n) => <div className={`tkp-card tkp-vc${i.thumb ? " th" : ""}`} key={n}>{i.thumb && <img src={i.thumb} alt="" loading="lazy" decoding="async" {...CAR_THUMB_SIZE} />}
           <div><span className="tkp-kick">{p(CAT_NAMES[i.cat])}</span><b>{p(i.name)}{i.qty > 1 ? ` × ${i.qty}` : ""}</b>{p(i.detail) && <small>{p(i.detail)}</small>}<span className="tkp-state">{tx("بانتظار التأكيد", "Awaiting confirmation")}</span></div></div>)}</div>}
 
-        {tab === "gs" && <div className="tkp-grid">
-          <div className="tkp-card"><h3>{tx("العدد", "The count")}</h3>
-            <dl className="tkp-kv"><div><dt>{tx("رجال في طلبك", "Men in your request")}</dt><dd>{num(R.men)}</dd></div><div><dt>{tx("نساء في طلبك", "Women in your request")}</dt><dd>{num(R.women)}</dd></div>
-              <div><dt>{tx("رجال في قائمتك", "Men on your list")}</dt><dd>{num(listed("m"))}</dd></div><div><dt>{tx("نساء في قائمتك", "Women on your list")}</dt><dd>{num(listed("w"))}</dd></div></dl></div>
-          <div className="tkp-card wide"><h3>{tx("قائمة الضيوف", "Guest list")}</h3><p className="tkp-s">{tx("اكتب العائلات أو الأسماء وعددهم. تنحفظ في جهازك بس.", "Write the families or names and how many they are. It is kept on your device only.")}</p>
+        {tab === "gs" && <div className="tkp-gst">
+          <div className="tkp-card"><h3>{tx("عدد الضيوف", "Guest count")}</h3>
+            <dl className="tkp-kv"><div><dt>{tx("رجال في طلبك", "Men in your request")}</dt><dd>{num(R.men)}</dd></div><div><dt>{tx("رجال في قائمتك", "Men on your list")}</dt><dd>{num(listed("m"))}</dd></div>
+              <div><dt>{tx("نساء في طلبك", "Women in your request")}</dt><dd>{num(R.women)}</dd></div><div><dt>{tx("نساء في قائمتك", "Women on your list")}</dt><dd>{num(listed("w"))}</dd></div></dl>
+            <p className="tkp-s" style={{ marginTop: 10 }}>{tx("العدد النهائي تأكده معنا قبل الزواج بشهر، والسعر يتعدل عليه.", "You confirm the final count with us a month before the wedding, and the price is adjusted to it.")}</p></div>
+          <div className="tkp-card"><h3>{tx("قائمة الضيوف", "Guest list")}</h3><p className="tkp-s">{tx("اكتب العائلات أو الأسماء وعددهم. تنحفظ في جهازك بس.", "Write the families or names and how many they are. It is kept on your device only.")}</p>
             <form className="tkp-gadd" onSubmit={addGuest}>
-              <label>{tx("الاسم", "Name")}<input name="name" maxLength={80} required autoComplete="off" /></label>
-              <label>{tx("القسم", "Side")}<select name="side" defaultValue="m"><option value="m">{tx("رجال", "Men")}</option><option value="w">{tx("نساء", "Women")}</option></select></label>
-              <label>{tx("العدد", "Count")}<input name="count" inputMode="numeric" defaultValue="1" maxLength={3} /></label>
+              <input name="name" maxLength={80} required autoComplete="off" aria-label={tx("الاسم", "Name")} placeholder={tx("مثلًا: عائلة أبو خالد", "For example: the Abu Khalid family")} />
+              <select name="side" defaultValue="m" aria-label={tx("القسم", "Side")}><option value="m">{tx("رجال", "Men")}</option><option value="w">{tx("نساء", "Women")}</option></select>
+              <input name="count" inputMode="numeric" defaultValue="1" maxLength={3} aria-label={tx("العدد", "Count")} />
               <button type="submit" className="tkb">{tx("أضف", "Add")}</button></form>
             {plan.guests.length ? <><ul className="tkp-glist">{plan.guests.map((g, n) => <li key={n}><b>{g.name}</b><small>{g.side === "m" ? tx("رجال", "Men") : tx("نساء", "Women")} · <span className="ltr">{g.count}</span></small>
               <button type="button" aria-label={tx(`احذف ${g.name}`, `Remove ${g.name}`)} onClick={() => { setCopied(false); update({ ...plan, guests: plan.guests.filter((_, k) => k !== n) }); }}><X aria-hidden="true" /></button></li>)}</ul>
@@ -131,8 +134,9 @@ export default function WeddingPlan({ request: R, signedIn, top, eventsLink }: {
               <div><dt>{tx("الإجمالي المبدئي", "Preliminary total")}</dt><dd><Money n={R.total} /></dd></div></dl>
             <div className="tkp-acts"><button type="button" className="tkb gh" onClick={printSummary}><Printer aria-hidden="true" />{tx("اطبع الملخص", "Print the summary")}</button></div></div>
           <div className="tkp-card"><h3>{tx("الدفعات", "Payments")}</h3>
-            <dl className="tkp-kv"><div><dt>{tx("العربون بعد التأكيد", "Deposit after confirmation")}</dt><dd><Money n={R.deposit} /></dd></div><div><dt>{tx("الباقي حسب العقد", "The rest as the contract says")}</dt><dd><Money n={R.total - R.deposit} /></dd></div></dl>
-            <p className="tkp-empty">{tx("الفواتير تطلع هنا بعد ما نثبّت الحجز.", "Invoices appear here once the booking is fixed.")}</p></div>
+            <div className="tkp-pay"><div className="r"><b>{tx("العربون", "Deposit")}</b><span className="am"><Money n={R.deposit} /></span><small>{tx("بعد تأكيد التوفر", "After availability is confirmed")}</small></div>
+              <div className="r"><b>{tx("الباقي", "The rest")}</b><span className="am"><Money n={R.total - R.deposit} /></span><small>{tx("قبل الزواج حسب العقد", "Before the wedding, as the contract says")}</small></div></div>
+            <p className="tkp-empty">{tx("فواتيرك وإيصالات الدفع تطلع هنا بعد ما نثبّت الحجز.", "Your invoices and payment receipts appear here once we fix the booking.")}</p></div>
         </div>}
 
         {tab === "dy" && <div className="tkp-grid"><div className="tkp-card wide"><h3>{tx("يوم زواجك بالترتيب", "Your wedding day in order")}</h3><p className="tkp-s">{tx("الأوقات يحددها منسقك معك.", "Your coordinator sets the times with you.")}</p>

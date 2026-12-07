@@ -113,3 +113,6 @@
 }
 @media (pointer:coarse){.dlk-chips button,.dlk-studio{min-height:44px;box-sizing:border-box}}
 @media (prefers-reduced-motion:reduce){.pkm,.pkm>*,.pkm-scrim{animation:none}.dlk-dot,.pkm-book{transition:none}.dlk-dot:hover,.dlk-dot[aria-pressed="true"],.pkm-book:hover{transform:none}}
+.pkm[data-state="closed"]{animation:tkFadeOut .3s ease both}
+.pkm-scrim[data-state="closed"]{animation:tkFadeOut .4s ease both}
+@keyframes tkFadeOut{to{opacity:0}}

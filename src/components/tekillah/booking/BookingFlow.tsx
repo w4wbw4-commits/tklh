@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CalendarCheck, Check, ChevronLeft, ChevronRight, Lock, MapPin, MessageCircle, Printer, X } from "lucide-react";
@@ -36,7 +36,7 @@ function Sums({ sub, discount, total }: { sub: number; discount: number; total: 
 }
 /** «ما تدفع شي الحين…»: the time window appears only when the owner has set it. */
 export const calmNote = (ar: boolean) => (ar
-  ? `ما تدفع شي الحين. نتأكد من التوفر مع القاعة والمزودين ونرجع لك${confirmWindow ? ` ${confirmWindow[0]}` : ""}، والعربون بعد التأكيد.`
+  ? `ما تدفع شي الحين. نأكد التوفر مع القاعة والمزودين${confirmWindow ? ` ${confirmWindow[0]}` : ""}، والعربون بعد التأكيد.`
   : `You pay nothing now. We check availability with the venue and the providers and get back to you${confirmWindow ? ` ${confirmWindow[1]}` : ""}, and the deposit comes after confirmation.`);
 
 /** «ثبّت طلبك»: review, contact details, then the saved request. Nothing is charged and nothing typed is kept in the browser. */
@@ -45,16 +45,17 @@ export default function BookingFlow() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [c, setC] = useState<Contact>(EMPTY_CONTACT); const [err, setErr] = useState<Errors>({});
   const [busy, setBusy] = useState(false); const [fail, setFail] = useState<"save" | "rate" | null>(null); const [locating, setLocating] = useState(false);
-  const [done, setDone] = useState<{ req: OrderRequest; name: string } | null>(null);
+  const [done, setDone] = useState<{ req: OrderRequest; name: string; phone: string } | null>(null);
   const panel = useRef<HTMLDivElement>(null); const title = useRef<HTMLHeadingElement>(null); const wasOpen = useRef(false); const lastStep = useRef(step);
-  useEffect(() => {
-    if (o.booking && !wasOpen.current && !done) { setStep(1); setErr({}); setFail(null); setC(x => ({ ...x, name: x.name || o.name })); }
+  // a new visit starts clean before it is painted; the sent request stays drawn while its window closes
+  useLayoutEffect(() => {
+    if (o.booking && !wasOpen.current) { if (done) setDone(null); setStep(1); setErr({}); setFail(null); setC(x => ({ ...x, name: x.name || o.name })); }
     wasOpen.current = o.booking;
   }, [o.booking]); // eslint-disable-line react-hooks/exhaustive-deps
   // a new step starts at its title, so a screen reader hears where it is
   useEffect(() => { if (lastStep.current !== step) { lastStep.current = step; panel.current?.querySelector(".tkk-bd")?.scrollTo(0, 0); title.current?.focus(); } }, [step]);
 
-  const close = () => { if (busy) return; o.closeBooking(); if (done) { setDone(null); setC(EMPTY_CONTACT); setStep(1); } };
+  const close = () => { if (busy) return; o.closeBooking(); if (done) setC(EMPTY_CONTACT); };
   const focusError = () => requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
   const set = (patch: Partial<Contact>, key?: keyof Errors) => { setC(x => ({ ...x, ...patch })); if (key && err[key]) setErr(({ [key]: _gone, ...rest }) => rest); };
   const count = (v: string) => toDigits(v).replace(/\D/g, "").slice(0, 4);
@@ -73,7 +74,7 @@ export default function BookingFlow() {
     setBusy(true); setFail(null);
     try {
       const req = await submitOrderRequest(o.lines, o.form, c, ar ? "ar" : "en");
-      rememberRequest(req); setDone({ req, name: c.name.trim() }); setStep(3);
+      rememberRequest(req); setDone({ req, name: c.name.trim(), phone: c.phone.trim() }); setStep(3);
       o.clear(); o.closeDrawer(); // only after the request is saved
     } catch (x) { setFail(x instanceof RequestSaveError ? x.reason : "save"); } finally { setBusy(false); }
   };
@@ -81,7 +82,7 @@ export default function BookingFlow() {
   const t = o.totals; const Next = ar ? ChevronLeft : ChevronRight; const Back = ar ? ChevronRight : ChevronLeft;
   const groups: Group[] = t.groups.map(g => ({ cat: g.cat, off: g.discount > 0, items: g.items }));
   const needLocation = !hasVenue(o.lines); const ready1 = !Object.keys(checkReview(o.form)).length; const ready2 = !Object.keys(checkContact(c, o.lines)).length;
-  const req = done?.req; const wide = typeof window !== "undefined" && window.matchMedia?.("(min-width: 821px)").matches;
+  const req = done?.req;
   const when: Pair[] = req ? [
     ["الحين", "Now"], confirmWindow ?? ["بعد الطلب", "After the request"],
     [`بعد التأكيد · ${num(req.deposit)} ريال`, `After confirmation · SAR ${num(req.deposit)}`], ["بعد العربون", "After the deposit"], [longDate(req.date, true), longDate(req.date, false)],
@@ -90,7 +91,7 @@ export default function BookingFlow() {
   return <Overlay ref={panel} open={o.booking && (step === 3 ? !!req : o.lines.length > 0)} onClose={close} overlayClassName="tks-scrim tkk-scrim" className="tk-store pkg-scope tkk-p" dir={dir} aria-describedby={undefined}
     onPointerDownOutside={e => { if (busy) e.preventDefault(); }}>
     <OverlayBar className="tkk-hd"><div><span className="kick">{tx("ثبّت طلبك", "Confirm your request")}</span><Dialog.Title asChild><h3 ref={title} tabIndex={-1}>{p(BOOK_STEPS[step - 1])}</h3></Dialog.Title></div>
-      <button type="button" className="tk-x" aria-label={tx("إغلاق", "Close")} onClick={close}><X aria-hidden="true" /></button></OverlayBar>
+      {step !== 3 && <button type="button" className="tk-x" aria-label={tx("إغلاق", "Close")} onClick={close}><X aria-hidden="true" /></button>}</OverlayBar>
     <ol className="tkk-st" aria-label={tx("خطوات الطلب", "Request steps")}>{BOOK_STEPS.map((s, i) => { const n = i + 1; const state = n < step ? "done" : n === step ? "on" : "";
       return <li key={n} className={state} aria-current={n === step ? "step" : undefined}><b className="ltr">{n < step ? <Check aria-label={tx("تمت", "Done")} /> : n}</b><span>{p(s)}</span></li>; })}</ol>
 
@@ -121,7 +122,7 @@ export default function BookingFlow() {
             {err.name && <em id="tkk-name-e" role="alert">{msg("name")}</em>}</label>
           <label className="w" htmlFor="tkk-phone">{tx("رقم الجوال", "Mobile number")}
             <input id="tkk-phone" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="05XXXXXXXX" maxLength={20} value={c.phone} aria-invalid={err.phone ? true : undefined} aria-describedby={err.phone ? "tkk-phone-e" : undefined} onChange={e => set({ phone: toDigits(e.target.value) }, "phone")} />
-            {err.phone && <em id="tkk-phone-e" role="alert">{msg("phone")}</em>}</label>
+            {err.phone ? <em id="tkk-phone-e" role="alert">{msg("phone")}</em> : <small>{tx("نرسل لك تأكيد التوفر على الواتساب", "We send you the availability confirmation on WhatsApp")}</small>}</label>
           {needLocation && <div className="w tkk-loc"><label htmlFor="tkk-loc">{tx("موقع المناسبة", "Event location")}</label>
             <span className="tkk-locrow"><input id="tkk-loc" inputMode="url" dir="ltr" placeholder="https://maps.app.goo.gl/…" maxLength={500} value={c.location} aria-invalid={err.location ? true : undefined} aria-describedby={err.location ? "tkk-loc-e" : "tkk-loc-h"} onChange={e => set({ location: e.target.value }, "location")} />
               <button type="button" onClick={locate} disabled={locating}><MapPin aria-hidden="true" /><span>{locating ? tx("نحدد موقعك…", "Finding your location…") : tx("موقعي الحالي", "My current location")}</span></button></span>
@@ -130,13 +131,13 @@ export default function BookingFlow() {
           <div className="w"><span className="lb" id="tkk-time-l">{tx("أنسب وقت نكلمك فيه", "The best time to call you")}</span>
             <div className="tkk-chips" role="group" aria-labelledby="tkk-time-l">{CONTACT_TIMES.map(([key, name]) => <button key={key} type="button" aria-pressed={c.time === key} onClick={() => set({ time: key })}>{name[k]}</button>)}</div></div>
           <label className="tkk-ok w"><input type="checkbox" checked={c.consent} aria-invalid={err.consent ? true : undefined} aria-describedby={err.consent ? "tkk-ok-e" : undefined} onChange={e => set({ consent: e.target.checked }, "consent")} />
-            <span>{tx("أوافق إن تِكله تتواصل معي بخصوص طلبي حسب ", "I agree that TKLH contacts me about my request under the ")}<a href="/privacy" target="_blank" rel="noopener noreferrer">{tx("سياسة الخصوصية", "privacy policy")}</a></span></label>
+            <span>{tx("أوافق إن تِكله تتواصل معي بخصوص طلبي، حسب ", "I agree that TKLH contacts me about my request, under the ")}<a href="/privacy" target="_blank" rel="noopener noreferrer">{tx("سياسة الخصوصية", "privacy policy")}</a>.</span></label>
           {err.consent && <em id="tkk-ok-e" role="alert">{msg("consent")}</em>}
         </fieldset>
         <p className="tkk-calm"><Lock aria-hidden="true" /><span>{calmNote(ar)}</span></p>
       </div>
-      <details className="tkk-mini" open={wide || undefined}><summary><b>{tx("طلبك", "Your order")}</b><span>{tx(`${t.items.length} ${t.items.length === 1 ? "بند" : "بنود"}`, `${t.items.length} ${t.items.length === 1 ? "item" : "items"}`)} · {longDate(o.form.date, ar)}</span></summary>
-        <Lines groups={groups} small /><Sums sub={t.sub} discount={t.discount} total={t.total} /></details>
+      <div className="tkk-mini"><b>{tx("طلبك", "Your order")}</b><span>{tx(`${t.items.length} ${t.items.length === 1 ? "بند" : "بنود"}`, `${t.items.length} ${t.items.length === 1 ? "item" : "items"}`)} · {longDate(o.form.date, ar)}</span>
+        <Lines groups={groups} small /><Sums sub={t.sub} discount={t.discount} total={t.total} /></div>
     </div></div>
       <OverlayBar className="tkk-ft">
         {fail && <p className="tkk-fail" role="alert">{p(SAVE_ERRORS[fail])}</p>}
@@ -147,16 +148,15 @@ export default function BookingFlow() {
     {step === 3 && req && <><div className="tkk-bd"><div className="tkk-done">
       <div className="tkk-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" className="r0" /><circle cx="50" cy="50" r="46" className="r1" pathLength={1} /></svg><i /></div>
       <h4>{tx("وصل طلبك، وحنا لك تِكله", "Your request arrived, and TKLH has you covered")}</h4>
-      <p>{tx("رقم طلبك ", "Your request number is ")}<b className="ltr">{req.ref}</b></p>
+      <p>{tx("رقم طلبك ", "Your request number is ")}<b className="ltr">{req.ref}</b>{done?.phone && <>{tx(". نرسل لك تأكيد التوفر على ", ". We send you the availability confirmation on ")}<span className="ltr">{done.phone}</span>{confirmWindow ? ` ${p(confirmWindow)}` : ""}.</>}</p>
       <ol className="tkk-next">{STAGES.map((s, i) => <li key={i} className={i === 0 ? "on" : ""} aria-current={i === 0 ? "step" : undefined}><i>{i === 0 && <Check aria-hidden="true" />}</i><div><b>{p(s.long)}</b><small>{p(when[i])}</small></div></li>)}</ol>
-    </div></div>
-      <OverlayBar className="tkk-ft tkk-done-ft"><div className="tkk-acts">
-        <Link className="tkb" to="/dashboard?view=request" onClick={close}><CalendarCheck aria-hidden="true" />{tx("افتح لوحة زواجك", "Open your wedding dashboard")}</Link>
-        <a className="tkb gh" href={buildWhatsappLink({ message: requestMessage(req, ar) })} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("تابع على الواتساب", "Follow up on WhatsApp")}</a>
-        <button type="button" className="tkb gh" onClick={printSummary}><Printer aria-hidden="true" />{tx("اطبع الملخص", "Print the summary")}</button>
+      <div className="tkk-acts">
+        <Link className="tkb" to="/dashboard?view=request" onClick={() => { close(); o.closeStore(); }}><CalendarCheck aria-hidden="true" />{tx("افتح لوحة زواجك", "Open your wedding dashboard")}</Link>
+        <a className="tkb gh" href={buildWhatsappLink({ message: requestMessage(req, ar) })} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("تابع طلبك على الواتساب", "Follow your request on WhatsApp")}</a>
+        <button type="button" className="tkb gh" onClick={printSummary}><Printer aria-hidden="true" />{tx("ملخص الطلب", "Request summary")}</button>
       </div>
       <button type="button" className="tkk-close" onClick={close}>{tx("رجوع للموقع", "Back to the site")}</button>
-      </OverlayBar>
+    </div></div>
       <PrintSummary req={req} name={done?.name} />
     </>}
   </Overlay>;

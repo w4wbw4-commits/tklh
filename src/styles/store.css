@@ -403,8 +403,7 @@
 
 /* ---- adaptation to this project's shared overlay (Radix) ---- */
 .tks-scrim{position:fixed;inset:0;z-index:60;opacity:1;background:rgba(30,22,16,.42)}
-.tks-sh{position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);opacity:1;transition:none;animation:tkShIn .4s var(--ease) both}
-@keyframes tkShIn{from{opacity:0;transform:translate(-50%,calc(-50% + 18px))}}
+.tks-sh{position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);opacity:1;transition:none}
 .tks-hd h3{font-family:var(--f-d)}
 .tk-x{all:unset;cursor:pointer;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair2);color:var(--ink)}
 .tk-x svg{width:18px;height:18px}
@@ -469,7 +468,7 @@
 @media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.prov{padding:52px 0 60px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile>b{font-size:16.5px}.prov .promo-s{font-size:13px;border-radius:16px;text-align:center}}
 @media (max-width:980px){
-  .tks-sh{top:0;left:0;transform:none;animation:none}
+  .tks-sh{top:0;left:0;transform:none}
   .tkv-p{top:auto;bottom:0;left:0;transform:none;width:100vw;max-height:94dvh;grid-template-columns:1fr;border-radius:14px 14px 0 0}
   .tkq-it .ic{width:56px;height:56px;grid-row:1/span 2;align-self:start}
   .tkcar-ls button{width:132px}
@@ -505,3 +504,25 @@
 .tkv-main .tk-np i{width:46px;height:80px}.tkv-main .tk-np b{font-size:34px}.tkv-main .tk-np em{font-size:14px}.tkv-main .tk-np small{font-size:12px;padding:3px 12px}
 .tk-np.sm{gap:2px;padding:4px}.tk-np.sm i{width:16px;height:28px}.tk-np.sm b{font-family:var(--f-u);font-size:9.5px;font-weight:500;line-height:1.3}
 .tk-store .tkd-pk button{display:inline;min-height:0;min-width:0}
+
+/* ---- shared window motion (the model's open and close timings). `translate`/`scale` are separate from `transform`,
+   so one set of keyframes works for centred windows and full-screen phone sheets. Closing waits for the animation, no timers. ---- */
+@keyframes tkFadeIn{from{opacity:0}}
+@keyframes tkFadeOut{to{opacity:0}}
+@keyframes tkRise{from{translate:0 var(--rise,24px);scale:var(--rs,.985)}}
+@keyframes tkSink{to{translate:0 var(--rise,24px);scale:var(--rs,.985)}}
+.tks-scrim{animation:tkFadeIn .4s ease both}
+.tks-scrim[data-state="closed"]{animation:tkFadeOut .4s ease both}
+.tkk-scrim{animation-duration:.3s}.tkz-scrim{animation-duration:.35s}.tkv-scrim{animation:tkFadeIn .25s ease both}.tkv-scrim[data-state="closed"]{animation:tkFadeOut .25s ease both}
+.tks-sh{animation:tkRise .55s var(--ease) both,tkFadeIn .4s ease both}
+.tks-sh[data-state="closed"]{animation:tkSink .55s var(--ease) both,tkFadeOut .4s ease both}
+.tkk-p{--rise:18px;animation:tkRise .45s cubic-bezier(.32,.72,0,1) both,tkFadeIn .3s ease both}
+.tkk-p[data-state="closed"]{animation:tkSink .45s cubic-bezier(.32,.72,0,1) both,tkFadeOut .3s ease both}
+.tkz-p{--rise:20px;animation:tkRise .5s var(--ease) both,tkFadeIn .35s ease both}
+.tkz-p[data-state="closed"]{animation:tkSink .5s var(--ease) both,tkFadeOut .35s ease both}
+.tkv-p{--rise:12px;--rs:1;animation:tkRise .4s var(--ease) both,tkFadeIn .25s ease both}
+.tkv-p[data-state="closed"]{animation:tkSink .4s var(--ease) both,tkFadeOut .25s ease both}
+.tkd-p[data-state="closed"]{animation:tkFadeOut .25s ease both}
+.tk-store[data-state="closed"],.tks-scrim[data-state="closed"],.pkm[data-state="closed"],.pkm-scrim[data-state="closed"]{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.tks-scrim,.tkv-scrim,.tks-sh,.tkk-p,.tkz-p,.tkv-p,.tkd-p,.pkm,.pkm-scrim,.pkm>*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tk-store .tkc:hover,.tk-store .tkpc:hover,.tk-store .tkb:hover,.tile:hover,.tks-xs .ch button:hover,.tkcar-cl button:hover{transform:none}}

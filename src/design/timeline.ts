@@ -13,7 +13,7 @@ export const TIMELINE: TimelineGroup[] = [
     { id: "now-review", who: "me", text: ["راجع طلبك وتأكد من التاريخ والعدد", "Review your request and check the date and the guest count"] },
     { id: "now-deposit", who: "me", text: ["ادفع العربون بعد التأكيد عشان نثبّت الحجز", "Pay the deposit after confirmation so we fix the booking"] },
   ] },
-  { id: "m2", title: ["قبل شهرين", "Two months before"], before: 60, tasks: [
+  { id: "m2", title: ["قبل الزواج بشهرين", "Two months before the wedding"], before: 60, tasks: [
     { id: "m2-coordinator", who: "tklh", text: ["منسقك يتواصل معك ويرتب أول جلسة", "Your coordinator contacts you and arranges the first session"] },
     { id: "m2-decor", who: "me", text: ["اعتمد تصوّر التنسيق والألوان", "Approve the decor concept and the colours"], needs: "decor" },
     { id: "m2-guests", who: "me", text: ["حدد قائمة الضيوف المبدئية", "Set the first guest list"] },
@@ -28,7 +28,7 @@ export const TIMELINE: TimelineGroup[] = [
     { id: "w2-schedule", who: "tklh", text: ["نرسل لك جدول يوم الزواج", "We send you the schedule of the wedding day"] },
     { id: "w2-rest", who: "me", text: ["ادفع باقي المبلغ حسب العقد", "Pay the rest of the amount as the contract says"] },
   ] },
-  { id: "w1", title: ["الأسبوع الأخير", "The last week"], before: 7, tasks: [
+  { id: "w1", title: ["قبل أسبوع", "One week before"], before: 7, tasks: [
     { id: "w1-visit", who: "tklh", text: ["زيارة القاعة مع المنسق", "A visit to the venue with the coordinator"], needs: "venue" },
     { id: "w1-zaffa", who: "me", text: ["وزّع جدول الزفة على أهلك", "Share the zaffa schedule with your family"] },
   ] },

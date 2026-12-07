@@ -283,4 +283,5 @@
 - [x] Phase 8 batch 5: `/checkout`, `/success`, `/invoice`, `/dashboard` checked; spacing fixes only (invoice toolbar on phones, consent tick box, visitor dashboard tabs and padding).
 - [ ] Waiting on Omar: `/forgot-password` and `/reset-password` restyle.
 - [x] Replica R2, screens 1 to 4: package window, services store, suggestion strip and 3D studio, order pill and drawer follow the final model; checkout and invoice leftover claims removed.
-- [ ] Replica R2, screens 5 to 7: the three «ثبّت طلبك» steps, «لوحة زواجك» and its tabs, shared motion check; then English and dark checks of the R2 screens.
+- [x] Replica R2, screens 5 to 7: the three «ثبّت طلبك» steps, «لوحة زواجك» and its tabs, window open/close motion; driver ticked by default (Omar).
+- [ ] Later pass: dark mode across the customer site; the package window's card-to-window opening effect.

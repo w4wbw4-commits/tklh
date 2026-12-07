@@ -35,9 +35,11 @@ export function VenueTab() {
 }
 
 /** Venue details: photos (arrows, thumbnails, swipe, arrow keys), capacity, day prices when they differ, add to the order or ask on WhatsApp. */
-function VenueWindow({ venue: v, onClose }: { venue: Venue | null; onClose: () => void }) {
+function VenueWindow({ venue: live, onClose }: { venue: Venue | null; onClose: () => void }) {
+  // the last venue stays drawn while the window closes
+  const last = useRef<Venue | null>(null); if (live) last.current = live; const v = live ?? last.current;
   const o = useOrder(); const inPackage = usePackageVenue(); const { ar, tx, dir } = useTx(); const [at, setAt] = useState(0); const startX = useRef<number | null>(null); const shown = useRef<string | null>(null);
-  if (v && shown.current !== v.id) { shown.current = v.id; if (at !== 0) setAt(0); }
+  if (live && shown.current !== live.id) { shown.current = v.id; if (at !== 0) setAt(0); }
   const pics = v?.photos ?? []; const i = Math.min(at, Math.max(0, pics.length - 1));
   const move = (by: number) => setAt(n => (Math.min(n, pics.length - 1) + by + pics.length) % pics.length);
   const Prev = ar ? ChevronRight : ChevronLeft; const Next = ar ? ChevronLeft : ChevronRight;
@@ -69,5 +71,5 @@ function VenueWindow({ venue: v, onClose }: { venue: Venue | null; onClose: () =
             : <button type="button" className="tkb" aria-pressed={on} onClick={() => (on ? o.remove(key) : o.put({ key, qty: 1 }))}>{on ? <><Check aria-hidden="true" />{tx("مضافة لطلبك · شيلها", "In your order · remove")}</> : tx("احجزها في طلبك", "Book it in your order")}</button>}
             <a className="tkb gh" href={ask} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{tx("اسأل عن التوفر", "Ask about availability")}</a></div></div>
       </div></>; };
-  return <Overlay open={!!v} onClose={onClose} overlayClassName="tkv-scrim" className="tk-store pkg-scope tkv-p" dir={dir} aria-describedby={undefined}>{body()}</Overlay>;
+  return <Overlay open={!!live} onClose={onClose} overlayClassName="tkv-scrim" className="tk-store pkg-scope tkv-p" dir={dir} aria-describedby={undefined}>{body()}</Overlay>;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Sparkles, X } from "lucide-react";
@@ -22,7 +22,9 @@ import { LINE_ICONS, guestsText } from "./PackagesStage";
 const savedDesigns = new Map<string, PieceDesign>();
 
 /** The package window: what the package holds on one side, its decor look (or the venue for men's packages) on the other. Prices are read from the price file as they are. */
-export function PackageWindow({ deal, onClose }: { deal: Deal | null; onClose: () => void }) {
+export function PackageWindow({ deal: live, onClose }: { deal: Deal | null; onClose: () => void }) {
+  // the last package stays drawn while the window closes
+  const last = useRef<Deal | null>(null); if (live) last.current = live; const deal = live ?? last.current;
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
   const { openDeal } = usePackage(); const { addPackage, openStudio, lineOf } = useOrder();
   const [, redraw] = useState(0);
@@ -39,7 +41,7 @@ export function PackageWindow({ deal, onClose }: { deal: Deal | null; onClose: (
   const name = deal ? PACKAGE_NAMES[deal.tier] : PACKAGE_NAMES.basic;
   const date = new Intl.DateTimeFormat(ar ? "ar-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${DEFAULT_EVENT.date}T00:00:00Z`));
   let heads = 0;
-  return <Overlay open={!!deal} onClose={onClose} overlayClassName="pkm-scrim" className={`tk-store pkg-scope pkm${look ? "" : " plain"}`} dir={ar ? "rtl" : "ltr"}>{deal && <>
+  return <Overlay open={!!live} onClose={onClose} overlayClassName="pkm-scrim" className={`tk-store pkg-scope pkm${look ? "" : " plain"}`} dir={ar ? "rtl" : "ltr"}>{deal && <>
     <Dialog.Close asChild><button type="button" className="pkm-x" aria-label={tx("إغلاق الباقة", "Close package")}><X aria-hidden="true" /></button></Dialog.Close>
     <div className="pkm-media">{look
       ? <DecorLookView look={look} looks={looks} onPick={setLookId} ar={ar} saved={design ? designSummary(design)[ar ? 0 : 1] : null}

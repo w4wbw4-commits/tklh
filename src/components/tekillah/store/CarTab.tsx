@@ -40,7 +40,7 @@ export function CarTab() {
   const o = useOrder(); const { ar, tx, p } = useTx(); const startX = useRef<number | null>(null);
   const inOrder = o.lines.find(l => catOf(l.key) === "car");
   const [car, setCar] = useState(() => (inOrder ? Number(idOf(inOrder.key)) : SORTED[0].i)); const [pic, setPic] = useState(0);
-  const [color, setColor] = useState(inOrder?.color ?? 0); const [driver, setDriver] = useState(inOrder?.driver ?? false); const [days, setDays] = useState(Math.min(CAR_MAX_DAYS, inOrder?.qty ?? 1));
+  const [color, setColor] = useState(inOrder?.color ?? 0); const [driver, setDriver] = useState(inOrder?.driver ?? true); const [days, setDays] = useState(Math.min(CAR_MAX_DAYS, inOrder?.qty ?? 1));
   const c = CARS[car] ?? SORTED[0]; const name = tx(c.n, c.en); const paint = V2.cars.colors[color] ?? V2.cars.colors[0]; const unit = driver ? c.driver : c.solo;
   const key = `car:${c.i}`; const on = o.has(key); const n = c.photos?.full.length ?? 0;
   const move = (by: number) => { if (n > 1) setPic(x => (x + by + n) % n); };
