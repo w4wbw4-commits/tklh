@@ -1,16 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Check, ArrowLeft, ArrowRight, Store, X } from "lucide-react";
 import { vendorsService } from "@/domain";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  SketchIconInvitation,
-  SketchIconServices,
-  SketchIconPalette,
-  SketchIconHandshake,
-} from "./wizard/WizardSketches";
 import { StepEventDetails } from "./wizard/StepEventDetails";
 import { StepJourneyServices } from "./wizard/StepJourneyServices";
 import {
@@ -28,9 +20,13 @@ import { usePackage } from "./packages/PackageContext";
 import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
 import { parseText, type Engine } from "@/lib/matching/understanding";
 import type { Service, EventDetails } from "@/lib/tklhPackages";
-import { WizardVisual } from "./wizard/WizardVisual";
+import { PlannerTicket, PlannerTicketBar, type TicketData } from "./planner/PlannerTicket";
+import { BAND_CEILING, PLANNER, PT } from "@/design/planner";
+import { num } from "@/lib/tklhPackages";
+import "@/styles/planner.css";
+import "@/styles/planner-extra.css";
 import {
-  CATEGORIES, EVENT_TYPES, type EventTypeKey,
+  BUDGET_BANDS, CATEGORIES, EVENT_TYPES, type EventTypeKey,
 } from "./wizard/journeyData";
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
@@ -74,6 +70,11 @@ export const PlanningWizard = () => {
   const [womenGuests, setWomenGuests] = useState(0);
   const [splitGuests, setSplitGuests] = useState(false);
   const totalGuests = splitGuests ? menGuests + womenGuests : guests;
+  // Budget (optional): "" = not set, "exact" = a typed number, otherwise one of the site's own bands.
+  const [budgetBand, setBudgetBand] = useState("");
+  const [budget, setBudget] = useState(0);
+  const band = BUDGET_BANDS.find((b) => b.key === budgetBand);
+  const budgetCeiling = budgetBand === "exact" ? (budget || null) : (BAND_CEILING[budgetBand] ?? null);
 
   
 
@@ -102,7 +103,9 @@ export const PlanningWizard = () => {
   }, [pinnedVendorId]);
 
   // Step 3
-  const [visionPath, setVisionPath] = useState<VisionPath>("team");
+  const [visionPathRaw, setVisionPath] = useState<VisionPath>("team");
+  // «أبني اختياراتي بنفسي» stays in the code but is offered only when the owner opens it.
+  const visionPath: VisionPath = PLANNER.selfPathOpen ? visionPathRaw : "team";
   const [vision, setVision] = useState("");
   const [blocks, setBlocks] = useState<VisionBlocks>({ venue: null, dinner: null, photo: null, mood: null });
   const setBlock = (g: VisionBlockGroup, v: string | null) =>
@@ -242,195 +245,139 @@ export const PlanningWizard = () => {
       guests: totalGuests, menGuests: splitGuests ? menGuests : null,
       womenGuests: splitGuests ? womenGuests : null,
       services: selected, visionPath, vision, visionBlocks: blocks,
+      ...(band ? { budgetBand: band.key } : {}),
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
       preferredVendorId: preferredVendorId || null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band],
   );
 
 
-  const stepLabels = [
-    isAr ? "تفاصيل المناسبة" : "Event details",
-    isAr ? "اختيار الخدمات" : "Services",
-    isAr ? "ارسم رؤيتك" : "Your vision",
-    isAr ? "باقتك" : "Your package",
-  ];
-  const stepIcons = [SketchIconInvitation, SketchIconServices, SketchIconPalette, SketchIconHandshake];
-
+  const k = isAr ? 0 : 1;
   const PrevIcon = isAr ? ArrowRight : ArrowLeft;
   const NextIcon = isAr ? ArrowLeft : ArrowRight;
+  const sarText = isAr ? "ر.س" : "SAR";
+  const ticket: TicketData = {
+    type: eventType, custom: customEventName, date, end: endDate, range: eventDef?.dateMode === "range", city: cityLabel,
+    split: splitGuests, men: menGuests, women: womenGuests, guests,
+    budget: budgetBand === "exact" ? (budget ? `${num(budget)} ${sarText}` : "") : band ? (isAr ? band.ar : band.en) : "",
+    services: selected, vision,
+    visionDone: !!(vision.trim() || Object.values(blocks).some(Boolean) || visionRefs.length),
+  };
+  const goTo = (i: number) => { setStep(i); requestAnimationFrame(scrollFormIntoView); };
+  const result = step === 3 && !interestOnly;
 
   return (
-    <section id="wizard" className="relative overflow-x-hidden bg-background py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center"
-        >
-          <h2 className="font-arabic text-balance text-3xl font-semibold text-foreground sm:text-5xl">
-            {t("wizard.title")}
-          </h2>
+    <section id="wizard" className="tkj" dir={isAr ? "rtl" : "ltr"}>
+      <div className="jx-wrap">
+        <header className="jx-intro">
+          <span className="kick">{PT.kick[k]}</span>
+          <h2>{t("wizard.title")}</h2>
+          <p>{PT.lead[k]}</p>
           {pinnedVendorId && (
-            <div className="mt-5 flex justify-center">
-              <div className="flex items-center gap-2 rounded-full border border-[hsl(var(--gold))]/50 bg-secondary px-4 py-2 shadow-card">
-                <Store className="h-4 w-4 text-primary" />
-                <span className="font-arabic text-xs font-semibold text-foreground sm:text-sm">
-                  {isAr ? "المزوّد المختار: " : "Selected provider: "}
-                  <span className="text-primary">
-                    {pinnedVendorName || (isAr ? "جاري التحميل…" : "Loading…")}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPinnedVendorId("")}
-                  aria-label={isAr ? "إلغاء تثبيت المزوّد" : "Unpin provider"}
-                  className="ms-1 grid h-5 w-5 place-items-center rounded-full bg-foreground/10 text-foreground/70 transition-colors hover:bg-foreground/20"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
+            <div className="jx-pin">
+              <Store className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {isAr ? "المزوّد المختار: " : "Selected provider: "}
+                <b>{pinnedVendorName || (isAr ? "جاري التحميل…" : "Loading…")}</b>
+              </span>
+              <button type="button" onClick={() => setPinnedVendorId("")} aria-label={isAr ? "إلغاء تثبيت المزوّد" : "Unpin provider"}>
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
             </div>
           )}
-        </motion.div>
+        </header>
 
         <EngineOverlay open={matching} hasImage={visionRefs.some(r=>r.kind==="file"&&/\.(png|jpe?g|webp)$/i.test(r.name))} onSkip={() => { void skipEngine(); }} />
 
-        <div className="mx-auto mt-10 max-w-3xl lg:hidden">
-          <WizardVisual step={step} variant="header" />
-        </div>
-
-        {/* Stepper — 4 steps */}
-        <div className="mx-auto mt-8 w-full max-w-3xl px-1">
-          <div className="flex items-center justify-center gap-1.5">
-            {stepLabels.map((label, i) => {
-              const isActive = i === step;
-              const isComplete = i < step;
-              const StepIcon = stepIcons[i];
+        <nav className="jx-steps" aria-label={PT.stepsNav[k]}>
+          <ol>
+            {PT.steps.map((pair, i) => {
+              const label = pair[k]; const done = i < step; const on = i === step;
+              const inner = <><b className="stamp ltr">{done ? <Check strokeWidth={2.4} aria-hidden="true" /> : String(i + 1).padStart(2, "0")}</b><em>{label}</em></>;
               return (
-                <div key={label} className="flex items-center gap-1.5">
-                  <div className="flex flex-col items-center">
-                    <motion.div
-                      animate={{ scale: isActive ? 1.06 : 1 }}
-                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      className={`grid h-11 w-11 place-items-center rounded-full transition-colors duration-500 ${
-                        isComplete || isActive
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-foreground/55"
-                      } ${isActive ? "ring-1 ring-[hsl(var(--gold))]/60 ring-offset-2 ring-offset-background" : ""}`}
-                    >
-                      {isComplete ? <Check className="h-4 w-4" /> : <StepIcon className="h-5 w-5" />}
-                    </motion.div>
-                    <span
-                      className={`mt-2 hidden whitespace-nowrap font-arabic text-[11px] font-medium sm:block ${
-                        isActive ? "text-primary" : "text-foreground/55"
-                      }`}
-                    >
-                      {label}
-                    </span>
-                  </div>
-                  {i < stepLabels.length - 1 && (
-                    <div className="relative h-[3px] w-9 overflow-hidden rounded-full bg-primary/15 sm:w-14">
-                      <motion.div
-                        initial={false}
-                        animate={{ scaleX: i < step ? 1 : 0 }}
-                        style={{ originX: isAr ? 1 : 0 }}
-                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0 rounded-full bg-primary"
-                      />
-                    </div>
-                  )}
-                </div>
+                <li key={i} className={done ? "done" : on ? "on" : ""} aria-current={on ? "step" : undefined}>
+                  {done
+                    ? <button type="button" onClick={() => goTo(i)} aria-label={PT.backTo[k].replace("{x}", label)}>{inner}</button>
+                    : <span>{inner}</span>}
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ol>
+        </nav>
 
-        <div
-          ref={formAnchorRef}
-          className={step === 3 && !interestOnly ? "mt-10 min-w-0" : "mt-10 grid gap-0 overflow-hidden rounded-3xl border border-border bg-card shadow-luxury lg:grid-cols-[minmax(0,340px),1fr]"}
-        >
-          {(step < 3 || interestOnly) && <WizardVisual step={Math.min(step, 2)} variant="side" />}
-
-          <div className="flex min-w-0 flex-col">
-            <div className="relative flex-1 overflow-hidden">
-              <AnimatePresence mode="wait">
-                {step === 0 && (
-                  <StepEventDetails
-                    eventType={eventType}
-                    setEventType={(v) => {
-                      setEventType(v); setSelected([]); setEndDate("");
-                      if (v !== "other") setCustomEventName("");
-                      setSplitGuests(v === "wedding" || v === "malka");
-                    }}
-                    customEventName={customEventName} setCustomEventName={setCustomEventName}
-                    city={city} setCity={setCity}
-                    date={date} setDate={setDate}
-                    endDate={endDate} setEndDate={setEndDate}
-                    flexibleDate={flexibleDate} setFlexibleDate={setFlexibleDate}
-                    guests={guests} setGuests={setGuests}
-                    menGuests={menGuests} setMenGuests={setMenGuests}
-                    womenGuests={womenGuests} setWomenGuests={setWomenGuests}
-                    splitGuests={splitGuests} setSplitGuests={setSplitGuests}
-                  />
-
-                )}
-                {step === 1 && eventType && (
-                  <StepJourneyServices
-                    eventType={eventType}
-                    selected={selected}
-                    toggle={toggleService}
-                  />
-                )}
-                {step === 2 && (
-                  <StepVisionPaths
-                    path={visionPath}
-                    setPath={setVisionPath}
-                    vision={vision}
-                    setVision={setVision}
-                    blocks={blocks}
-                    setBlock={setBlock}
-                    visionRefs={visionRefs}
-                    setVisionRefs={setVisionRefs}
-                  />
-                )}
-                {step === 3 && interestOnly && <StepComingSoon summary={summary} payload={payload} />}
-                {step === 3 && !interestOnly && <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} />}
-              </AnimatePresence>
-            </div>
-
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/30 px-4 py-4 sm:px-8">
-              <Button
-                variant="ghost"
-                onClick={prev}
-                disabled={step === 0}
-                size="sm"
-                className="min-h-[44px] rounded-full text-foreground"
-              >
-                <PrevIcon className="me-2 h-4 w-4" />
-                {step === 3 ? (isAr ? "رجوع للتعديل" : "Back to edit") : t("common.previous")}
-              </Button>
-              {step < 3 && (
-                <div className="flex flex-col items-end gap-1">
-                  <Button
-                    onClick={next}
-                    size="sm"
-                    disabled={!canProceed}
-                    className="min-h-[44px] rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {t("common.next")}
-                    <NextIcon className="ms-2 h-4 w-4" />
-                  </Button>
-                  {nextHint && (
-                    <span className="font-arabic text-[11px] font-medium text-foreground/60">{nextHint}</span>
+        <div id="wzBody" ref={formAnchorRef} className={result ? "jx-full" : "jx-grid"}>
+          {result ? (
+            <>
+              <div className="jx-top4">
+                <button type="button" onClick={prev} className="jx-back"><PrevIcon strokeWidth={1.8} aria-hidden="true" />{PT.backEdit[k]}</button>
+              </div>
+              <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} />
+            </>
+          ) : (
+            <>
+              <div className="jx-card">
+                {step < 3 && <PlannerTicketBar d={ticket} />}
+                <div className="jx-in jx-anim" key={step}>
+                  {step === 0 && (
+                    <StepEventDetails
+                      eventType={eventType}
+                      setEventType={(v) => {
+                        setEventType(v); setSelected([]); setEndDate("");
+                        if (v !== "other") setCustomEventName("");
+                        setSplitGuests(v === "wedding" || v === "malka");
+                      }}
+                      customEventName={customEventName} setCustomEventName={setCustomEventName}
+                      city={city} setCity={setCity}
+                      date={date} setDate={setDate}
+                      endDate={endDate} setEndDate={setEndDate}
+                      flexibleDate={flexibleDate} setFlexibleDate={setFlexibleDate}
+                      guests={guests} setGuests={setGuests}
+                      menGuests={menGuests} setMenGuests={setMenGuests}
+                      womenGuests={womenGuests} setWomenGuests={setWomenGuests}
+                      splitGuests={splitGuests} setSplitGuests={setSplitGuests}
+                      budgetBand={budgetBand} setBudgetBand={setBudgetBand}
+                      budget={budget} setBudget={setBudget}
+                    />
                   )}
+                  {step === 1 && eventType && (
+                    <StepJourneyServices eventType={eventType} selected={selected} toggle={toggleService} />
+                  )}
+                  {step === 2 && (
+                    <StepVisionPaths
+                      eventType={eventType}
+                      path={visionPath}
+                      setPath={setVisionPath}
+                      vision={vision}
+                      setVision={setVision}
+                      blocks={blocks}
+                      setBlock={setBlock}
+                      visionRefs={visionRefs}
+                      setVisionRefs={setVisionRefs}
+                    />
+                  )}
+                  {step === 3 && interestOnly && <StepComingSoon summary={summary} payload={payload} />}
                 </div>
-              )}
-            </div>
-          </div>
+                <footer className="jx-nav">
+                  <button type="button" onClick={prev} disabled={step === 0} className="jx-back">
+                    <PrevIcon strokeWidth={1.8} aria-hidden="true" />
+                    {step === 3 ? PT.backEdit[k] : PT.prev[k]}
+                  </button>
+                  {step < 3 && (
+                    <div className="jx-next">
+                      {nextHint && <span className="jx-req">{nextHint}</span>}
+                      <button type="button" onClick={next} disabled={!canProceed} className="jx-go">
+                        {step === 2 ? PT.arrange[k] : PT.next[k]}
+                        <NextIcon strokeWidth={1.8} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </footer>
+              </div>
+              <PlannerTicket d={ticket} />
+            </>
+          )}
         </div>
       </div>
     </section>

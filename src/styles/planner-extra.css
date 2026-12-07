@@ -1,0 +1,116 @@
+/* R5 «خطّط واحجز»: the project's own layer over the generated planner.css (the owner's v16 model).
+   Tokens, the parts the model keeps in files we were not given (hall drawing), and the project's rules
+   (44px touch targets, reduced motion, left-to-right, dark values from R3). */
+.tkj{color-scheme:light;--paper:#F1EBDD;--paper2:#EAE3D3;--card-c:#F5F0E5;--ink:#31361F;--ink2:rgba(49,54,31,.74);--ink3:rgba(49,54,31,.72);--hair:rgba(49,54,31,.12);--hair2:rgba(49,54,31,.24);
+  --wine-c:#46232A;--wine3:#5A2E37;--on-wine:#F1EBDD;--gold-c:#A08553;--hi:rgba(255,255,255,.85);--lo:rgba(94,75,44,.22);
+  --sel-bg:#31361F;--sel-fg:#F1EBDD;--sel-ic:#C9AE7A;--shadow-c:0 30px 50px -36px rgba(60,45,25,.5);
+  --f-d:"TSD","Thmanyah Serif Display","Noto Naskh Arabic",serif;--f-u:"TNS","Thmanyah Sans","SAR","IBM Plex Sans Arabic",system-ui,sans-serif;--f-m:"Courier Prime","Courier New",monospace;--ease:cubic-bezier(.2,.7,.2,1);
+  background:var(--paper);color:var(--ink);font-family:var(--f-u);font-size:17px;line-height:1.8;-webkit-font-smoothing:antialiased;padding:28px 0 96px;overflow-x:clip}
+.dark .tkj{color-scheme:dark;--paper:#31361F;--paper2:#3B4026;--card-c:#40462B;--ink:#F1EBDD;--ink2:rgba(241,235,221,.76);--ink3:rgba(241,235,221,.72);--hair:rgba(241,235,221,.1);--hair2:rgba(241,235,221,.22);
+  --wine-c:#E3D2AF;--wine3:#EDE0C4;--on-wine:#31361F;--gold-c:#E3D2AF;--hi:rgba(241,235,221,.09);--lo:rgba(0,0,0,.45);
+  --sel-bg:#E3D2AF;--sel-fg:#31361F;--sel-ic:#31361F;--shadow-c:0 30px 50px -30px rgba(0,0,0,.7)}
+/* The site's general text rules (line spacing, heading sizes and weights) must not leak into the model's screens. */
+.tkj :where(p,span,div,a,li,button,b,em,i,small,label,input,select,textarea,output,h4,h5,dt,dd,strong){line-height:inherit}
+.tkj :where(h1,h2,h3){font-family:var(--f-d);font-weight:700;line-height:1.25}
+.tkj :where(h1,h2,h3,h4,h5,p,figure,dl,dd,blockquote){margin:0}
+.tkj :where(h1,h2,h3,h4,h5,h6){padding-bottom:0}
+.tkj :where(ul,ol){list-style:none;margin:0;padding:0}
+.tkj :where(button,input,select,textarea){font-family:inherit}
+.tkj .ltr{direction:ltr;unicode-bidi:isolate}
+.tkj .sar{font-family:"SAR",var(--f-u);font-weight:400}
+.tkj .font-arabic{font-family:var(--f-u)}
+.tkj .jx-steps{top:84px}
+.tkj .jx-tk{top:176px}
+.tkj .jx-lab{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.5}
+.tkj .jx-ic svg{width:20px;height:20px}
+.tkj .jx-ck svg{width:12px;height:12px}
+.tkj .jx-back svg,.tkj .jx-go svg{flex:none}
+.tkj .jx-date{background:var(--paper);border-color:var(--hair2);color:var(--ink);justify-content:center}
+.tkj .jx-date:hover{background:var(--paper2);color:var(--ink)}
+.tkj .tk-flex-note svg{width:16px;height:16px;flex:none}
+.tkj .wz-link{display:inline-block;text-align:start;color:var(--ink2)}
+.tkj .wz-money input{color:var(--ink)}
+/* the pinned provider a visitor arrived with */
+.tkj .jx-pin{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;border:1px solid var(--hair2);background:var(--card-c);font-size:13.5px;color:var(--ink)}
+.tkj .jx-pin b{color:var(--wine-c)}
+.tkj .jx-pin button{all:unset;cursor:pointer;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--paper2)}
+/* «قريبًا»: visible but not offered */
+.tkj .jx-soon{border-color:color-mix(in srgb,var(--gold-c) 55%,transparent);color:var(--ink2)}
+.tkj .jx-path.is-soon{cursor:not-allowed;opacity:.72}
+.tkj .jx-path.is-soon:hover{border-color:hsl(var(--border))}
+.tkj .jx-path:focus-visible,.tkj .jx-opt:focus-visible,.tkj .wz-chip:focus-visible,.tkj .wz-link:focus-visible,.tkj .tk-flex:focus-visible,.tkj .wz-switch:focus-visible,.tkj .jx-go:focus-visible,.tkj .jx-back:focus-visible,.tkj .jx-steps button:focus-visible,
+.tkj .vz-chips button:focus-visible,.tkj .jx-gv button:focus-visible,.tkj .jx-gv input:focus-visible,.tkj .rz button:focus-visible,.tkj .rz a:focus-visible,.tkj .jx-pin button:focus-visible{outline:2px solid var(--wine-c);outline-offset:3px}
+/* the chosen path card, as in the model: paper, ink border, filled icon */
+.tkj .jx-path{background:var(--paper);border-color:var(--hair);border-radius:6px}
+.tkj .jx-path[aria-pressed="true"]{background:var(--paper);border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tkj .jx-path[aria-pressed="true"]>span:first-child{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-fg)}
+/* the chair mark only ever appears through a mask in the ink colour */
+.tkj .vz-seal{background:var(--ink);box-shadow:none;border-radius:0;-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;-webkit-mask-composite:source-over;mask-composite:add}
+
+/* ---- the hall drawing (its base rules live in a model file we were not given) ---- */
+.tkj .maj{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tkj .maj:has(.hall:only-child){grid-template-columns:1fr}
+.tkj .m-only{display:none}
+.tkj .hall{padding:10px 10px 8px;border-radius:6px}
+.tkj .hall header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.tkj .hall header b{font-family:var(--f-d);font-size:19px;font-weight:700}
+.tkj .hall .stage{position:relative;aspect-ratio:340/260;overflow:hidden;border-radius:3px}
+.tkj .hall-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tkj .hall-tag{position:absolute;top:22%;inset-inline:0;text-align:center;font-size:9.5px;line-height:1;color:var(--ink2);pointer-events:none}
+.tkj .hw-w{fill:#EFE8D9}.tkj .hw-f{fill:#F6F1E6}.tkj .hw-a{fill:#F7F2E8;stroke:rgba(49,54,31,.14);stroke-width:.8}.tkj .hw-b{fill:none;stroke:rgba(160,133,83,.4);stroke-width:.6}
+.tkj .hw-g line{stroke:rgba(49,54,31,.07);stroke-width:.6}.tkj .hw-c{fill:rgba(160,133,83,.16)}
+.tkj .hw-s{fill:#E4DCCB;stroke:rgba(49,54,31,.22);stroke-width:.6}
+.tkj .hw-ch{fill:none;stroke:rgba(160,133,83,.8);stroke-width:.8}.tkj .hw-ch circle{fill:rgba(160,133,83,.8);stroke:none}.tkj .hw-sc circle{fill:rgba(160,133,83,.55)}
+.dark .tkj .hw-a{fill:#474E31;stroke:rgba(241,235,221,.14)}.dark .tkj .hw-b{stroke:rgba(227,210,175,.35)}.dark .tkj .hw-ch{stroke:rgba(227,210,175,.8)}.dark .tkj .hw-ch circle,.dark .tkj .hw-sc circle{fill:rgba(227,210,175,.8)}
+.tkj .maj-note{font-size:12px;line-height:1.7;margin-top:8px}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
+@media (max-width:980px){.tkj .m-only{display:grid}.tkj p.m-only{display:block}}
+
+/* ---- result: the total card's levels are a real tab row ---- */
+.tkj .rz{font-family:var(--f-u);color:var(--ink);background:transparent}
+.tkj .rz-vi{aspect-ratio:16/10}
+.tkj .rz-sum dd svg{display:inline-block;width:16px;height:16px}
+.tkj .rz-tiers button.on{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-fg)}
+.tkj .rz-confirm:disabled{opacity:.5;cursor:not-allowed}
+.tkj .rz .pkg-decor-summary{margin-top:14px}
+.tkj .jx-top4{margin-bottom:8px}
+
+/* ---- left to right ---- */
+.tkj[dir="ltr"] .jx-range::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--gold-c) 0 var(--p),var(--hair2) var(--p) 100%)}
+.tkj[dir="ltr"] .jx-range::-moz-range-track{background:linear-gradient(to right,var(--gold-c) 0 var(--p),var(--hair2) var(--p) 100%)}
+.tkj[dir="ltr"] .wz-switch span{right:auto;left:3px}
+.tkj[dir="ltr"] .wz-switch[aria-checked=true] span{transform:translateX(18px)}
+.tkj[dir="ltr"] .rz-venue,.tkj[dir="ltr"] .rz-row{text-align:left}
+
+/* ---- touch screens: the model's small controls grow to 44px ---- */
+@media (pointer:coarse){
+  .tkj .jx-gv{height:52px}.tkj .jx-gv button{width:44px;height:44px}
+  .tkj .vz-chips button,.tkj .rz-add button,.tkj .rz-read button,.tkj .rz-tiers button,.tkj .rz-hint button,.tkj .jx-sug .wz-chip{min-height:44px;box-sizing:border-box}
+  .tkj .wz-link,.tkj .rz-wa{min-height:44px;display:inline-flex;align-items:center}
+  .tkj .rz-wa{display:flex;justify-content:center}
+  .tkj .jx-pin button{width:44px;height:44px}
+  .tkj .jx-steps li>button{min-width:44px;min-height:44px}
+}
+/* ---- reduced motion: final states, no movement ---- */
+@media (prefers-reduced-motion:reduce){
+  .tkj *,.tkj *::before,.tkj *::after{animation:none!important;transition:none!important}
+}
+/* the total card is paper in the model: its text follows the ink colour (the model sets this in a file we were not given) */
+.tkj .rz-sum{color:var(--ink)}
+.tkj .rz-wa{color:var(--ink)}
+.tkj .rz-tiers button{color:var(--ink);border-color:var(--hair2)}
+.tkj .rz-note{color:var(--ink2);opacity:1}
+.tkj .rz-per{color:var(--ink2);opacity:1}
+.tkj .rz-sum dt{color:var(--ink2);opacity:1}
+.tkj .rz-vi em{background:var(--wine-c);color:var(--on-wine)}
+/* phone total bar: the main button is the site's primary (wine; R3 burgundy in dark) */
+.tkj .rz-bar button{background:var(--wine-c);color:var(--on-wine);font-weight:500}
+.dark .tkj .rz-bar button{background:#6E2B37;color:#F1EBDD}
+.tkj .rz-bar button:disabled{opacity:.5}
+.tkj .rz-bar strong{white-space:nowrap}
+/* a venue with no photo yet shows the official chair mark, whole, in the ink colour */
+.tkj .rz-noimg{position:absolute;inset:0;display:block;background:var(--paper2)}
+.tkj .rz-noimg::after{content:"";position:absolute;inset:26% 0;background:var(--ink);opacity:.22;-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat}
+/* AA: the model's faint helper texts are lifted to the secondary ink (rule 8 wins over the copy) */
+.tkj .wz-hint,.tkj .wz-note,.tkj .vz-chips small,.tkj .rz-vt small,.tkj .rz-tx small,.tkj .rz-sh p,.tkj .rz-facts{color:var(--ink2);opacity:1}
+.tkj .jx-steps li:not(.on):not(.done) b,.tkj .jx-steps li:not(.on):not(.done) em{color:var(--ink3)}

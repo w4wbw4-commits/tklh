@@ -1,21 +1,19 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
 import { format, parse, isValid } from "date-fns";
 import { ar as arLocale, enUS } from "date-fns/locale";
-import { CalendarIcon, Heart, Gem, Crown, Presentation, Cake, Baby, GraduationCap, Sparkles } from "lucide-react";
+import { CalendarIcon, Heart, Gem, Crown, Presentation, Cake, Baby, GraduationCap, Sparkles, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { useTranslation } from "react-i18next";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { NumberStepper } from "@/components/tekillah/NumberStepper";
 import { SAUDI_CITIES } from "@/components/tekillah/vendor/saudiPlaces";
-import { EVENT_TYPES, type EventTypeKey } from "./journeyData";
+import { num } from "@/lib/tklhPackages";
+import { CUSTOM_IDEAS, DATE_COPY, PLANNER, PT } from "@/design/planner";
+import { HallSketch } from "@/components/tekillah/planner/HallSketch";
+import { StepHead, digits, usePt, type Tx } from "@/components/tekillah/planner/parts";
+import { BUDGET_BANDS, EVENT_TYPES, type EventTypeKey } from "./journeyData";
 
 const ISO = "yyyy-MM-dd";
 const DISPLAY = "dd/MM/yyyy";
@@ -32,6 +30,10 @@ const ICONS: Record<EventTypeKey, typeof Heart> = {
 
 /** The only city Tklh can serve today — everything else shows a "soon" tag. */
 const OPEN_CITY = "Riyadh";
+/** The site's guest limits (unchanged by R5). */
+const GUEST_MAX = 5000, GUEST_STEP = 10;
+/** The bands a customer can pick; «لسا ما حددت رقم» is the field left empty. */
+const BANDS = BUDGET_BANDS.filter(b => b.key !== "undecided");
 
 interface Props {
   eventType: EventTypeKey | "";
@@ -45,6 +47,9 @@ interface Props {
   menGuests: number; setMenGuests: (v: number) => void;
   womenGuests: number; setWomenGuests: (v: number) => void;
   splitGuests: boolean; setSplitGuests: (v: boolean) => void;
+  /** "" = not set, "exact" = the customer types a number, otherwise a key of the site's budget bands. */
+  budgetBand: string; setBudgetBand: (v: string) => void;
+  budget: number; setBudget: (v: number) => void;
 }
 
 export const StepEventDetails = ({
@@ -52,240 +57,187 @@ export const StepEventDetails = ({
   city, setCity, date, setDate, endDate, setEndDate,
   flexibleDate, setFlexibleDate, guests, setGuests,
   menGuests, setMenGuests, womenGuests, setWomenGuests, splitGuests, setSplitGuests,
+  budgetBand, setBudgetBand, budget, setBudget,
 }: Props) => {
-  const { i18n } = useTranslation();
-  const isAr = i18n.language?.startsWith("ar");
-  const locale = isAr ? arLocale : enUS;
+  const { ar, tx, sar } = usePt();
+  const locale = ar ? arLocale : enUS;
   const def = EVENT_TYPES.find((e) => e.key === eventType);
   const canSplit = eventType === "wedding" || eventType === "engagement" || eventType === "malka";
   const selectedDate = isoToDate(date);
   const selectedEndDate = isoToDate(endDate);
-
+  const total = splitGuests ? menGuests + womenGuests : guests;
+  const copy = eventType ? DATE_COPY[eventType] : null;
+  const budgetInput = useRef<HTMLInputElement>(null);
+  const today = new Date(new Date().setHours(0, 0, 0, 0));
 
   return (
-    <motion.div
-      key="step-details"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="p-4 sm:p-8"
-    >
-      <h3 className="font-arabic text-2xl font-semibold text-foreground">
-        {isAr ? "تفاصيل مناسبتك" : "Your event details"}
-      </h3>
+    <div className="wz-step">
+      <StepHead i={0} title={tx(PT.s1)} sub={tx(PT.s1Sub)} />
 
-      {/* === Event type stamps === */}
       <div className="mt-6">
-        <Label className="font-arabic text-foreground">{isAr ? "نوع المناسبة" : "Event type"}</Label>
-        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <span className="jx-lab" id="wz-type">{tx(PT.type)}</span>
+        <div className="jx-tiles" role="group" aria-labelledby="wz-type">
           {EVENT_TYPES.map((e) => {
             const Icon = ICONS[e.key];
-            const active = eventType === e.key;
-            const ink = e.wine ? "hsl(var(--wine))" : "hsl(var(--primary))";
             return (
-              <button
-                key={e.key}
-                type="button"
-                onClick={() => setEventType(e.key)}
-                aria-pressed={active}
-                className={cn(
-                  "group flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 text-center transition-all duration-500",
-                  active ? "border-current bg-primary/5 shadow-[0_10px_28px_-20px_hsl(var(--primary)/0.7)]" : "border-border hover:border-primary/40",
-                )}
-                style={{ color: ink }}
-              >
-                <span
-                  className="grid h-11 w-11 place-items-center rounded-full border border-current/40 transition-transform duration-500 group-hover:scale-105"
-                  style={{ color: ink }}
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
-                </span>
-                <span className="font-arabic text-[13px] font-semibold leading-tight" style={{ color: ink }}>
-                  {isAr ? e.ar : e.en}
-                </span>
+              <button key={e.key} type="button" onClick={() => setEventType(e.key)} aria-pressed={eventType === e.key} className="jx-tile">
+                <span className="jx-ic"><Icon strokeWidth={1.5} aria-hidden="true" /></span>
+                <span className="jx-tl">{ar ? e.ar : e.en}</span>
               </button>
             );
           })}
         </div>
         {eventType === "other" && (
-          <Input
-            value={customEventName}
-            onChange={(e) => setCustomEventName(e.target.value)}
-            placeholder={isAr ? "اكتب نوع مناسبتك" : "Type your event type"}
-            className="mt-3 h-12 rounded-xl font-arabic"
-            aria-label={isAr ? "نوع المناسبة" : "Event type"}
-          />
+          <>
+            <Input
+              value={customEventName}
+              onChange={(e) => setCustomEventName(e.target.value)}
+              placeholder={tx(PT.customPh)}
+              className="mt-3 h-12 rounded-xl font-arabic"
+              aria-label={tx(PT.type)}
+            />
+            <div className="jx-sug"><span>{tx(PT.orPick)}</span>{CUSTOM_IDEAS.map(p => { const x = tx(p); return <button key={p[0]} type="button" className="wz-chip" aria-pressed={customEventName.trim() === x} onClick={() => setCustomEventName(x)}>{x}</button>; })}</div>
+          </>
         )}
       </div>
 
-      {/* === Rest of the fields — revealed after a type is picked === */}
-      <AnimatePresence>
-        {def && (
-          <motion.div
-            key="details-rest"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 space-y-6"
-          >
-            {/* Date */}
-            <div className="space-y-2">
-              <Label className="font-arabic text-foreground">
-                {isAr ? (def.dateMode === "range" ? "التواريخ" : "التاريخ") : (def.dateMode === "range" ? "Dates" : "Date")}
-              </Label>
-              <div className={cn("grid gap-2", def.dateMode === "range" ? "sm:grid-cols-2" : "")}>
+      {def && copy && (
+        <div className="mt-7 space-y-6 wz-rest">
+          {/* Date */}
+          <div className="space-y-2">
+            <span className="jx-lab">{tx(copy[0])}</span>
+            <div className={cn("grid gap-2", def.dateMode === "range" ? "sm:grid-cols-2" : "")}>
+              <DateField
+                value={selectedDate} label={def.dateMode === "range" ? tx(PT.from) : ""} placeholder={tx(copy[1])} locale={locale}
+                onSelect={(d) => { setDate(d ? format(d, ISO) : ""); if (d && selectedEndDate && selectedEndDate < d) setEndDate(""); }}
+                min={today}
+              />
+              {def.dateMode === "range" && (
                 <DateField
-                  value={selectedDate}
-                  labelAr={def.dateMode === "range" ? "من" : "التاريخ"}
-                  labelEn={def.dateMode === "range" ? "From" : "Date"}
-                  isAr={!!isAr}
-                  locale={locale}
-                  onSelect={(d) => {
-                    setDate(d ? format(d, ISO) : "");
-                    if (d && selectedEndDate && selectedEndDate < d) setEndDate("");
-                  }}
-                  min={new Date(new Date().setHours(0, 0, 0, 0))}
+                  value={selectedEndDate} label={tx(PT.to)} placeholder={tx(copy[1])} locale={locale} disabled={!selectedDate}
+                  onSelect={(d) => setEndDate(d ? format(d, ISO) : "")}
+                  min={selectedDate ?? today}
                 />
-                {def.dateMode === "range" && (
-                  <DateField
-                    value={selectedEndDate}
-                    labelAr="إلى"
-                    labelEn="To"
-                    isAr={!!isAr}
-                    locale={locale}
-                    disabled={!selectedDate}
-                    onSelect={(d) => setEndDate(d ? format(d, ISO) : "")}
-                    min={selectedDate ?? new Date(new Date().setHours(0, 0, 0, 0))}
-                  />
-                )}
+              )}
+            </div>
+
+            {canSplit && (
+              <div className="tk-flex-w">
+                <button type="button" role="switch" id="flex-date" aria-checked={flexibleDate} onClick={() => setFlexibleDate(!flexibleDate)} className={cn("tk-flex", flexibleDate && "on")}>
+                  <span className="tk-flex-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="M12 12.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z" /></svg></span>
+                  <span className="tk-flex-tx"><b>{tx(PT.flexT)}</b><span>{tx(PT.flexD)}</span></span>
+                  <span className="tk-sw" aria-hidden="true"><i /></span>
+                </button>
+                {flexibleDate && <p className="tk-flex-note"><Check aria-hidden="true" />{tx(PT.flexOn)}</p>}
               </div>
+            )}
+          </div>
 
-              {canSplit && (
-                <div className="rounded-2xl border border-border bg-secondary/40 p-3">
-                  <div className="flex items-center gap-3">
-                    <Switch
-                      id="flex-date"
-                      checked={flexibleDate}
-                      onCheckedChange={setFlexibleDate}
-                      aria-label={isAr ? "مرن حول هذا التاريخ" : "Flexible around this date"}
-                    />
-                    <Label htmlFor="flex-date" className="font-arabic text-sm text-foreground">
-                      {isAr ? "افضل سعر حول هذا التاريخ" : "Flexible around this date"}
-                    </Label>
-                  </div>
-                  <p className="mt-2 font-arabic text-[13px] text-foreground/70">
-                    {isAr
-                      ? "نبحث لك عن  افضل الاسعار في الأيام القريبة من تاريخك."
-                      : "We'll look for the best fit near your date, and the Tklh team gets back to you with the best available option."}
-                  </p>
+          {/* City — Riyadh is the only city we can serve today; the rest stay visible but disabled with their own "soon" tag. */}
+          <div className="space-y-2">
+            <span className="jx-lab" id="wz-city">{tx(PT.city)}</span>
+            <Select value={city} onValueChange={setCity}>
+              <SelectTrigger className="h-12 rounded-xl font-arabic" aria-labelledby="wz-city">
+                <SelectValue placeholder={tx(PT.cityPh)} />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {SAUDI_CITIES.map((c) => {
+                  const open = c.en === OPEN_CITY;
+                  return (
+                    <SelectItem key={c.en} value={c.en} disabled={!open} className="font-arabic">
+                      <span className="flex items-center gap-2">
+                        {ar ? c.ar : c.en}
+                        {!open && <span className="rounded-full border border-primary/30 px-1.5 py-0.5 text-[10px] text-primary/70">{tx(PT.soon)}</span>}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Guests — wedding & malka usually split into two sections */}
+          <div className="space-y-3 wz-box">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="jx-lab">{tx(PT.guests)}</span>
+              <span className="wz-hint" aria-live="polite">{total ? tx(PT.total, { n: num(total) }) : tx(PT.guestsHint)}</span>
+            </div>
+            {splitGuests ? (
+              <>
+                <GuestRow label={tx(PT.men)} value={menGuests} onChange={setMenGuests} tx={tx} />
+                <GuestRow label={tx(PT.women)} value={womenGuests} onChange={setWomenGuests} tx={tx} />
+                <button type="button" onClick={() => setSplitGuests(false)} className="wz-link">{tx(PT.noSplit)}</button>
+              </>
+            ) : (
+              <>
+                <GuestRow label={tx(PT.all)} value={guests} onChange={setGuests} tx={tx} />
+                {canSplit && <button type="button" onClick={() => setSplitGuests(true)} className="wz-link">{tx(PT.split)}</button>}
+              </>
+            )}
+            {total > 0 && <HallSketch split={splitGuests} men={menGuests} women={womenGuests} guests={guests} kosha={eventType === "newborn"} tx={tx} />}
+          </div>
+
+          {/* Budget — optional; the bands are the site's own */}
+          <div className="space-y-3 wz-box">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="jx-lab" id="wz-budget">{tx(PT.budget)}</span>
+              <span className="wz-hint">{tx(PT.optional)}</span>
+            </div>
+            {budgetBand === "exact" ? (
+              <>
+                <div className="wz-money">
+                  <input ref={budgetInput} type="text" inputMode="numeric" autoFocus value={budget ? num(budget) : ""} aria-label={tx(PT.budgetAria)}
+                    onChange={(e) => { const v = digits(e.target.value); setBudget(v ? Math.min(5000000, parseInt(v, 10)) : 0); }} />
+                  <span>{sar}</span>
                 </div>
-              )}
-            </div>
+                <button type="button" className="wz-link" onClick={() => { setBudgetBand(""); setBudget(0); }}>{tx(PT.backBands)}</button>
+              </>
+            ) : (
+              <div className="wz-chips" role="group" aria-labelledby="wz-budget">
+                {BANDS.map(b => <button key={b.key} type="button" className="wz-chip" aria-pressed={budgetBand === b.key} onClick={() => setBudgetBand(budgetBand === b.key ? "" : b.key)}>{ar ? b.ar : b.en}</button>)}
+                <button type="button" className="wz-chip ghost" onClick={() => { setBudgetBand("exact"); setBudget(0); }}>{tx(PT.exact)}</button>
+              </div>
+            )}
+            <p className="wz-note">{tx(PT.budgetNote)}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
-            {/* City — Riyadh is the only city we can serve today; the rest
-                stay visible but disabled with their own "soon" tag. */}
-            <div className="space-y-2">
-              <Label className="font-arabic text-foreground">{isAr ? "المدينة" : "City"}</Label>
-              <Select value={city} onValueChange={setCity}>
-                <SelectTrigger className="h-12 rounded-xl font-arabic">
-                  <SelectValue placeholder={isAr ? "اختر مدينتك" : "Choose your city"} />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  {SAUDI_CITIES.map((c) => {
-                    const open = c.en === OPEN_CITY;
-                    return (
-                      <SelectItem
-                        key={c.en}
-                        value={c.en}
-                        disabled={!open}
-                        className="font-arabic"
-                      >
-                        <span className="flex items-center gap-2">
-                          {isAr ? c.ar : c.en}
-                          {!open && (
-                            <span className="rounded-full border border-primary/30 px-1.5 py-0.5 text-[10px] text-primary/70">
-                              {isAr ? "قريبًا" : "Soon"}
-                            </span>
-                          )}
-                        </span>
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Guests — wedding & malka usually split into two sections */}
-            <div className="space-y-3 rounded-2xl bg-secondary/50 p-3">
-              {splitGuests ? (
-                <>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label className="font-arabic text-foreground">{isAr ? "عدد الرجال" : "Men"}</Label>
-                      <NumberStepper
-                        value={menGuests} onChange={setMenGuests} min={0} max={5000} step={10}
-                        ariaLabel={isAr ? "عدد الرجال" : "Men count"}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-arabic text-foreground">{isAr ? "عدد النساء" : "Women"}</Label>
-                      <NumberStepper
-                        value={womenGuests} onChange={setWomenGuests} min={0} max={5000} step={10}
-                        ariaLabel={isAr ? "عدد النساء" : "Women count"}
-                      />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSplitGuests(false)}
-                    className="font-arabic text-[12.5px] text-primary underline underline-offset-4"
-                  >
-                    {isAr
-                      ? "ما تحدد التوزيع بعد؟ أدخل عدد الضيوف الإجمالي فقط"
-                      : "Not sure about the split? Enter the total guest count only"}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Label className="font-arabic text-foreground">{isAr ? "عدد الضيوف" : "Guest count"}</Label>
-                  <NumberStepper
-                    value={guests}
-                    onChange={setGuests}
-                    min={0}
-                    max={5000}
-                    step={10}
-                    ariaLabel={isAr ? "عدد الضيوف" : "Guest count"}
-                  />
-                  {canSplit && (
-                    <button
-                      type="button"
-                      onClick={() => setSplitGuests(true)}
-                      className="font-arabic text-[12.5px] text-primary underline underline-offset-4"
-                    >
-                      {isAr ? "تعرف التوزيع؟ أدخل عدد الرجال والنساء" : "Know the split? Enter men and women"}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-
-
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+/** One guest counter in the model's shape. The slider shows only once the owner approves its scale. */
+const GuestRow = ({ label, value, onChange, tx }: { label: string; value: number; onChange: (v: number) => void; tx: Tx }) => {
+  const slider = PLANNER.guestSlider;
+  const set = (v: number) => onChange(Math.max(0, Math.min(GUEST_MAX, v)));
+  return (
+    <div className="wz-grow jx-g">
+      <div className="jx-gtop">
+        <span className="jx-gl">{label}</span>
+        <div className="jx-gv" dir="ltr">
+          <button type="button" aria-label={`${tx(PT.less)}: ${label}`} disabled={value <= 0} onClick={() => set(value - GUEST_STEP)}>−</button>
+          <input type="text" inputMode="numeric" value={value || ""} placeholder="0" aria-label={tx(PT.countOf, { x: label })}
+            onChange={(e) => { const v = digits(e.target.value); set(v ? parseInt(v, 10) : 0); }} />
+          <button type="button" aria-label={`${tx(PT.more)}: ${label}`} disabled={value >= GUEST_MAX} onClick={() => set(value + GUEST_STEP)}>+</button>
+        </div>
+      </div>
+      {slider && (
+        <>
+          <input type="range" className="jx-range" min={0} max={slider.max} step={slider.step} value={Math.min(value, slider.max)} aria-label={tx(PT.slide, { x: label })}
+            style={{ ["--p" as string]: `${(Math.min(value, slider.max) / slider.max * 100).toFixed(1)}%` }} onChange={(e) => set(Number(e.target.value))} />
+          <div className="jx-scale" aria-hidden="true">{[0, .25, .5, .75, 1].map(f => <span key={f}>{f === 1 && GUEST_MAX > slider.max ? "+" : ""}{num(slider.max * f)}</span>)}</div>
+        </>
+      )}
+    </div>
   );
 };
 
 const DateField = ({
-  value, onSelect, labelAr, labelEn, isAr, locale, min, disabled,
+  value, onSelect, label, placeholder, locale, min, disabled,
 }: {
   value?: Date;
   onSelect: (d?: Date) => void;
-  labelAr: string; labelEn: string;
-  isAr: boolean;
+  label: string; placeholder: string;
   locale: typeof enUS;
   min: Date;
   disabled?: boolean;
@@ -296,16 +248,11 @@ const DateField = ({
         type="button"
         variant="outline"
         disabled={disabled}
-        className={cn(
-          "h-12 w-full justify-start rounded-xl px-4 text-start font-normal tabular-nums",
-          !value && "text-muted-foreground",
-        )}
+        className={cn("jx-date h-12 w-full justify-start rounded-xl px-4 text-start font-normal tabular-nums", !value && "text-muted-foreground")}
       >
         <CalendarIcon className="me-2 h-4 w-4 opacity-70" />
-        <span className="me-2 font-arabic text-xs text-foreground/60">{isAr ? labelAr : labelEn}</span>
-        <span dir={value ? "ltr" : "rtl"} className="tabular-nums font-arabic">
-          {value ? format(value, DISPLAY) : (isAr ? "يوم/شهر/سنة" : "DD/MM/YYYY")}
-        </span>
+        {label && <span className="me-2 font-arabic text-xs text-foreground/60">{label}</span>}
+        <span dir={value ? "ltr" : undefined} className="tabular-nums font-arabic">{value ? format(value, DISPLAY) : placeholder}</span>
       </Button>
     </PopoverTrigger>
     <PopoverContent className="w-auto p-0" align="start">
