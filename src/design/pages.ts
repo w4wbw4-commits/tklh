@@ -1,5 +1,5 @@
 /** Texts of the occasion pages (/weddings, /events, /conferences) as [Arabic, English].
- *  The Arabic is the site's existing wording, kept word for word; the English mirrors it. */
+ *  Existing wording with Omar-approved claim removals; the English mirrors it. */
 export type Pair = [string, string];
 export interface OccasionText { kicker: string; title: Pair; lead: Pair; listTitle: Pair; items: Pair[]; whyTitle: Pair; why: Pair; cta: Pair }
 export type OccasionKey = "weddings" | "events" | "conferences";
@@ -12,8 +12,8 @@ export const OCCASION_PAGES = {
       "Wedding planning in Saudi Arabia"
     ],
     "lead": [
-      "تكله — المنصة السعودية الأولى لتنسيق حفلات الزواج والأعراس. اختر القاعة، الكوشة، الضيافة، التصوير، والمنسق المعتمد بضغطة واحدة في الرياض وجدة والدمام.",
-      "TKLH, the first Saudi platform for planning weddings. Pick the hall, kosha, hospitality, photography and a certified planner in one click in Riyadh, Jeddah and Dammam."
+      "تكله لتنسيق حفلات الزواج والأعراس. اختر القاعة، الكوشة، الضيافة، التصوير، والمنسق المعتمد بضغطة واحدة في الرياض وجدة والدمام.",
+      "TKLH for planning weddings. Pick the hall, kosha, hospitality, photography and a certified planner in one click in Riyadh, Jeddah and Dammam."
     ],
     "listTitle": [
       "خدمات تنسيق الزواج عبر تكله",
@@ -46,8 +46,8 @@ export const OCCASION_PAGES = {
       "Why a wedding planner from TKLH?"
     ],
     "why": [
-      "كل منسقي الحفلات في تكله موثّقون، الأسعار شفافة، والمدفوعات محفوظة في حساب ضمان حتى إتمام الحفل بنجاح.",
-      "Every planner on TKLH is verified, prices are transparent, and payments are held in an escrow account until the event is completed successfully."
+      "كل منسقي الحفلات في تكله موثّقون، الأسعار شفافة.",
+      "Every planner on TKLH is verified, prices are transparent."
     ],
     "cta": [
       "ابدأ تنسيق حفل زواجك الآن",
@@ -61,8 +61,8 @@ export const OCCASION_PAGES = {
       "Party and event planning in Saudi Arabia"
     ],
     "lead": [
-      "من حفلات التخرج وأعياد الميلاد إلى الفعاليات المؤسسية واستقبال المواليد — تكله يجمع لك أفضل منسقي الحفلات في الرياض وجدة والدمام في مكان واحد.",
-      "From graduation parties and birthdays to corporate events and baby welcomes, TKLH brings the best event planners in Riyadh, Jeddah and Dammam together in one place."
+      "من حفلات التخرج وأعياد الميلاد إلى الفعاليات المؤسسية واستقبال المواليد — تكله يجمع لك منسقي الحفلات في الرياض وجدة والدمام في مكان واحد.",
+      "From graduation parties and birthdays to corporate events and baby welcomes, TKLH brings event planners in Riyadh, Jeddah and Dammam together in one place."
     ],
     "listTitle": [
       "ما الذي يقدمه منسقو تكله؟",
@@ -95,8 +95,8 @@ export const OCCASION_PAGES = {
       "Book your event planner in one click"
     ],
     "why": [
-      "قارن الأسعار، اطلع على التقييمات، واحجز المنسق الأنسب لمناسبتك — كل ذلك بأمان عبر حساب الضمان.",
-      "Compare prices, read the reviews and book the planner that suits your occasion, all safely through the escrow account."
+      "قارن الأسعار، اطلع على التقييمات، واحجز المنسق الأنسب لمناسبتك.",
+      "Compare prices, read the reviews and book the planner that suits your occasion."
     ],
     "cta": [
       "ابدأ تنسيق حفلتك الآن",
@@ -148,8 +148,8 @@ export const OCCASION_PAGES = {
       "Why TKLH for your conference?"
     ],
     "why": [
-      "منسقو مؤتمرات معتمدون، عقود واضحة، ودفعات محفوظة في حساب ضمان — لتركّز فقط على نجاح فعاليتك.",
-      "Certified conference planners, clear contracts and payments held in an escrow account, so you can focus only on the success of your event."
+      "منسقو مؤتمرات معتمدون، عقود واضحة، لتركّز فقط على نجاح فعاليتك.",
+      "Certified conference planners, clear contracts, so you can focus only on the success of your event."
     ],
     "cta": [
       "اطلب عرض إدارة مؤتمر",

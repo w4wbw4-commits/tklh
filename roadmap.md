@@ -22,8 +22,8 @@
 
 ## Phase 8 visual pass — batches 1–2 (customer pages)
 - [x] Batch 1: `/weddings`, `/events`, `/conferences`, `/packages`, `/about` in the homepage rhythm; `/packages` and `/weddings` reuse the homepage package cards and window.
-- [ ] Batch 1 claims on the three occasion pages («الأولى», «أفضل», «حساب ضمان») — wait on Omar's answer; kept word for word meanwhile.
-- [ ] Batch 2: `/v/:vendorId` — waits on Omar: how «أضف لطلبك» should work for a partner that is not in the price file.
+- [x] Batch 1: removed the first/best/escrow claims from the three occasion pages in Arabic and English (Omar approved); verified the live pages in both languages.
+- [ ] Batch 2: `/v/:vendorId` — price-file items and TKLH sale prices only; otherwise WhatsApp availability enquiry without personal data. Blocked by rule 2 number approval in the public-price review; no verified provider-to-price-file links exist in the current app, so none will be inferred from similar names. No database change.
 
 ## Phase 8 visual pass — batch 6, partner portal (first, by Omar's priority)
 - [x] Shared shell (sidebar, top bar, phone tab bar, page header, cards, status chips, tables, forms, empty and loading states).
