@@ -24,7 +24,7 @@
 - [x] Header pill and compact icon version; hero with rotating word, three-step pill, counts (+10 approved by Omar) and the oval mirror.
 - [x] «ليش تكله؟», «خدماتنا» tiles, «مميزات حلوة», «رسالتنا للمجتمع», wine footer; packages heading, tabs, basis line and one-card phone carousel.
 - [x] Side-by-side screenshots at 1440 and 390, English mode, no sideways scroll at 360 to 1920.
-- [ ] Light/dark button: hidden, waits on Omar's decision about dark mode for the customer site (site is locked to light).
+- [ ] Dark mode across the customer site (Omar's decision, 7 Dec 2026): a later, larger pass over every customer page; the homepage light/dark button stays hidden until then. Waits on Omar sending that pass. Partner portal and admin stay light.
 - [x] «عشان نكون الحل الأول»: kept word for word (Omar confirmed).
 
 ## Phase 8 visual pass — batches 1–2 (customer pages)
