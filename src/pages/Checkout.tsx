@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
-  Loader2, ArrowLeft, ArrowRight, ShieldCheck, Lock, BadgeCheck, CreditCard, Smartphone, Apple, Wallet,
+  Loader2, ArrowLeft, ArrowRight, BadgeCheck, CreditCard, Smartphone, Apple, Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
@@ -212,14 +212,6 @@ const Checkout = () => {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-border bg-card p-6 shadow-card">
-              <div className="flex items-center gap-3">
-                <Lock className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-xs text-foreground/65">{t("checkout.escrowDesc")}</p>
-                </div>
-              </div>
-            </section>
           </div>
 
           {/* Right: Summary */}

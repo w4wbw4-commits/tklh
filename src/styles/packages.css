@@ -56,9 +56,11 @@
   src: url(/__l5e/assets-v1/cab3d9f5-7279-491e-8b26-b66f5fa109c2/package-ibm-plex3.woff2) format('woff2');
 }
 
-.pkg-scope { font-family: 'IBM Plex Sans Arabic', sans-serif; color: hsl(var(--green)); letter-spacing: 0; }
+/* The store, order, booking, studio and dashboard (.tk-store) carry the approved model's own fonts and colours. */
+.pkg-scope:not(.tk-store) { font-family: 'IBM Plex Sans Arabic', sans-serif; color: hsl(var(--green)); }
+.pkg-scope { letter-spacing: 0; }
 .pkg-scope * { box-sizing: border-box; letter-spacing: 0; }
-.pkg-scope h1,.pkg-scope h2,.pkg-scope h3,.pkg-scope h4 { font-family: 'Reem Kufi', sans-serif; line-height: 1.65; }
+.pkg-scope:not(.tk-store) h1,.pkg-scope:not(.tk-store) h2,.pkg-scope:not(.tk-store) h3,.pkg-scope:not(.tk-store) h4 { font-family: 'Reem Kufi', sans-serif; line-height: 1.65; }
 .pkg-scope button { font-family: inherit; }
 .pkg-scope .pkg-service-card,.pkg-scope .pkg-option { height: auto; }
 .pkg-scope .pkg-service-card { display: flex; flex-direction: column; align-items: stretch; justify-content: start; padding: 0; white-space: normal; }

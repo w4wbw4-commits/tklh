@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Check, Coffee, ConciergeBell, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { V2 } from "@/data/tklhCatalog.v2";
 import { GUEST_MAX, GUEST_STEP, HOSP_PACKS, ROLES, type PackId, type RoleId } from "@/design/store";
 import { DEFAULT_EVENT, extras, num } from "@/lib/tklhPackages";
 import { useOrder } from "./OrderContext";
-import { Money, Step, useTx } from "./parts";
+import { HospArt, Money, Step, useTx, type HospArtId } from "./parts";
 
-const ART: Record<RoleId, LucideIcon> = { qahwaji: Coffee, sabbab: Coffee, hostess: ConciergeBell };
+const ART: Record<RoleId, HospArtId> = { qahwaji: "dalla", sabbab: "cup", hostess: "tray" };
 const PACKS: PackId[] = ["men", "women", "both"];
 /** Suggested team for a guest count, from the project's own coverage rules (the same ones the packages use). */
 const suggested = (men: number, women: number): Record<RoleId, number> => {
@@ -24,8 +24,8 @@ export function HospTab() {
     <div className="tkh-grid">{PACKS.map(k => { const P = HOSP_PACKS[k]; const on = isOn(k); const from = P.roles.reduce((sum, r) => sum + unit(r) * start[r], 0);
       const basis = k === "both" ? tx(`${GUEST_STEP} رجل و${GUEST_STEP} امرأة`, `${GUEST_STEP} men and ${GUEST_STEP} women`) : k === "men" ? tx(`${GUEST_STEP} رجل`, `${GUEST_STEP} men`) : tx(`${GUEST_STEP} امرأة`, `${GUEST_STEP} women`);
       return <button key={k} type="button" className={`tkc tkh-c${on ? " on" : ""}${k === "both" ? " wide" : ""}`} onClick={() => { setEdit({}); setPack(k); }}>
-        <span className="im">{k === "both" ? <span className="duo"><span className="tkh-art"><Coffee aria-hidden="true" /></span><span className="tkh-art"><ConciergeBell aria-hidden="true" /></span></span>
-          : <span className="tkh-art">{k === "men" ? <Coffee aria-hidden="true" /> : <ConciergeBell aria-hidden="true" />}</span>}</span>
+        <span className="im">{k === "both" ? <span className="duo"><span className="tkh-art"><HospArt art="dalla" /></span><span className="tkh-art"><HospArt art="tray" /></span></span>
+          : <span className="tkh-art"><HospArt art={k === "men" ? "dalla" : "tray"} /></span>}</span>
         <span className="tx"><b>{p(P.name)}</b><small>{p(P.sub)}</small><span className="pr"><span><em>{tx("يبدأ من", "Starts from")} · {basis}</em><Money n={from} /></span><span className="add">{on ? tx("مضافة", "Added") : tx("التفاصيل", "Details")}</span></span></span>
       </button>; })}</div>
   </>;
@@ -37,7 +37,7 @@ export function HospTab() {
   return <>
     <button type="button" className="tkpd-back" onClick={() => setPack(null)}><Back aria-hidden="true" />{tx("كل باقات الضيافة", "All hospitality packs")}</button>
     <div className="tkpd tkh-d">
-      <div className="tkh-gal">{P.roles.map(r => { const Icon = ART[r]; return <div key={r} className="tkh-art"><Icon aria-hidden="true" /><b>{p(ROLES[r].name)}</b><small>{tx("الصور الحقيقية قريبًا", "Real photos coming soon")}</small></div>; })}</div>
+      <div className="tkh-gal">{P.roles.map(r => { return <div key={r} className="tkh-art"><HospArt art={ART[r]} /><b>{p(ROLES[r].name)}</b><small>{tx("الصور الحقيقية قريبًا", "Real photos coming soon")}</small></div>; })}</div>
       <div className="tkpd-in"><span className="kick">{tx("باقة الضيافة", "Hospitality pack")}</span><h4>{p(P.name)}</h4><p>{p(P.sub)}</p>
         <div className="tkh-g">{sections.map(s => { const label = s === "men" ? tx("عدد الرجال", "Number of men") : tx("عدد النساء", "Number of women");
           return <div className="tkh-gl" key={s}><span>{label}</span><Step label={label} value={o.guests[s]} min={GUEST_STEP} max={GUEST_MAX} step={GUEST_STEP} onChange={n => setGuests(s, n)} /></div>; })}</div>

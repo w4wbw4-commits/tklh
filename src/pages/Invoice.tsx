@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Loader2, Printer, Download, ArrowLeft, ArrowRight, ShieldCheck, BadgeCheck } from "lucide-react";
+import { Loader2, Printer, Download, ArrowLeft, ArrowRight, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/tekillah/Logo";
 import { bookingsService, paymentsService, functionsService } from "@/domain";
@@ -242,12 +242,8 @@ const Invoice = () => {
           <div className="border-t border-border bg-secondary/30 p-6 text-center sm:p-8">
             <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-foreground/65">
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("checkout.badgeSecure")}
-              </span>
-              <span className="inline-flex items-center gap-1">
                 <BadgeCheck className="h-3.5 w-3.5 text-primary" /> {t("checkout.badgeSaudi")}
               </span>
-              <span>{t("invoice.escrowProtected")}</span>
             </div>
             <p className="mt-3 text-[11px] text-foreground/50">{t("invoice.thanks")}</p>
           </div>

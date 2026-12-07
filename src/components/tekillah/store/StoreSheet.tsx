@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Building2, Camera, Car, ChevronLeft, ChevronRight, Coffee, Drum, Flower2, Utensils, X, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Overlay, OverlayBar } from "@/components/tekillah/overlay/Overlay";
 import { tabRow } from "@/components/tekillah/overlay/tabRow";
 import { CATS, CAT_NAMES, PROMO, type Cat } from "@/design/store";
@@ -10,14 +10,13 @@ import "@/styles/packages.css";
 import "@/styles/store.css";
 import "@/styles/studio-pieces.css";
 import { useOrder } from "./OrderContext";
-import { Money, useTx } from "./parts";
+import { CatIcon, Money, useTx } from "./parts";
 import { VenueTab } from "./VenueTab";
 import { CrossSell, DecorTab } from "./DecorTab";
 import { HospTab } from "./HospTab";
 import { BandTab, DinnerTab, PhotoTab } from "./SimpleTabs";
 import { CarTab } from "./CarTab";
 
-const ICONS: Record<Cat, LucideIcon> = { venue: Building2, decor: Flower2, hosp: Coffee, dinner: Utensils, photo: Camera, band: Drum, car: Car };
 const VIEWS: Record<Cat, () => JSX.Element> = { venue: VenueTab, decor: DecorTab, hosp: HospTab, dinner: DinnerTab, photo: PhotoTab, band: BandTab, car: CarTab };
 
 /** The services store: one sheet, a tab per service, and a bottom bar with the order total. */
@@ -35,8 +34,8 @@ export default function StoreSheet() {
     <OverlayBar className="tks-hd"><Dialog.Title asChild><h3>{tx("خدماتنا", "Our services")}</h3></Dialog.Title>
       <span className="promo"><span>{p(PROMO.before)} <b>{p(PROMO.bold)}</b> {p(PROMO.after)}</span></span>
       <button type="button" className="tk-x" aria-label={tx("إغلاق الخدمات", "Close services")} onClick={o.closeStore}><X aria-hidden="true" /></button></OverlayBar>
-    <div className="tks-tabs" {...tabs.list}>{CATS.map(c => { const Icon = ICONS[c]; const n = count(c);
-      return <button key={c} type="button" {...tabs.tab(c)} onClick={() => o.openStore(c)}><Icon aria-hidden="true" />{p(CAT_NAMES[c])}{n > 0 && <i aria-label={tx(`${n} في طلبك`, `${n} in your order`)}>{n}</i>}</button>; })}</div>
+    <div className="tks-tabs" {...tabs.list}>{CATS.map(c => { const n = count(c);
+      return <button key={c} type="button" {...tabs.tab(c)} onClick={() => o.openStore(c)}><CatIcon cat={c} />{p(CAT_NAMES[c])}{n > 0 && <i aria-label={tx(`${n} في طلبك`, `${n} in your order`)}>{n}</i>}</button>; })}</div>
     <div className="tks-bd" key={cat} {...tabs.panel}><View /></div>
     <OverlayBar className={`tks-ft${xs ? " has-xs" : ""}`}>
       {xs}

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Building2, Check, ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
 import { Overlay } from "@/components/tekillah/overlay/Overlay";
 import { TempPhotoDot } from "@/components/tekillah/packages/PackageGallery";
 import type { Venue } from "@/data/tklhCatalog";
@@ -10,7 +10,7 @@ import { catOf, idOf, packageIncludes, storeVenues, venuePrice } from "@/lib/ord
 import { PACKAGE_VENUE, num } from "@/lib/tklhPackages";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { useOrder } from "./OrderContext";
-import { Money, useTx } from "./parts";
+import { Money, NoPhoto, useTx } from "./parts";
 
 const en = (word: string) => VENUE_WORDS_EN[word] ?? word;
 
@@ -25,7 +25,7 @@ export function VenueTab() {
     <div className="tks-lede"><p>{tx("القاعة الأساسية لباقاتنا أمسية أحلى الليالي، أو منتجع من اختيارك. السعر لليلة كاملة بقسمين.", "Our packages' main hall is Amsiyat Ahla Al-Layali, or a resort of your choice. The price is for a full night with both sections.")}</p></div>
     <div className="tks-grid">{venues.map(v => { const price = venuePrice(v); const on = o.has(`venue:${v.id}`); const n = v.photos.length; const name = tx(v.name, VENUE_NAME_EN[v.id] ?? v.name);
       return <button key={v.id} type="button" className={`tkc tkc-v${on ? " on" : ""}`} aria-haspopup="dialog" aria-label={tx(`تفاصيل ${name}`, `Details of ${name}`)} onClick={() => setOpen(v.id)}>
-        <span className={`im${n ? "" : " none"}`}>{n ? <><img {...catalogImg(v.photos[0], "thumb")} alt="" />{v.tempPhotos && <TempPhotoDot />}</> : <><Building2 aria-hidden="true" /><span>{soon}</span></>}
+        <span className={`im${n ? "" : " none"}`}>{n ? <><img {...catalogImg(v.photos[0], "thumb")} alt="" />{v.tempPhotos && <TempPhotoDot />}</> : <NoPhoto title={tx("القاعة", "The hall")} sub={name} note={soon} />}
           {v.id === PACKAGE_VENUE && <span className="cls">{tx("قاعة باقاتنا", "Our packages' hall")}</span>}{n > 1 && <span className="vn">{tx(`${n} صور`, `${n} photos`)}</span>}</span>
         <span className="tx"><b>{name}</b><small>{tx(`${v.type} · ${v.area} · ${num(v.capMen)} رجل و${num(v.capWomen)} امرأة`, `${en(v.type)} · ${en(v.area)} · ${num(v.capMen)} men and ${num(v.capWomen)} women`)}</small>
           <span className="pr"><span>{price != null ? <Money n={price} /> : tx("السعر عند التأكيد", "Price on confirmation")}</span>{inPackage && !on ? <span className="in">{tx("داخل باقتك", "In your package")}</span> : <span className="add">{on ? tx("مضافة", "Added") : tx("التفاصيل", "Details")}</span>}</span></span>
@@ -53,7 +53,7 @@ function VenueWindow({ venue: v, onClose }: { venue: Venue | null; onClose: () =
           onTouchStart={e => { startX.current = e.touches[0].clientX; }}
           onTouchEnd={e => { if (startX.current === null || pics.length < 2) return; const dx = e.changedTouches[0].clientX - startX.current; startX.current = null; if (Math.abs(dx) > 40) move((dx < 0) !== ar ? 1 : -1); }}>
           {pics.length ? <><img key={pics[i]} {...catalogImg(pics[i], "card", true)} alt={tx(`${name} · صورة ${i + 1}`, `${name} · photo ${i + 1}`)} />{v.tempPhotos && <TempPhotoDot />}</>
-            : <div className="none"><Building2 aria-hidden="true" /><span>{tx("الصور الحقيقية قريبًا", "Real photos coming soon")}</span></div>}
+            : <div className="none"><NoPhoto title={tx("القاعة", "The hall")} sub={name} note={tx("الصور الحقيقية قريبًا", "Real photos coming soon")} /></div>}
           {pics.length > 1 && <><button type="button" className="nv p" aria-label={tx("الصورة السابقة", "Previous photo")} onClick={() => move(-1)}><Prev aria-hidden="true" /></button>
             <button type="button" className="nv n" aria-label={tx("الصورة التالية", "Next photo")} onClick={() => move(1)}><Next aria-hidden="true" /></button><span className="ct ltr">{i + 1} / {pics.length}</span></>}
         </div>

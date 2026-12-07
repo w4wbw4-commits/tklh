@@ -85,24 +85,26 @@
 .tkz-hd .tk-x{flex:none}
 .tkz-st.photo .tkz-v{visibility:hidden}
 .tkz-no3d{position:absolute;bottom:12px;inset-inline:12px;margin:0;font-size:12px;line-height:1.5;padding:6px 10px;border-radius:8px;background:rgba(241,235,221,.92);color:#31361F}
+/* the model's own sizes with a mouse; 44px touch targets on touch screens */
+@media (pointer:coarse){
 .tkz-pc button{min-height:44px}
 .tkz-seg button{height:44px;line-height:44px}
 .tkz-vt button{height:44px}
 .tkz-sw button{min-width:44px;min-height:44px}
 .tkz-pal button{min-height:44px}
 .tkz-rm{min-height:44px;display:inline-flex;align-items:center}
+}
 .tkz-ls small{direction:ltr;unicode-bidi:isolate}
 .tkz-ls small.in{direction:inherit;unicode-bidi:normal}
 .tkz-pc button.in{cursor:default;color:var(--ink3);background:var(--paper2)}
 .tkz-ft .sum b .sar{font-size:.55em}
 .tkz-lb{background:transparent}
-.tkz-saved{display:block;flex:1 1 100%;font-size:12.5px;line-height:1.6;color:hsl(var(--foreground) / .84)}
+.tkz-saved{display:block;flex:1 1 100%;font-size:12px;line-height:1.6;color:var(--ink2)}
 .tkz-saved b{font-weight:700}
 .tk-store .tkc .pr .in{font-family:var(--f-u);font-size:12.5px;font-weight:500;direction:inherit;white-space:nowrap;padding:5px 12px;border-radius:999px;background:var(--paper2);color:var(--ink2)}
-.tkz-ft .sum b.pk{font-family:var(--f-u);font-weight:700;font-size:16px}
 .tkc3.inpk>button.tx{cursor:default}
 .tks-xs .ic.cube{color:var(--wine)}
-.dark .tks-xs .ic.cube{color:hsl(39 38% 78%)}
+.dark .tks-xs .ic.cube{color:#E3D2AF}
 @media (max-width:980px){
   .tkz-p{top:0;left:0;transform:none;animation:none;width:100vw;height:100dvh;border-radius:0}
   .tkz-hd{padding:12px 16px 6px}.tkz-pc{padding:4px 16px 10px}

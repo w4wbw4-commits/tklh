@@ -281,4 +281,6 @@
 - [x] Planner result: a selected package shows its fixed price and contents without line prices (Omar, 7 Dec 2026).
 - [x] Phase 8 batch 4: `/auth`, the four partner sign-in pages and the legal pages restyled (centred card, chair mark, contents list); wording and sign-in logic unchanged.
 - [x] Phase 8 batch 5: `/checkout`, `/success`, `/invoice`, `/dashboard` checked; spacing fixes only (invoice toolbar on phones, consent tick box, visitor dashboard tabs and padding).
-- [ ] Waiting on Omar: `/forgot-password` and `/reset-password` restyle, existing texts flagged in the batch 4/5 report (escrow wording on checkout, «ليلتك» on the invoice, long dash and flag emoji on sign-in).
+- [ ] Waiting on Omar: `/forgot-password` and `/reset-password` restyle.
+- [x] Replica R2, screens 1 to 4: package window, services store, suggestion strip and 3D studio, order pill and drawer follow the final model; checkout and invoice leftover claims removed.
+- [ ] Replica R2, screens 5 to 7: the three «ثبّت طلبك» steps, «لوحة زواجك» and its tabs, shared motion check; then English and dark checks of the R2 screens.

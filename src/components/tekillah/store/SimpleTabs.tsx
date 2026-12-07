@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { Camera, Check, ChevronLeft, ChevronRight, Drum, Utensils, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { V2 } from "@/data/tklhCatalog.v2";
 import { GUEST_MAX, GUEST_STEP, PHOTO_EN } from "@/design/store";
 import { DEFAULT_EVENT, extras } from "@/lib/tklhPackages";
 import { useOrder } from "./OrderContext";
-import { Money, Step, useTx } from "./parts";
+import { Money, NoPhoto, Step, useTx } from "./parts";
 
 /** A row sold by quantity: name, one line, price for the chosen quantity, stepper, add / added. */
-function QRow({ k, name, desc, unit, qty, min = 1, step = 1, fixed, Icon, onQty }: { k: string; name: string; desc: string; unit: number; qty: number; min?: number; step?: number; fixed?: boolean; Icon: LucideIcon; onQty?: (n: number) => void }) {
+function QRow({ k, name, desc, unit, qty, min = 1, step = 1, fixed, label, onQty }: { k: string; name: string; desc: string; unit: number; qty: number; min?: number; step?: number; fixed?: boolean; label: string; onQty?: (n: number) => void }) {
   const o = useOrder(); const { tx } = useTx(); const line = o.lineOf(k); const q = fixed ? 1 : line?.qty ?? qty;
-  return <div className={`tkq-it${line ? " on" : ""}`}><span className="ic"><Icon aria-hidden="true" /></span><div><b>{name}</b><small>{desc}</small></div>
+  return <div className={`tkq-it${line ? " on" : ""}`}><span className="ic"><NoPhoto small title={label} /></span><div><b>{name}</b><small>{desc}</small></div>
     <span className="p"><Money n={unit * q} /></span>
     {!fixed && <Step label={name} value={q} min={min} max={5000} step={step} onChange={n => (line ? o.put({ key: k, qty: n }, true) : onQty?.(n))} />}
     <button type="button" className="sw" aria-pressed={!!line} aria-label={`${line ? tx("مضاف", "Added") : tx("أضف", "Add")}: ${name}`} onClick={() => (line ? o.remove(k) : o.put({ key: k, qty: q }))}>{line ? tx("مضاف", "Added") : tx("أضف", "Add")}</button></div>;
@@ -27,8 +27,8 @@ export function DinnerTab() {
   return <>
     <Guests note={tx("الذبيحة لـ 20 رجل · البوفيه بعدد الضيوف", "One sheep per 20 men · the buffet follows the guest count")} />
     <div className="tkq">
-      <QRow k="dinner:cook" Icon={Utensils} name={tx("طبخ الذبايح", "Cooking the sheep")} desc={tx("الذبايح عليكم وحنا نطبخ ونقدم مع المشاريب والماء والجريش والقرصان · السعر للذبيحة", "You bring the sheep, we cook and serve with drinks, water, jareesh and qursan · price per sheep")} unit={V2.dinner.cook.solo} qty={q.cook ?? sheep} onQty={n => setQ(s => ({ ...s, cook: n }))} />
-      <QRow k="dinner:buffet" Icon={Utensils} name={tx("بوفيه", "Buffet")} desc={tx("12 سخان · السعر للشخص · للنساء، وللرجال بدل الذبايح أو معها", "12 warmers · price per person · for women, and for men instead of the sheep or with them")} unit={V2.dinner.buffet.solo} qty={q.buffet ?? o.guests.women} min={10} step={10} onQty={n => setQ(s => ({ ...s, buffet: n }))} />
+      <QRow k="dinner:cook" label={tx("العشاء", "Dinner")} name={tx("طبخ الذبايح", "Cooking the sheep")} desc={tx("الذبايح عليكم وحنا نطبخ ونقدم مع المشاريب والماء والجريش والقرصان · السعر للذبيحة", "You bring the sheep, we cook and serve with drinks, water, jareesh and qursan · price per sheep")} unit={V2.dinner.cook.solo} qty={q.cook ?? sheep} onQty={n => setQ(s => ({ ...s, cook: n }))} />
+      <QRow k="dinner:buffet" label={tx("العشاء", "Dinner")} name={tx("بوفيه", "Buffet")} desc={tx("12 سخان · السعر للشخص · للنساء، وللرجال بدل الذبايح أو معها", "12 warmers · price per person · for women, and for men instead of the sheep or with them")} unit={V2.dinner.buffet.solo} qty={q.buffet ?? o.guests.women} min={10} step={10} onQty={n => setQ(s => ({ ...s, buffet: n }))} />
     </div>
   </>;
 }
@@ -38,8 +38,8 @@ export function BandTab() {
   return <>
     <div className="tks-lede"><p>{tx("عرضة نجدية وسامري، 4 ساعات.", "Najdi ardah and samri, 4 hours.")}</p></div>
     <div className="tkq">
-      <QRow k="band:b10" Icon={Drum} fixed name={tx("فرقة 10 أشخاص", "Band of 10")} desc={tx("عرضة نجدية وسامري · 4 ساعات", "Najdi ardah and samri · 4 hours")} unit={V2.band.ten.solo} qty={1} />
-      <QRow k="band:extra" Icon={Drum} name={tx("شخص إضافي في الفرقة", "Extra band member")} desc={tx("فوق العشرة", "On top of the ten")} unit={V2.band.extra.solo} qty={extra} onQty={setExtra} />
+      <QRow k="band:b10" label={tx("الفرقة", "The band")} fixed name={tx("فرقة 10 أشخاص", "Band of 10")} desc={tx("عرضة نجدية وسامري · 4 ساعات", "Najdi ardah and samri · 4 hours")} unit={V2.band.ten.solo} qty={1} />
+      <QRow k="band:extra" label={tx("الفرقة", "The band")} name={tx("شخص إضافي في الفرقة", "Extra band member")} desc={tx("فوق العشرة", "On top of the ten")} unit={V2.band.extra.solo} qty={extra} onQty={setExtra} />
     </div>
   </>;
 }
@@ -55,7 +55,7 @@ export function PhotoTab() {
     return <>
       <button type="button" className="tkpd-back" onClick={() => setOpen(null)}><Back aria-hidden="true" />{tx("كل باقات التصوير", "All photography packages")}</button>
       <div className="tkpd">
-        <div className="tkpd-gal">{[0, 1, 2].map(j => <div key={j}><Camera aria-hidden="true" />{j === 0 && tx("صور من شغل المصور قريبًا", "Photos of the photographer's work coming soon")}</div>)}</div>
+        <div className="tkpd-gal">{[0, 1, 2].map(j => <div key={j}><i aria-hidden="true" />{j === 0 && tx("صور من شغل المصور قريبًا", "Photos of the photographer's work coming soon")}</div>)}</div>
         <div className="tkpd-in"><span className="kick">{sectionName(side)} · {tx(`الباقة ${i + 1}`, `Package ${i + 1}`)}</span><h4>{t.n}</h4><p>{t.hours}</p>
           <ul>{t.includes.map(x => <li key={x}><Check aria-hidden="true" /><span>{x}</span></li>)}</ul>
           <div className="tkcar-pr"><small>{tx("سعر الباقة", "Package price")}</small><b><Money n={pack.solo} /></b></div>
