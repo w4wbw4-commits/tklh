@@ -41,7 +41,8 @@ export const useVendorBookingFeed = (vendorId?: string | null, channelKey = "fee
       });
     };
     refresh();
-    const unsubscribe = bookingsService.subscribeVendorBookings(vendorId, refresh);
+    // Unique channel: the overview and the day manager it opens both read this feed at once.
+    const unsubscribe = bookingsService.subscribeVendorBookingsUnique(vendorId, refresh);
     const channel = availabilityService.subscribeToVendorAvailability(
       `${channelKey}-avail-${vendorId}`,
       vendorId,

@@ -25,7 +25,8 @@
 - [x] Screens 1–2: overview `/partner`, bookings `/partner/bookings` (requests tab).
 - [ ] Screens 3–13: calendar, checklists, reports, invoices, analytics, reviews, activity, pricing, packages, profile, notifications — wait on Omar's next message.
 - [ ] Sign-in pages (`/partner/login`, `/register`, `/forgot-password`, `/status`) — belong with batch 4 unless Omar says otherwise.
-- [ ] Owner decisions: day manager crash from the overview (existing fault), English mode still laid out right-to-left, display font on page titles.
+- [x] Day manager opens from the overview (Omar approved the fix).
+- [ ] Owner decisions: English mode still laid out right-to-left, display font on page titles.
 
 ## Phase 7 «ثبّت طلبك» and «لوحة زواجك»
 - [x] Phase 4 follow-ups: «داخل الباقة» in the package studio strip, locked kosha tab with a package, store bar line.
