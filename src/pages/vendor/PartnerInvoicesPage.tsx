@@ -75,7 +75,7 @@ const PartnerInvoicesPage = () => {
 
   const receivable = invoices.reduce((a, inv) => a + remainingOf(inv), 0);
   const receivableCount = invoices.filter((inv) => remainingOf(inv) > 0).length;
-  const counts = invoices.reduce((a, inv) => { a[payState(inv)]++; return a; }, { paid: 0, deposit: 0, unpaid: 0 } as Record<PayState, number>);
+  const counts = invoices.reduce((a, inv) => { a[payState(inv)]++; return a; }, { paid: 0, deposit: 0, unpaid: 0, cancelled: 0 } as Record<PayState, number>);
   const shown = filter === "all" ? invoices : invoices.filter((inv) => payState(inv) === filter);
 
   const markPaid = async (inv: Invoice) => {
