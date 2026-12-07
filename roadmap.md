@@ -20,6 +20,13 @@
 
 # Task roadmap
 
+## Replica phase R1 — customer homepage, exact copy of the approved final model
+- [x] Header pill and compact icon version; hero with rotating word, three-step pill, counts (+10 approved by Omar) and the oval mirror.
+- [x] «ليش تكله؟», «خدماتنا» tiles, «مميزات حلوة», «رسالتنا للمجتمع», wine footer; packages heading, tabs, basis line and one-card phone carousel.
+- [x] Side-by-side screenshots at 1440 and 390, English mode, no sideways scroll at 360 to 1920.
+- [ ] Light/dark button: hidden, waits on Omar's decision about dark mode for the customer site (site is locked to light).
+- [ ] «عشان نكون الحل الأول»: kept word for word, waits on Omar's answer.
+
 ## Phase 8 visual pass — batches 1–2 (customer pages)
 - [x] Batch 1: `/weddings`, `/events`, `/conferences`, `/packages`, `/about` in the homepage rhythm; `/packages` and `/weddings` reuse the homepage package cards and window.
 - [x] Batch 1: removed the first/best/escrow claims from the three occasion pages in Arabic and English (Omar approved); verified the live pages in both languages.

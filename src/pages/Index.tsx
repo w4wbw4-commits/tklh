@@ -10,6 +10,16 @@ import { Preloader } from "@/components/tekillah/Preloader";
 import { WhatsAppFab } from "@/components/tekillah/WhatsAppFab";
 import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
+import "@/styles/replica.css";
+import "@/styles/replica-extra.css";
+import { HomeHeader } from "@/components/tekillah/replica/HomeHeader";
+import { HomeHero } from "@/components/tekillah/replica/HomeHero";
+import { HomeWhy } from "@/components/tekillah/replica/HomeWhy";
+import { HomeSoon } from "@/components/tekillah/replica/HomeSoon";
+import { HomeMessage } from "@/components/tekillah/replica/HomeMessage";
+import { HomeFooter } from "@/components/tekillah/replica/HomeFooter";
+import { ReplicaDefs, useFlowReveals } from "@/components/tekillah/replica/parts";
+import { useTranslation } from "react-i18next";
 import { PackagesStage } from "@/components/tekillah/packages/PackagesStage";
 import { ServicesSection } from "@/components/tekillah/store/ServicesSection";
 
@@ -73,50 +83,25 @@ const Index = () => {
   // Links such as /#tklh-packages land on their section, clear of the header.
   const { hash, key } = useLocation();
   useEffect(() => { if (hash) scrollToHashSection(); }, [hash, key]);
+  const { i18n } = useTranslation(); useFlowReveals(i18n.language);
   return (
-    <main className="customer-home min-h-screen bg-background">
+    <main className="customer-home r1 min-h-screen bg-background">
       <Preloader />
       <SEO
         title="خطط لزواجك ومناسباتك واحجزها في مكان واحد"
         description="تِكله — منصه تسهل وتسرع لك هم الزواج والملكة والمناسبات في مكان واحد ، بدون حوسة المشاوير . حنا لك تِكله !"
         canonical="https://tklh.sa/"
       />
-      <ScrollProgress />
-      <Navbar />
-      <Hero />
-      <PackagesStage />
+      {/* Replica R1: the approved final model, section by section. Earlier sections stay in the code, unused. */}
+      <ReplicaDefs />
+      <HomeHeader />
+      <HomeHero />
+      <PackagesStage replica />
+      <HomeWhy />
       <ServicesSection />
-
-
-      <LazyVisible minHeight="50vh" fallback={<SectionSkeleton minHeight="50vh" />}>
-        <Suspense fallback={<SectionSkeleton minHeight="50vh" />}>
-          <ProblemSolutionAbout />
-        </Suspense>
-      </LazyVisible>
-
-
-      <LazyVisible minHeight="60vh" fallback={<SectionSkeleton minHeight="60vh" />}>
-        <Suspense fallback={<SectionSkeleton minHeight="60vh" />}>
-          <OccasionsSection />
-        </Suspense>
-      </LazyVisible>
-      <LazyVisible minHeight="50vh" fallback={<SectionSkeleton minHeight="50vh" />}>
-        <Suspense fallback={<SectionSkeleton minHeight="50vh" />}>
-          <UpcomingFeatures />
-        </Suspense>
-      </LazyVisible>
-
-
-      <LazyVisible minHeight="40vh" fallback={<SectionSkeleton minHeight="40vh" />}>
-        <Suspense fallback={<SectionSkeleton minHeight="40vh" />}>
-          <Mission />
-        </Suspense>
-      </LazyVisible>
-      <LazyVisible minHeight="30vh" fallback={<SectionSkeleton minHeight="30vh" />}>
-        <Suspense fallback={<SectionSkeleton minHeight="30vh" />}>
-          <Footer />
-        </Suspense>
-      </LazyVisible>
+      <HomeSoon />
+      <HomeMessage />
+      <HomeFooter />
       <WhatsAppFab />
     </main>
   );

@@ -35,13 +35,14 @@ function tiles(): Tile[] {
 /** Homepage section «خدماتنا»: a tile opens the store sheet on its tab (and sub-tab for decor). */
 export function ServicesSection() {
   const { openStore } = useOrder(); const { tx, p, sar, dir } = useTx();
-  return <section id="tklh-services" className="tk-store pkg-scope prov" dir={dir}><div className="pkg-container">
-    <div className="prov-hd"><h2>{tx("خدماتنا", "Our services")}</h2><p>{tx("خذ أي خدمة لحالها، بنفس جودة باقاتنا.", "Take any service on its own, with the same quality as our packages.")}</p>
+  return <div className="tkr" dir={dir}><section id="tklh-services" className="tk-store pkg-scope prov"><div className="wrap">
+    <div className="sh"><h2 className="rv-mask">{tx("خدماتنا", "Our services")}</h2><p data-tk-rv="">{tx("خذ أي خدمة لحالها، بنفس جودة باقاتنا.", "Take any service on its own, with the same quality as our packages.")}</p>
       <span className="promo-s"><span>{p(PROMO.before)} <b>{p(PROMO.bold)}</b> {p(PROMO.after)}</span></span></div>
-    <div className="tiles">{tiles().map(t => <button key={`${t.cat}-${t.sub ?? ""}`} type="button" className="tile" aria-haspopup="dialog" onClick={() => openStore(t.cat, t.sub)}>
-      <span className="ph">{t.img ? <img {...catalogImg(t.img, "thumb")} alt="" /> : t.site ? <img src={t.site} alt="" loading="lazy" decoding="async" {...CAR_THUMB_SIZE} /> : <t.Icon aria-hidden="true" />}</span>
+    <div className="tiles" data-tk-rv="st">{tiles().map(t => <button key={`${t.cat}-${t.sub ?? ""}`} type="button" className="tile" aria-haspopup="dialog" onClick={() => openStore(t.cat, t.sub)}>
+      {/* A service without a photo shows the official chair mark on dark olive, as in the approved model. */}
+      <span className={`ph${t.img || t.site ? "" : " np"}`}>{t.img ? <img {...catalogImg(t.img, "thumb")} alt="" /> : t.site ? <img src={t.site} alt="" loading="lazy" decoding="async" {...CAR_THUMB_SIZE} /> : <><i aria-hidden="true" /><em aria-hidden="true">{p(t.name)}</em></>}</span>
       <b>{p(t.name)}</b><small>{p(t.line)}</small>
-      <span className="fr">{t.from != null ? <>{tx("تبدأ من", "Starts from")} <b>{num(t.from)}</b> {sar}</> : tx("السعر عند التأكيد", "Price on confirmation")}</span>
+      <span className="fr">{t.from != null ? <>{tx("تبدأ من", "Starts from")} <b>{num(t.from)}</b> <span className="sar" aria-hidden="true">{"\u20C1"}</span><span className="sr-only">{sar}</span></> : tx("السعر عند التأكيد", "Price on confirmation")}</span>
     </button>)}</div>
-  </div></section>;
+  </div></section></div>;
 }

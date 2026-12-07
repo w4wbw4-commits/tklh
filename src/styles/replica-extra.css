@@ -1,0 +1,94 @@
+/* Replica R1: the few rules the approved model does not carry because this project differs
+   (class-based dark theme, React wrappers, the official chair mark, project price labels).
+   The model's own rules live in replica.css (generated); keep additions here. */
+@font-face{font-family:"SAR";src:url(/fonts/saudi_riyal.woff2) format("woff2");unicode-range:U+20C1;font-display:swap}
+
+/* the page paper and its grain, as the model's body */
+.customer-home.r1{background:#F1EBDD;position:relative}
+.dark .customer-home.r1{background:#31361F}
+.customer-home.r1::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dark .customer-home.r1::after{opacity:.25}
+.customer-home.r1>.tkr,.customer-home.r1>section{position:relative;z-index:1}
+.customer-home.r1>.tkr{background:transparent}
+
+/* header: the wrapper carries the model's sticky bar */
+.customer-home.r1>.tkr.tkr-hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;overflow:visible;pointer-events:none;background:transparent}
+.tkr.tkr-hd .hd{position:relative;top:auto}
+.tkr .hd .tg{color:var(--ink)}
+.tkr .hd nav a,.tkr .hd .act .btn,.tkr .hd .tg{min-height:40px}
+/* phones: every control keeps a 44px touch area without changing the look */
+@media (pointer:coarse){.tkr .hd .tg,.tkr .hd.cp nav a,.tkr .hd.cp .act .btn{position:relative}.tkr .hd .tg::before,.tkr .hd.cp nav a::after,.tkr .hd.cp .act .btn::before{content:"";display:block!important;position:absolute;inset:-4px;background:none;transform:none}}
+
+/* the promise in the three-step pill carries the official chair mark (never a drawn chair) */
+.tkr .hpill .hp-chair{flex:none;width:13px;height:21px;background:currentColor;-webkit-mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;mask:url(/tklh-chair-mark-s.png) center/contain no-repeat;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.tkr .hp-it.on .hp-chair{transform:scale(1.12)}
+@media (prefers-reduced-motion:no-preference){.tkr .hp-it.on .hp-chair{animation:tkr-hpChair .8s cubic-bezier(.16,1,.3,1) both}}
+.dark .tkr .hp-th{background:#E3D2AF}
+.dark .tkr .hp-it.on{color:#31361F}
+.dark .tkr .hpill.we .hp-th{background:#6E2B37}
+.dark .tkr .hpill.we .hp-we.on{color:#F1EBDD}
+
+/* services: tiles without a photo */
+.tkr .tk-store.prov{overflow:visible}
+.tkr .tile{box-sizing:border-box}
+.tkr .tile .ph{margin-bottom:0}
+.tkr .tile .ph.np{background:#31361F;color:#F1EBDD;align-content:center;gap:6px}
+.tkr .tile .ph.np i{display:block;width:30px;height:52px;background:rgba(241,235,221,.5);-webkit-mask:url(/tklh-chair-mark.png) center/contain no-repeat;mask:url(/tklh-chair-mark.png) center/contain no-repeat}
+.tkr .tile .ph.np em{font-style:normal;font-family:var(--f-d);font-weight:700;font-size:clamp(14px,1.2vw,19px);line-height:1.3;padding-inline:8px}
+.tkr .tile>b,.tkr .tile>small,.tkr .tile .fr{padding-inline:0}
+.tkr .tile .fr .sar{font-size:.95em}
+.tkr .prov .sh{gap:12px}
+@media (max-width:640px){.tkr .prov .promo-s{border-radius:18px;text-align:center;font-size:13px}}
+
+/* footer: the registration line the site must keep */
+.tkr .ft .ft-cr{opacity:.8;white-space:nowrap;margin-inline-end:auto}
+.tkr.tkr-ft{overflow:visible;background:transparent}
+.tkr .tk-store.prov .sh h2{font-family:var(--f-d);font-weight:700;line-height:1.25}
+
+/* packages: the model's heading and tabs sit on the paper above the full-width curtain */
+.stg-r1{background:transparent}
+.stg-r1>.tkr{background:transparent;overflow:visible}
+.tkr .pk{padding-block:56px 0!important}
+.stg-r1 .stg{padding-top:0;margin-top:10px;box-shadow:0 50px 90px -60px rgba(30,33,19,.75)}
+.stg-r1 .stg::before{background:linear-gradient(hsl(155 41% 7% / .1) 0,hsl(155 41% 7% / .1) 82%,hsl(155 41% 7% / .8) 100%)}
+.stg-r1 .stg-basis{padding:16px 20px 0;font-size:13px;color:rgba(49,54,31,.5);font-family:"Thmanyah Sans",system-ui,sans-serif}
+.dark .stg-r1 .stg-basis{color:rgba(241,235,221,.5)}
+.tkr .pkt button{min-height:44px;box-sizing:border-box}
+.tkr .pkt-pp{position:relative}
+.tkr .pkt-pp::after{content:"";position:absolute;inset:-5px}
+.tkr .sh h2{font-family:var(--f-d)!important;font-weight:700!important;letter-spacing:0}
+@media (max-width:760px){.tkr .ft .grid>div:not(:first-child) li,.tkr .ft .grid>div:not(:first-child) li a{min-height:44px}.tkr .ft .ft-ct a{min-height:44px}}
+/* English runs longer: the three-step pill stays inside a phone screen */
+@media (max-width:480px){.tkr[dir="ltr"] .hpill{font-size:12px;gap:1px}.tkr[dir="ltr"] .hp-it{padding-inline:7px;gap:4px;height:40px}.tkr[dir="ltr"] .hpill svg{width:14px;height:14px}}
+
+/* The site's general text rules (line spacing 1.85, heading sizes) must not leak into the model's sections. */
+.customer-home .tkr :where(p,span,div,a,li,button,b,em,i,small,h4){line-height:inherit}
+.customer-home .tkr :where(p){font-size:inherit}
+.customer-home .tkr :where(h1,h2,h3){font-weight:700;line-height:1.25;font-size:inherit}
+.tkr :where(a,button){font-weight:inherit}
+
+/* Phones: the packages stage shows one card at a time with arrows and name chips, as in the model. */
+.stg-r1 .stg.one{--cw1:265px;--gap1:20px;overflow:clip;height:521px;touch-action:pan-y}
+.stg-r1 .stg.one .pkg-container{padding-inline:0;max-width:none}
+.stg-r1 .stg.one .stg-row{--w:var(--cw1);flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:var(--gap1);padding:30px 0 0;transform:translateX(calc((var(--i) - 1) * (var(--cw1) + var(--gap1))));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.stg-r1[dir="ltr"] .stg.one .stg-row{transform:translateX(calc((1 - var(--i)) * (var(--cw1) + var(--gap1))))}
+.stg-r1 .stg.one .stg-hold,.stg-r1 .stg.one .stg-hold.pick{--w:var(--cw1);order:0;margin-top:0;opacity:.4;transform:scale(.9);transition:opacity .4s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.stg-r1 .stg.one .stg-hold.cur{opacity:1;transform:none;z-index:2}
+.stg-r1 .stg.one .stg-hold:not(.cur) .stg-photo{visibility:hidden}
+.stg-r1 .stg-nav{position:absolute;top:50%;z-index:5;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(49,54,31,.12);background:#F1EBDD;color:#31361F;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);cursor:pointer}
+.stg-r1 .stg-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stg-r1 .stg-nav.p{right:8px}.stg-r1 .stg-nav.n{left:8px}
+.stg-r1[dir="ltr"] .stg-nav.p{right:auto;left:8px}.stg-r1[dir="ltr"] .stg-nav.n{left:auto;right:8px}
+.stg-r1[dir="ltr"] .stg-nav svg{transform:scaleX(-1)}
+.stg-r1 .stg-nav:disabled{opacity:.35;cursor:default}
+.stg-r1 .stg-dots{display:flex;justify-content:center;gap:8px;padding:16px 20px 0}
+.stg-r1 .stg-dots button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(49,54,31,.22);background:transparent;color:rgba(49,54,31,.7);font:500 13px "Thmanyah Sans",system-ui,sans-serif;cursor:pointer}
+.stg-r1 .stg-dots button.on{background:#31361F;border-color:#31361F;color:#F1EBDD}
+.stg-r1 .stg-nav:focus-visible,.stg-r1 .stg-dots button:focus-visible{outline:2px solid #4F1E26;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.stg-r1 .stg.one .stg-row,.stg-r1 .stg.one .stg-hold{transition:none}}
+
+/* 44px touch area for the model's small controls, without changing how they look. */
+.tkr .tg,.tkr .pkt-pp,.tkr .ft li a{position:relative}
+.tkr .tg::after,.tkr .pkt-pp::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+@media (max-width:1024px),(pointer:coarse){.tkr .ft li a::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}}
