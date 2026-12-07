@@ -25,7 +25,7 @@
 - [x] «ليش تكله؟», «خدماتنا» tiles, «مميزات حلوة», «رسالتنا للمجتمع», wine footer; packages heading, tabs, basis line and one-card phone carousel.
 - [x] Side-by-side screenshots at 1440 and 390, English mode, no sideways scroll at 360 to 1920.
 - [ ] Light/dark button: hidden, waits on Omar's decision about dark mode for the customer site (site is locked to light).
-- [ ] «عشان نكون الحل الأول»: kept word for word, waits on Omar's answer.
+- [x] «عشان نكون الحل الأول»: kept word for word (Omar confirmed).
 
 ## Phase 8 visual pass — batches 1–2 (customer pages)
 - [x] Batch 1: `/weddings`, `/events`, `/conferences`, `/packages`, `/about` in the homepage rhythm; `/packages` and `/weddings` reuse the homepage package cards and window.
