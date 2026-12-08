@@ -10,6 +10,7 @@ import { DecorSummary } from "../decor/DecorChoice";
 import { CATALOG } from "@/data/tklhCatalog";
 import { signalsOf } from "@/lib/matching/understanding";
 import { TIERS, TIER_NAMES, ORDER, SERVICE_NAMES, SVC_SLOTS, grand, venueState, num, svcTotal, svcLabel, slotLine, optionsFor, deposit, paymentSchedule, weekdaySaving, whatsappUrl, type Service, type GalleryImage } from "@/lib/tklhPackages";
+import { venueName, englishWord, serviceText, signalText } from "../planner/display";
 import { PT, SVC_EN, TIER_EN, yours } from "@/design/planner";
 import { EVENT_TYPES, type EventTypeKey } from "./journeyData";
 import { shortDate, usePt } from "@/components/tekillah/planner/parts";
@@ -66,7 +67,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget }: 
     <header className="rz-head">
       <span className="rz-kicker">{tx(PT.rKick)}</span><h1>{tx(PT.rTitle, { x: yoursText })}</h1>
       <p className="rz-facts">{[typeText, shortDate(state.event.date, ar), city, tx(PT.nGuests, { n: num(guests) })].filter(Boolean).join(" · ")}</p>
-      {sigs.length > 0 && <div className="rz-read"><span><Sparkles className="h-4 w-4" aria-hidden="true" />{tx(PT.builtOn)}</span>{sigs.map(s => <button key={`${s.type}-${s.v ?? s.label}`} type="button" onClick={() => removeSignal(s)} aria-label={tx(PT.drop, { x: s.label })}>{s.label}<X className="h-3 w-3" aria-hidden="true" /></button>)}</div>}
+      {sigs.length > 0 && <div className="rz-read"><span><Sparkles className="h-4 w-4" aria-hidden="true" />{tx(PT.builtOn)}</span>{sigs.map(s => <button key={`${s.type}-${s.v ?? s.label}`} type="button" onClick={() => removeSignal(s)} aria-label={tx(PT.drop, { x: engine ? signalText(s,engine,ar) : s.label })}>{engine ? signalText(s,engine,ar) : s.label}<X className="h-3 w-3" aria-hidden="true" /></button>)}</div>}
     </header>
     <div className="rz-layout">
       <div className="rz-main">
@@ -75,14 +76,14 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget }: 
           <div className="rz-venues">{venues.map(o => { const on = state.selections.hall === o.id; const ok = o.available !== false; const v = CATALOG.venues.find(x => x.id === o.id);
             return <button key={o.id} type="button" className={`rz-venue ${on ? "on" : ""}`} aria-pressed={on} disabled={!ok} onClick={() => pickHall(o.id)}>
               <span className="rz-vi">{o.img ? <img {...catalogImg(o.img, "card")} alt="" /> : <span className="rz-noimg" aria-hidden="true" />}{o.temp && <TempPhotoDot />}{recommended === o.id && <em>{tx(PT.ours)}</em>}{on && <i><Check className="h-4 w-4" aria-hidden="true" /></i>}</span>
-              <span className="rz-vt"><strong>{o.name}</strong>{v && <small>{v.type} · {v.area}</small>}
+              <span className="rz-vt"><strong>{venueName(o.id,o.name,ar)}</strong>{v && <small>{ar?v.type:englishWord(v.type)} · {ar?v.area:englishWord(v.area)}</small>}
                 {ok ? <span className="rz-vp"><b>{num(o.cost)}</b> <span className="sar">{sar}</span> {diff(o.cost - hallCost, on)}</span> : <span className="rz-vx">{ar ? (o.reason || tx(PT.noFit)) : tx(PT.noFit)}</span>}</span>
             </button>; })}</div>
           {saving && <div className="rz-hint"><CalendarDays className="h-4 w-4" aria-hidden="true" /><span>{tx(PT.ifMove)} <b>{shortDate(saving.date, ar)}</b> {tx(PT.save)} <b>{num(saving.saving)} {sar}</b></span><button type="button" onClick={() => { changeEvent({ date: saving.date }); onEventChange(saving.date); }}>{tx(PT.move)}</button></div>}
         </section>}
         <section className="rz-sec" aria-labelledby="rz-services">
           <div className="rz-sh"><h2 id="rz-services"><span>{hasHall ? 2 : 1}</span>{tx(PT.services)}</h2><p>{tx(PT.servicesD)}</p></div>
-          <ul className="rz-list">{services.map(s => { const Icon = icons[s]; const photo = SVC_SLOTS[s].map(sl => slotLine(sl, state)).find(x => x?.img); const what = (fixed ? "" : SVC_SLOTS[s].map(sl => slotLine(sl, state)?.name).filter(Boolean).join(" · ")) || svcLabel(s, state) || tx(PT.pickOptions);
+          <ul className="rz-list">{services.map(s => { const Icon = icons[s]; const photo = SVC_SLOTS[s].map(sl => slotLine(sl, state)).find(x => x?.img); const what = serviceText(s,state,ar) || tx(PT.pickOptions);
             return <li className="rz-item" key={s}><button type="button" className="rz-row" aria-haspopup="dialog" onClick={() => open(s)}>
               <span className="rz-th">{photo?.img ? <img {...catalogImg(photo.img, "thumb")} alt="" /> : <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />}</span>
               <span className="rz-tx"><strong>{svcName(s)}</strong><small>{what}</small></span>
@@ -104,7 +105,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget }: 
           return <div key={s} className={noHall ? "rz-miss" : ""}><dt>{svcName(s)}</dt><dd>{noHall ? tx(PT.pickHall) : fixed ? <Check className="h-4 w-4" aria-label={tx(PT.inPackage)} /> : num(svcTotal(s, state))}</dd></div>; })}</dl>
         <button type="button" className={`rz-confirm ${valid ? "" : "wait"}`} disabled={!valid} aria-haspopup="dialog" onClick={() => setRequest(true)}>{tx(PT.confirm)} <Go className="h-4 w-4" aria-hidden="true" /></button>
         {!valid && hasHall && !hall && <p className="rz-why"><Info aria-hidden="true" />{tx(PT.whyHall)}</p>}
-        <a className="rz-wa" href={whatsappUrl(tier, state)} target="_blank" rel="noopener noreferrer">{tx(PT.askWa)}</a>
+        <a className="rz-wa" href={whatsappUrl(tier, { ...state, selections: { ...state.selections, studio: undefined, decorCall: undefined } })} target="_blank" rel="noopener noreferrer">{tx(PT.askWa)}</a>
         <div className="rz-tiers"><span>{tx(PT.otherTier)}</span><div className="contents" {...tierTabs.list}>{TIERS.map(t => <button key={t} type="button" {...tierTabs.tab(t)} className={t === tier ? "on" : ""} onClick={() => selectTier(t)}>{tierName(t)} · {num(grand(preview(t)))}</button>)}</div></div>
         <p className="rz-note">{tx(PT.calm)}</p>
       </aside>

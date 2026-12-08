@@ -2,12 +2,12 @@
 import type { Pair } from "@/design/store";
 import type { EventTypeKey } from "@/components/tekillah/wizard/journeyData";
 
-/** Owner switches. Each one waits for Omar's or Ahmad's answer in the chat. */
+/** Choices confirmed by Omar in the R5 chat. */
 export const PLANNER = {
   /** «أبني اختياراتي بنفسي»: shown as «قريبًا» and disabled while false; the working path stays in the code. */
-  selfPathOpen: false,
-  /** The slider under each guest counter. `null` = no slider (its scale is a number the owner has to approve). */
-  guestSlider: null as null | { max: number; step: number },
+  selfPathOpen: true,
+  /** Omar approved 0–1,000, step 10. The existing counter keeps its 5,000 maximum. */
+  guestSlider: { max: 1000, step: 10 } as null | { max: number; step: number },
 };
 
 /** Rule 4: «زواجك» for weddings, «مناسبتك» for every other occasion; never «ليلتك». */

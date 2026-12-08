@@ -114,3 +114,7 @@
 /* AA: the model's faint helper texts are lifted to the secondary ink (rule 8 wins over the copy) */
 .tkj .wz-hint,.tkj .wz-note,.tkj .vz-chips small,.tkj .rz-vt small,.tkj .rz-tx small,.tkj .rz-sh p,.tkj .rz-facts{color:var(--ink2);opacity:1}
 .tkj .jx-steps li:not(.on):not(.done) b,.tkj .jx-steps li:not(.on):not(.done) em{color:var(--ink3)}
+
+/* Shared decor entry points also follow the planner's ink contrast. */
+.tkj .decor-choice .pkg-kicker,.tkj .decor-choice small,.tkj .jx-path>span:last-child,.tkj .vz-head p,.tkj .vz-foot p,.tkj .wz-more small{color:var(--ink2);opacity:1}
+.tkj .decor-choice h2,.tkj .decor-choice p,.tkj .decor-choice strong,.tkj .decor-choice-option span{color:var(--ink)}

@@ -1,6 +1,6 @@
 # R5 · the guest slider needs a scale the site does not have
 
-Nothing below is applied yet. Prices, package totals, deposit and guest limits are not touched in any case.
+Omar approved the slider on 8 Dec 2026; it is now applied. Prices, package totals, deposit and guest limits are not touched in any case.
 
 | Where it appears | Today | Proposed | Why |
 |---|---|---|---|
@@ -8,4 +8,4 @@ Nothing below is applied yet. Prices, package totals, deposit and guest limits a
 
 For your information, not a change: the budget pills use the bands the site already has in its own data (أقل من 50 ألف · من 50 إلى 75 ألف · من 75 إلى 100 ألف · من 100 إلى 150 ألف · أكثر من 150 ألف), not the model's list, plus «رقم محدد».
 
-Until you answer, the page shows the guest counters without the slider.
+Approved: the page now shows the sliders; the existing counter limit remains 5,000.

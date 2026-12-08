@@ -294,3 +294,10 @@
 - [x] Replica R3: dark mode across the site with the sun/moon switch (saved as `tklh-theme`).
 - [x] R4: partner portal in the site's look (floating side panel, phone bars, new overview, chips, sign-in pages), all 17 routes checked at 390 and 1440 in light and dark with a simulated partner.
 - [ ] Waiting on Omar (R4): the model parts with no data behind them (reply deadline, «مستحق لك», per-day price table, search, men/women guest split) and the long dash in the overview subtitle.
+
+## R5 planner replica
+- [x] Planner presentation and primary bilingual screens; engine totals and saved choices preserved.
+- [x] Omar confirmed «زواجك / مناسبتك» wording and approved guest sliders 0–1,000 (step 10), counters still capped at 5,000.
+- [x] Four steps checked at 390/1440 in light/dark; English primary screens and dinner/request windows checked; report lists remaining nested-window limitations.
+- [x] Request handoff: Omar chose today's short name/phone window, preserving its submission and planner total.
+- [x] Self-build card: Omar chose to keep it clickable and working.

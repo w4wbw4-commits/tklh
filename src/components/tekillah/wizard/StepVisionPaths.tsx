@@ -85,6 +85,7 @@ export const StepVisionPaths = ({
 
   const card = (p: VisionPath, Icon: typeof Users, title: string, sub: string, soon?: boolean) => {
     const off = soon && !PLANNER.selfPathOpen;
+    const showSoon = soon && !PLANNER.selfPathOpen;
     return (
       <button
         type="button"
@@ -100,7 +101,7 @@ export const StepVisionPaths = ({
         <span className="grid h-10 w-10 place-items-center rounded-full border border-primary/30 text-primary">
           <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </span>
-        {soon ? (
+        {showSoon ? (
           <span className="mt-3 flex items-center gap-2">
             <span className="font-arabic text-base font-semibold text-foreground">{title}</span>
             <span className="jx-soon rounded-full border px-2 py-0.5 font-arabic text-[10px] font-semibold">{tx(PT.soon)}</span>

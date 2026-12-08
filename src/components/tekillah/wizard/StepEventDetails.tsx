@@ -187,7 +187,7 @@ export const StepEventDetails = ({
               <>
                 <div className="wz-money">
                   <input ref={budgetInput} type="text" inputMode="numeric" autoFocus value={budget ? num(budget) : ""} aria-label={tx(PT.budgetAria)}
-                    onChange={(e) => { const v = digits(e.target.value); setBudget(v ? Math.min(5000000, parseInt(v, 10)) : 0); }} />
+                    onChange={(e) => { const v = digits(e.target.value); setBudget(v ? parseInt(v, 10) : 0); }} />
                   <span>{sar}</span>
                 </div>
                 <button type="button" className="wz-link" onClick={() => { setBudgetBand(""); setBudget(0); }}>{tx(PT.backBands)}</button>

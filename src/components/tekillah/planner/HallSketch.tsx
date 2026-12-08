@@ -18,7 +18,7 @@ function seating(mode: Mode, n: number) {
       for (let y = top; y <= bot; y += 6) for (const sd of [1, -1]) cells.push({ u: w * sd, y, ring, o: 1 });
       for (let u = gap; u <= w - .07; u += .068) for (const sd of [1, -1]) { cells.push({ u: u * sd, y: top - 4, ring, o: 0 }); cells.push({ u: u * sd, y: bot + 4, ring, o: 2 }); }
     });
-    cells.sort((a, b) => a.ring! - b.ring! || a.o! - b.o! || (a.o === 1 ? a.y - b.y : Math.abs(a.u) - Math.abs(b.u)));
+    cells.sort((a, b) => (a.ring ?? 0) - (b.ring ?? 0) || (a.o ?? 0) - (b.o ?? 0) || (a.o === 1 ? a.y - b.y : Math.abs(a.u) - Math.abs(b.u)));
   } else {
     const us = [.22, .32, .42, .52, .62, .72, .82, .92];
     for (let y = 90; y <= 252; y += 10.5) for (const u of us) for (const sd of [1, -1]) cells.push({ u: u * sd, y });
