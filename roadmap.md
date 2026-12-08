@@ -24,7 +24,7 @@
 - [x] Switch in every header, device default, saved as `tklh-theme`, applied before first paint from `public/boot.js`.
 - [x] Exact dark colours and the shadcn mapping; customer pages, store, package window, confirm steps, dashboard, sign-in, legal, partner portal, admin.
 - [x] Dark pictures at 1440 and 390 with reference comparisons; contrast measured; light mode compared before and after.
-- [ ] Owner decisions: /survey and the /studio 2D drawing stay light-styled; muted text at 50% on the homepage and store is below AA. Waits on Omar.
+- [x] Owner decisions: R3 approved; dark muted text is 66%; /survey keeps its own look without the switch. The /studio 2D drawing remains as approved in R3.
 
 ## Replica phase R1 — customer homepage, exact copy of the approved final model
 - [x] Header pill and compact icon version; hero with rotating word, three-step pill, counts (+10 approved by Omar) and the oval mirror.
@@ -301,3 +301,7 @@
 - [x] Four steps checked at 390/1440 in light/dark; English primary screens and dinner/request windows checked; report lists remaining nested-window limitations.
 - [x] Request handoff: Omar chose today's short name/phone window, preserving its submission and planner total.
 - [x] Self-build card: Omar chose to keep it clickable and working.
+
+## R3 approved follow-up (after R5)
+- [x] Apply 66% dark muted ink across scopes; preserve all light styles and survey styling/no switch.
+- [x] Verify computed muted colours, light-mode equality and survey exception.
