@@ -26,3 +26,21 @@ export const signedUrl = (bucket: BucketName, path: string, expiresIn = 3600) =>
 
 export const remove = (bucket: BucketName, paths: string[]) =>
   db.storage.from(bucket).remove(paths);
+
+/**
+ * Visitor idea photo or video: the server checks the file and issues a
+ * one-file upload ticket, so no sign-in is needed and the browser holds no
+ * general upload permission on the bucket.
+ */
+export const uploadVisionRef = async (file: File): Promise<{ path: string | null; error: boolean }> => {
+  const { data, error } = await db.functions.invoke("vision-upload", {
+    body: { name: file.name, type: file.type, size: file.size },
+  });
+  const path = typeof data?.path === "string" ? data.path : null;
+  const token = typeof data?.token === "string" ? data.token : null;
+  if (error || !path || !token) return { path: null, error: true };
+  const sent = await db.storage
+    .from(BUCKETS.visionRefs)
+    .uploadToSignedUrl(path, token, file, { contentType: file.type });
+  return sent.error ? { path: null, error: true } : { path, error: false };
+};

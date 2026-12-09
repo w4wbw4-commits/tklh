@@ -276,8 +276,8 @@ export const StepComingSoon = ({ summary, payload }: Props) => {
 
         <p className="mt-4 max-w-md font-arabic text-[12px] leading-relaxed text-foreground/60">
           {isAr
-            ? "تِكله — منصة سعودية تشيل عنك هم التخطيط، وتخليك ترتاح من أي هم. ثقة ووضوح وضمان من أول خطوة ليوم مناسبتك."
-            : "Tklh — a Saudi platform that takes the planning burden off your shoulders so you can relax. Trust, clarity, and guarantee from the first step to your event day."}
+            ? "تِكله منصة سعودية تشيل عنك هم التخطيط، وتخليك تعيش فرحتك بكل تفاصيلها. ثقة ووضوح من أول خطوة ليوم مناسبتك."
+            : "TKLH is a Saudi platform that takes the worry of planning off your shoulders, so you can enjoy every detail of your celebration. Trust and clarity from the first step to the day of your event."}
         </p>
       </div>
     </motion.div>

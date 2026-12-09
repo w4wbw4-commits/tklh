@@ -65,10 +65,8 @@ export const VisionReferences = ({ refs, setRefs }: Props) => {
         toast.error(isAr ? `${file.name} أكبر من ٢٥ ميجا` : `${file.name} is larger than 25MB`);
         continue;
       }
-      const ext = file.name.split(".").pop() ?? "bin";
-      const path = `${new Date().toISOString().slice(0, 10)}/${newId()}.${ext}`;
-      const { error } = await storageService.upload(storageService.BUCKETS.visionRefs, path, file, false);
-      if (error) {
+      const { path, error } = await storageService.uploadVisionRef(file);
+      if (error || !path) {
         toast.error(isAr ? "ما قدرنا نرفع الملف، جرب مرة ثانية" : "Upload failed, please try again");
         continue;
       }

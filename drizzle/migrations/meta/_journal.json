@@ -288,6 +288,13 @@
       "when": 1796590656523,
       "tag": "0040_phase9_survey_tighten_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796837825432,
+      "tag": "0041_vision_refs_upload_through_server_check",
+      "breakpoints": true
     }
   ]
 }

@@ -28,7 +28,7 @@
 - [x] /admin in the partner portal look, all 15 tabs, light and dark, phone bars.
 - [x] Widths 768, 1024, 1920 checked on home, store, package window, planner steps, «لوحة زواجك», partner overview, admin.
 - [ ] Waits on Omar: homepage numbers; `StepComingSoon` sentence with «—» and «وضمان»; receipt texts «خلال 24 ساعة» and «ليلتك» on /package/:id; admin tab label key `categories.beauty`.
-- [ ] Waits on the owner: visitor upload security question (not touched).
+- [x] Visitor idea uploads moved to the server check (Omar approved); scan clean. Live site needs a publish to pick up the new upload path.
 
 
 ## Replica phase R3 — dark mode, as the v16 reference
