@@ -1,0 +1,1 @@
+- Kosha studio English is display-only: `tr` (`studioEn.ts`) translates at render, while `src/lib/decor` labels stay Arabic because summaries, WhatsApp text and saved specs read them.

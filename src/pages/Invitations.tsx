@@ -54,8 +54,8 @@ const TemplateCard = ({ t, onPreview }: { t: InvitationTemplate; onPreview: () =
         <button type="button" onClick={onPreview} className="iv-root iv-velvet relative block aspect-[9/16] w-full" style={templateVars(t)} aria-label={`${L("معاينة","Preview")} ${tName(t)}`}>
           <div className="absolute inset-4 flex flex-col items-center justify-center rounded-2xl border text-center" style={{ borderColor: t.palette.accent }}>
             <Motif kind={t.motif} className="mb-3 h-8 w-28 iv-accent" />
-            <p className="iv-display text-2xl" style={{ color: coverInk(t) }}>سعود & نورة</p>
-            <p className="mt-2 text-[11px] opacity-75" style={{ color: coverInk(t) }}>الجمعة ٢٠ أغسطس</p>
+            <p className="iv-display text-2xl" style={{ color: coverInk(t) }}>{L("سعود & نورة","Saud & Noura")}</p>
+            <p className="mt-2 text-[11px] opacity-75" style={{ color: coverInk(t) }}>{L("الجمعة 20 أغسطس","Friday 20 August")}</p>
           </div>
           <span className="absolute start-3 top-3 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-semibold text-foreground">{L("قالب","Design")} {String(t.number).padStart(2, "0")}</span>
           <span className="absolute end-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{L("طابع سعودي","Saudi style")}</span>
@@ -85,14 +85,14 @@ const Invitations = () => {
 
   return (
     <div dir={isArabic() ? "rtl" : "ltr"} className="min-h-screen bg-background">
-      <SEO title={L("إنشاء دعوة — دعوات إلكترونية فاخرة | تِكله","Create an invitation — luxury e-invitations | TKLH")} description={L("أنشئ دعوة زفاف أو مناسبة إلكترونية تفاعلية مجانًا مع تأكيد الحضور وفيديو للمشاركة.","Create a free interactive wedding or event e-invitation with RSVP and a shareable video.")} />
+      <SEO title={L("إنشاء دعوة · دعوات إلكترونية فاخرة","Create an invitation · luxury e-invitations")} description={L("أنشئ دعوة زفاف أو مناسبة إلكترونية تفاعلية مجانًا مع تأكيد الحضور وفيديو للمشاركة.","Create a free interactive wedding or event e-invitation with RSVP and a shareable video.")} />
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-28">
         <Link to="/" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowRight className="h-4 w-4 ltr:rotate-180" />{L("الرئيسية","Home")}</Link>
         <header className="text-center">
           <p className="text-xs font-semibold tracking-widest text-accent">{L("تِكله · استوديو الدعوات","TKLH · Invitation studio")}</p>
           <h1 className="mt-3 font-display text-4xl text-foreground md:text-5xl">{L("إنشاء دعوة","Create an invitation")}</h1>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">{L("اختر تصميمًا، اكتب أسماءكم وتفاصيل حفلكم، وشارك رابطًا واحدًا أو فيديو مع ضيوفك — مع تأكيد الحضور والاعتذار وعدّاد المقاعد.","Pick a design, add your names and event details, and share one link or a video with your guests — with accept/decline replies and a seat counter. Every design comes in Arabic and English.")}</p>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">{L("اختر تصميمًا، اكتب أسماءكم وتفاصيل حفلكم، وشارك رابطًا واحدًا أو فيديو مع ضيوفك، مع تأكيد الحضور والاعتذار وعدّاد المقاعد.","Pick a design, add your names and event details, and share one link or a video with your guests, with accept/decline replies and a seat counter. Every design comes in Arabic and English.")}</p>
           <p className="mt-3 inline-block rounded-full bg-secondary px-4 py-1 text-sm font-semibold text-secondary-foreground">{L("مجانًا لجميع العملاء","Free for all customers")}</p>
         </header>
 

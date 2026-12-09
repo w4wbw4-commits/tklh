@@ -17,7 +17,7 @@ const NotFound = () => {
   return (
     <main className="flex min-h-screen items-center justify-center bg-cream px-6 py-20" dir="rtl">
       <SEO
-        title="404 — الصفحة غير موجودة | تِكله"
+        title="404 · الصفحة غير موجودة"
         description="الصفحة التي تبحث عنها غير موجودة على منصة تِكله."
         noindex
       />
@@ -29,7 +29,7 @@ const NotFound = () => {
           الصفحة ما لقيناها
         </h1>
         <p className="mt-3 text-[15px] leading-[1.9] text-brown">
-          يمكن الرابط تغيّر أو انتهى. لا تشيل هم — رجعنا لك للبداية وكل شي بمكانه.
+          يمكن الرابط تغيّر أو انتهى. لا تشيل هم، رجعنا لك للبداية وكل شي بمكانه.
         </p>
 
         <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row">

@@ -20,6 +20,17 @@
 
 # Task roadmap
 
+## Replica phase R6 — audit fixes, admin in the portal look, package window motion
+- [x] Copy fixes (footer, /about, 404, /invitations, tab titles « · تِكله»); legal wording untouched.
+- [x] English leftovers: /package/:id, /studio options panel, /vendor, /invitations sample date.
+- [x] /package/:id: site header and the chair-mark placeholder when a venue has no photos.
+- [x] Package window grows from the pressed card and shrinks back; off under reduced motion.
+- [x] /admin in the partner portal look, all 15 tabs, light and dark, phone bars.
+- [x] Widths 768, 1024, 1920 checked on home, store, package window, planner steps, «لوحة زواجك», partner overview, admin.
+- [ ] Waits on Omar: homepage numbers; `StepComingSoon` sentence with «—» and «وضمان»; receipt texts «خلال 24 ساعة» and «ليلتك» on /package/:id; admin tab label key `categories.beauty`.
+- [ ] Waits on the owner: visitor upload security question (not touched).
+
+
 ## Replica phase R3 — dark mode, as the v16 reference
 - [x] Switch in every header, device default, saved as `tklh-theme`, applied before first paint from `public/boot.js`.
 - [x] Exact dark colours and the shadcn mapping; customer pages, store, package window, confirm steps, dashboard, sign-in, legal, partner portal, admin.

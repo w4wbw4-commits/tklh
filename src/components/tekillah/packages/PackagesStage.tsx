@@ -29,7 +29,7 @@ const TAB_SHORT: Record<Section, [string, string]> = { men: ["الرجال", "Me
 
 export function PackagesStage({ replica = false }: { replica?: boolean } = {}) {
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
-  const [section, setSection] = useState<Section>("both"); const [open, setOpen] = useState<Deal | null>(null);
+  const [section, setSection] = useState<Section>("both"); const [open, setOpen] = useState<Deal | null>(null); const pressed = useRef<HTMLElement | null>(null);
   const sar = tx("ر.س", "SAR");
   const tabs = tabRow<Section>({ ids: SECTIONS as readonly Section[], value: section, onChange: setSection, prefix: "pkg-tab", label: tx("قسم الباقة", "Package section"), panelId: "pkg-stage-panel" });
   // The photo follows the card's place on screen: the hand on the outer side holds the outer card.
@@ -84,7 +84,7 @@ export function PackagesStage({ replica = false }: { replica?: boolean } = {}) {
           const look = lookByName(lines.find(l => l.look)?.look);
           return <article key={d.key} className={`stg-hold spot-${spot}${pick ? " pick" : ""}${look ? "" : " plain"}${one && i === slide ? " cur" : ""}`} style={{ "--cx": cx, "--cy": cy, "--cw": cw, "--ch": ch } as CSSProperties}>
             <img className="stg-photo" src={`/stage/a-${section}-${spot}.webp`} alt="" width={1024} height={1536} loading="lazy" decoding="async" />
-            <button type="button" className="stg-card" aria-haspopup="dialog" aria-label={`${tx("افتح الباقة", "Open package")}: ${name} · ${tx(...SECTION_NAMES[section])} · ${num(d.total)} ${sar}`} onClick={() => (one && i !== slide ? go(i) : setOpen(d))}>
+            <button type="button" className="stg-card" aria-haspopup="dialog" aria-label={`${tx("افتح الباقة", "Open package")}: ${name} · ${tx(...SECTION_NAMES[section])} · ${num(d.total)} ${sar}`} onClick={e => { if (one && i !== slide) go(i); else { pressed.current = e.currentTarget; setOpen(d); } }}>
               {look && <img className="stg-arch" {...lookImage.cover(look.id)} alt="" loading="lazy" decoding="async" />}
               <span className="stg-sec">{pick ? tx(...FEATURED_LABEL) : tx(...SECTION_NAMES[section])}</span>
               <span className="stg-name">{name}</span>
@@ -101,6 +101,6 @@ export function PackagesStage({ replica = false }: { replica?: boolean } = {}) {
     </div>
     {one && <div className="stg-dots">{dealsOf(section).map((d, i) => <button key={d.key} type="button" className={i === slide ? "on" : ""} aria-pressed={i === slide} onClick={() => go(i)}>{tx(...PACKAGE_NAMES[d.tier])}</button>)}</div>}
     <p className="stg-basis">{tx(`أسعار مبدئية محسوبة لـ ${guestsText(section, true)} في ${VENUE.name}، وتشمل القاعة. تتغير حسب العدد والمكان والخدمات.`, `Preliminary prices worked out for ${guestsText(section, false)} at ${VENUE_EN}, venue included. They change with the guest count, the place and the services.`)}</p>
-    <PackageWindow deal={open} onClose={() => setOpen(null)} />
+    <PackageWindow deal={open} onClose={() => setOpen(null)} from={pressed.current} />
   </section>;
 }

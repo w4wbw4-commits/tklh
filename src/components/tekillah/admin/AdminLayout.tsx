@@ -1,6 +1,6 @@
 import { L } from "@/i18n/bilingual";
 import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
@@ -16,16 +16,17 @@ import {
   Star,
   PackageOpen,
   LogOut,
-  Sparkles,
   Building2,
   Home,
   UserPlus,
   ScrollText,
-  Languages,
   ShieldAlert,
+  Menu,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import "@/styles/partner.css";
 import { AdminNotificationsBell } from "./AdminNotificationsBell";
 
 export interface AdminNavItem {
@@ -78,207 +79,214 @@ interface AdminLayoutProps {
   children: ReactNode;
 }
 
+/** The four screens on the phone bottom bar; everything else sits behind «المزيد». Short labels are display only. */
+const ADMIN_TABS: Array<{ key: string; ar: string; en: string }> = [
+  { key: "interest", ar: "التسجيلات", en: "Sign-ups" },
+  { key: "pending", ar: "المعلقة", en: "Pending" },
+  { key: "applications", ar: "الانضمام", en: "Joining" },
+  { key: "payments", ar: "المدفوعات", en: "Payments" },
+];
+
+// Admin shell in the partner portal look (R6): the same floating side panel, phone bars and page
+// header classes from `src/styles/partner.css`. Tabs, badges, actions and their order are unchanged.
 export const AdminLayout = ({ active, onChange, badges = {}, headerAction, children }: AdminLayoutProps) => {
   const { user, signOut } = useAuth();
   const { t, i18n } = useTranslation();
   const isAr = i18n.language?.startsWith("ar");
+  const tx = (ar: string, en: string) => (isAr ? ar : en);
   const toggleLang = () => i18n.changeLanguage(isAr ? "en" : "ar");
+  const langLabel = isAr ? "English" : "Arabic";
+  const [collapsed, setCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMoreOpen(false), [active]);
 
   const logout = async () => {
     await signOut();
     window.location.href = "/";
   };
 
+  const title = t("admin.kicker", { defaultValue: tx("لوحة المسؤول", "Admin panel") });
+  const logoutLabel = t("common.logout", { defaultValue: tx("تسجيل الخروج", "Log out") });
+  const collapseLabel = tx("طي القائمة", "Collapse menu");
+  const expandLabel = tx("فتح القائمة", "Expand menu");
+  const moreLabel = tx("المزيد", "More");
+  const menuLabel = tx("القائمة", "Menu");
+  const cap = (n: number) => (n > 99 ? "99+" : String(n));
+  const labelOf = (n: AdminNavItem) => t(n.labelKey, { defaultValue: n.fallback });
+  const current = adminNav.find((n) => n.key === active);
+  const section = adminSections.find((s) => s.key === current?.section);
+  const inMore = !ADMIN_TABS.some((x) => x.key === active);
+  const initial = (user?.email ?? "").trim().charAt(0).toUpperCase();
+
+  const item = (n: AdminNavItem, compact: boolean) => {
+    const count = badges[n.key] ?? 0;
+    const label = labelOf(n);
+    return (
+      <a
+        key={n.key}
+        href={`#${n.key}`}
+        title={label}
+        aria-label={compact ? label : undefined}
+        aria-current={active === n.key ? "page" : undefined}
+        className={active === n.key ? "on" : ""}
+        onClick={(e) => { e.preventDefault(); onChange(n.key); }}
+      >
+        <n.Icon />
+        {!compact && <span>{label}</span>}
+        {count > 0 && <em className="c">{cap(count)}</em>}
+      </a>
+    );
+  };
+
+  const who = (compact: boolean) => (
+    <div className="tkpp-who" title={user?.email ?? ""}>
+      <i data-ok aria-hidden>{initial}</i>
+      {!compact && (
+        <div>
+          <b dir="ltr">{user?.email}</b>
+          <span>{title}</span>
+        </div>
+      )}
+    </div>
+  );
+
+  const groups = (compact: boolean, skip?: (n: AdminNavItem) => boolean) =>
+    adminSections.map((sec) => {
+      const items = adminNav.filter((n) => n.section === sec.key && !(skip?.(n)));
+      if (items.length === 0) return null;
+      return (
+        <div key={sec.key} role="group" aria-label={isAr ? sec.ar : sec.en}>
+          <h6>{isAr ? sec.ar : sec.en}</h6>
+          {items.map((n) => item(n, compact))}
+        </div>
+      );
+    });
+
+  const links = (compact: boolean) => (
+    <>
+      <Link to="/partner" className="tkpp-out" title={t("portal.partnerPortal", { defaultValue: tx("بوابة الشريك", "Partner portal") })}>
+        <Building2 />
+        {!compact && <span>{t("portal.partnerPortal", { defaultValue: tx("بوابة الشريك", "Partner portal") })}</span>}
+      </Link>
+      <Link to="/" className="tkpp-out" title={t("common.home", { defaultValue: tx("الرئيسية", "Home") })}>
+        <Home />
+        {!compact && <span>{t("common.home", { defaultValue: tx("الرئيسية", "Home") })}</span>}
+      </Link>
+    </>
+  );
+
   return (
-    <div dir={isAr ? "rtl" : "ltr"} className="flex min-h-screen w-full bg-background">
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 flex-col border-s border-border bg-cream p-5 text-foreground md:flex">
-        <div className="mb-6 flex items-center gap-2">
-          <Link to="/" className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-primary ring-2 ring-gold/40 text-xl font-black text-primary-foreground">
-              {L("ت", "T")}
-            </span>
-            <div className="leading-tight">
-              <div className="font-arabic text-lg font-black text-foreground">تِكله</div>
-              <div className="mt-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gold">
-                <ShieldCheck className="h-3 w-3" /> {t("admin.kicker", { defaultValue: "لوحة المسؤول" })}
-              </div>
-            </div>
-          </Link>
-          <AdminNotificationsBell onOpenSignups={() => onChange("interest")} />
+    <div dir={isAr ? "rtl" : "ltr"} className="tk-portal tk-admin" data-collapsed={collapsed}>
+      {/* Desktop: floating side panel */}
+      <aside className="tkpp-side" aria-label={menuLabel}>
+        <div className="tkpp-brand">
+          {collapsed ? (
+            <Link to="/" aria-label={tx("تِكله", "TKLH")} title={tx("تِكله", "TKLH")}>
+              <i className="tkpp-mark" aria-hidden />
+            </Link>
+          ) : (
+            <Link to="/" aria-label={title}>
+              <i className="tkpp-logo" aria-hidden />
+              <small>{title}</small>
+            </Link>
+          )}
+          <button type="button" onClick={() => setCollapsed((v) => !v)} className="tkpp-ico flip" aria-label={collapsed ? expandLabel : collapseLabel} title={collapsed ? expandLabel : collapseLabel} aria-expanded={!collapsed}>
+            {collapsed ? <PanelRightOpen /> : <PanelRightClose />}
+          </button>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto pe-1">
-          {adminSections.map((sec) => {
-            const items = adminNav.filter((n) => n.section === sec.key);
-            if (items.length === 0) return null;
-            return (
-              <div key={sec.key} className="space-y-0.5">
-                <div className="px-3 pb-1 font-arabic text-[10px] font-black uppercase tracking-wider text-foreground/40">
-                  {isAr ? sec.ar : sec.en}
-                </div>
-                {items.map(({ key, labelKey, fallback, Icon, tone }) => {
-                  const isActive = active === key;
-                  const count = badges[key] ?? 0;
-                  const dotColor =
-                    tone === "danger" ? "bg-destructive" : tone === "warning" ? "bg-primary" : "bg-foreground/30";
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => onChange(key)}
-                      className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all ${
-                        isActive
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-foreground/75 hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary-foreground" : "text-gold/80 group-hover:text-gold"}`} />
-                      <span className="flex-1 text-start">{t(labelKey, { defaultValue: fallback })}</span>
-                      {count > 0 ? (
-                        <Badge
-                          className={`min-w-[20px] justify-center px-1.5 py-0 text-[10px] ${
-                            isActive
-                              ? "bg-primary-foreground text-primary"
-                              : tone === "danger"
-                                ? "bg-destructive text-destructive-foreground"
-                                : "bg-primary text-primary-foreground"
-                          }`}
-                        >
-                          {count}
-                        </Badge>
-                      ) : tone && !isActive ? (
-                        <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} aria-hidden />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </nav>
+        {who(collapsed)}
 
-        <div className="mt-6 space-y-2 border-t border-border pt-5">
-          <Button
-            asChild
-            variant="outline"
-            className="w-full justify-start border-primary/20 bg-background text-foreground hover:bg-muted hover:text-foreground"
-          >
-            <Link to="/partner">
-              <Building2 className="ms-0 me-2 h-4 w-4" />
-              {t("portal.partnerPortal", { defaultValue: "بوابة الشريك" })}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            className="w-full justify-start text-foreground/80 hover:bg-muted hover:text-foreground"
-          >
-            <Link to="/">
-              <Home className="me-2 h-4 w-4" />
-              {t("common.home", { defaultValue: "الرئيسية" })}
-            </Link>
-          </Button>
-          <Button variant="ghost" onClick={toggleLang} className="w-full justify-start text-foreground/80 hover:bg-muted hover:text-foreground">
-            <Languages className="me-2 h-4 w-4" />
-            {isAr ? "English" : "العربية"}
-          </Button>
-          <ThemeToggle className="ms-1" />
-          <div className="truncate text-[11px] text-foreground/55" title={user?.email ?? ""}>
-            {user?.email}
-          </div>
-          <Button
-            variant="outline"
-            className="w-full border-destructive/30 text-foreground hover:bg-destructive/10 hover:text-destructive"
-            onClick={logout}
-          >
-            <LogOut className="me-2 h-4 w-4" />
-            {t("common.logout", { defaultValue: "تسجيل الخروج" })}
-          </Button>
+        <nav className="tkpp-nav" aria-label={menuLabel}>{groups(collapsed)}</nav>
+
+        <div className="tkad-links">{links(collapsed)}</div>
+        <div className="tkpp-foot">
+          <ThemeToggle />
+          <button type="button" className="tkpp-tg" onClick={toggleLang} title={langLabel} aria-label={langLabel}>
+            {isAr ? "EN" : "AR"}
+          </button>
+          <button type="button" className="tkpp-out" onClick={logout} title={logoutLabel} aria-label={logoutLabel}>
+            <LogOut />
+            {!collapsed && <span>{tx("خروج", "Log out")}</span>}
+          </button>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-gold/40 bg-cream p-4 text-foreground md:hidden">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-primary font-black text-primary-foreground ring-1 ring-gold/40">
-              {L("ت", "T")}
-            </span>
-            <span className="font-arabic font-black text-foreground">تِكله</span>
-            <span className="text-[10px] font-bold text-gold">{t("admin.kicker", { defaultValue: "مسؤول" })}</span>
+      <div className="tkpp-body">
+        {/* Phone: floating top bar */}
+        <div className="tkpp-top">
+          <Link to="/" className="who" aria-label={title}>
+            <i className="tkpp-logo" aria-hidden />
+            <small>{title}</small>
           </Link>
-          <div className="flex items-center gap-1">
-            <AdminNotificationsBell onOpenSignups={() => onChange("interest")} />
-            <ThemeToggle className="plain" />
-            <Button size="sm" variant="ghost" onClick={toggleLang} aria-label={isAr ? "English" : "العربية"} className="text-foreground hover:bg-muted hover:text-foreground">
-              <Languages className="h-4 w-4" />
-            </Button>
-            <Button asChild size="sm" variant="ghost" className="text-foreground hover:bg-muted hover:text-foreground">
-              <Link to="/partner">
-                <Building2 className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button size="sm" variant="ghost" onClick={logout} className="text-foreground hover:bg-destructive/10 hover:text-destructive">
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
-        </header>
+          <ThemeToggle />
+          <span className="tkad-bell"><AdminNotificationsBell onOpenSignups={() => onChange("interest")} /></span>
+        </div>
 
-        {/* Mobile horizontal nav (scrolls) */}
-        <nav className="sticky top-[64px] z-10 flex gap-1 overflow-x-auto border-b border-border bg-cream px-3 py-2 md:hidden">
-          {adminNav.map(({ key, labelKey, fallback, Icon }) => {
-            const isActive = active === key;
-            const count = badges[key] ?? 0;
+        {/* Phone: floating bottom bar */}
+        <nav className="tkpp-tabbar" aria-label={menuLabel}>
+          {ADMIN_TABS.map((x) => {
+            const n = adminNav.find((a) => a.key === x.key)!;
+            const count = badges[x.key] ?? 0;
             return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onChange(key)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-background text-foreground/70 hover:bg-muted"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {t(labelKey, { defaultValue: fallback })}
-                {count > 0 && (
-                  <Badge
-                    className={`px-1 py-0 text-[9px] ${
-                      isActive ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
-                    }`}
-                  >
-                    {count}
-                  </Badge>
-                )}
-              </button>
+              <a key={x.key} href={`#${x.key}`} className={active === x.key ? "on" : ""} aria-current={active === x.key ? "page" : undefined} onClick={(e) => { e.preventDefault(); onChange(x.key); }}>
+                <n.Icon />
+                <span>{isAr ? x.ar : x.en}</span>
+                {count > 0 && <em className="c">{cap(count)}</em>}
+              </a>
             );
           })}
+          <button ref={moreRef} type="button" className={inMore ? "on" : ""} onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen}>
+            <Menu />
+            <span>{moreLabel}</span>
+          </button>
         </nav>
 
-        <main className="flex-1 p-5 md:p-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-black text-foreground">
-                <Sparkles className="h-3 w-3" />
-                {t(`${currentLabelKey(active)}`, { defaultValue: currentFallback(active) })}
-              </span>
-              <h1 className="font-arabic text-2xl font-black text-foreground md:text-3xl">
-                {t("admin.title", { defaultValue: "لوحة التحكم" })}
-              </h1>
-              <p className="mt-1 text-sm text-foreground/65">
-                {t("admin.subtitle", { defaultValue: "تحكم كامل في عمليات المنصة" })}
-              </p>
+        <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+          <SheetContent
+            side="bottom"
+            className="tkpp-more"
+            dir={isAr ? "rtl" : "ltr"}
+            aria-describedby={undefined}
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              moreRef.current?.focus();
+            }}
+          >
+            <SheetTitle>{moreLabel}</SheetTitle>
+            {who(false)}
+            <nav className="tkpp-nav" aria-label={moreLabel}>{groups(false, (n) => ADMIN_TABS.some((x) => x.key === n.key))}</nav>
+            <div className="tkad-links">{links(false)}</div>
+            <div className="tkpp-foot">
+              <button type="button" className="tkpp-tg" onClick={toggleLang} title={langLabel} aria-label={langLabel}>
+                {isAr ? "EN" : "AR"}
+              </button>
+              <button type="button" className="tkpp-out" onClick={logout}>
+                <LogOut />
+                <span>{tx("خروج", "Log out")}</span>
+              </button>
             </div>
-            {headerAction}
+          </SheetContent>
+        </Sheet>
+
+        <main className="tkpp-main">
+          <div className="tkpp-wrap">
+            <div className="tkpp-head">
+              <div>
+                <span className="tkpp-kick">{section ? (isAr ? section.ar : section.en) : title}</span>
+                <h1>{current ? labelOf(current) : t("admin.title", { defaultValue: tx("لوحة التحكم", "Control panel") })}</h1>
+                <p className="tkpp-lead">{t("admin.subtitle", { defaultValue: tx("تحكم كامل في عمليات المنصة", "Full control of platform operations") })}</p>
+              </div>
+              <div className="tkpp-act">
+                {headerAction}
+                <div className="d tkad-bell"><AdminNotificationsBell onOpenSignups={() => onChange("interest")} /></div>
+              </div>
+            </div>
+            <div className="tkpv tkad">{children}</div>
           </div>
-          {children}
         </main>
       </div>
     </div>
   );
 };
-
-const currentLabelKey = (k: string) => adminNav.find((n) => n.key === k)?.labelKey ?? "admin.kicker";
-const currentFallback = (k: string) => adminNav.find((n) => n.key === k)?.fallback ?? "لوحة المسؤول";

@@ -1,11 +1,11 @@
 import { userMessage } from "@/lib/security/errors";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import * as XLSX from "xlsx";
 import { RiyalSymbol } from "@/components/tekillah/RiyalSymbol";
 import { useNavigate, Link } from "react-router-dom";
 import {
   Loader2, ShieldAlert, Wallet, TrendingUp, Lock, ListChecks,
-  CheckCircle2, Receipt, Percent, HandCoins, Inbox, Download,
+  CheckCircle2, Receipt, Percent, HandCoins, Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,7 +34,7 @@ import { AdminLayout } from "@/components/tekillah/admin/AdminLayout";
 import { AdminSecurityPanel } from "@/components/tekillah/admin/AdminSecurityPanel";
 import { AdminSurveyPanel } from "@/components/tekillah/admin/AdminSurveyPanel";
 import { AdminRequestsPanel } from "@/components/tekillah/admin/AdminRequestsPanel";
-import { EmptyState } from "@/components/tekillah/EmptyState";
+import { PortalEmpty, PortalSkeleton } from "@/components/tekillah/vendor/portal/parts";
 import { usersService, bookingsService, paymentsService, leadsService } from "@/domain";
 
 
@@ -184,9 +184,9 @@ const Admin = () => {
         );
       case "packages":     return <AdminPackagesPanel />;
       case "payments":
-        if (loading) return <Spinner />;
+        if (loading) return <PortalSkeleton kind="list" />;
         if (payments.length === 0)
-          return <EmptyState icon={Receipt} title={t("admin.noPayments")} description={t("admin.noPaymentsDesc")} />;
+          return <PortalEmpty title={t("admin.noPayments")} />;
         return (
           <div className="space-y-3">
             {payments.map((p) => (
@@ -201,10 +201,10 @@ const Admin = () => {
                   <Badge className={statusBadge(p.status)}>{t(`admin.payStatus.${p.status}`)}</Badge>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                  <Field label={t("admin.amount")} value={`${fmtNumber(Number(p.amount))} $<RiyalSymbol />`} />
-                  <Field label={t("admin.vat")} value={`${fmtNumber(Number(p.vat_amount))} $<RiyalSymbol />`} />
-                  <Field label={t("admin.fee")} value={`${fmtNumber(Number(p.platform_fee))} $<RiyalSymbol />`} />
-                  <Field label={t("admin.vendorNet")} value={`${fmtNumber(Number(p.vendor_net))} $<RiyalSymbol />`} highlight />
+                  <Field label={t("admin.amount")} value={<>{fmtNumber(Number(p.amount))} <RiyalSymbol /></>} />
+                  <Field label={t("admin.vat")} value={<>{fmtNumber(Number(p.vat_amount))} <RiyalSymbol /></>} />
+                  <Field label={t("admin.fee")} value={<>{fmtNumber(Number(p.platform_fee))} <RiyalSymbol /></>} />
+                  <Field label={t("admin.vendorNet")} value={<>{fmtNumber(Number(p.vendor_net))} <RiyalSymbol /></>} highlight />
                 </div>
                 {p.status === "held" && (
                   <div className="mt-3 flex justify-end">
@@ -242,9 +242,9 @@ const Admin = () => {
           </div>
         );
       case "bookings":
-        if (loading) return <Spinner />;
+        if (loading) return <PortalSkeleton kind="list" />;
         if (bookings.length === 0)
-          return <EmptyState icon={Inbox} title={t("admin.noBookings")} description={t("admin.noBookingsDesc")} />;
+          return <PortalEmpty title={t("admin.noBookings")} />;
         return (
           <div className="space-y-3">
             {bookings.map((b) => (
@@ -264,8 +264,8 @@ const Admin = () => {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                   <Field label={t("admin.eventDate")} value={fmtDate(b.event_date)} />
-                  <Field label={t("admin.totalPrice")} value={`${fmtNumber(Number(b.total_price ?? 0))} $<RiyalSymbol />`} />
-                  <Field label={t("admin.paid")} value={`${fmtNumber(Number(b.paid_amount))} $<RiyalSymbol />`} />
+                  <Field label={t("admin.totalPrice")} value={<>{fmtNumber(Number(b.total_price ?? 0))} <RiyalSymbol /></>} />
+                  <Field label={t("admin.paid")} value={<>{fmtNumber(Number(b.paid_amount))} <RiyalSymbol /></>} />
                 </div>
               </div>
             ))}
@@ -415,18 +415,13 @@ const Kpi = ({
   </div>
 );
 
-const Field = ({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) => (
+const Field = ({ label, value, highlight }: { label: string; value: ReactNode; highlight?: boolean }) => (
   <div>
     <div className="text-[10px] uppercase tracking-wider font-semibold text-foreground/60">{label}</div>
     <div className={`font-arabic ${highlight ? "font-bold text-primary-deep" : "font-semibold text-foreground"}`}>{value}</div>
   </div>
 );
 
-const Spinner = () => (
-  <div className="grid place-items-center rounded-2xl border border-primary/15 bg-card p-12">
-    <Loader2 className="h-5 w-5 animate-spin text-primary" />
-  </div>
-);
 
 const statusBadge = (s: string) => {
   if (s === "held") return "bg-primary text-primary-foreground border border-primary/30";

@@ -116,3 +116,12 @@
 .pkm[data-state="closed"]{animation:tkFadeOut .3s ease both}
 .pkm-scrim[data-state="closed"]{animation:tkFadeOut .4s ease both}
 @keyframes tkFadeOut{to{opacity:0}}
+/* R6: grow from the pressed card and shrink back to it (variables set in PackageWindow.tsx); off under reduced motion */
+@media (prefers-reduced-motion:no-preference){
+  .pkm[data-grow]{transform-origin:0 0;will-change:translate,scale}
+  .pkm[data-grow][data-state="open"]{animation:pkmGrow .5s cubic-bezier(.22,.8,.24,1) both}
+  .pkm[data-grow][data-state="closed"]{animation:pkmShrink .36s cubic-bezier(.4,0,.6,1) both}
+  .pkm[data-grow][data-state="closed"]>*{animation:tkFadeOut .14s ease both}
+}
+@keyframes pkmGrow{from{translate:var(--gx) var(--gy);scale:var(--gsx) var(--gsy);opacity:.4}}
+@keyframes pkmShrink{to{translate:var(--gx) var(--gy);scale:var(--gsx) var(--gsy);opacity:0}}

@@ -13,6 +13,15 @@ interface SEOProps {
 const SITE_URL = "https://tklh.sa";
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
+const BRAND = /\s*[—–|·-]\s*(?:TKLH\s*تِكله|تِكله|تكله|TKLH|Tklh)\s*$/;
+/** One title shape everywhere: «الصفحة · تِكله» (Arabic) or "Page · TKLH", never a long dash or a bar. */
+export const pageTitle = (title: string) => {
+  let t = title.trim();
+  while (BRAND.test(t)) t = t.replace(BRAND, "");
+  t = t.replace(/\s+[—–|]\s+/g, " · ");
+  return `${t} · ${/[\u0600-\u06ff]/.test(t) ? "تِكله" : "TKLH"}`;
+};
+
 /**
  * Per-page SEO with Open Graph, Twitter, canonical, and optional JSON-LD.
  * Title is auto-suffixed with the brand. Keep titles < 60 chars and
@@ -27,7 +36,7 @@ export const SEO = ({
   type = "website",
   jsonLd,
 }: SEOProps) => {
-  const fullTitle = title.includes("TKLH") ? title : `${title} | TKLH تِكله`;
+  const fullTitle = pageTitle(title);
   const url = canonical ? (canonical.startsWith("http") ? canonical : `${SITE_URL}${canonical}`) : undefined;
 
   return (

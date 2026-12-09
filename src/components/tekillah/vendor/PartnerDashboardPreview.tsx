@@ -250,7 +250,7 @@ export const PartnerDashboardPreview = () => {
                   </div>
 
                   <div className="mt-4 grid grid-cols-7 gap-1.5" dir="rtl">
-                    {["س", "ح", "ن", "ث", "ر", "خ", "ج"].map((d) => (
+                    {(L("ar", "en") === "ar" ? ["س", "ح", "ن", "ث", "ر", "خ", "ج"] : ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"]).map((d) => (
                       <div key={d} className="text-center text-[10px] font-bold text-muted-foreground">
                         {d}
                       </div>

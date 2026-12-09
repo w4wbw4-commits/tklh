@@ -1,6 +1,8 @@
+import { tr } from "@/design/studioEn";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
 import { usePackage } from "@/components/tekillah/packages/PackageContext";
@@ -13,6 +15,7 @@ import "@/styles/decor.css";
 /** Full-screen kosha studio. Shares the package state with the planner and package pages. */
 export default function Studio() {
   const { state, setState, tier } = usePackage();
+  const { i18n } = useTranslation(); const isAr = i18n.language?.startsWith("ar") ?? true;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const back = safeReturn(params.get("from"));
@@ -21,8 +24,8 @@ export default function Studio() {
   const onChange = useCallback((d: DesignV2) => writeDraft(d), []);
   const leave = () => { clearDraft(); navigate(back); };
   return (
-    <main className="pkg-scope" dir="rtl">
-      <SEO title="استوديو تصميم الكوشة — تكله" description="صممي كوشتك بالألوان والورد والكنب والإضاءة، وشوفي التصور مباشرة بالرسم والمعاينة ثلاثية الأبعاد." canonical="https://tklh.sa/studio" noindex />
+    <main className="pkg-scope" dir={isAr ? "rtl" : "ltr"}>
+      <SEO title={tr("استوديو تصميم الكوشة")} description={tr("صممي كوشتك بالألوان والورد والكنب والإضاءة، وشوفي التصور مباشرة بالرسم والمعاينة ثلاثية الأبعاد.")} canonical="https://tklh.sa/studio" noindex />
       <StudioEditor
         variant="page"
         initial={initial}
@@ -32,8 +35,8 @@ export default function Studio() {
         onRequestQuote={() => { clearDraft(); navigate(`/package/${tier}?request=1`); }}
         header={
           <header className="ks-page-head">
-            <div><h1>شكّلي تنسيقك</h1><p>أنتِ تختارين الألوان والترتيب، وحنا ننفذه بنفس جودة الصورة الحقيقية.</p></div>
-            <Button asChild variant="ghost"><Link to={back} onClick={() => clearDraft()}><ArrowRight /> رجوع</Link></Button>
+            <div><h1>{tr("شكّلي تنسيقك")}</h1><p>{tr("أنتِ تختارين الألوان والترتيب، وحنا ننفذه بنفس جودة الصورة الحقيقية.")}</p></div>
+            <Button asChild variant="ghost"><Link to={back} onClick={() => clearDraft()}>{isAr ? <ArrowRight /> : <ArrowLeft />}{" " + tr("رجوع")}</Link></Button>
           </header>
         }
       />

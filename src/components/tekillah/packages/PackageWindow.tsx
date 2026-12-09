@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Sparkles, X } from "lucide-react";
@@ -22,7 +22,26 @@ import { LINE_ICONS, guestsText } from "./PackagesStage";
 const savedDesigns = new Map<string, PieceDesign>();
 
 /** The package window: what the package holds on one side, its decor look (or the venue for men's packages) on the other. Prices are read from the price file as they are. */
-export function PackageWindow({ deal: live, onClose }: { deal: Deal | null; onClose: () => void }) {
+/**
+ * The model's opening: the window starts from the pressed card's box and grows to full size, and shrinks back to it on close.
+ * Only CSS variables are set here; the keyframes (and the reduced-motion switch) live in package-window.css.
+ */
+function growFrom(el: HTMLElement, card: HTMLElement | null) {
+  if (!card?.isConnected) return;
+  const k = card.getBoundingClientRect(); if (!k.width || !k.height) return;
+  el.style.animation = "none"; el.style.transformOrigin = "0 0";
+  const f = el.getBoundingClientRect(); const m = new DOMMatrix(getComputedStyle(el).transform);
+  el.style.animation = ""; el.style.transformOrigin = "";
+  if (!f.width || !f.height) return;
+  const ox = f.left - m.m41, oy = f.top - m.m42, sx = k.width / f.width, sy = k.height / f.height;
+  el.style.setProperty("--gx", `${k.left - ox - sx * (f.left - ox)}px`); el.style.setProperty("--gy", `${k.top - oy - sy * (f.top - oy)}px`);
+  el.style.setProperty("--gsx", `${sx}`); el.style.setProperty("--gsy", `${sy}`);
+  el.setAttribute("data-grow", "");
+}
+
+export function PackageWindow({ deal: live, onClose, from }: { deal: Deal | null; onClose: () => void; /** the card that was pressed */ from?: HTMLElement | null }) {
+  const fromRef = useRef(from); fromRef.current = from;
+  const grow = useCallback((el: HTMLDivElement | null) => { if (el) growFrom(el, fromRef.current ?? null); }, []);
   // the last package stays drawn while the window closes
   const last = useRef<Deal | null>(null); if (live) last.current = live; const deal = live ?? last.current;
   const { i18n } = useTranslation(); const ar = i18n.language?.startsWith("ar") ?? true; const tx = (a: string, e: string) => (ar ? a : e);
@@ -41,7 +60,7 @@ export function PackageWindow({ deal: live, onClose }: { deal: Deal | null; onCl
   const name = deal ? PACKAGE_NAMES[deal.tier] : PACKAGE_NAMES.basic;
   const date = new Intl.DateTimeFormat(ar ? "ar-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${DEFAULT_EVENT.date}T00:00:00Z`));
   let heads = 0;
-  return <Overlay open={!!live} onClose={onClose} overlayClassName="pkm-scrim" className={`tk-store pkg-scope pkm${look ? "" : " plain"}`} dir={ar ? "rtl" : "ltr"}>{deal && <>
+  return <Overlay ref={grow} open={!!live} onClose={onClose} overlayClassName="pkm-scrim" className={`tk-store pkg-scope pkm${look ? "" : " plain"}`} dir={ar ? "rtl" : "ltr"}>{deal && <>
     <Dialog.Close asChild><button type="button" className="pkm-x" aria-label={tx("إغلاق الباقة", "Close package")}><X aria-hidden="true" /></button></Dialog.Close>
     <div className="pkm-media">{look
       ? <DecorLookView look={look} looks={looks} onPick={setLookId} ar={ar} saved={design ? designSummary(design)[ar ? 0 : 1] : null}

@@ -51,3 +51,4 @@
 - Theme is one small store (`src/lib/theme.ts`; device default, saved choice, `data-theme` + `dark` class on `<html>`), applied before paint by `public/boot.js` because production forbids inline scripts; dark values live in each scope's own tokens under `.dark`, per-area fixes in `src/styles/dark.css`, and nothing outside `.dark` changes, so light mode cannot drift. Primary buttons use `--cta` in dark because `--primary` is the gold highlight there.
 
 - Planner replica styles are generated from the owner reference by `scripts/replica/build_planner_css.py`, scoped to `.tkj`; adjustments stay in `planner-extra.css`, and the planner display adapter translates engine labels without changing prices, IDs, validation or persistence.
+- Page titles go through `pageTitle` (`SEO.tsx`), the one brand suffix.

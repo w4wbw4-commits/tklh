@@ -4,6 +4,7 @@
  * registry (procedural fallback when absent or failed); lighting is image-based from a
  * self-hosted CC0 hall HDRI, with soft shadows, ambient occlusion and filmic grading.
  */
+import { tr } from "@/design/studioEn";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
@@ -611,7 +612,7 @@ export default function Scene3D({ design, selected, onSelect, camera, lowPower, 
       onCreated={({ gl }) => { gl.toneMappingExposure = EXPOSURE[L.lighting]; }}
       camera={{ fov: 30, near: 0.1, far: 60, position: [0, 1.9, 7] }}
       onPointerMissed={() => onSelect(null)}
-      aria-label="معاينة ثلاثية الأبعاد تقريبية لتصوّرك"
+      aria-label={tr("معاينة ثلاثية الأبعاد تقريبية لتصوّرك")}
     >
       <color attach="background" args={[bg]} />
       <fog attach="fog" args={[bg, 16, 34]} />

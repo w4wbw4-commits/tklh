@@ -99,7 +99,7 @@ export const MESSAGE = {
 };
 
 export const FOOT = {
-  about: ["تِكله، منصة سعودية تشيل عنك هم التخطيط، وتخليك تعيش فرحتك بكل تفاصيلها. ثقة ووضوح من أول خطوة ليوم مناسبتك.", "Tklh, a Saudi platform that takes the worry of planning off your shoulders, so you can live every detail of your joy. Trust and clarity from the first step to the day of your occasion."] as Pair,
+  about: ["تِكله منصة سعودية تشيل عنك هم التخطيط، وتخليك تعيش فرحتك بكل تفاصيلها. ثقة ووضوح من أول خطوة ليوم مناسبتك.", "TKLH is a Saudi platform that takes the worry of planning off your shoulders, so you can enjoy every detail of your celebration. Trust and clarity from the first step to the day of your event."] as Pair,
   email: "Call@tklh.sa", phone: "+966 53 046 6460", tel: "+966530466460",
   platform: ["المنصة", "Platform"] as Pair, meet: ["تعرف على تِكله", "Meet Tklh"] as Pair, wizard: ["معالج التخطيط", "Planning wizard"] as Pair, track: ["متابعة الخطة", "Track your plan"] as Pair,
   company: ["الشركة", "Company"] as Pair, aboutLink: ["عن تِكله", "About Tklh"] as Pair, join: ["انضم كمزود", "Join as a vendor"] as Pair, contact: ["تواصل معنا", "Contact us"] as Pair,

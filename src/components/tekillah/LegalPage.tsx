@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { Logo } from "./Logo";
-import { SEO } from "@/components/SEO";
+import { SEO, pageTitle } from "@/components/SEO";
 import "@/styles/sign.css";
 
 interface LegalSection {
@@ -29,7 +29,7 @@ export const LegalPage = ({ title, intro, sections, canonical }: LegalPageProps)
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    document.title = `${title} · TKLH`;
+    document.title = pageTitle(title);
   }, [title]);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export const LegalPage = ({ title, intro, sections, canonical }: LegalPageProps)
 
   return (
     <div className="tk-legal" dir={isAr ? "rtl" : "ltr"}>
-      <SEO title={`${title} | TKLH`} description={intro?.slice(0, 155) || title} canonical={canonical} />
+      <SEO title={title} description={intro?.slice(0, 155) || title} canonical={canonical} />
       <div className="tklg-top">
         <div>
           <Logo />

@@ -7,7 +7,7 @@ export default function EventsPage() {
   return (
     <PageShell>
       <Helmet>
-        <title>تنسيق حفلات ومناسبات بالسعودية، تكله tklh.sa</title>
+        <title>تنسيق حفلات ومناسبات بالسعودية · تِكله</title>
         <meta
           name="description"
           content="تكله (tklh.sa) لتنسيق الحفلات والمناسبات الخاصة: تخرج، أعياد ميلاد، حفلات شركات، استقبال مواليد، وفعاليات ترفيهية في الرياض وجدة والدمام."

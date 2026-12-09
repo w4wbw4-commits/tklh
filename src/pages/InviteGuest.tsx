@@ -46,7 +46,7 @@ const InviteGuest = () => {
   return (
     <>
       <Helmet>
-        <title>{`${names} — دعوة`}</title>
+        <title>{`${names} · ${ar ? "دعوة" : "Invitation"} · ${ar ? "تِكله" : "TKLH"}`}</title>
         <meta name="description" content={`${inv.hosts} ${inv.headline}`} />
         <meta property="og:title" content={`دعوة ${names}`} />
         <meta name="robots" content="noindex" />

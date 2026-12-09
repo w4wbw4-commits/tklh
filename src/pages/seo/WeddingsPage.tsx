@@ -7,7 +7,7 @@ export default function WeddingsPage() {
   return (
     <PageShell>
       <Helmet>
-        <title>تنسيق زواج وأعراس بالسعودية، تكله tklh.sa</title>
+        <title>تنسيق زواج وأعراس بالسعودية · تِكله</title>
         <meta
           name="description"
           content="منصة تكله (tklh.sa) لتنسيق حفلات الزواج والأعراس في الرياض وجدة والدمام: كوش، قاعات، ضيافة، تصوير، ودعوات. احجز باقتك الآن."

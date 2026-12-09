@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -85,7 +86,7 @@ const VendorPage = () => {
   return (
     <div className="min-h-screen bg-gradient-soft">
       <SEO
-        title="بوابة الشركاء | TKLH Partner Portal"
+        title={L("بوابة الشركاء", "Partner Portal")}
         description="انضم إلى شبكة شركاء تِكله TKLH وقدم خدماتك في تخطيط وحجز المناسبات لعملاء في كافة المملكة العربية السعودية."
         canonical="/vendor"
       />
@@ -152,7 +153,7 @@ const VendorPage = () => {
                 className="rounded-full border-gold/60 text-primary-deep hover:bg-gold/10"
               >
                 <Link to="/partner/login">
-                  سجل كمزود خدمة
+                  {L("سجل كمزود خدمة", "Register as a service provider")}
                 </Link>
               </Button>
             )}

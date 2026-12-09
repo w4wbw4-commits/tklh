@@ -1,3 +1,4 @@
+import { L } from "@/i18n/bilingual";
 import { motion } from "framer-motion";
 import lightLogo from "/tklh-logo-light-s.webp";
 
@@ -56,19 +57,19 @@ export const Logo = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={`inline-flex items-center leading-none ${className}`}
-      aria-label="TKLH تِكله — Event Planning Platform"
+      aria-label={L("تِكله", "TKLH")}
     >
       {resolvedTone === "olive" ? (
         <span
           role="img"
-          aria-label="TKLH تِكله"
+          aria-label={L("تِكله", "TKLH")}
           className={`${MARK} inline-block h-8 w-auto select-none bg-primary dark:bg-foreground sm:h-9`}
           style={maskStyle}
         />
       ) : (
         <img
           src={lightLogo}
-          alt="TKLH تِكله"
+          alt={L("تِكله", "TKLH")}
           width={480}
           height={239}
           decoding="async"

@@ -327,3 +327,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .pkg-scope * { animation: none !important; transition: none !important; } }
 
+
+/* R6: package page — empty gallery shows the store's chair-mark placeholder (same mark size, 30x52), never a blank block */
+.pkg-mosaic.empty { display: block; }
+.pkg-mosaic-empty { height: 388px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; padding: 16px; background: #31361F; color: #F1EBDD; }
+.pkg-mosaic-empty i { display: block; width: 30px; height: 52px; background: rgba(227,210,175,.6); -webkit-mask: url(/tklh-chair-mark.png) center/contain no-repeat; mask: url(/tklh-chair-mark.png) center/contain no-repeat; }
+.pkg-mosaic-empty b { font-family: "TSD","Thmanyah Serif Display","Noto Naskh Arabic",serif; font-size: 22px; line-height: 1.3; font-weight: 700; color: #E3D2AF; }
+.pkg-mosaic-empty small { font-size: 13px; color: rgba(241,235,221,.78); }
+html.dark .pkg-mosaic-empty { background: #262A17; box-shadow: inset 0 0 0 1px rgba(241,235,221,.10); }
+@media (max-width: 640px) { .pkg-mosaic-empty { height: 235px; } }

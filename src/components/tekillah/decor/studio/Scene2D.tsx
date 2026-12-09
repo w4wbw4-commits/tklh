@@ -1,3 +1,4 @@
+import { tr } from "@/design/studioEn";
 import { useId, useMemo, useRef, useState, forwardRef, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from "react";
 import {
   layoutScene, sceneObjects, anchorsFor, currentAnchor, moveObject, resizeObject, stepAnchor, archPoint, colorVar,
@@ -264,7 +265,7 @@ export const Scene2D = forwardRef<SVGSVGElement, Scene2DProps>(function Scene2D(
   };
 
   const objProps = (o: SceneObject) => interactive ? {
-    tabIndex: 0, role: "button", "aria-label": `${o.label}${o.mirrored ? " (نسخة متماثلة)" : ""}${o.movable ? " — اسحبي أو استخدمي الأسهم للتحريك" : ""}${o.resizable ? "، Shift مع الأسهم لتغيير المقاس" : ""}`,
+    tabIndex: 0, role: "button", "aria-label": tr(`${o.label}${o.mirrored ? " (نسخة متماثلة)" : ""}${o.movable ? " — اسحبي أو استخدمي الأسهم للتحريك" : ""}${o.resizable ? "، Shift مع الأسهم لتغيير المقاس" : ""}`),
     "aria-pressed": selected === o.sourceId, className: `s2d-obj${o.movable ? " movable" : ""}`,
     onPointerDown: (e: RPointerEvent) => startMove(e, o), onKeyDown: (e: RKeyboardEvent) => onKey(e, o),
   } : {};
@@ -286,13 +287,13 @@ export const Scene2D = forwardRef<SVGSVGElement, Scene2DProps>(function Scene2D(
   const selBox = sel ? bbox(sel, L, pr) : null;
 
   return (
-    <svg ref={el => { svgRef.current = el; if (typeof ref === "function") ref(el); else if (ref) ref.current = el; }} viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label="رسم توضيحي لتصوّرك" xmlns="http://www.w3.org/2000/svg" className={className}
+    <svg ref={el => { svgRef.current = el; if (typeof ref === "function") ref(el); else if (ref) ref.current = el; }} viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={tr("رسم توضيحي لتصوّرك")} xmlns="http://www.w3.org/2000/svg" className={className}
       onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setG(null)} onPointerDown={() => interactive && onSelect?.(null)}>
       <FlowerDefs p={p} />
       <rect width={VB_W} height={VB_H} fill={dim ? "var(--decor-scene-3)" : "var(--decor-scene-7)"} />
       <rect x="0" y={pr.y0 + L.stage.h * pr.s} width={VB_W} height={VB_H} fill="var(--decor-scene-4)" />
       {[210, 160, 110].map(r => <ellipse key={r} cx={VB_W / 2} cy={pr.y0 - 110} rx={r * 1.5} ry={r} fill={lc} opacity={lo} pointerEvents="none" />)}
-      <g {...(interactive ? { tabIndex: 0, role: "button", "aria-label": "المسرح — Shift مع الأسهم لتغيير المقاس", "aria-pressed": selected === "stage", className: "s2d-obj", onPointerDown: (e: RPointerEvent) => { e.stopPropagation(); onSelect?.("stage"); }, onKeyDown: (e: RKeyboardEvent) => onKey(e, L.stage) } : {})}><StageShape L={L} pr={pr} /></g>
+      <g {...(interactive ? { tabIndex: 0, role: "button", "aria-label": tr("المسرح — Shift مع الأسهم لتغيير المقاس"), "aria-pressed": selected === "stage", className: "s2d-obj", onPointerDown: (e: RPointerEvent) => { e.stopPropagation(); onSelect?.("stage"); }, onKeyDown: (e: RKeyboardEvent) => onKey(e, L.stage) } : {})}><StageShape L={L} pr={pr} /></g>
       {objects.map(render)}
       {L.lighting === "accent" && <g pointerEvents="none">{[-0.28, 0, 0.28].map(f => { const [x] = pr.P(f * L.stage.w, 0, 0); const [, yb] = pr.P(0, 0, L.stage.d * 0.5); return <path key={f} d={`M${x - 8} 0 L${x + 8} 0 L${x + 60} ${yb} L${x - 60} ${yb} Z`} fill={`url(#${p}-spot)`} />; })}</g>}
       {L.lighting !== "ambient" && <path d={`M${pr.P(-L.stage.w * 0.4, 0, 0)[0]} ${pr.y0 - 4} C${VB_W * 0.36} ${pr.y0 - 16} ${VB_W * 0.64} ${pr.y0 - 16} ${pr.P(L.stage.w * 0.4, 0, 0)[0]} ${pr.y0 - 4}`} fill="none" stroke={lc} strokeWidth="3" opacity={L.lighting === "accent" ? 0.95 : 0.5} pointerEvents="none" />}
@@ -300,7 +301,7 @@ export const Scene2D = forwardRef<SVGSVGElement, Scene2DProps>(function Scene2D(
       {interactive && selBox && sel && (
         <g>
           <rect x={selBox.x - 4} y={selBox.y - 4} width={selBox.w + 8} height={selBox.h + 8} fill="none" stroke="var(--decor-gold)" strokeWidth="1.6" strokeDasharray="5 4" pointerEvents="none" />
-          {sel.resizable && <g className="s2d-handle" role="slider" aria-label={`تغيير مقاس ${sel.label}`} aria-valuetext={sel.kind === "flowers" ? `${Math.round((sel as FlowerLayout).group.scale * 100)}%` : `${Math.round(sel.w)} سم`} tabIndex={-1} onPointerDown={e => startResize(e, sel.sourceId)}>
+          {sel.resizable && <g className="s2d-handle" role="slider" aria-label={tr(`تغيير مقاس ${sel.label}`)} aria-valuetext={sel.kind === "flowers" ? `${Math.round((sel as FlowerLayout).group.scale * 100)}%` : tr(`${Math.round(sel.w)} سم`)} tabIndex={-1} onPointerDown={e => startResize(e, sel.sourceId)}>
             <circle cx={selBox.x + selBox.w + 4} cy={selBox.y - 4} r="12" fill="transparent" />
             <rect x={selBox.x + selBox.w - 2} y={selBox.y - 10} width="12" height="12" rx="2" fill="var(--decor-scene-12)" stroke="var(--decor-gold)" strokeWidth="2" />
           </g>}

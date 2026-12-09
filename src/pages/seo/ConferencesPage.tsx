@@ -7,7 +7,7 @@ export default function ConferencesPage() {
   return (
     <PageShell>
       <Helmet>
-        <title>إدارة وتنسيق مؤتمرات بالسعودية، تكله tklh.sa</title>
+        <title>إدارة وتنسيق مؤتمرات بالسعودية · تِكله</title>
         <meta
           name="description"
           content="تكله (tklh.sa) لإدارة وتنسيق المؤتمرات وورش العمل والفعاليات المؤسسية في المملكة العربية السعودية: تخطيط، تسجيل، ضيافة، صوتيات، وبث مباشر."

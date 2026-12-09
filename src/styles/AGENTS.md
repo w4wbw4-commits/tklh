@@ -1,1 +1,2 @@
 - Sign-in and legal pages share `src/styles/sign.css` (`.tk-sign`, `.tk-legal`) with their own token names (`--s-card`, `--s-gold`), because redefining `--card`/`--gold` breaks the Tailwind classes used inside those forms; `/terms` and `/privacy` render the same `LegalPage` as the long-named routes.
+- The package window's grow-from-card effect sets only CSS variables from the pressed card's box (`growFrom` in `PackageWindow.tsx`); keyframes and the reduced-motion switch stay in `package-window.css`, so Radix still waits on the close animation with no timers.

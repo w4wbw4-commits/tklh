@@ -97,7 +97,7 @@ export const RoleSwitcher = () => {
   return (
     <div
       ref={containerRef}
-      className={`fixed z-50 w-64 max-w-[calc(100vw-1rem)] ${position ? "" : "bottom-5"} ${isAr ? "text-left" : "text-right"}`}
+      className={`tk-roles fixed z-50 w-64 max-w-[calc(100vw-1rem)] ${position ? "" : "bottom-5 tk-roles-rest"} ${isAr ? "text-left" : "text-right"}`}
       style={position ? { left: position.x, top: position.y } : { [isAr ? "left" : "right"]: "1rem" }}
     >
       <AnimatePresence initial={false}>

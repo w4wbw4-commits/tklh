@@ -118,3 +118,6 @@
 /* Shared decor entry points also follow the planner's ink contrast. */
 .tkj .decor-choice .pkg-kicker,.tkj .decor-choice small,.tkj .jx-path>span:last-child,.tkj .vz-head p,.tkj .vz-foot p,.tkj .wz-more small{color:var(--ink2);opacity:1}
 .tkj .decor-choice h2,.tkj .decor-choice p,.tkj .decor-choice strong,.tkj .decor-choice-option span{color:var(--ink)}
+/* R6: the riyal sign stays on the total's line in the bottom bar (it dropped below at 768) */
+.tkj .rz-bar strong{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:nowrap}
+.tkj .rz-bar strong>*{flex:none;display:inline-block;width:auto}
