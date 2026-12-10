@@ -1,0 +1,31 @@
+/* R7 page changes: only the page content cross-fades; the header keeps its place. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: ease; }
+  /* The header is its own layer, so it does not fade with the page. */
+  .tkr-hd > header, header.tk-site-head { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation-duration: 180ms; z-index: 60; }
+  ::view-transition-old(site-header) { animation: none; opacity: 0; }
+  ::view-transition-new(site-header) { animation: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Loading shapes: blocks in the shape of the content while a page's code or data arrives. */
+.tk-skel { min-height: 100vh; background: hsl(var(--background)); padding: 96px 16px 48px; }
+.tk-skel-in { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+.tk-skel i { display: block; border-radius: 14px; background: hsl(var(--muted-foreground) / .14); animation: tkSkel 1.4s ease-in-out infinite; }
+.tk-skel .bar { position: fixed; top: 16px; left: 16px; right: 16px; height: 56px; max-width: 1120px; margin: 0 auto; border-radius: 999px; }
+.tk-skel .t { height: 34px; width: min(420px, 70%); }
+.tk-skel .l { height: 14px; width: min(560px, 90%); }
+.tk-skel .row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.tk-skel .card { height: 150px; }
+.tk-skel .tall { height: 420px; }
+.tk-skel .field { height: 48px; }
+.tk-skel.form .tk-skel-in { max-width: 460px; }
+.tk-skel.doc .tk-skel-in { max-width: 760px; }
+.tk-skel.planner .cols { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .tk-skel.planner .cols { grid-template-columns: minmax(0, 1fr) 340px; } }
+.tk-skel.inline { min-height: 0; padding: 24px 0; background: transparent; }
+@keyframes tkSkel { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tk-skel i { animation: none; } }

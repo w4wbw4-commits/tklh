@@ -1,12 +1,12 @@
 import React, { lazy, Suspense, useEffect } from "react";
 import { scrollToHashSection } from "@/lib/scrollToSection";
+import { prefetchWhenIdle } from "@/lib/prefetch";
 import { Link, useLocation } from "react-router-dom";
 
 import { Navbar } from "@/components/tekillah/Navbar";
 import { Hero } from "@/components/tekillah/Hero";
 import { ScrollProgress } from "@/components/tekillah/ScrollProgress";
 import { LazyVisible } from "@/components/tekillah/LazyVisible";
-import { Preloader } from "@/components/tekillah/Preloader";
 import { WhatsAppFab } from "@/components/tekillah/WhatsAppFab";
 import { SEO } from "@/components/SEO";
 import "@/styles/home.css";
@@ -84,9 +84,10 @@ const Index = () => {
   const { hash, key } = useLocation();
   useEffect(() => { if (hash) scrollToHashSection(); }, [hash, key]);
   const { i18n } = useTranslation(); useFlowReveals(i18n.language);
+  // R7: once the homepage is idle, the planner and the store load in the background.
+  useEffect(() => prefetchWhenIdle(), []);
   return (
     <main className="customer-home r1 min-h-screen bg-background">
-      <Preloader />
       <SEO
         title="خطط لزواجك ومناسباتك واحجزها في مكان واحد"
         description="تِكله — منصه تسهل وتسرع لك هم الزواج والملكة والمناسبات في مكان واحد ، بدون حوسة المشاوير . حنا لك تِكله !"

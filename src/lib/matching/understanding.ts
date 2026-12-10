@@ -106,7 +106,7 @@ export function applyEvent(E: Engine, event: EventDetails): EventDetails {
  if(E.day!=null){const d=new Date(`${event.date}T12:00:00Z`);if(!Number.isNaN(d.getTime())){d.setUTCDate(d.getUTCDate()+(E.day-d.getUTCDay()+7)%7);next.date=d.toISOString().slice(0,10);}}
  return next;
 }
-export function localSummary(E:Engine){return [...E.colors.map(c=>COL[c].n),...E.avoid.map(c=>`بدون ${COL[c].n}`),...E.styles.map(s=>STY[s]),...(E.budgetMax?[`ميزانية ${E.budgetMax.toLocaleString("en-US")} ر.س`]:[]),...(E.men||E.women?[`${E.men??"—"} رجل و${E.women??"—"} امرأة`]:E.total?[`${E.total} ضيف`]:[])].join(" · ") || "نرتّب ليلتك على الخيارات اللي اخترتها.";}
+export function localSummary(E:Engine){return [...E.colors.map(c=>COL[c].n),...E.avoid.map(c=>`بدون ${COL[c].n}`),...E.styles.map(s=>STY[s]),...(E.budgetMax?[`ميزانية ${E.budgetMax.toLocaleString("en-US")} ر.س`]:[]),...(E.men||E.women?[`${E.men??"—"} رجل و${E.women??"—"} امرأة`]:E.total?[`${E.total} ضيف`]:[])].join(" · ") || "نرتّب زواجك على الخيارات اللي اخترتها.";}
 export interface Signal {type:string;v?:string;label:string;sw?:ColorKey}
 export function signalsOf(E:Engine,event:EventDetails):Signal[]{const s:Signal[]=[];
  E.colors.forEach(c=>s.push({type:"color",v:c,label:(E.imgColors.includes(c)?"من صورتك: ":"")+COL[c].n,sw:c}));E.avoid.forEach(c=>s.push({type:"avoid",v:c,label:"بدون "+COL[c].n,sw:c}));E.styles.forEach(v=>s.push({type:"style",v,label:STY[v]}));E.avoidStyles.forEach(v=>s.push({type:"avoidStyle",v,label:"مو "+STY[v]}));

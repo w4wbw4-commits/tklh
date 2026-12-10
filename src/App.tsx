@@ -1,8 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { TransitionRouter } from "./components/tekillah/PageTransitions";
+import { PageSkeleton } from "./components/tekillah/PageSkeleton";
+import { registerRoutes, watchLinks } from "@/lib/prefetch";
 import { HelmetProvider } from "react-helmet-async";
 import { MotionConfig } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -25,12 +28,11 @@ const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient();
 
-// Minimal fallback — a soft cream wash matching the brand so the chunk swap
-// never flashes white. No spinner: most chunks load in <200ms on a warm cache
-// and a spinner would just flicker.
-const RouteFallback = () => (
-  <div className="min-h-screen bg-background" aria-hidden />
-);
+// While a page's code loads: blocks in the shape of a page, never an empty screen.
+const RouteFallback = () => <PageSkeleton />;
+
+// Lazy pages by path, so a link under the pointer or finger can load its page before the click.
+registerRoutes([customerRoutes, partnerRoutes, adminRoutes, adminAuthRoutes].flat());
 
 /**
  * ShellRoutes — host-aware route mounting.
@@ -43,6 +45,7 @@ const ShellRoutes = () => {
   // Subscribing to the language re-renders every page when it changes.
   useTranslation();
   useSiteArea();
+  useEffect(() => watchLinks(), []);
   const shell = resolveShell();
 
   if (shell === "partner") {
@@ -90,7 +93,7 @@ const AppRoutes = () => {
     <MotionConfig reducedMotion={isMobile ? "always" : "user"}>
       <QueryClientProvider client={queryClient}>
         <HelmetProvider>
-          <BrowserRouter>
+          <TransitionRouter>
             <PackageProvider>
             <OrderProvider>
             <AuthProvider>
@@ -105,7 +108,7 @@ const AppRoutes = () => {
             </AuthProvider>
             </OrderProvider>
             </PackageProvider>
-          </BrowserRouter>
+          </TransitionRouter>
         </HelmetProvider>
       </QueryClientProvider>
     </MotionConfig>

@@ -3,6 +3,7 @@ import { Navbar } from "@/components/tekillah/Navbar";
 import { ScrollProgress } from "@/components/tekillah/ScrollProgress";
 import { SEO } from "@/components/SEO";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import { PageSkeleton } from "@/components/tekillah/PageSkeleton";
 
 const PlanningWizard = lazyWithRetry(() =>
   import("@/components/tekillah/PlanningWizard").then((m) => ({ default: m.PlanningWizard })),
@@ -23,7 +24,7 @@ const Planner = () => {
       <ScrollProgress />
       <Navbar />
       <div className="h-24" aria-hidden />
-      <Suspense fallback={<div style={{ minHeight: "100vh" }} aria-hidden />}>
+      <Suspense fallback={<PageSkeleton kind="planner" inline />}>
         <PlanningWizard />
       </Suspense>
       <Suspense fallback={<div style={{ minHeight: "30vh" }} aria-hidden />}>

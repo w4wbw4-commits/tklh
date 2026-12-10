@@ -415,7 +415,7 @@
       "step3Caption": "Sketch your vision in colors and mood",
       "step4Caption": "Plan smart, spend with ease",
       "step5Caption": "A curated circle of trusted vendors",
-      "finalCaption": "Your night deserves to be remembered"
+      "finalCaption": "Your event deserves to be remembered"
     },
     "vendors": {
       "title": "Pick your trusted vendors",
@@ -900,7 +900,7 @@
     "kicker": "Customer dashboard",
     "newEvent": "New event",
     "noEventTitle": "Start by creating your event",
-    "withEventSubtitle": "Everything you need to organise your night, in one place.",
+    "withEventSubtitle": "Everything you need to organise your event, in one place.",
     "noEventSubtitle": "Create an event to unlock the full dashboard.",
     "noneTitle": "No events yet",
     "noneDesc": "Create your first event to unlock the full dashboard.",
@@ -963,9 +963,9 @@
     },
     "overview": {
       "countdown": "Countdown",
-      "ended": "Your night has ended peacefully",
+      "ended": "Your event has ended peacefully",
       "today": "Today is the day ✨",
-      "remaining": "Time to your night: {{days}} days",
+      "remaining": "Time to your event: {{days}} days",
       "day": "Day",
       "hour": "Hour",
       "expectedGuests": "Expected guests",
@@ -974,9 +974,9 @@
       "outOf": "of {{total}}",
       "yourBookings": "Your bookings",
       "vendorCount": "{{count}} vendors",
-      "noBookings": "No bookings yet — start planning your night!",
+      "noBookings": "No bookings yet — start planning your event!",
       "noBookingsDesc": "Browse trusted vendors and reserve your favourite venue, catering, photographer and more in just a few taps.",
-      "noBookingsCta": "Plan your night now",
+      "noBookingsCta": "Plan your event now",
       "vendorFallback": "Vendor",
       "serviceFallback": "Service",
       "fullyPaid": "Paid 💰",
@@ -1083,7 +1083,7 @@
       "welcome": "Welcome {{name}} — Tklh is here for you",
       "welcomeGuest": "Welcome — Tklh is here for you",
       "readiness": "Event readiness",
-      "countdownLabel": "{{days}} days to your night",
+      "countdownLabel": "{{days}} days to your event",
       "countdownToday": "Today is the day — enjoy every moment",
       "countdownPast": "Your night has passed beautifully",
       "metrics": {
@@ -1834,7 +1834,7 @@
     "ariaLabel": "Time comparison between the traditional way and Tklh",
     "journey": {
       "start": "Planning an event?",
-      "goal": "Your night",
+      "goal": "Your event",
       "tradTag": "6 weeks · lost time, high stress",
       "tekTag": "Under 10 minutes · and you're done",
       "seal": "Sealed ✓",

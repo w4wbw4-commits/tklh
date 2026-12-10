@@ -316,3 +316,11 @@
 ## R3 approved follow-up (after R5)
 - [x] Apply 66% dark muted ink across scopes; preserve all light styles and survey styling/no switch.
 - [x] Verify computed muted colours, light-mode equality and survey exception.
+
+## R7 planner for every occasion + loading
+- [x] Step 1 per occasion (bands, guests, details block, seating, summary card row), step 3 placeholders
+- [x] Result page for every occasion (prices: weddings only, Omar 10 Dec 2026)
+- [x] Date picker, «وضمان»/«ليلتك» wording
+- [x] Loading: no logo loader, preloads, page cross-fade, background loading, loading shapes, timing before/after
+- [x] Walked every occasion at 390/1440, light/dark, Arabic/English (28 runs)
+- [ ] Waiting on Omar: wedding budget bands (site's 5 vs the model's 7), «مضمون» in the Package 1 description, older «أول منصة» / «أفضل المزودين» / long dashes in the about texts.

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/tekillah/PageSkeleton";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
@@ -101,15 +102,11 @@ const Dashboard = () => {
 
   if (authLoading || (user && loadingEvents)) {
     return (
-      <div className="grid min-h-screen place-items-center bg-gradient-soft">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
+      <PageSkeleton kind="cards" />
     );
   }
   const spinner = (
-    <div className="grid min-h-screen place-items-center bg-gradient-soft">
-      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-    </div>
+    <PageSkeleton kind="cards" />
   );
   // The request kept on this device opens first for visitors and for customers without bookings; ?view= switches either way.
   const view = params.get("view");

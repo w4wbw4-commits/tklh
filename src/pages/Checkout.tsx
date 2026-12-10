@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/tekillah/PageSkeleton";
 import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/tekillah/ThemeToggle";
 import { useNavigate, useParams, Link } from "react-router-dom";
@@ -115,9 +116,7 @@ const Checkout = () => {
 
   if (authLoading || loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-gradient-soft">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
+      <PageSkeleton kind="form" />
     );
   }
 

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/tekillah/PageSkeleton";
 import { userMessage } from "@/lib/security/errors";
 import { useEffect, useState, type ReactNode } from "react";
 import * as XLSX from "xlsx";
@@ -126,7 +127,7 @@ const Admin = () => {
   };
 
   if (authLoading || isAdmin === null) {
-    return <div className="grid min-h-screen place-items-center bg-background"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+    return <PageSkeleton kind="cards" />;
   }
 
   if (!isAdmin) {

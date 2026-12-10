@@ -39,18 +39,8 @@
     <!-- Loaded as a normal stylesheet by /boot.js so it never blocks the first paint. -->
     <link rel="preload" as="style" id="tklh-web-fonts" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" />
 
-    <!-- Opening screen of the homepage, painted before the app loads (same look as the app's own). -->
-    <link rel="preload" as="image" href="/tklh-logo-light-s.webp" fetchpriority="high" />
-    <style>
-      .tklh-boot { display: none; }
-      html.tklh-home-boot .tklh-boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #163726; }
-      .tklh-boot img { height: 6rem; width: auto; margin-bottom: 44px; }
-      @media (min-width: 640px) { .tklh-boot img { height: 7rem; } }
-      html.tklh-boot-live .tklh-boot img { animation: tklhBootBreath 2.4s ease-in-out infinite; }
-      html.tklh-boot-out .tklh-boot { opacity: 0; transform: scale(.95); transition: opacity .5s ease-out, transform .5s ease-out; pointer-events: none; }
-      @keyframes tklhBootBreath { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
-      @media (prefers-reduced-motion: reduce) { html.tklh-boot-live .tklh-boot img { animation: none; } html.tklh-boot-out .tklh-boot { transition: none; } }
-    </style>
+    <!-- The hero picture is the largest thing on the first screen: fetch it first, beside the app's code. -->
+    <link rel="preload" as="image" type="image/webp" href="/mirror/mir-5.webp" fetchpriority="high" />
     <script src="/boot.js"></script>
 
 
@@ -258,7 +248,6 @@
   </head>
 
   <body>
-    <div class="tklh-boot" aria-hidden="true"><img src="/tklh-logo-light-s.webp" alt="" width="480" height="239" /></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

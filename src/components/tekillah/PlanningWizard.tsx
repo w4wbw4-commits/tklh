@@ -14,19 +14,20 @@ import {
 import type { VisionRef } from "./wizard/VisionReferences";
 import { EngineOverlay } from "./wizard/EngineOverlay";
 import { StepPackage } from "./wizard/StepPackage";
-import { StepComingSoon } from "./wizard/StepComingSoon";
 import { catalogServices, needsInterestForm } from "./wizard/catalogServices";
 import { usePackage } from "./packages/PackageContext";
 import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
 import { parseText, type Engine } from "@/lib/matching/understanding";
 import type { Service, EventDetails } from "@/lib/tklhPackages";
 import { PlannerTicket, PlannerTicketBar, type TicketData } from "./planner/PlannerTicket";
-import { BAND_CEILING, PLANNER, PT } from "@/design/planner";
+import { PLANNER, PT } from "@/design/planner";
+import { bandsOf, clampGuests, guestCap, profileOf, usesPriceFile, type Details } from "@/lib/planner/occasion";
+import { StepOccasionResult } from "./wizard/StepOccasionResult";
 import { num } from "@/lib/tklhPackages";
 import "@/styles/planner.css";
 import "@/styles/planner-extra.css";
 import {
-  BUDGET_BANDS, CATEGORIES, EVENT_TYPES, type EventTypeKey,
+  CATEGORIES, EVENT_TYPES, type EventTypeKey,
 } from "./wizard/journeyData";
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
@@ -73,8 +74,10 @@ export const PlanningWizard = () => {
   // Budget (optional): "" = not set, "exact" = a typed number, otherwise one of the site's own bands.
   const [budgetBand, setBudgetBand] = useState("");
   const [budget, setBudget] = useState(0);
-  const band = BUDGET_BANDS.find((b) => b.key === budgetBand);
-  const budgetCeiling = budgetBand === "exact" ? (budget || null) : (BAND_CEILING[budgetBand] ?? null);
+  const band = bandsOf(eventType).find((b) => b.key === budgetBand);
+  const budgetCeiling = budgetBand === "exact" ? (budget || null) : (band?.max ?? null);
+  // The occasion's optional details block (step 1).
+  const [details, setDetails] = useState<Details>({});
 
   
 
@@ -136,7 +139,7 @@ export const PlanningWizard = () => {
       if (!date) miss.push(isAr ? "التاريخ" : "Date");
       if (eventDef?.dateMode === "range" && !endDate) miss.push(isAr ? "تاريخ النهاية" : "End date");
       if (!city) miss.push(isAr ? "المدينة" : "City");
-      if (totalGuests <= 0) miss.push(isAr ? "عدد الضيوف" : "Guest count");
+      if (totalGuests <= 0) { const p = profileOf(eventType); miss.push(p.split ? (isAr ? "عدد الضيوف" : "Guest count") : (isAr ? `عدد ${p.glabel[0]}` : `Number of ${p.glabel[1].toLowerCase()}`)); }
     } else if (step === 1) {
       if (selected.length === 0) miss.push(isAr ? "خدمة واحدة على الأقل" : "At least one service");
     }
@@ -166,13 +169,13 @@ export const PlanningWizard = () => {
     const quick = quickRef.current;
     finishEngine(quick, serial);
   };
-  const interestOnly = needsInterestForm(selected);
+  // R7: every occasion ends at the result page. Only a wedding whose services are all in the price file
+  // uses the package engine; any other case shows the same page without prices, so no choice is dropped.
+  const interestOnly = !usesPriceFile(eventType) || needsInterestForm(selected);
   const goToFinal = async () => {
-    // Services the package catalog cannot price go to the interest form, so
-    // no choice is dropped and the request can always be sent.
     if (interestOnly) { setStep(3); requestAnimationFrame(scrollFormIntoView); return; }
     const services = catalogServices(selected);
-    const event: EventDetails = {date, men:splitGuests?menGuests:Math.ceil(guests/2), women:splitGuests?womenGuests:Math.floor(guests/2), type:eventType === "other"?"مناسبة أخرى":eventDef?.ar??"زواج"};
+    const event: EventDetails = {date, men:splitGuests?menGuests:Math.ceil(guests/2), women:splitGuests?womenGuests:Math.floor(guests/2), type:eventDef?.ar??"زواج"};
     if (visionPath === "self") { applyEngine(null,event,services,true);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
     const chips = Object.entries(blocks).map(([group,value]) => {
       const map: Record<string,string> = {hall:"قاعة",resort:"منتجع",resthouse:"فنادق",lamb_feast:"ذبايحنا",classic:"كلاسيكي",modern:"مودرن بسيط",heritage:"تراثي"};
@@ -245,12 +248,14 @@ export const PlanningWizard = () => {
       guests: totalGuests, menGuests: splitGuests ? menGuests : null,
       womenGuests: splitGuests ? womenGuests : null,
       services: selected, visionPath, vision, visionBlocks: blocks,
-      ...(band ? { budgetBand: band.key } : {}),
+      ...(band ? { budgetBand: band.key, budgetLabel: band.label[0] } : {}),
+      ...(budgetBand === "exact" && budget ? { budget } : {}),
+      ...(Object.keys(details).length ? { occasionDetails: details } : {}),
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
       preferredVendorId: preferredVendorId || null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band, budgetBand, budget, details],
   );
 
 
@@ -261,12 +266,12 @@ export const PlanningWizard = () => {
   const ticket: TicketData = {
     type: eventType, custom: customEventName, date, end: endDate, range: eventDef?.dateMode === "range", city: cityLabel,
     split: splitGuests, men: menGuests, women: womenGuests, guests,
-    budget: budgetBand === "exact" ? (budget ? `${num(budget)} ${sarText}` : "") : band ? (isAr ? band.ar : band.en) : "",
-    services: selected, vision,
+    budget: budgetBand === "exact" ? (budget ? `${num(budget)} ${sarText}` : "") : band ? band.label[k] : "",
+    services: selected, vision, details,
     visionDone: !!(vision.trim() || Object.values(blocks).some(Boolean) || visionRefs.length),
   };
   const goTo = (i: number) => { setStep(i); requestAnimationFrame(scrollFormIntoView); };
-  const result = step === 3 && !interestOnly;
+  const result = step === 3;
 
   return (
     <section id="wizard" className="tkj" dir={isAr ? "rtl" : "ltr"}>
@@ -313,7 +318,9 @@ export const PlanningWizard = () => {
               <div className="jx-top4">
                 <button type="button" onClick={prev} className="jx-back"><PrevIcon strokeWidth={1.8} aria-hidden="true" />{PT.backEdit[k]}</button>
               </div>
-              <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} />
+              {interestOnly
+                ? <StepOccasionResult ticket={ticket} selected={selected} toggle={toggleService} payload={payload} />
+                : <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} />}
             </>
           ) : (
             <>
@@ -324,9 +331,13 @@ export const PlanningWizard = () => {
                     <StepEventDetails
                       eventType={eventType}
                       setEventType={(v) => {
-                        setEventType(v); setSelected([]); setEndDate("");
+                        if (v === eventType) return;
+                        // a new occasion starts from its own settings: its services, bands, details and guest limits
+                        const p = profileOf(v);
+                        setEventType(v); setSelected([]); setEndDate(""); setDetails({}); setBudgetBand(""); setBudget(0);
                         if (v !== "other") setCustomEventName("");
-                        setSplitGuests(v === "wedding" || v === "malka");
+                        setSplitGuests(p.split);
+                        setGuests(clampGuests(guests, guestCap(v, false))); setMenGuests(clampGuests(menGuests, p.cap)); setWomenGuests(clampGuests(womenGuests, p.cap));
                       }}
                       customEventName={customEventName} setCustomEventName={setCustomEventName}
                       city={city} setCity={setCity}
@@ -339,6 +350,7 @@ export const PlanningWizard = () => {
                       splitGuests={splitGuests} setSplitGuests={setSplitGuests}
                       budgetBand={budgetBand} setBudgetBand={setBudgetBand}
                       budget={budget} setBudget={setBudget}
+                      details={details} setDetails={setDetails}
                     />
                   )}
                   {step === 1 && eventType && (
@@ -357,7 +369,6 @@ export const PlanningWizard = () => {
                       setVisionRefs={setVisionRefs}
                     />
                   )}
-                  {step === 3 && interestOnly && <StepComingSoon summary={summary} payload={payload} />}
                 </div>
                 <footer className="jx-nav">
                   <button type="button" onClick={prev} disabled={step === 0} className="jx-back">

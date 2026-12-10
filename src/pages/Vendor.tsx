@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/tekillah/PageSkeleton";
 import { L } from "@/i18n/bilingual";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -171,9 +172,7 @@ const VendorPage = () => {
 
       {/* Authenticated dashboard */}
       {authLoading || vendorLoading ? (
-        <div className="grid place-items-center py-24">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        </div>
+        <PageSkeleton kind="cards" inline />
       ) : isAuthed ? (
         <>
         <WelcomeDialog

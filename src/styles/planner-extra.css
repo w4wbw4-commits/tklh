@@ -121,3 +121,17 @@
 /* R6: the riyal sign stays on the total's line in the bottom bar (it dropped below at 768) */
 .tkj .rz-bar strong{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:nowrap}
 .tkj .rz-bar strong>*{flex:none;display:inline-block;width:auto}
+
+/* R7: the result page for occasions without price-file prices, and the date picker */
+.tkj .rz-row.rz-plain{cursor:default}
+.tkj .rz-row.rz-plain:hover{background:transparent}
+.tkj .rz-pr .rz-pend{font-family:var(--f-b,inherit);font-size:13px;font-weight:500;opacity:1;color:var(--ink3)}
+.tkj .rz-x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline-end:-8px;border:0;border-radius:999px;background:transparent;color:var(--ink3);cursor:pointer}
+.tkj .rz-x:hover{color:var(--wine-c);background:color-mix(in srgb,var(--wine-c) 8%,transparent)}
+.tkj .rz-x:focus-visible,.tkj .rz-add button:focus-visible{outline:2px solid var(--wine-c);outline-offset:2px}
+.tkj .rz-total.rz-quote{font-size:22px;line-height:1.5;text-wrap:balance}
+.tkj .rz-chips em{font-style:normal;display:inline-flex;align-items:center;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--hair2);background:var(--card-c);color:var(--ink)}
+.tkj .rz-bar strong.rz-pend{font-size:15px;white-space:normal}
+.tkj .engine-wizard .rz-wa{display:inline-flex}
+.jx-cal{max-width:calc(100vw - 24px)}
+.jx-cal .rdp-head_cell,.jx-cal th{font-weight:600}

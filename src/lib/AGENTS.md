@@ -1,0 +1,1 @@
+- Page changes go through `TransitionRouter` (history wrapper + View Transitions, plain switch on reduced motion); lazy pages come from `lazyWithRetry` so `registerRoutes`/`prefetchPath` can load them ahead and the fade never lands on a loading state.

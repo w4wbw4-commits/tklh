@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { format, parse, isValid } from "date-fns";
 import { ar as arLocale, enUS } from "date-fns/locale";
 import { CalendarIcon, Heart, Gem, Crown, Presentation, Cake, Baby, GraduationCap, Sparkles, Check } from "lucide-react";
@@ -13,7 +13,8 @@ import { num } from "@/lib/tklhPackages";
 import { CUSTOM_IDEAS, DATE_COPY, PLANNER, PT } from "@/design/planner";
 import { HallSketch } from "@/components/tekillah/planner/HallSketch";
 import { StepHead, digits, usePt, type Tx } from "@/components/tekillah/planner/parts";
-import { BUDGET_BANDS, EVENT_TYPES, type EventTypeKey } from "./journeyData";
+import { EVENT_TYPES, type EventTypeKey } from "./journeyData";
+import { bandsOf, clampGuests, guestCap, profileOf, toggleDetail, type Details } from "@/lib/planner/occasion";
 
 const ISO = "yyyy-MM-dd";
 const DISPLAY = "dd/MM/yyyy";
@@ -30,10 +31,10 @@ const ICONS: Record<EventTypeKey, typeof Heart> = {
 
 /** The only city Tklh can serve today — everything else shows a "soon" tag. */
 const OPEN_CITY = "Riyadh";
-/** The site's guest limits (unchanged by R5). */
-const GUEST_MAX = 5000, GUEST_STEP = 10;
-/** The bands a customer can pick; «لسا ما حددت رقم» is the field left empty. */
-const BANDS = BUDGET_BANDS.filter(b => b.key !== "undecided");
+/** Height the open calendar needs under its field. */
+const CAL_ROOM = 380;
+/** Weekday letters from Sunday, as in the model. */
+const DAY_LETTERS: [string[], string[]] = [["ح", "ن", "ث", "ر", "خ", "ج", "س"], ["S", "M", "T", "W", "T", "F", "S"]];
 
 interface Props {
   eventType: EventTypeKey | "";
@@ -50,6 +51,8 @@ interface Props {
   /** "" = not set, "exact" = the customer types a number, otherwise a key of the site's budget bands. */
   budgetBand: string; setBudgetBand: (v: string) => void;
   budget: number; setBudget: (v: number) => void;
+  /** The optional details block of the occasion (Arabic option text per group). */
+  details: Details; setDetails: (v: Details) => void;
 }
 
 export const StepEventDetails = ({
@@ -57,12 +60,14 @@ export const StepEventDetails = ({
   city, setCity, date, setDate, endDate, setEndDate,
   flexibleDate, setFlexibleDate, guests, setGuests,
   menGuests, setMenGuests, womenGuests, setWomenGuests, splitGuests, setSplitGuests,
-  budgetBand, setBudgetBand, budget, setBudget,
+  budgetBand, setBudgetBand, budget, setBudget, details, setDetails,
 }: Props) => {
   const { ar, tx, sar } = usePt();
   const locale = ar ? arLocale : enUS;
   const def = EVENT_TYPES.find((e) => e.key === eventType);
-  const canSplit = eventType === "wedding" || eventType === "engagement" || eventType === "malka";
+  const pf = profileOf(eventType); const canSplit = pf.split; const k = ar ? 0 : 1;
+  const cap = guestCap(eventType, splitGuests); const bands = bandsOf(eventType);
+  const row = { cap, step: pf.step, gmax: pf.gmax, tx };
   const selectedDate = isoToDate(date);
   const selectedEndDate = isoToDate(endDate);
   const total = splitGuests ? menGuests + womenGuests : guests;
@@ -108,13 +113,13 @@ export const StepEventDetails = ({
             <span className="jx-lab">{tx(copy[0])}</span>
             <div className={cn("grid gap-2", def.dateMode === "range" ? "sm:grid-cols-2" : "")}>
               <DateField
-                value={selectedDate} label={def.dateMode === "range" ? tx(PT.from) : ""} placeholder={tx(copy[1])} locale={locale}
+                value={selectedDate} label={def.dateMode === "range" ? tx(PT.from) : ""} placeholder={tx(copy[1])} locale={locale} ar={ar} days={tx(PT.days)}
                 onSelect={(d) => { setDate(d ? format(d, ISO) : ""); if (d && selectedEndDate && selectedEndDate < d) setEndDate(""); }}
                 min={today}
               />
               {def.dateMode === "range" && (
                 <DateField
-                  value={selectedEndDate} label={tx(PT.to)} placeholder={tx(copy[1])} locale={locale} disabled={!selectedDate}
+                  value={selectedEndDate} label={tx(PT.to)} placeholder={tx(copy[1])} locale={locale} ar={ar} days={tx(PT.days)} disabled={!selectedDate}
                   onSelect={(d) => setEndDate(d ? format(d, ISO) : "")}
                   min={selectedDate ?? today}
                 />
@@ -159,25 +164,45 @@ export const StepEventDetails = ({
           {/* Guests — wedding & malka usually split into two sections */}
           <div className="space-y-3 wz-box">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="jx-lab">{tx(PT.guests)}</span>
-              <span className="wz-hint" aria-live="polite">{total ? tx(PT.total, { n: num(total) }) : tx(PT.guestsHint)}</span>
+              <span className="jx-lab">{canSplit ? tx(PT.guests) : tx(PT.countOf, { x: tx(pf.glabel) })}</span>
+              <span className="wz-hint" aria-live="polite">{total ? tx(PT.totalU, { n: num(total), u: tx(pf.unit) }) : tx(PT.guestsHint)}</span>
             </div>
             {splitGuests ? (
               <>
-                <GuestRow label={tx(PT.men)} value={menGuests} onChange={setMenGuests} tx={tx} />
-                <GuestRow label={tx(PT.women)} value={womenGuests} onChange={setWomenGuests} tx={tx} />
+                <GuestRow label={tx(PT.men)} value={menGuests} onChange={setMenGuests} {...row} />
+                <GuestRow label={tx(PT.women)} value={womenGuests} onChange={setWomenGuests} {...row} />
                 <button type="button" onClick={() => setSplitGuests(false)} className="wz-link">{tx(PT.noSplit)}</button>
               </>
             ) : (
               <>
-                <GuestRow label={tx(PT.all)} value={guests} onChange={setGuests} tx={tx} />
+                <GuestRow label={tx(canSplit ? PT.all : pf.glabel)} value={guests} onChange={setGuests} {...row} />
                 {canSplit && <button type="button" onClick={() => setSplitGuests(true)} className="wz-link">{tx(PT.split)}</button>}
               </>
             )}
-            {total > 0 && <HallSketch split={splitGuests} men={menGuests} women={womenGuests} guests={guests} kosha={eventType === "newborn"} tx={tx} />}
+            {pf.gnote && <p className="wz-note">{tx(pf.gnote)}</p>}
+            {total > 0 && <HallSketch type={eventType} split={splitGuests} men={menGuests} women={womenGuests} guests={guests} tx={tx} />}
           </div>
 
-          {/* Budget — optional; the bands are the site's own */}
+          {/* The occasion's own details (optional), as in the model */}
+          {pf.ex && pf.exT && (
+            <div className="space-y-3 wz-box jx-ex">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="jx-lab">{tx(pf.exT)}</span>
+                <span className="wz-hint">{tx(PT.optional)}</span>
+              </div>
+              {pf.ex.map(g => (
+                <div key={g.key} className="jx-exg" role="group" aria-label={tx(g.label)}>
+                  <span className="jx-exl">{tx(g.label)}{g.multi && <> <small>{tx(PT.many)}</small></>}</span>
+                  <div className="wz-chips">
+                    {g.options.map(o => <button key={o[0]} type="button" className="wz-chip" aria-pressed={(details[g.key] ?? []).includes(o[0])} onClick={() => setDetails(toggleDetail(details, g.key, o[0], g.multi))}>{o[k]}</button>)}
+                  </div>
+                </div>
+              ))}
+              {pf.exNote && <p className="wz-note">{tx(pf.exNote)}</p>}
+            </div>
+          )}
+
+          {/* Budget — optional; each occasion has its own bands */}
           <div className="space-y-3 wz-box">
             <div className="flex items-baseline justify-between gap-2">
               <span className="jx-lab" id="wz-budget">{tx(PT.budget)}</span>
@@ -186,7 +211,7 @@ export const StepEventDetails = ({
             {budgetBand === "exact" ? (
               <>
                 <div className="wz-money">
-                  <input ref={budgetInput} type="text" inputMode="numeric" autoFocus value={budget ? num(budget) : ""} aria-label={tx(PT.budgetAria)}
+                  <input ref={budgetInput} type="text" inputMode="numeric" autoFocus value={budget ? num(budget) : ""} placeholder={tx(pf.bph)} aria-label={tx(PT.budgetAria)}
                     onChange={(e) => { const v = digits(e.target.value); setBudget(v ? parseInt(v, 10) : 0); }} />
                   <span>{sar}</span>
                 </div>
@@ -194,7 +219,7 @@ export const StepEventDetails = ({
               </>
             ) : (
               <div className="wz-chips" role="group" aria-labelledby="wz-budget">
-                {BANDS.map(b => <button key={b.key} type="button" className="wz-chip" aria-pressed={budgetBand === b.key} onClick={() => setBudgetBand(budgetBand === b.key ? "" : b.key)}>{ar ? b.ar : b.en}</button>)}
+                {bands.map(b => <button key={b.key} type="button" className="wz-chip" aria-pressed={budgetBand === b.key} onClick={() => setBudgetBand(budgetBand === b.key ? "" : b.key)}>{b.label[k]}</button>)}
                 <button type="button" className="wz-chip ghost" onClick={() => { setBudgetBand("exact"); setBudget(0); }}>{tx(PT.exact)}</button>
               </div>
             )}
@@ -206,26 +231,25 @@ export const StepEventDetails = ({
   );
 };
 
-/** One guest counter in the model's shape. The slider shows only once the owner approves its scale. */
-const GuestRow = ({ label, value, onChange, tx }: { label: string; value: number; onChange: (v: number) => void; tx: Tx }) => {
-  const slider = PLANNER.guestSlider;
-  const set = (v: number) => onChange(Math.max(0, Math.min(GUEST_MAX, v)));
+/** One guest counter in the model's shape, on the occasion's own scale. */
+const GuestRow = ({ label, value, onChange, tx, cap, step, gmax }: { label: string; value: number; onChange: (v: number) => void; tx: Tx; cap: number; step: number; gmax: number }) => {
+  const set = (v: number) => onChange(clampGuests(v, cap)); const max = Math.min(gmax, cap);
   return (
     <div className="wz-grow jx-g">
       <div className="jx-gtop">
         <span className="jx-gl">{label}</span>
         <div className="jx-gv" dir="ltr">
-          <button type="button" aria-label={`${tx(PT.less)}: ${label}`} disabled={value <= 0} onClick={() => set(value - GUEST_STEP)}>−</button>
+          <button type="button" aria-label={`${tx(PT.less)}: ${label}`} disabled={value <= 0} onClick={() => set(value - step)}>−</button>
           <input type="text" inputMode="numeric" value={value || ""} placeholder="0" aria-label={tx(PT.countOf, { x: label })}
             onChange={(e) => { const v = digits(e.target.value); set(v ? parseInt(v, 10) : 0); }} />
-          <button type="button" aria-label={`${tx(PT.more)}: ${label}`} disabled={value >= GUEST_MAX} onClick={() => set(value + GUEST_STEP)}>+</button>
+          <button type="button" aria-label={`${tx(PT.more)}: ${label}`} disabled={value >= cap} onClick={() => set(value + step)}>+</button>
         </div>
       </div>
-      {slider && (
+      {PLANNER.guestSlider && (
         <>
-          <input type="range" className="jx-range" min={0} max={slider.max} step={slider.step} value={Math.min(value, slider.max)} aria-label={tx(PT.slide, { x: label })}
-            style={{ ["--p" as string]: `${(Math.min(value, slider.max) / slider.max * 100).toFixed(1)}%` }} onChange={(e) => set(Number(e.target.value))} />
-          <div className="jx-scale" aria-hidden="true">{[0, .25, .5, .75, 1].map(f => <span key={f}>{f === 1 && GUEST_MAX > slider.max ? "+" : ""}{num(slider.max * f)}</span>)}</div>
+          <input type="range" className="jx-range" min={0} max={max} step={step} value={Math.min(value, max)} aria-label={tx(PT.slide, { x: label })}
+            style={{ ["--p" as string]: `${(Math.min(value, max) / max * 100).toFixed(1)}%` }} onChange={(e) => set(Number(e.target.value))} />
+          <div className="jx-scale" aria-hidden="true">{[0, .25, .5, .75, 1].map(f => <span key={f}>{f === 1 && cap > max ? "+" : ""}{num(Math.round(max * f))}</span>)}</div>
         </>
       )}
     </div>
@@ -233,18 +257,28 @@ const GuestRow = ({ label, value, onChange, tx }: { label: string; value: number
 };
 
 const DateField = ({
-  value, onSelect, label, placeholder, locale, min, disabled,
+  value, onSelect, label, placeholder, locale, min, disabled, ar, days,
 }: {
   value?: Date;
   onSelect: (d?: Date) => void;
   label: string; placeholder: string;
   locale: typeof enUS;
   min: Date;
-  disabled?: boolean;
-}) => (
-  <Popover>
+  disabled?: boolean; ar: boolean; days: string;
+}) => {
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLButtonElement>(null);
+  // The calendar always opens under its field: when there is no room below, the page moves up first.
+  const toggle = (o: boolean) => {
+    const r = o ? field.current?.getBoundingClientRect() : null;
+    if (r) { const short = CAL_ROOM - (window.innerHeight - r.bottom); if (short > 0) window.scrollBy({ top: short, behavior: "auto" }); }
+    setOpen(o);
+  };
+  return (
+  <Popover open={open} onOpenChange={toggle}>
     <PopoverTrigger asChild>
       <Button
+        ref={field}
         type="button"
         variant="outline"
         disabled={disabled}
@@ -255,17 +289,22 @@ const DateField = ({
         <span dir={value ? "ltr" : undefined} className="tabular-nums font-arabic">{value ? format(value, DISPLAY) : placeholder}</span>
       </Button>
     </PopoverTrigger>
-    <PopoverContent className="w-auto p-0" align="start">
+    {/* under the field, on the field's own starting edge (right in Arabic), and never past the screen edge */}
+    <PopoverContent className="jx-cal w-auto p-0" side="bottom" align={ar ? "end" : "start"} sideOffset={6} avoidCollisions={false} aria-label={days}>
       <Calendar
         mode="single"
         selected={value}
-        onSelect={onSelect}
+        onSelect={(d) => { onSelect(d); if (d) setOpen(false); }}
         disabled={(d) => d < min}
+        defaultMonth={value ?? min}
         locale={locale}
-        weekStartsOn={6}
+        dir={ar ? "rtl" : "ltr"}
+        weekStartsOn={0}
+        formatters={{ formatWeekdayName: (d) => DAY_LETTERS[ar ? 0 : 1][d.getDay()] }}
         initialFocus
         className="pointer-events-auto p-3"
       />
     </PopoverContent>
   </Popover>
-);
+  );
+};

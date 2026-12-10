@@ -84,7 +84,7 @@ export function HomeHero() {
       </div>
       <div className="oval" ref={oval}>
         <div className="ph">
-          {HERO.mirror.map(([n, alt], i) => <img key={n} className={i === shot || i === prev ? "on" : ""} src={`/mirror/mir-${n}.webp`} alt={i === shot ? p(alt) : ""} width={800} height={1000} loading={i < 2 ? "eager" : "lazy"} decoding="async"
+          {HERO.mirror.map(([n, alt], i) => <img key={n} className={i === shot || i === prev ? "on" : ""} src={`/mirror/mir-${n}.webp`} alt={i === shot ? p(alt) : ""} width={800} height={1000} loading={i === 0 ? "eager" : "lazy"} decoding="async" {...{ fetchpriority: i === 0 ? "high" : "low" }}
             style={i === shot && !reducedMotion() ? { animation: `tkr-${MOVES[i % MOVES.length]} 4.2s cubic-bezier(.25,.1,.25,1) both` } : undefined} />)}
           <span className="fx" aria-hidden="true" />
         </div>

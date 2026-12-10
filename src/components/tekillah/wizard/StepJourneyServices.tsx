@@ -32,7 +32,7 @@ export const StepJourneyServices = ({ eventType, selected, toggle }: Props) => {
         })}
       </div>
 
-      {selected.some(key => key === "decor" || key.endsWith("_decor")) && <DecorChoice />}
+      {selected.some(key => key === "decor" || key.endsWith("_decor")) && <DecorChoice wedding={eventType === "wedding"} />}
 
       <p className="jx-count" aria-live="polite">
         <span>{tx(PT.picked, { n: "\u0001", m: list.length }).split("\u0001").map((s, i) => i ? <span key={i}><b>{picked}</b>{s}</span> : s)}</span>

@@ -65,6 +65,18 @@ export const PT = {
   nGuests: ["{n} ضيف", "{n} guests"] as Pair, menWomen: ["{m} رجال و{w} نساء", "{m} men and {w} women"] as Pair,
   done: ["اكتملت {n} من {m} تفاصيل", "{n} of {m} details done"] as Pair, ready: ["بطاقتك جاهزة، نرتّب لك باقتك", "Your card is ready. We arrange your package"] as Pair,
 
+  // R7: per-occasion wording
+  totalU: ["المجموع {n} {u}", "Total {n} {u}"] as Pair, nU: ["{n} {u}", "{n} {u}"] as Pair, many: ["(تقدر تختار أكثر من وحدة)", "(you can pick more than one)"] as Pair,
+  fDetails: ["التفاصيل", "Details"] as Pair, days: ["أيام الأسبوع", "Weekdays"] as Pair,
+  tables: ["{n} طاولة", "{n} tables"] as Pair, round: ["طاولات دائرية", "round tables"] as Pair, tableOne: ["كل طاولة 10 ضيوف", "each table 10 guests"] as Pair, tableMany: ["كل طاولة ≈ {n} ضيوف", "each table ≈ {n} guests"] as Pair,
+  seatOneP: ["كل مقعد شخص", "one seat per person"] as Pair, seatManyP: ["كل مقعد ≈ {n} شخص", "each seat ≈ {n} people"] as Pair,
+  pending: ["السعر بعد التأكيد", "Price after confirmation"] as Pair, quote: ["منسقنا يرسل لك السعر خلال 24 ساعة", "Our coordinator sends you the price within 24 hours"] as Pair,
+  needOne: ["اختر خدمة وحدة على الأقل.", "Pick at least one service."] as Pair, got: ["وصلتنا باقتك يا {x}", "We received your package, {x}"] as Pair,
+  name: ["الاسم", "Name"] as Pair, phone: ["الجوال", "Phone"] as Pair, send: ["إرسال طلب الباقة", "Send package request"] as Pair,
+  errName: ["اكتب اسمك الكامل", "Enter your full name"] as Pair, errPhone: ["أدخل رقم جوال صحيح بصيغة 05XXXXXXXX", "Enter a valid phone number in the format 05XXXXXXXX"] as Pair,
+  errSave: ["تعذّر حفظ الطلب. حاول مرة ثانية أو تواصل مع المنسق.", "Could not save the request. Try again or contact the coordinator."] as Pair,
+  errRate: ["سجّلنا طلبك مسبقًا، تواصل معنا مباشرة على الواتساب.", "We already have your request. Reach us directly on WhatsApp."] as Pair,
+  waAsk: ["استفسار من «خطّط واحجز»", "A question from Plan and book"] as Pair, waDate: ["التاريخ", "Date"] as Pair, waSvc: ["الخدمات", "Services"] as Pair,
   menHall: ["قاعة الرجال", "Men's hall"] as Pair, womenHall: ["قاعة النساء", "Women's hall"] as Pair,
   seats: ["{n} مقعد", "{n} seats"] as Pair, seatOne: ["كل مقعد ضيف", "one seat per guest"] as Pair, seatMany: ["كل مقعد ≈ {n} ضيوف", "each seat ≈ {n} guests"] as Pair,
   majlis: ["مجالس دايرة على جدران القاعة", "majlis seating along the walls"] as Pair, rowsKosha: ["صفوف كراسي مقابل الكوشة", "rows of chairs facing the kosha"] as Pair, rowsStage: ["صفوف مقاعد مقابل المنصة", "rows of seats facing the stage"] as Pair,

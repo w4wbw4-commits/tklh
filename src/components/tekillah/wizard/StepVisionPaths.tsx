@@ -5,6 +5,7 @@ import { VisionReferences, type VisionRef } from "./VisionReferences";
 import { IDEAS, PLANNER, PT, yours } from "@/design/planner";
 import { StepHead, usePt } from "@/components/tekillah/planner/parts";
 import type { EventTypeKey } from "./journeyData";
+import { PROFILES } from "@/design/occasions";
 
 export type VisionPath = "team" | "self";
 export type VisionBlockGroup = "venue" | "dinner" | "photo" | "mood";
@@ -71,9 +72,8 @@ export const StepVisionPaths = ({
   const [more, setMore] = useState(() => visionRefs.length > 0 || Object.values(blocks).some(Boolean));
   const area = useRef<HTMLTextAreaElement>(null);
   const sep = ar ? "، " : ", ";
-  const ghost = ar
-    ? "أتخيل عشى ذبايح دافئ، وصور توثق كل لحظة من البيت للقاعة، وأجواء فخمة بس مو متكلفة..."
-    : "I imagine a warm lamb feast, photos of every moment from home to the hall, and a grand but effortless mood...";
+  // each occasion has its own example (the model's VZ_PH)
+  const ghost = PROFILES[eventType || "wedding"].ph[k];
   const tell = tx(PT.tell, { x: yours(eventType)[k] });
   // a tap adds the idea to the text, a second tap takes it out
   const idea = (v: string) => {
