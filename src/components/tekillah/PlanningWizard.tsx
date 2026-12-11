@@ -17,18 +17,18 @@ import { StepPackage } from "./wizard/StepPackage";
 import { catalogServices, needsInterestForm } from "./wizard/catalogServices";
 import { usePackage } from "./packages/PackageContext";
 import { quickUnderstanding, enhanceUnderstanding } from "@/lib/matching/client";
-import { parseText, type Engine } from "@/lib/matching/understanding";
+import { emptyE, parseText, type Engine } from "@/lib/matching/understanding";
 import type { Service, EventDetails } from "@/lib/tklhPackages";
 import { PlannerTicket, PlannerTicketBar, type TicketData } from "./planner/PlannerTicket";
 import { PLANNER, PT } from "@/design/planner";
-import { bandsOf, clampGuests, guestCap, profileOf, usesPriceFile, type Details } from "@/lib/planner/occasion";
+import { bandsOf, clampGuests, extraAsks, guestCap, profileOf, usesPriceFile, type Details } from "@/lib/planner/occasion";
 import { StepOccasionResult } from "./wizard/StepOccasionResult";
 import { DECOR_KEYS, type DecorMode } from "./planner/DecorAsk";
 import { num } from "@/lib/tklhPackages";
 import "@/styles/planner.css";
 import "@/styles/planner-extra.css";
 import {
-  CATEGORIES, EVENT_TYPES, type EventTypeKey,
+  CATEGORIES, EVENT_TYPES, OTHER_SERVICE, type EventTypeKey,
 } from "./wizard/journeyData";
 import { SAUDI_CITIES } from "./vendor/saudiPlaces";
 import { fmtDate } from "@/i18n/format";
@@ -94,6 +94,9 @@ export const PlanningWizard = () => {
   });
   const toggleService = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  // R9 «خدمة أخرى»: the customer's own words; it travels only inside the saved request details.
+  const [otherService, setOtherService] = useState("");
+  const otherText = selected.includes(OTHER_SERVICE) ? otherService.trim() : "";
 
   // Name of the provider the visitor arrived with, shown as a pinned badge.
   useEffect(() => {
@@ -160,11 +163,15 @@ export const PlanningWizard = () => {
     setDate(event.date); setMenGuests(event.men); setWomenGuests(event.women); setGuests(event.men + event.women); setSplitGuests(true);
     const found = EVENT_TYPES.find(e => e.ar === event.type); if (found) setEventType(found.key);
   };
+  // R9, as the model's withBudget: the budget chosen at step 1 is one of the things the package is built on
+  // (it shows as a «بنيناها على» chip and the options are picked to fit it); a budget written in the vision wins.
+  const withBudget = (E: Engine | null): Engine | null =>
+    budgetCeiling ? { ...(E ?? emptyE()), budgetMax: E?.budgetMax ?? budgetCeiling, active: true } : E;
   const finishEngine = (E: Engine | null, serial: number) => {
     if (serial !== engineSerial.current || !engineEvent.current) return;
     engineSerial.current++;
     if (engineTimer.current) clearTimeout(engineTimer.current);
-    const event = applyEngine(E, engineEvent.current, engineServices.current);
+    const event = applyEngine(withBudget(E), engineEvent.current, engineServices.current);
     updateWizardEvent(event); setMatching(false); setStep(3); requestAnimationFrame(scrollFormIntoView);
   };
   const skipEngine = async () => {
@@ -180,13 +187,13 @@ export const PlanningWizard = () => {
     if (interestOnly) { setStep(3); requestAnimationFrame(scrollFormIntoView); return; }
     const services = catalogServices(selected);
     const event: EventDetails = {date, men:splitGuests?menGuests:Math.ceil(guests/2), women:splitGuests?womenGuests:Math.floor(guests/2), type:eventDef?.ar??"زواج"};
-    if (visionPath === "self") { applyEngine(null,event,services,true);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
+    if (visionPath === "self") { applyEngine(withBudget(null),event,services,true);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
     const chips = Object.entries(blocks).map(([group,value]) => {
       const map: Record<string,string> = {hall:"قاعة",resort:"منتجع",resthouse:"فنادق",lamb_feast:"ذبايحنا",classic:"كلاسيكي",modern:"مودرن بسيط",heritage:"تراثي"};
       return value ? map[value] ?? `${group}: ${value}` : "";
     }).filter(Boolean);
     const image = visionRefs.find(r=>r.kind==="file"&&/\.(png|jpe?g|webp)$/i.test(r.name))?.url;
-    if (!vision.trim() && !chips.length && !image) { applyEngine(null,event,services);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
+    if (!vision.trim() && !chips.length && !image) { applyEngine(withBudget(null),event,services);setStep(3);requestAnimationFrame(scrollFormIntoView);return; }
     const serial=++engineSerial.current;engineEvent.current=event;engineServices.current=services;quickRef.current=null;
     const controller=new AbortController();engineAbort.current=controller;setMatching(true);
     const quickUnderstandingFallback = parseText([vision,...chips].filter(Boolean).join("، "));
@@ -256,11 +263,12 @@ export const PlanningWizard = () => {
       ...(budgetBand === "exact" && budget ? { budget } : {}),
       ...(Object.keys(details).length ? { occasionDetails: details } : {}),
       ...(hasDecor ? { decorMode: decorMode || "pick" } : {}),
+      ...(otherText ? { otherService: otherText } : {}),
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
       preferredVendorId: preferredVendorId || null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band, budgetBand, budget, details, hasDecor, decorMode],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band, budgetBand, budget, details, hasDecor, decorMode, otherText],
   );
 
 
@@ -324,8 +332,8 @@ export const PlanningWizard = () => {
                 <button type="button" onClick={prev} className="jx-back"><PrevIcon strokeWidth={1.8} aria-hidden="true" />{PT.backEdit[k]}</button>
               </div>
               {interestOnly
-                ? <StepOccasionResult ticket={ticket} selected={selected} toggle={toggleService} payload={payload} />
-                : <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} openDecor={hasDecor && (decorMode || "pick") === "pick"} />}
+                ? <StepOccasionResult ticket={ticket} selected={selected} toggle={toggleService} payload={payload} other={otherText} />
+                : <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} openDecor={hasDecor && (decorMode || "pick") === "pick"} asks={extraAsks(eventType, selected)} other={otherText} />}
             </>
           ) : (
             <>
@@ -359,7 +367,7 @@ export const PlanningWizard = () => {
                     />
                   )}
                   {step === 1 && eventType && (
-                    <StepJourneyServices eventType={eventType} selected={selected} toggle={toggleService} />
+                    <StepJourneyServices eventType={eventType} selected={selected} toggle={toggleService} other={otherService} setOther={setOtherService} />
                   )}
                   {step === 2 && (
                     <StepVisionPaths

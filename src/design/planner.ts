@@ -45,6 +45,17 @@ export const PT = {
   s2: ["وش تحتاج لمناسبتك؟", "What do you need for your event?"] as Pair,
   s2Sub: ["اختر الخدمات اللي تبيها، وحنا نكمل الباقي.", "Pick the services you want and we handle the rest."] as Pair,
   picked: ["اخترت {n} من {m} خدمات", "You picked {n} of {m} services"] as Pair,
+  // R9: the model's step 2 extras (equipment note, «الأهم», «خدمة أخرى») and the result's extra requests
+  equipOnly: ["المعدات فقط", "Equipment only"] as Pair, keySvc: ["الأهم", "Key"] as Pair,
+  otherSvc: ["خدمة أخرى", "Another service"] as Pair, otherSvcS: ["اكتب تصوّرك", "Describe it"] as Pair, otherQ: ["وش الخدمة اللي في بالك؟", "Which service do you have in mind?"] as Pair,
+  otherPh: ["اكتبها بكلامك وتصوّرك لها، مثلًا: ركن حلويات بطابع نجدي، أو تصوير درون للزفة…", "Write it in your own words, for example: a Najdi-style sweets corner, or drone filming for the zaffa…"] as Pair,
+  otherNote: ["منسق تكله يقرأ طلبك، ويسعّره لك ويضيفه لباقتك بعد موافقتك.", "A Tklh coordinator reads your request, prices it and adds it to your package after you agree."] as Pair,
+  extraLead: ["طلبات إضافية:", "Extra requests:"] as Pair, extraTail: ["يسعّرها لك منسق تكله ويضيفها لباقتك بعد التأكيد.", "A Tklh coordinator prices them and adds them to your package after confirmation."] as Pair,
+  otherIs: ["خدمة أخرى: {x}", "Another service: {x}"] as Pair,
+  budgetFact: ["ميزانية {n}", "Budget {n}"] as Pair,
+  perGuest: ["{n} للضيف · العربون {d} بعد التأكيد", "{n} per guest · Deposit {d} after confirmation"] as Pair,
+  fit: ["خلّها ضمن ميزانيتي", "Fit it to my budget"] as Pair, fitOk: ["صارت ضمن ميزانيتك", "It is now within your budget"] as Pair,
+  fitNear: ["قرّبناها قد ما نقدر بدون ما نخرب ذوقك", "We brought it as close as we could without spoiling your taste"] as Pair,
 
   s3: ["اكتب رؤيتك", "Write your vision"] as Pair,
   s3Sub: ["بكلامك العادي، مثل ما تحكيها لأحد قريب منك. محرك تكله يقرأها ويرتّب لك باقة تشبهها.", "In your own words, the way you would tell someone close. The Tklh engine reads it and arranges a package like it."] as Pair,

@@ -1,6 +1,6 @@
 // R7: the rules of the planner per occasion (pure, tested). Display settings live in `src/design/occasions.ts`.
 import { PROFILES, type Band, type Profile } from "@/design/occasions";
-import type { EventTypeKey } from "@/components/tekillah/wizard/journeyData";
+import { CATEGORIES, EXTRA_SERVICES, type CategoryDef, type EventTypeKey } from "@/components/tekillah/wizard/journeyData";
 
 export const profileOf = (type: EventTypeKey | ""): Profile => PROFILES[type || "wedding"];
 
@@ -42,3 +42,10 @@ export function occasionResult(type: EventTypeKey | "", services: string[], pric
   const priced = lines.filter(l => l.price != null);
   return { lines, total: priced.length ? priced.reduce((s, l) => s + (l.price as number), 0) : null };
 }
+
+/** R9: the picked services the price file cannot price (the model's rz-extra). They show as extra requests and never enter a total. */
+export const extraAsks = (type: EventTypeKey | "", selected: string[]): CategoryDef[] => (type ? CATEGORIES[type] : []).filter(c => EXTRA_SERVICES.includes(c.key) && selected.includes(c.key));
+/** «X ر.س للضيف»: the shown total divided by the guests, worked out on the page (no stored price). Weddings only, like every other price. */
+export const perGuest = (type: EventTypeKey | "", total: number, guests: number) => (usesPriceFile(type) && total > 0 && guests > 0 ? Math.round(total / guests) : null);
+/** Same services, whatever the order. */
+export const sameServices = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every(x => b.includes(x));

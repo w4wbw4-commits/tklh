@@ -22,7 +22,7 @@ export const OPTIONAL_SLOTS: Slot[] = ["terrace", "photoM", "photoW", "band", "d
 export interface EventDetails { date: string; men: number; women: number; type: string }
 export const DEFAULT_EVENT: EventDetails = { date: "2026-12-24", men: 100, women: 100, type: "زواج" };
 /** `look` = the package's decor line: its price follows the package level and stays when the customer changes pieces (`lookCustom`, estimated until the coordinator confirms). `carFixed` = the package's car line price (driver included); it applies whenever that car is the chosen one, whatever the driver switch says. */
-export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; look?: string | null; lookCustom?: boolean; carFixed?: { id: string; price: number } | null; carColor?: string; studio?: Studio; studioV2?: DesignV2; decorCall?: DecorCall; decorMode?: "call" | "studio" };
+export type Selections = Record<Slot, string | null> & { _ex: Record<string, boolean>; look?: string | null; lookCustom?: boolean; carFixed?: { id: string; price: number } | null; carColor?: string; studio?: Studio; studioV2?: DesignV2; decorCall?: DecorCall; decorMode?: "call" | "studio"; asks?: { items: string[]; other?: string } };
 export interface PackageState { event: EventDetails; selections: Selections; services: Service[]; quantities: Record<string, number>; modified: boolean }
 /** `cost` = price inside a package (base); `solo` = price when the service is bought alone. */
 export interface Option { id: string; name: string; description: string; cost: number; solo?: number; img?: string; thumb?: string; gallery?: string[]; galleryThumbs?: string[]; photos?: string[]; temp?: boolean; available?: boolean; reason?: string; cls?: string; featured?: boolean; pending?: "venue" | "car" }
@@ -60,7 +60,7 @@ export function tierServices(tier: Tier, event: EventDetails): Service[] {
   const section = sectionOf(event); const m = section !== "women"; const w = section !== "men";
   return ORDER.filter(s => s === "hall" || s === "dinner" || s === "hosp" || s === "photo" || (s === "decor" && w) || (s === "band" && m && tier !== "basic") || (s === "cars" && m && tier === "premium"));
 }
-/** A ready package opened from the planner: the package's own contents plus anything else the customer picked, so its total is the package's fixed price. */
+/** A package's own contents plus other picks. The planner no longer uses it (R9: only the services the visitor picked appear); kept for the package page. */
 export const packageServices = (tier: Tier, event: EventDetails, picked: Service[] = []): Service[] => { const own = tierServices(tier, event); return ORDER.filter(s => own.includes(s) || picked.includes(s)); };
 export const createPackage = (tier: Tier, event = DEFAULT_EVENT): PackageState => ({ event: { ...event }, selections: tierPick(tier, event), services: tierServices(tier, event), quantities: {}, modified: false });
 /** Customising a package's decor: the decor line keeps the package price, the matching catalog pieces fill any empty decor slot, and the price is marked estimated. */

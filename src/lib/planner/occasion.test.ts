@@ -63,3 +63,36 @@ describe("planner per occasion", () => {
     expect(r.total).toBe(4000); expect(r.lines[1].price).toBeNull();
   });
 });
+
+// R9 (Omar, 11 Dec 2026)
+import { extraAsks, perGuest, sameServices } from "./occasion";
+import { needsInterestForm, catalogServices } from "@/components/tekillah/wizard/catalogServices";
+import { CATEGORIES } from "@/components/tekillah/wizard/journeyData";
+import { computePackage } from "@/lib/matching/ranking";
+import { grand, svcTotal } from "@/lib/tklhPackages";
+describe("R9 planner rules", () => {
+  it("a wedding offers the model's 10 services and malka its 8", () => {
+    expect(CATEGORIES.wedding.map(c => c.ar)).toEqual(["قاعة", "ضيافة", "عشاء", "تصوير", "تنسيق وديكور", "فرقة رجال", "شاشات وصوتيات", "تأجير سيارات", "ركن عطور وعود", "ركن قهوة مختصة"]);
+    expect(CATEGORIES.malka).toHaveLength(8);
+  });
+  it("services without a price ride along as extra requests and never decide the ending or the total", () => {
+    const picked = ["hall", "dinner", "oud", "specialty", "other"];
+    expect(needsInterestForm(picked)).toBe(false);
+    expect(catalogServices(picked)).toEqual(["hall", "dinner"]);
+    expect(extraAsks("wedding", picked).map(c => c.ar)).toEqual(["ركن عطور وعود", "ركن قهوة مختصة"]);
+    expect(needsInterestForm(["oud"])).toBe(true);
+  });
+  it("only the picked services appear: no band unless the visitor picked it", () => {
+    const event = { date: "2026-12-24", men: 300, women: 250, type: "زواج" };
+    const s = computePackage("tklh", event, null, ["hall", "decor", "dinner", "hosp", "photo"]);
+    expect(s.services).toEqual(["hall", "decor", "dinner", "hosp", "photo"]);
+    expect(svcTotal("band", s)).toBe(0);
+    expect(grand(s)).toBe(["hall", "decor", "dinner", "hosp", "photo"].reduce((n, x) => n + svcTotal(x as "hall", s), 0));
+  });
+  it("the per-guest figure is the total divided by the guests, for weddings only", () => {
+    expect(perGuest("wedding", 89910, 350)).toBe(257);
+    expect(perGuest("birthday", 89910, 350)).toBeNull();
+    expect(perGuest("wedding", 89910, 0)).toBeNull();
+  });
+  it("compares services whatever the order", () => { expect(sameServices(["a", "b"], ["b", "a"])).toBe(true); expect(sameServices(["a"], ["a", "b"])).toBe(false); });
+});

@@ -572,7 +572,7 @@
       "includesTitle": "What's included",
       "itemsCountSuffix": "items",
       "nextStepsTitle": "What happens next",
-      "nextStepsBody": "Once confirmed, our team will assign the best-fit vendors for each service in this package and reach out within 24 hours to align on details.",
+      "nextStepsBody": "Once confirmed, our team will assign the vendors for each service in this package and reach out within 24 hours to align on details.",
       "changePackage": "Change package",
       "confirmAndBook": "Confirm & Book",
       "confirmedToast": "{{name}} package reserved — we'll be in touch shortly!",
@@ -1123,7 +1123,7 @@
       },
       "vendors": {
         "title": "Your vendors at a glance",
-        "empty": "No bookings yet — we are lining up the best vendors for you."
+        "empty": "No bookings yet, we are lining up the vendors for you."
       }
     }
   },
@@ -1820,7 +1820,7 @@
       },
       {
         "title": "Trusted Vendors",
-        "desc": "We've curated Saudi Arabia's finest providers"
+        "desc": "We've chosen providers in Saudi Arabia for you"
       },
       {
         "title": "Book in an Instant",
@@ -1860,7 +1860,7 @@
         {
           "n": "02",
           "title": "Vendors you trust",
-          "desc": "We picked the best vendors in Saudi "
+          "desc": "We picked vendors in Saudi Arabia for you"
         },
         {
           "n": "03",

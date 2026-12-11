@@ -1,13 +1,12 @@
 import { useState } from "react";
-import * as Icons from "lucide-react";
-import { ArrowLeft, ArrowRight, Check, Info, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Gift, Info, Sparkles, X } from "lucide-react";
 import { leadsService } from "@/domain";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { num } from "@/lib/tklhPackages";
 import { PT, yours } from "@/design/planner";
 import { detailPairs, occasionResult, profileOf } from "@/lib/planner/occasion";
 import { PackageRequest } from "../packages/PackageRequest";
-import { shortDate, usePt } from "../planner/parts";
+import { shortDate, SvcIcon, usePt } from "../planner/parts";
 import type { TicketData } from "../planner/PlannerTicket";
 import { CATEGORIES, EVENT_TYPES } from "./journeyData";
 import "@/styles/packages.css";
@@ -18,7 +17,7 @@ import "@/styles/matching.css";
  * Omar, 10 Dec 2026: no wedding price on another occasion, so each service shows «السعر بعد التأكيد»
  * and the total card shows «منسقنا يرسل لك السعر خلال 24 ساعة». The request saves like the planner's interest request.
  */
-export function StepOccasionResult({ ticket: d, selected, toggle, payload }: { ticket: TicketData; selected: string[]; toggle: (key: string) => void; payload: Record<string, unknown> }) {
+export function StepOccasionResult({ ticket: d, selected, toggle, payload, other = "" }: { ticket: TicketData; selected: string[]; toggle: (key: string) => void; payload: Record<string, unknown>; other?: string }) {
   const { ar, tx, sar, dir } = usePt(); const k = ar ? 0 : 1;
   const [request, setRequest] = useState(false); const [name, setName] = useState("");
   const pf = profileOf(d.type); const e = EVENT_TYPES.find(x => x.key === d.type);
@@ -27,7 +26,7 @@ export function StepOccasionResult({ ticket: d, selected, toggle, payload }: { t
   const n = d.split ? d.men + d.women : d.guests; const count = n ? tx(PT.nU, { n: num(n), u: tx(pf.unit) }) : "";
   const typeText = e ? (d.type === "other" && d.custom.trim() ? d.custom.trim() : (ar ? e.ar : e.en)) : "";
   const dates = d.date ? shortDate(d.date, ar) + (d.range && d.end ? ` – ${shortDate(d.end, ar)}` : "") : "";
-  const chips = detailPairs(d.type, d.details); const yoursText = yours(d.type)[k]; const valid = mine.length > 0;
+  const chips = detailPairs(d.type, d.details); const yoursText = yours(d.type)[k]; const valid = mine.length > 0 || !!other;
   const Go = ar ? ArrowLeft : ArrowRight;
   const money = (v: number) => <>{num(v)} <small className="sar">{sar}</small></>;
   // WhatsApp carries the occasion, date, count and services only: never a name, a phone or free text.
@@ -51,12 +50,13 @@ export function StepOccasionResult({ ticket: d, selected, toggle, payload }: { t
       <div className="rz-main">
         <section className="rz-sec" aria-labelledby="rz-services">
           <div className="rz-sh"><h2 id="rz-services"><span>1</span>{tx(PT.services)}</h2></div>
-          <ul className="rz-list rz-arches">{mine.map(c => { const Icon = (Icons as unknown as Record<string, typeof Check>)[c.icon] ?? Sparkles; const price = priceOf(c.key); const label = ar ? c.ar : c.en;
+          <ul className="rz-list rz-arches">{mine.map(c => { const price = priceOf(c.key); const label = ar ? c.ar : c.en;
             return <li className="rz-item rz-arch" key={c.key}><div className="rz-ac">
-              <span className="rz-aimg rz-still"><span className="rz-aic"><Icon strokeWidth={1.3} aria-hidden="true" /></span></span>
+              <span className="rz-aimg rz-still"><span className="rz-aic"><SvcIcon name={c.icon} strokeWidth={1.3} /></span></span>
               <div className="rz-abody"><div className="rz-atop"><strong>{label}</strong><span className="rz-pr">{price == null ? <small className="rz-pend">{tx(PT.pending)}</small> : money(price)}</span></div>
                 <button type="button" className="rz-aedit" onClick={() => toggle(c.key)} aria-label={tx(PT.drop, { x: label })}><X className="h-4 w-4" aria-hidden="true" />{tx(PT.drop, { x: "" }).trim()}</button>
               </div></div></li>; })}</ul>
+          {other && <div className="rz-extra"><Gift className="h-4 w-4" aria-hidden="true" /><span>{tx(PT.extraLead)} <b>{tx(PT.otherIs, { x: other })}</b>. {tx(PT.extraTail)}</span></div>}
           {rest.length > 0 && <div className="rz-add"><span>{tx(PT.add)}</span>{rest.map(c => <button key={c.key} type="button" onClick={() => toggle(c.key)}>+ {ar ? c.ar : c.en}</button>)}</div>}
         </section>
       </div>

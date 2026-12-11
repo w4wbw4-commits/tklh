@@ -20,6 +20,12 @@
 
 # Task roadmap
 
+## Replica phase R9 — what R8 left different from the latest planner model
+- [x] Step 2: the model's service lists, labels and icons per occasion, «خدمة أخرى», notes, real count.
+- [x] Result: only picked services; extra requests box; decor pieces with code; budget in the header and as a chip; per-guest line; «خلّها ضمن ميزانيتي»; venue capacity from the record; side card below the step bar.
+- [x] «أفضل المزودين» removed in the four places; studio and call windows in English.
+- [ ] Waits on Omar: photos for قاعة أمسية and 11 cars (list sent in the R9 report).
+
 ## Replica phase R6 — audit fixes, admin in the portal look, package window motion
 - [x] Copy fixes (footer, /about, 404, /invitations, tab titles « · تِكله»); legal wording untouched.
 - [x] English leftovers: /package/:id, /studio options panel, /vendor, /invitations sample date.

@@ -50,7 +50,7 @@ export const EVENT_TYPES: EventTypeDef[] = [
 
 export interface CategoryDef { key: string; ar: string; en: string; icon: string }
 
-// icon = lucide-react export name, resolved in the step component.
+// The lists, labels and icons are the latest model's SVC_BY_EVENT (planner-final.js). icon = lucide-react export name, or one of the model's own drawings (Perfume, Bean); `SvcIcon` resolves both.
 export const CATEGORIES: Record<EventTypeKey, CategoryDef[]> = {
   wedding: [
     { key: "hall", ar: "قاعة", en: "Venue", icon: "Building2" },
@@ -58,9 +58,11 @@ export const CATEGORIES: Record<EventTypeKey, CategoryDef[]> = {
     { key: "dinner", ar: "عشاء", en: "Dinner", icon: "UtensilsCrossed" },
     { key: "photography", ar: "تصوير", en: "Photography", icon: "Camera" },
     { key: "decor", ar: "تنسيق وديكور", en: "Styling & decor", icon: "Flower2" },
-    { key: "band", ar: "فرقة", en: "Band", icon: "Drum" },
-    { key: "audio", ar: "صوتيات", en: "Audio", icon: "Speaker" },
-    { key: "cars", ar: "سيارات", en: "Cars", icon: "Car" },
+    { key: "band", ar: "فرقة رجال", en: "Men's band", icon: "Drum" },
+    { key: "audio", ar: "شاشات وصوتيات", en: "Screens & audio", icon: "Speaker" },
+    { key: "cars", ar: "تأجير سيارات", en: "Car rental", icon: "Car" },
+    { key: "oud", ar: "ركن عطور وعود", en: "Perfume & oud corner", icon: "Perfume" },
+    { key: "specialty", ar: "ركن قهوة مختصة", en: "Specialty coffee corner", icon: "Bean" },
   ],
   engagement: [
     { key: "hall", ar: "قاعة أو صالة", en: "Hall or lounge", icon: "Building2" },
@@ -75,8 +77,10 @@ export const CATEGORIES: Record<EventTypeKey, CategoryDef[]> = {
     { key: "hospitality", ar: "ضيافة", en: "Hospitality", icon: "Coffee" },
     { key: "photography", ar: "تصوير", en: "Photography", icon: "Camera" },
     { key: "simple_decor", ar: "تنسيق بسيط", en: "Simple styling", icon: "Flower2" },
-    { key: "audio", ar: "صوتيات", en: "Audio", icon: "Speaker" },
-    { key: "cars", ar: "سيارات", en: "Cars", icon: "Car" },
+    { key: "audio", ar: "شاشات وصوتيات", en: "Screens & audio", icon: "Speaker" },
+    { key: "cars", ar: "تأجير سيارات", en: "Car rental", icon: "Car" },
+    { key: "oud", ar: "ركن عطور وعود", en: "Perfume & oud corner", icon: "Perfume" },
+    { key: "specialty", ar: "ركن قهوة مختصة", en: "Specialty coffee corner", icon: "Bean" },
   ],
   conference: [
     { key: "valet", ar: "فاليه", en: "Valet", icon: "Car" },
@@ -114,9 +118,21 @@ export const CATEGORIES: Record<EventTypeKey, CategoryDef[]> = {
     { key: "hospitality", ar: "ضيافة", en: "Hospitality", icon: "Coffee" },
     { key: "photography", ar: "تصوير", en: "Photography", icon: "Camera" },
     { key: "decor", ar: "تنسيق وديكور", en: "Styling & decor", icon: "Flower2" },
-    { key: "audio", ar: "صوتيات", en: "Audio", icon: "Speaker" },
+    { key: "audio", ar: "شاشات وصوتيات", en: "Screens & audio", icon: "Speaker" },
     { key: "gifts", ar: "هدايا وتوزيعات", en: "Gifts & giveaways", icon: "Gift" },
   ],
+};
+
+/** The model's SVC_EXTRA: services the price file has no price for. They are kept as extra requests the coordinator prices after confirmation, and never add to a total. */
+export const EXTRA_SERVICES = ["oud", "specialty"];
+/** «خدمة أخرى»: the customer's own words, kept as an extra request. */
+export const OTHER_SERVICE = "other";
+/** The model's SVC_NOTE: a short line shown once the service is picked ([Arabic, English]); `warn` marks the equipment-only note. */
+export const SVC_NOTES: Record<string, [string, string]> = {
+  audio: ["نوفر المعدات فقط: شاشات وسماعات ومكسر وفني تشغيل. المطرب أو الـ DJ مو داخل في هذا الخيار.", "We provide the equipment only: screens, speakers, a mixer and an operator. The singer or the DJ is not part of this choice."],
+  band: ["فرقة شعبية لقسم الرجال.", "A folk band for the men's section."],
+  oud: ["ركن عطور وعود وبخور يستقبل الضيوف.", "A perfume, oud and incense corner that welcomes the guests."],
+  specialty: ["ركن قهوة مختصة بباريستا وأدواته.", "A specialty coffee corner with a barista and the tools."],
 };
 
 export interface BudgetBand { key: string; ar: string; en: string }

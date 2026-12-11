@@ -22,6 +22,8 @@ export interface Profile {
   seat?: "tables" | "theatre"; hall: "stage" | "kosha"; htag?: Pair;
   bands: Band[]; bph: Pair;
   exT?: Pair; ex?: DetailGroup[]; exNote?: Pair;
+  /** Services marked «الأهم» at step 2 (the model's PROF.key). */
+  key?: string[];
   /** Example shown inside «احكِ لنا». */
   ph: Pair;
 }
@@ -99,7 +101,7 @@ export const PROFILES: Record<EventTypeKey, Profile> = {
     ph: ["مثال: عيد ميلاد بنتي 7 سنين بالحديقة، ثيم وردي وذهبي، قوس بالونات عند المدخل، كيكة طابقين، ومنشط ألعاب ساعتين للأطفال.", "Example: my daughter's 7th birthday in the garden, a pink and gold theme, a balloon arch at the entrance, a two-tier cake and a games host for two hours."],
   },
   newborn: {
-    split: false, gmax: 150, step: 5, cap: 500, glabel: GUESTS, unit: GUEST, seat: "tables", hall: "kosha", htag: ["الكوشة", "Kosha"],
+    split: false, gmax: 150, step: 5, cap: 500, glabel: GUESTS, unit: GUEST, seat: "tables", hall: "kosha", htag: ["الكوشة", "Kosha"], key: ["newborn_decor", "gifts"],
     ranges: ranges([20, 40, 70, 100], 130),
     bands: [...bands("newborn", [3000, 5000, 10000, 20000], "under"), over("newborn", 20000)], bph: ["مثلًا 8,000", "For example 8,000"],
     exT: ["تفاصيل الاستقبال", "Reception details"],

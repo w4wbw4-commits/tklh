@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { catalogImg } from "@/design/images";
 import { tabRow } from "@/components/tekillah/overlay/tabRow";
-import { Building2, Flower2, Utensils, Coffee, Camera, Music, Volume2, Car, ArrowLeft, ArrowRight, Check, ChevronDown, CalendarDays, Sparkles, X, Info } from "lucide-react";
+import { Building2, Flower2, Utensils, Coffee, Camera, Music, Volume2, Car, ArrowLeft, ArrowRight, Check, ChevronDown, CalendarDays, Sparkles, X, Info, Gift } from "lucide-react";
+import { toast } from "sonner";
 import { usePackage } from "../packages/PackageContext";
 import { ServiceSheet, pickSlot } from "../packages/ServiceSheet";
 import { PackageGallery, TempPhotoDot } from "../packages/PackageGallery";
 import { PackageRequest } from "../packages/PackageRequest";
+import { submitPackageRequest } from "@/domain/packageRequests/service";
+import { fitBudget } from "@/lib/matching/ranking";
+import { perGuest, sameServices } from "@/lib/planner/occasion";
 import { DecorSummary } from "../decor/DecorChoice";
 import { DecorStudio } from "../decor/DecorStudio";
 import { DecorCallDialog } from "../decor/DecorCallDialog";
@@ -16,27 +20,31 @@ import { DECOR_LOOKS } from "@/design/decorLooks";
 import { CAR_THUMB_SIZE } from "@/design/carPhotos";
 import { CATALOG } from "@/data/tklhCatalog";
 import { signalsOf } from "@/lib/matching/understanding";
-import { TIERS, TIER_NAMES, ORDER, SERVICE_NAMES, SVC_SLOTS, grand, venueState, num, svcTotal, svcLabel, slotLine, optionsFor, deposit, paymentSchedule, weekdaySaving, whatsappUrl, extras, DECOR_SLOTS, OPTIONAL_SLOTS, type Service, type Slot, type GalleryImage } from "@/lib/tklhPackages";
+import { TIERS, TIER_NAMES, ORDER, SERVICE_NAMES, SVC_SLOTS, grand, venueState, num, svcTotal, svcLabel, slotLine, optionsFor, deposit, paymentSchedule, weekdaySaving, whatsappUrl, extras, tierServices, clearLook, DECOR_SLOTS, OPTIONAL_SLOTS, type Service, type Slot, type GalleryImage } from "@/lib/tklhPackages";
 import { venueName, englishWord, serviceText, signalText, optionText, extraText } from "../planner/display";
 import { PT, SLOT_T, SVC_EN, TIER_EN, yours } from "@/design/planner";
-import { EVENT_TYPES, type EventTypeKey } from "./journeyData";
+import { CATEGORIES, EVENT_TYPES, type CategoryDef, type EventTypeKey } from "./journeyData";
 import { shortDate, usePt } from "@/components/tekillah/planner/parts";
 import "@/styles/packages.css";
 import "@/styles/matching.css";
 import "@/styles/store.css";
 import "@/styles/booking.css";
 
+/** The step 2 tile behind each engine service, so a service keeps the name the visitor picked it by. */
+const TILE: Record<Service, string> = { hall: "hall", decor: "decor", dinner: "dinner", hosp: "hospitality", photo: "photography", band: "band", sound: "audio", cars: "cars" };
 const icons = { hall: Building2, decor: Flower2, dinner: Utensils, hosp: Coffee, photo: Camera, band: Music, sound: Volume2, cars: Car };
 
 /**
  * Result «رتّبنا لك…»: the model's layout over the site's own package engine (R5), with the latest model's arch cards:
  * each service shows what is inside and opens in place to change it (R8).
  * Every figure comes from the engine and the price file; an untouched ready package keeps its fixed price and shows no line prices.
+ * R9: only the services the visitor picked appear; `asks` and `other` are the extra requests the coordinator prices later (never in the total).
  */
-export function StepPackage({ city, manual, onEventChange, eventType, budget, openDecor = false }: { city: string; manual: boolean; onEventChange: (date: string) => void; eventType: EventTypeKey | ""; budget: number | null; openDecor?: boolean }) {
+export function StepPackage({ city, manual, onEventChange, eventType, budget, openDecor = false, asks = [], other = "" }: { city: string; manual: boolean; onEventChange: (date: string) => void; eventType: EventTypeKey | ""; budget: number | null; openDecor?: boolean; asks?: CategoryDef[]; other?: string }) {
   const { state, tier, selectTier, preview, changeEvent, engine, setState, removeSignal } = usePackage();
   const { ar, tx, sar, dir } = usePt(); const k = ar ? 0 : 1;
-  const fixed = !manual && !state.modified && !engine?.active;
+  // a ready package only while it is untouched and holds exactly that package's own services
+  const fixed = !manual && !state.modified && !engine?.active && sameServices(state.services, tierServices(tier, state.event));
   const [service, setService] = useState<Service | null>(null);
   const [gallery, setGallery] = useState<{ images: GalleryImage[]; start: number } | null>(null);
   const [request, setRequest] = useState(false); const [ticket, setTicket] = useState(""); const [name, setName] = useState("");
@@ -52,7 +60,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
   const hall = CATALOG.venues.find(x => x.id === state.selections.hall);
   const total = grand(state); const saving = weekdaySaving(state); const payments = paymentSchedule(total);
   const valid = total > 0 && (!hasHall || (!!hall && venueState(hall, state.event).ok));
-  const svcName = (s: Service) => (ar ? SERVICE_NAMES[s] : SVC_EN[s]);
+  const svcName = (s: Service) => { const c = CATEGORIES.wedding.find(x => x.key === TILE[s]); return c ? (ar ? c.ar : c.en) : ar ? SERVICE_NAMES[s] : SVC_EN[s]; };
   const tierName = (t: typeof TIERS[number]) => (ar ? TIER_NAMES[t] : TIER_EN[t]);
   const yoursText = yours(eventType)[k];
   const money = (n: number) => <>{num(n)} <small className="sar">{sar}</small></>;
@@ -69,7 +77,12 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
   const services = ORDER.filter(s => s !== "hall" && state.services.includes(s));
   const missing = ORDER.filter(s => !state.services.includes(s));
   const sigs = engine?.active ? signalsOf(engine, state.event) : [];
-  const ceiling = engine?.budgetMax ?? budget;
+  // the budget is one of the «بنيناها على» chips: removing the chip removes the check, as the model
+  const ceiling = engine ? engine.budgetMax : budget;
+  // «خلّها ضمن ميزانيتي»: the engine's own step-down, which only re-picks existing options (never a new price)
+  const fit = () => { if (!engine?.budgetMax) return; const next = fitBudget(state, engine); setState(() => ({ ...next, modified: true })); toast(tx(grand(next) <= engine.budgetMax ? PT.fitOk : PT.fitNear)); };
+  const asked = [...asks.map(c => (ar ? c.ar : c.en)), ...(other ? [tx(PT.otherIs, { x: other })] : [])];
+  const each = perGuest(eventType, total, state.event.men + state.event.women);
   const typeText = ar ? state.event.type : (EVENT_TYPES.find(e => e.ar === state.event.type)?.en ?? "");
   const guests = state.event.men + state.event.women;
   const tierTabs = tabRow({ ids: TIERS, value: tier, onChange: selectTier, prefix: "pkg-wizard-tier", label: tx(PT.tiers) });
@@ -90,6 +103,10 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
   /** What is inside a service, readable without opening it: [piece, name, description]. */
   const linesOf = (sv: Service): Array<[string, string, string]> => {
     const slots = SVC_SLOTS[sv];
+    // a package look: its own pieces from the decor data (the same ones the customer starts from when changing a piece), with slot, code and line
+    if (sv === "decor" && look && !state.selections.lookCustom) { const seeded = { ...state, selections: clearLook(state.selections) };
+      const ps = DECOR_SLOTS.flatMap((sl): Array<[string, string, string]> => { const o = slotLine(sl, seeded); if (!o) return []; const t = optionText(sl, o, ar); return [[tx(SLOT_T[sl]), t.name, t.description]]; });
+      if (ps.length) return ps; }
     const picks = slots.flatMap((sl): Array<[string, string, string]> => { const o = slotLine(sl, state); if (!o) return []; const t = optionText(sl, o, ar); return [[slots.length > 1 ? tx(SLOT_T[sl]) : "", t.name, t.description]]; });
     const ext = extras(sv, state.event, state.selections).filter(x => !x.optional || state.selections._ex?.[x.key]).map((x): [string, string, string] => { const q = state.quantities[x.key] ?? x.quantity; return ["", `${q > 1 ? `${num(q)} × ` : ""}${extraText(x, ar).name}`, ""]; });
     const all = [...picks, ...ext]; if (all.length) return all;
@@ -99,7 +116,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
   return <div className="pkg-scope rz" dir={dir}>
     <header className="rz-head">
       <span className="rz-kicker">{tx(PT.rKick)}</span><h1>{tx(PT.rTitle, { x: yoursText })}</h1>
-      <p className="rz-facts">{[typeText, shortDate(state.event.date, ar), city, tx(PT.nGuests, { n: num(guests) })].filter(Boolean).join(" · ")}</p>
+      <p className="rz-facts">{[typeText, shortDate(state.event.date, ar), city, tx(PT.nGuests, { n: num(guests) }), ceiling ? tx(PT.budgetFact, { n: `${num(ceiling)} ${sar}` }) : ""].filter(Boolean).join(" · ")}</p>
       {sigs.length > 0 && <div className="rz-read"><span><Sparkles className="h-4 w-4" aria-hidden="true" />{tx(PT.builtOn)}</span>{sigs.map(s => <button key={`${s.type}-${s.v ?? s.label}`} type="button" onClick={() => removeSignal(s)} aria-label={tx(PT.drop, { x: engine ? signalText(s,engine,ar) : s.label })}>{engine ? signalText(s,engine,ar) : s.label}<X className="h-3 w-3" aria-hidden="true" /></button>)}</div>}
     </header>
     <div className="rz-layout">
@@ -109,7 +126,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
           <div className="rz-venues">{venues.map(o => { const on = state.selections.hall === o.id; const ok = o.available !== false; const v = CATALOG.venues.find(x => x.id === o.id);
             return <button key={o.id} type="button" className={`rz-venue ${on ? "on" : ""}`} aria-pressed={on} disabled={!ok} onClick={() => pickHall(o.id)}>
               <span className="rz-vi">{o.img ? <img {...catalogImg(o.img, "card")} alt="" /> : <span className="rz-noimg" aria-hidden="true" />}{o.temp && <TempPhotoDot />}{recommended === o.id && <em>{tx(PT.ours)}</em>}{on && <i><Check className="h-4 w-4" aria-hidden="true" /></i>}</span>
-              <span className="rz-vt"><strong>{venueName(o.id,o.name,ar)}</strong>{v && <small>{ar?v.type:englishWord(v.type)} · {ar?v.area:englishWord(v.area)}</small>}
+              <span className="rz-vt"><strong>{venueName(o.id,o.name,ar)}</strong>{v && <small>{ar?v.type:englishWord(v.type)} · {ar?v.area:englishWord(v.area)}{v.capMen > 0 && v.capWomen > 0 && <> · {tx(PT.upTo, { n: num(v.capMen + v.capWomen) })}</>}</small>}
                 {ok ? <span className="rz-vp"><b>{num(o.cost)}</b> <span className="sar">{sar}</span> {diff(o.cost - hallCost, on)}</span> : <span className="rz-vx">{ar ? (o.reason || tx(PT.noFit)) : tx(PT.noFit)}</span>}</span>
             </button>; })}</div>
           {saving && <div className="rz-hint"><CalendarDays className="h-4 w-4" aria-hidden="true" /><span>{tx(PT.ifMove)} <b>{shortDate(saving.date, ar)}</b> {tx(PT.save)} <b>{num(saving.saving)} {sar}</b></span><button type="button" onClick={() => { changeEvent({ date: saving.date }); onEventChange(saving.date); }}>{tx(PT.move)}</button></div>}
@@ -136,6 +153,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
                 <button type="button" className="rz-more" aria-haspopup="dialog" onClick={() => open(s)}>{tx(s === "hosp" || s === "sound" || s === "dinner" ? PT.addons : PT.allDetails)} <Go className="h-4 w-4" aria-hidden="true" /></button>
               </div>}
             </li>; })}</ul>
+          {asked.length > 0 && <div className="rz-extra"><Gift className="h-4 w-4" aria-hidden="true" /><span>{tx(PT.extraLead)} <b>{asked.join(" · ")}</b>. {tx(PT.extraTail)}</span></div>}
           <DecorSummary />
           {missing.length > 0 && <div className="rz-add"><span>{tx(PT.add)}</span>{missing.map(s => <button key={s} type="button" onClick={() => addService(s)}>+ {svcName(s)}</button>)}</div>}
         </section>
@@ -143,9 +161,9 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
       <aside className="rz-sum" aria-label={tx(PT.sumKick, { x: yoursText })}>
         <span className="rz-kicker">{tx(PT.sumKick, { x: yoursText })}</span>
         <strong className="rz-total">{money(total)}</strong>
-        <p className="rz-per">{tx(PT.deposit, { n: `${num(deposit(total))} ${sar}` })}</p>
+        <p className="rz-per">{each != null ? tx(PT.perGuest, { n: `${num(each)} ${sar}`, d: `${num(deposit(total))} ${sar}` }) : tx(PT.deposit, { n: `${num(deposit(total))} ${sar}` })}</p>
         {ceiling ? (total > ceiling
-          ? <div className="rz-budget over"><span>{tx(PT.overBudget, { n: `${num(total - ceiling)} ${sar}` })}</span></div>
+          ? <div className="rz-budget over"><span>{tx(PT.overBudget, { n: `${num(total - ceiling)} ${sar}` })}</span>{engine?.budgetMax ? <button type="button" onClick={fit}>{tx(PT.fit)}</button> : null}</div>
           : <div className="rz-budget"><span><Check className="h-4 w-4" aria-hidden="true" />{tx(PT.inBudget, { n: `${num(ceiling)} ${sar}` })}</span></div>) : null}
         <dl>{[...(hasHall ? ["hall" as Service] : []), ...services].map(s => { const noHall = s === "hall" && !hall;
           return <div key={s} className={noHall ? "rz-miss" : ""}><dt>{svcName(s)}</dt><dd>{noHall ? tx(PT.pickHall) : fixed ? <Check className="h-4 w-4" aria-label={tx(PT.inPackage)} /> : num(svcTotal(s, state))}</dd></div>; })}</dl>
@@ -161,6 +179,7 @@ export function StepPackage({ city, manual, onEventChange, eventType, budget, op
     <PackageGallery images={gallery?.images ?? []} start={gallery?.start ?? null} onClose={() => setGallery(null)} />
     {dialog === "studio" && <DecorStudio initial={initialDesign(state.selections)} onClose={() => setDialog(null)} onSave={d => { setState(p => saveDesign(p, d)); setDialog(null); }} onOpenFull={d => { writeDraft(d); setDialog(null); navigate(`/studio?from=${encodeURIComponent(location.pathname + location.search)}`); }} />}
     {dialog === "call" && <DecorCallDialog onClose={() => setDialog(null)} onSaved={c => { setState(p => ({ ...p, selections: { ...p.selections, decorCall: c, decorMode: "call" } })); setDialog(null); }} />}
-    <PackageRequest open={request} onClose={() => setRequest(false)} onSuccess={(n, id) => { setName(n); setTicket(id); setRequest(false); }} />
+    <PackageRequest open={request} onClose={() => setRequest(false)} onSuccess={(n, id) => { setName(n); setTicket(id); setRequest(false); }}
+      send={asks.length || other ? (n, p) => submitPackageRequest(n, p, tier, { ...state, selections: { ...state.selections, asks: { items: asks.map(c => c.ar), ...(other ? { other } : {}) } } }) : undefined} />
   </div>;
 }

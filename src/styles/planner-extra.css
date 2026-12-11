@@ -20,7 +20,9 @@
 .tkj .sar{font-family:"SAR",var(--f-u);font-weight:400}
 .tkj .font-arabic{font-family:var(--f-u)}
 .tkj .jx-steps{top:84px}
-.tkj .jx-tk{top:176px}
+/* R9: the side card starts below the sticky step bar (the bar sits at 84px here and is taller than the model's, so the model's 152px put the card under it) */
+.tkj .jx-tk{top:192px}
+@media (min-width:1024px){.tkj .rz-sum{top:192px!important}}
 .tkj .jx-lab{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.5}
 .tkj .jx-ic svg{width:20px;height:20px}
 .tkj .jx-ck svg{width:12px;height:12px}

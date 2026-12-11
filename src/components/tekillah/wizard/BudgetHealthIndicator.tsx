@@ -149,7 +149,7 @@ export const BudgetHealthIndicator = ({
       label: t("wizard.budget.health.premiumTitle", { defaultValue: "تجربة فاخرة مضمونة" }),
       message: t("wizard.budget.health.premiumMsg", {
         defaultValue:
-          "ميزانية رائعة! تتيح لك اختيار أفضل المزودين وإضافة لمسات مميزة ترتقي بمناسبتك إلى مستوى استثنائي.",
+          "ميزانية رائعة! تتيح لك اختيار المزودين وإضافة لمسات مميزة ترتقي بمناسبتك إلى مستوى استثنائي.",
       }),
     },
   }[band];
