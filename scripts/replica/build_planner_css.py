@@ -5,7 +5,7 @@ import re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REF = ROOT / 'design-reference' / 'planner'
-# replica-reference.css: only the result screen and the wizard boxes; journey-reference.css: everything of the planner
+# replica-reference.css: only the result screen and the wizard boxes; journey-final.css: everything of the planner
 ONLY = re.compile(r'\.(rz|wz-)')
 DROP = re.compile(r'\.(wz-toile|wz-scene|wz-cap|dj|sx-|tg|color-|hd|logo|tk-dp|tk-scrim|tk-drawer|tk-toast|engine-|decor-)|^:root$|^html|^body')
 URLS = {'a/tklh-chair-mark.png': '/tklh-chair-mark.png', 'a/tklh-chair-mark-s.png': '/tklh-chair-mark-s.png'}
@@ -71,6 +71,6 @@ def urls(t):
     return t
 
 
-css = rules((REF / 'replica-reference.css').read_text(), ONLY) + rules((REF / 'journey-reference.css').read_text())
+css = rules((REF / 'replica-reference.css').read_text(), ONLY) + rules((REF / 'journey-final.css').read_text())
 (ROOT / 'src/styles/planner.css').write_text(head + urls('\n'.join(css)) + '\n')
 print(len(css), 'rules')

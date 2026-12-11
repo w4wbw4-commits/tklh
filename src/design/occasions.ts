@@ -5,6 +5,8 @@ import type { EventTypeKey } from "@/components/tekillah/wizard/journeyData";
 
 /** `max` is the band's ceiling in riyals; the open «أكثر من» band has none. */
 export interface Band { key: string; label: Pair; max: number | null }
+/** A quick guest choice under the counter: `value` is what the counter becomes, `from` the count the range starts after. */
+export interface GuestRange { key: string; label: Pair; value: number; from: number; open?: boolean }
 export interface DetailGroup { key: string; label: Pair; options: Pair[]; multi?: boolean }
 export interface Profile {
   /** Men and women counted separately. */
@@ -14,10 +16,11 @@ export interface Profile {
   /** Limit when a split occasion is entered as one total. */
   capAll?: number;
   glabel: Pair; unit: Pair; gnote?: Pair;
+  /** Quick ranges under each counter, as in the model (PROF.gr). */
+  ranges: GuestRange[];
   /** The summary drawing: round tables or rows; split occasions draw the men's and women's halls. */
   seat?: "tables" | "theatre"; hall: "stage" | "kosha"; htag?: Pair;
-  /** null keeps the site's own wedding bands. */
-  bands: Band[] | null; bph: Pair;
+  bands: Band[]; bph: Pair;
   exT?: Pair; ex?: DetailGroup[]; exNote?: Pair;
   /** Example shown inside «احكِ لنا». */
   ph: Pair;
@@ -37,10 +40,19 @@ const bands = (id: string, tops: number[], first: "under" | "from", fromLow = 0)
 };
 const over = (id: string, n: number): Band => ({ key: `${id}_over_${k(n)}`, label: [`أكثر من ${k(n)} ${k(n) >= 3 && k(n) <= 10 ? "آلاف" : "ألف"}`, `More than ${k(n)}k`], max: null });
 
+/** Guest ranges from their tops, worded like the model: «حتى 50 · 50 – 100 · … · أكثر من 500»; `more` is the count the open range sets. */
+const ranges = (tops: number[], more?: number): GuestRange[] => {
+  const out: GuestRange[] = tops.map((top, i) => { const low = i ? tops[i - 1] : 0;
+    return { key: `g${i}`, label: i ? [`${low} – ${top}`, `${low} – ${top}`] : [`حتى ${top}`, `Up to ${top}`], value: top, from: low }; });
+  if (more) { const last = tops[tops.length - 1]; out.push({ key: "gm", label: [`أكثر من ${last}`, `More than ${last}`], value: more, from: last, open: true }); }
+  return out;
+};
+
 const WHERE4: Pair[] = [["البيت", "Home"], ["استراحة", "Rest house"], ["قاعة", "Hall"], ["فندق", "Hotel"]];
 
 const malka: Profile = {
   split: true, gmax: 250, step: 10, cap: 250, capAll: 500, glabel: GUESTS, unit: GUEST, hall: "kosha",
+  ranges: ranges([30, 50, 100, 150, 200, 250]),
   gnote: ["الملكة والخطوبة جمعة مختصرة: الحد 250 لكل قسم، يعني 500 بالمجموع.", "An engagement is a small gathering: the limit is 250 per section, 500 in total."],
   bands: bands("malka", [10000, 20000, 30000, 50000, 70000], "from", 5000), bph: ["مثلًا 25,000", "For example 25,000"],
   exT: ["تفاصيل الملكة", "Engagement details"],
@@ -54,12 +66,15 @@ const malka: Profile = {
 export const PROFILES: Record<EventTypeKey, Profile> = {
   wedding: {
     split: true, gmax: 1000, step: 10, cap: 5000, glabel: GUESTS, unit: GUEST, hall: "kosha",
-    bands: null, bph: ["مثلًا 85,000", "For example 85,000"],
+    ranges: ranges([50, 100, 150, 200, 250, 300, 400, 500], 600),
+    // Omar, 11 Dec 2026: the model's seven bands, an exact copy. They are choice ranges, not prices.
+    bands: [...bands("wedding", [50000, 70000, 90000, 110000, 130000, 150000], "under"), over("wedding", 150000)], bph: ["مثلًا 85,000", "For example 85,000"],
     ph: ["مثال: زواج حريم، الكوشة بيضاء بورد جوري وفل، والطاولات مفارش بيج مع شموع. العشاء بوفيه: مندي لحم ومشويات وسلطات وحلا. أبي مصوّرة تصوّر التجهيز من البيت لين الزفة، والزفة بإضاءة خافتة وممر مضيء.", "Example: a women's wedding, a white kosha with roses and jasmine, beige tablecloths with candles. A buffet dinner: lamb mandi, grills, salads and sweets. I want a photographer from the preparation at home to the zaffa, with soft lighting and a lit aisle."],
   },
   malka, engagement: malka,
   conference: {
     split: false, gmax: 3000, step: 50, cap: 20000, glabel: ["الحضور", "Attendees"], unit: ["شخص", "people"], seat: "theatre", hall: "stage", htag: ["المنصة", "Stage"],
+    ranges: ranges([100, 250, 500, 1000, 2000], 3000),
     bands: [...bands("conference", [50000, 100000, 250000, 500000], "under"), over("conference", 500000)], bph: ["مثلًا 180,000", "For example 180,000"],
     exT: ["تفاصيل الفعالية", "Event details"],
     ex: [
@@ -73,6 +88,7 @@ export const PROFILES: Record<EventTypeKey, Profile> = {
   },
   birthday: {
     split: false, gmax: 200, step: 5, cap: 1000, glabel: GUESTS, unit: GUEST, seat: "tables", hall: "stage", htag: ["الطاولة", "Table"],
+    ranges: ranges([10, 25, 50, 100, 150], 200),
     bands: [...bands("birthday", [3000, 5000, 10000, 20000], "under"), over("birthday", 20000)], bph: ["مثلًا 6,000", "For example 6,000"],
     exT: ["تفاصيل الحفلة", "Party details"],
     ex: [
@@ -84,6 +100,7 @@ export const PROFILES: Record<EventTypeKey, Profile> = {
   },
   newborn: {
     split: false, gmax: 150, step: 5, cap: 500, glabel: GUESTS, unit: GUEST, seat: "tables", hall: "kosha", htag: ["الكوشة", "Kosha"],
+    ranges: ranges([20, 40, 70, 100], 130),
     bands: [...bands("newborn", [3000, 5000, 10000, 20000], "under"), over("newborn", 20000)], bph: ["مثلًا 8,000", "For example 8,000"],
     exT: ["تفاصيل الاستقبال", "Reception details"],
     ex: [
@@ -96,6 +113,7 @@ export const PROFILES: Record<EventTypeKey, Profile> = {
   },
   graduation: {
     split: false, gmax: 300, step: 5, cap: 1000, glabel: GUESTS, unit: GUEST, seat: "theatre", hall: "stage", htag: ["المنصة", "Stage"],
+    ranges: ranges([30, 60, 100, 200], 250),
     bands: [...bands("graduation", [5000, 10000, 20000, 40000], "under"), over("graduation", 40000)], bph: ["مثلًا 12,000", "For example 12,000"],
     exT: ["تفاصيل التخرج", "Graduation details"],
     ex: [
@@ -107,6 +125,7 @@ export const PROFILES: Record<EventTypeKey, Profile> = {
   },
   other: {
     split: false, gmax: 1000, step: 10, cap: 5000, glabel: GUESTS, unit: GUEST, seat: "tables", hall: "stage", htag: ["المنصة", "Stage"],
+    ranges: ranges([50, 100, 200, 300, 500], 600),
     bands: [...bands("other", [10000, 25000, 50000, 100000], "under"), over("other", 100000)], bph: ["مثلًا 30,000", "For example 30,000"],
     exT: ["تفاصيل مناسبتك", "Your event details"],
     ex: [

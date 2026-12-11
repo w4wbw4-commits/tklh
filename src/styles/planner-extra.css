@@ -135,3 +135,22 @@
 .tkj .engine-wizard .rz-wa{display:inline-flex}
 .jx-cal{max-width:calc(100vw - 24px)}
 .jx-cal .rdp-head_cell,.jx-cal th{font-weight:600}
+
+/* R8 (latest model): pieces the generator leaves out or the site adds */
+.tkj .rz-dots{display:flex;gap:5px;margin-top:8px}
+.tkj .rz-dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair2)}
+.tkj .rz-look strong{display:block;font-size:16px}.tkj .rz-look small{display:block;font-size:12.5px;line-height:1.6;color:var(--ink3)}
+.tkj .rz-aimg.rz-still{cursor:default}
+.tkj .rz-arch .rz-pr small{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.tkj .rz-opt:disabled{opacity:.5;cursor:not-allowed}
+.tkj .rz-opt.card .rz-noimg{position:absolute;inset:0}
+.tkj .rz-aedit svg{flex:none}
+.tkj[dir="ltr"] .rz-opt{text-align:left}.tkj[dir="ltr"] .rz-oi em{right:auto;left:6px}
+.tkj .jx-dask img{display:block}
+.tkj .jx-dform button{width:100%}
+.tkj .jx-dhit{min-height:44px}
+/* the model's small controls stay for a mouse; touch keeps 44px */
+@media (pointer:coarse){.tkj .rz-aedit,.tkj .jx-quick .wz-chip,.tkj .jx-dsaved button,.tkj .rz-look-act button{min-height:44px}}
+.dark .tkj .jx-dm{background:#3B4026}
+.tkj .rz-slot h4{font-family:var(--f-u,inherit);letter-spacing:0;font-size:13px;line-height:1.5}
+.tkj .rz-detail>summary{min-height:44px;display:flex;align-items:center}

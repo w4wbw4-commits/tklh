@@ -34,7 +34,7 @@ export const PT = {
   flexOn: ["تمام! بنعرض لك خيارات قبل وبعد تاريخك بأسعارها، وتختار اللي يريحك.", "Done. We will show you options before and after your date with their prices, and you choose."] as Pair,
   city: ["المدينة", "City"] as Pair, cityPh: ["اختر مدينتك", "Choose your city"] as Pair, soon: ["قريبًا", "Soon"] as Pair,
   guests: ["عدد الضيوف", "Guests"] as Pair, men: ["الرجال", "Men"] as Pair, women: ["النساء", "Women"] as Pair, all: ["الضيوف", "Guests"] as Pair,
-  total: ["المجموع {n} ضيف", "Total {n} guests"] as Pair, guestsHint: ["اكتب العدد أو استخدم الأزرار", "Type the number or use the buttons"] as Pair,
+  total: ["المجموع {n} ضيف", "Total {n} guests"] as Pair, guestsHint: ["حرّك الشريط أو اختر بسرعة", "Move the bar or pick quickly"] as Pair, quick: ["خيارات سريعة", "Quick choices"] as Pair,
   less: ["أقل", "Fewer"] as Pair, more: ["أكثر", "More"] as Pair, countOf: ["عدد {x}", "Number of {x}"] as Pair, slide: ["حرّك لتحديد عدد {x}", "Slide to set the number of {x}"] as Pair,
   noSplit: ["ما تحدد التوزيع بعد؟ أدخل عدد الضيوف الإجمالي فقط", "Not sure about the split? Enter the total guest count only"] as Pair,
   split: ["تعرف التوزيع؟ أدخل عدد الرجال والنساء", "Know the split? Enter men and women"] as Pair,
@@ -64,6 +64,22 @@ export const PT = {
   fDate: ["التاريخ", "Date"] as Pair, fGuests: ["الضيوف", "Guests"] as Pair, fBudget: ["الميزانية", "Budget"] as Pair, fServices: ["الخدمات", "Services"] as Pair,
   nGuests: ["{n} ضيف", "{n} guests"] as Pair, menWomen: ["{m} رجال و{w} نساء", "{m} men and {w} women"] as Pair,
   done: ["اكتملت {n} من {m} تفاصيل", "{n} of {m} details done"] as Pair, ready: ["بطاقتك جاهزة، نرتّب لك باقتك", "Your card is ready. We arrange your package"] as Pair,
+
+  // R8: the latest model (planner-final.js). «ليلتك» stays «زواجك / مناسبتك»; «خلال 24 ساعة» is left out of the coordinator card (not quoted by the owner).
+  dAsk: ["كيف تبي تنسيقك؟", "How do you want your decor?"] as Pair, dAskHint: ["تقدر تغيّر رأيك بعدين", "You can change your mind later"] as Pair,
+  dPick: ["اختاره من تصاميمنا وصمّمه 3D", "Choose from our designs and shape it in 3D"] as Pair, dPickTag: ["الأسهل", "Easiest"] as Pair,
+  dPickD: ["هذا شكل التصوّر: تغيّر لون الورد وكميته والإضاءة، وتشوفه من كل زاوية في صفحة باقتك", "This is how the preview looks: change the flower colour, amount and lighting, and see it from every angle on your package page"] as Pair,
+  dPickAlt: ["من تصاميمنا: دوائر الموف", "One of our designs: Mauve Circles"] as Pair,
+  dTry: ["جرّبه الحين", "Try it now"] as Pair, dSaved: ["تنسيقك محفوظ", "Your decor is saved"] as Pair, dEdit: ["عدّله", "Edit it"] as Pair,
+  dCoord: ["منسقنا يصممه معك", "Our coordinator designs it with you"] as Pair, dCoordD: ["اترك رقمك ويتصل عليك منسق تِكله، يسمع تصورك ويبنيه معك", "Leave your number and a Tklh coordinator calls you, hears your idea and builds it with you"] as Pair,
+  dCoordB: ["منسق تِكله", "Tklh coordinator"] as Pair, dCoordS: ["مكالمة مجانية", "Free call"] as Pair, dCall: ["أكّد واتصلوا فيني", "Confirm and call me"] as Pair,
+  dOk: ["تم، وصلنا طلبك", "Done, we got your request"] as Pair, dOkD: ["منسقنا بيتواصل معك", "Our coordinator will contact you"] as Pair, dOkEn: ["", "at your selected time"] as Pair,
+  dRef: ["عندي تصوّر جاهز", "I have a ready idea"] as Pair, dRefD: ["ارفع صور أو روابط من اللي عجبك تحت، ونبني تنسيقك عليها", "Add photos or links you liked below, and we build your decor on them"] as Pair,
+  edit: ["غيّر أو شوف التفاصيل", "Change or see the details"] as Pair, close: ["إغلاق", "Close"] as Pair, none: ["بدون", "None"] as Pair,
+  pieceMore: ["+ {n} قطعة ثانية", "+ {n} more piece"] as Pair, piecesMore: ["+ {n} قطع ثانية", "+ {n} more pieces"] as Pair,
+  lookPick: ["اختر طابع {x}", "Choose the style of {x}"] as Pair, lookEdit: ["غيّر الطابع أو الألوان", "Change the style or colours"] as Pair, lookCall: ["كلّم منسقنا", "Talk to our coordinator"] as Pair,
+  lookDefault: ["تنسيق باقتك", "Your package decor"] as Pair, lookDefaultD: ["الكوشة ومدخل الاستقبال وطاولة الاستقبال", "The kosha, reception entrance and reception table"] as Pair,
+  pieces: ["كل قطعة بالتفصيل", "Every piece in detail"] as Pair, allDetails: ["كل التفاصيل والصور", "All details and photos"] as Pair, addons: ["الإضافات والكميات", "Add-ons and quantities"] as Pair,
 
   // R7: per-occasion wording
   totalU: ["المجموع {n} {u}", "Total {n} {u}"] as Pair, nU: ["{n} {u}", "{n} {u}"] as Pair, many: ["(تقدر تختار أكثر من وحدة)", "(you can pick more than one)"] as Pair,
@@ -137,3 +153,9 @@ export const BAND_CEILING: Record<string, number | null> = { under_50: 50000, "5
 export const SVC_EN: Record<string, string> = { hall: "Venue", decor: "Styling and decor", dinner: "Dinner", hosp: "Hospitality", photo: "Photography", band: "Band", sound: "Audio", cars: "Cars" };
 /** English names for the package levels (the Arabic ones stay in `TIER_NAMES`). */
 export const TIER_EN: Record<string, string> = { basic: "Package 1", tklh: "Package 2", premium: "Package 3" };
+
+/** The piece names inside a service, as the model words them (SLOT_T); the venue and the car are the site's own. */
+export const SLOT_T: Record<string, Pair> = {
+  hall: ["القاعة", "Venue"], entrance: ["المدخل", "Entrance"], table: ["طاولة الاستقبال", "Reception table"], kosha: ["الكوشة", "Kosha"], terrace: ["تعليقة السقف والممر", "Ceiling and aisle piece"],
+  dinner: ["العشاء", "Dinner"], photoM: ["تصوير الرجال", "Men's photography"], photoW: ["تصوير النساء", "Women's photography"], band: ["الفرقة", "Band"], dj: ["معدات الصوت", "Audio equipment"], vip: ["طاولات VIP", "VIP tables"], car: ["السيارة", "Car"],
+};

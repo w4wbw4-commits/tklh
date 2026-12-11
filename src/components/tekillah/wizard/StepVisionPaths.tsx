@@ -6,6 +6,7 @@ import { IDEAS, PLANNER, PT, yours } from "@/design/planner";
 import { StepHead, usePt } from "@/components/tekillah/planner/parts";
 import type { EventTypeKey } from "./journeyData";
 import { PROFILES } from "@/design/occasions";
+import { DecorAsk, type DecorMode } from "@/components/tekillah/planner/DecorAsk";
 
 export type VisionPath = "team" | "self";
 export type VisionBlockGroup = "venue" | "dinner" | "photo" | "mood";
@@ -61,12 +62,14 @@ interface Props {
   setBlock: (g: VisionBlockGroup, v: string | null) => void;
   visionRefs: VisionRef[];
   setVisionRefs: (r: VisionRef[]) => void;
+  /** Shown when a decor service is picked: how the customer wants the decor (R8). */
+  hasDecor?: boolean; decorMode?: DecorMode | ""; setDecorMode?: (m: DecorMode) => void;
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const StepVisionPaths = ({
-  eventType, path, setPath, vision, setVision, blocks, setBlock, visionRefs, setVisionRefs,
+  eventType, path, setPath, vision, setVision, blocks, setBlock, visionRefs, setVisionRefs, hasDecor, decorMode = "", setDecorMode,
 }: Props) => {
   const { ar, tx } = usePt(); const k = ar ? 0 : 1;
   const [more, setMore] = useState(() => visionRefs.length > 0 || Object.values(blocks).some(Boolean));
@@ -120,6 +123,8 @@ export const StepVisionPaths = ({
         {card("team", Users, tx(PT.team), tx(PT.teamD))}
         {card("self", Hand, tx(PT.self), tx(PT.selfD), true)}
       </div>
+
+      {hasDecor && setDecorMode && <DecorAsk mode={decorMode} setMode={setDecorMode} onRef={() => setMore(true)} />}
 
       {path === "team" && (
         <div className="mt-7 space-y-7">

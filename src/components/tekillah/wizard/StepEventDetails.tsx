@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { format, parse, isValid } from "date-fns";
 import { ar as arLocale, enUS } from "date-fns/locale";
 import { CalendarIcon, Heart, Gem, Crown, Presentation, Cake, Baby, GraduationCap, Sparkles, Check } from "lucide-react";
@@ -14,7 +14,8 @@ import { CUSTOM_IDEAS, DATE_COPY, PLANNER, PT } from "@/design/planner";
 import { HallSketch } from "@/components/tekillah/planner/HallSketch";
 import { StepHead, digits, usePt, type Tx } from "@/components/tekillah/planner/parts";
 import { EVENT_TYPES, type EventTypeKey } from "./journeyData";
-import { bandsOf, clampGuests, guestCap, profileOf, toggleDetail, type Details } from "@/lib/planner/occasion";
+import { bandsOf, clampGuests, guestCap, pickRange, profileOf, rangeOf, toggleDetail, type Details } from "@/lib/planner/occasion";
+import { ensureRoomBelow } from "@/lib/onePopover";
 
 const ISO = "yyyy-MM-dd";
 const DISPLAY = "dd/MM/yyyy";
@@ -67,13 +68,24 @@ export const StepEventDetails = ({
   const def = EVENT_TYPES.find((e) => e.key === eventType);
   const pf = profileOf(eventType); const canSplit = pf.split; const k = ar ? 0 : 1;
   const cap = guestCap(eventType, splitGuests); const bands = bandsOf(eventType);
-  const row = { cap, step: pf.step, gmax: pf.gmax, tx };
+  const row = { cap, step: pf.step, gmax: pf.gmax, tx, type: eventType, k };
   const selectedDate = isoToDate(date);
   const selectedEndDate = isoToDate(endDate);
   const total = splitGuests ? menGuests + womenGuests : guests;
   const copy = eventType ? DATE_COPY[eventType] : null;
   const budgetInput = useRef<HTMLInputElement>(null);
   const today = new Date(new Date().setHours(0, 0, 0, 0));
+  // After the occasion is picked, the page glides down to the first field (the date, or the name field for «أخرى»), as in the model.
+  const rest = useRef<HTMLDivElement>(null); const custom = useRef<HTMLInputElement>(null); const picked = useRef(false);
+  useEffect(() => {
+    if (!picked.current || !eventType) return; picked.current = false;
+    const target = eventType === "other" ? custom.current : rest.current; if (!target) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const steps = document.querySelector<HTMLElement>(".tkj .jx-steps"); const cs = steps ? getComputedStyle(steps) : null;
+    const off = steps && cs && (cs.position === "sticky" || cs.position === "fixed") ? (parseFloat(cs.top) || 0) + steps.offsetHeight : 72;
+    window.scrollTo({ top: Math.max(0, window.scrollY + target.getBoundingClientRect().top - off - 24), behavior: calm ? "auto" : "smooth" });
+    if (eventType === "other") { const t = window.setTimeout(() => custom.current?.focus({ preventScroll: true }), calm ? 0 : 450); return () => window.clearTimeout(t); }
+  }, [eventType]);
 
   return (
     <div className="wz-step">
@@ -85,7 +97,7 @@ export const StepEventDetails = ({
           {EVENT_TYPES.map((e) => {
             const Icon = ICONS[e.key];
             return (
-              <button key={e.key} type="button" onClick={() => setEventType(e.key)} aria-pressed={eventType === e.key} className="jx-tile">
+              <button key={e.key} type="button" onClick={() => { picked.current = eventType !== e.key; setEventType(e.key); }} aria-pressed={eventType === e.key} className="jx-tile">
                 <span className="jx-ic"><Icon strokeWidth={1.5} aria-hidden="true" /></span>
                 <span className="jx-tl">{ar ? e.ar : e.en}</span>
               </button>
@@ -95,6 +107,7 @@ export const StepEventDetails = ({
         {eventType === "other" && (
           <>
             <Input
+              ref={custom}
               value={customEventName}
               onChange={(e) => setCustomEventName(e.target.value)}
               placeholder={tx(PT.customPh)}
@@ -107,7 +120,7 @@ export const StepEventDetails = ({
       </div>
 
       {def && copy && (
-        <div className="mt-7 space-y-6 wz-rest">
+        <div className="mt-7 space-y-6 wz-rest" ref={rest}>
           {/* Date */}
           <div className="space-y-2">
             <span className="jx-lab">{tx(copy[0])}</span>
@@ -232,8 +245,8 @@ export const StepEventDetails = ({
 };
 
 /** One guest counter in the model's shape, on the occasion's own scale. */
-const GuestRow = ({ label, value, onChange, tx, cap, step, gmax }: { label: string; value: number; onChange: (v: number) => void; tx: Tx; cap: number; step: number; gmax: number }) => {
-  const set = (v: number) => onChange(clampGuests(v, cap)); const max = Math.min(gmax, cap);
+const GuestRow = ({ label, value, onChange, tx, cap, step, gmax, type, k }: { label: string; value: number; onChange: (v: number) => void; tx: Tx; cap: number; step: number; gmax: number; type: EventTypeKey | ""; k: number }) => {
+  const set = (v: number) => onChange(clampGuests(v, cap)); const max = Math.min(gmax, cap); const cur = rangeOf(type, value);
   return (
     <div className="wz-grow jx-g">
       <div className="jx-gtop">
@@ -252,6 +265,10 @@ const GuestRow = ({ label, value, onChange, tx, cap, step, gmax }: { label: stri
           <div className="jx-scale" aria-hidden="true">{[0, .25, .5, .75, 1].map(f => <span key={f}>{f === 1 && cap > max ? "+" : ""}{num(Math.round(max * f))}</span>)}</div>
         </>
       )}
+      {/* the model's quick ranges: a press sets the counter, the range a typed count falls in is marked */}
+      <div className="wz-chips jx-quick" role="group" aria-label={`${tx(PT.quick)}: ${label}`}>
+        {profileOf(type).ranges.map(r => <button key={r.key} type="button" className="wz-chip" aria-pressed={cur === r.key} onClick={() => set(pickRange(type, r.key, value))}>{r.label[k]}</button>)}
+      </div>
     </div>
   );
 };
@@ -270,8 +287,7 @@ const DateField = ({
   const field = useRef<HTMLButtonElement>(null);
   // The calendar always opens under its field: when there is no room below, the page moves up first.
   const toggle = (o: boolean) => {
-    const r = o ? field.current?.getBoundingClientRect() : null;
-    if (r) { const short = CAL_ROOM - (window.innerHeight - r.bottom); if (short > 0) window.scrollBy({ top: short, behavior: "auto" }); }
+    if (o) ensureRoomBelow(field.current, CAL_ROOM);
     setOpen(o);
   };
   return (
@@ -289,8 +305,10 @@ const DateField = ({
         <span dir={value ? "ltr" : undefined} className="tabular-nums font-arabic">{value ? format(value, DISPLAY) : placeholder}</span>
       </Button>
     </PopoverTrigger>
-    {/* under the field, on the field's own starting edge (right in Arabic), and never past the screen edge */}
-    <PopoverContent className="jx-cal w-auto p-0" side="bottom" align={ar ? "end" : "start"} sideOffset={6} avoidCollisions={false} aria-label={days}>
+    {/* under the field, on the field's own starting edge (the popper mirrors "start" to the right in Arabic) */}
+    <PopoverContent className="jx-cal w-auto p-0" side="bottom" align="start" sideOffset={6} avoidCollisions={false}
+      // focus goes to the chosen day (or today) without the browser moving the page under the open calendar
+      onOpenAutoFocus={(e) => { e.preventDefault(); const box = e.currentTarget as HTMLElement; (box.querySelector<HTMLElement>('button[name="day"][aria-selected="true"]') ?? box.querySelector<HTMLElement>('button[name="day"][tabindex="0"]') ?? box).focus({ preventScroll: true }); }} aria-label={days}>
       <Calendar
         mode="single"
         selected={value}
@@ -301,7 +319,6 @@ const DateField = ({
         dir={ar ? "rtl" : "ltr"}
         weekStartsOn={0}
         formatters={{ formatWeekdayName: (d) => DAY_LETTERS[ar ? 0 : 1][d.getDay()] }}
-        initialFocus
         className="pointer-events-auto p-3"
       />
     </PopoverContent>

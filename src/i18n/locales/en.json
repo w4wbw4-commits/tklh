@@ -329,8 +329,8 @@
   "story": {
     "kicker": "Our story",
     "title": "About TKLH",
-    "body": "Behind every great celebration lie countless details and difficult choices. TKLH began from our belief that moments of joy should never be spoiled by the burden of planning. The name draws from the Arabic concept of trust and reliance — to be the partner you lean on to orchestrate your most beautiful nights.",
-    "secondary": "TKLH is the first luxury Saudi platform that merges the intelligence of planning with the art of execution. We give you peace of mind so you can savour every second, while we paint the full picture behind the scenes.",
+    "body": "Behind every great celebration lie countless details and difficult choices. TKLH began from our belief that moments of joy should never be spoiled by the burden of planning. The name draws from the Arabic concept of trust and reliance, to be the partner you lean on to orchestrate your most beautiful nights.",
+    "secondary": "TKLH is a luxury Saudi platform that merges the intelligence of planning with the art of execution. We give you peace of mind so you can savour every second, while we paint the full picture behind the scenes.",
     "imgAlt": "Soft-focus luxury fabric with delicate gold detail"
   },
   "features": {
@@ -2055,7 +2055,7 @@
       },
       {
         "title": "Trusted Partners",
-        "desc": "A wide network of the Kingdom's finest service providers and venues for a quality that reflects well on you.",
+        "desc": "A wide network of service providers and venues in the Kingdom for a quality that reflects well on you.",
         "points": [
           "Verified providers",
           "Genuine reviews",

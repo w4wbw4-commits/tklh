@@ -1,13 +1,19 @@
 // R7: the rules of the planner per occasion (pure, tested). Display settings live in `src/design/occasions.ts`.
 import { PROFILES, type Band, type Profile } from "@/design/occasions";
-import { BUDGET_BANDS, type EventTypeKey } from "@/components/tekillah/wizard/journeyData";
-import { BAND_CEILING } from "@/design/planner";
+import type { EventTypeKey } from "@/components/tekillah/wizard/journeyData";
 
 export const profileOf = (type: EventTypeKey | ""): Profile => PROFILES[type || "wedding"];
 
-/** The budget choices of an occasion. Weddings keep the site's own bands. */
-export const bandsOf = (type: EventTypeKey | ""): Band[] =>
-  profileOf(type).bands ?? BUDGET_BANDS.filter(b => b.key !== "undecided").map(b => ({ key: b.key, label: [b.ar, b.en], max: BAND_CEILING[b.key] ?? null }));
+/** The budget choices of an occasion (choice ranges, not prices). */
+export const bandsOf = (type: EventTypeKey | ""): Band[] => profileOf(type).bands;
+
+/** The quick guest range a count falls in ("" when there is no count), as the model's grOf. */
+export const rangeOf = (type: EventTypeKey | "", n: number) => (n > 0 ? profileOf(type).ranges.find(r => n > r.from && (r.open || n <= r.value))?.key ?? "" : "");
+/** A press on a quick range sets the counter to the range's own count; a second press on the same one clears it. */
+export const pickRange = (type: EventTypeKey | "", key: string, current: number) => {
+  const r = profileOf(type).ranges.find(x => x.key === key); if (!r) return current;
+  return current === r.value ? 0 : r.value;
+};
 
 /** The counter limit: per section when split, the occasion's total otherwise. */
 export const guestCap = (type: EventTypeKey | "", splitNow: boolean) => { const p = profileOf(type); return p.split && !splitNow ? (p.capAll ?? p.cap) : p.cap; };

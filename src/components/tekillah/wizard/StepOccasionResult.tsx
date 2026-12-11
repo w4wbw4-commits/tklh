@@ -51,13 +51,12 @@ export function StepOccasionResult({ ticket: d, selected, toggle, payload }: { t
       <div className="rz-main">
         <section className="rz-sec" aria-labelledby="rz-services">
           <div className="rz-sh"><h2 id="rz-services"><span>1</span>{tx(PT.services)}</h2></div>
-          <ul className="rz-list">{mine.map(c => { const Icon = (Icons as unknown as Record<string, typeof Check>)[c.icon] ?? Sparkles; const price = priceOf(c.key); const label = ar ? c.ar : c.en;
-            return <li className="rz-item" key={c.key}><div className="rz-row rz-plain">
-              <span className="rz-th"><Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" /></span>
-              <span className="rz-tx"><strong>{label}</strong></span>
-              <span className="rz-pr">{price == null ? <small className="rz-pend">{tx(PT.pending)}</small> : money(price)}</span>
-              <button type="button" className="rz-x" onClick={() => toggle(c.key)} aria-label={tx(PT.drop, { x: label })}><X className="h-4 w-4" aria-hidden="true" /></button>
-            </div></li>; })}</ul>
+          <ul className="rz-list rz-arches">{mine.map(c => { const Icon = (Icons as unknown as Record<string, typeof Check>)[c.icon] ?? Sparkles; const price = priceOf(c.key); const label = ar ? c.ar : c.en;
+            return <li className="rz-item rz-arch" key={c.key}><div className="rz-ac">
+              <span className="rz-aimg rz-still"><span className="rz-aic"><Icon strokeWidth={1.3} aria-hidden="true" /></span></span>
+              <div className="rz-abody"><div className="rz-atop"><strong>{label}</strong><span className="rz-pr">{price == null ? <small className="rz-pend">{tx(PT.pending)}</small> : money(price)}</span></div>
+                <button type="button" className="rz-aedit" onClick={() => toggle(c.key)} aria-label={tx(PT.drop, { x: label })}><X className="h-4 w-4" aria-hidden="true" />{tx(PT.drop, { x: "" }).trim()}</button>
+              </div></div></li>; })}</ul>
           {rest.length > 0 && <div className="rz-add"><span>{tx(PT.add)}</span>{rest.map(c => <button key={c.key} type="button" onClick={() => toggle(c.key)}>+ {ar ? c.ar : c.en}</button>)}</div>}
         </section>
       </div>

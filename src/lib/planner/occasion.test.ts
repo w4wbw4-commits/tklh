@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROFILES } from "@/design/occasions";
-import { bandsOf, clampGuests, guestCap, occasionResult, toggleDetail, usesPriceFile } from "./occasion";
+import { bandsOf, clampGuests, guestCap, occasionResult, pickRange, rangeOf, toggleDetail, usesPriceFile } from "./occasion";
 
 describe("planner per occasion", () => {
   it("gives a birthday its own budget bands", () => {
@@ -14,8 +14,20 @@ describe("planner per occasion", () => {
     expect(bandsOf("graduation")[0].label[0]).toBe("أقل من 5 آلاف");
     expect(bandsOf("other").map(b => b.label[0])).toEqual(["أقل من 10 آلاف", "10 – 25 ألف", "25 – 50 ألف", "50 – 100 ألف", "أكثر من 100 ألف"]);
   });
-  it("keeps the site's wedding bands", () => {
-    expect(bandsOf("wedding").map(b => b.key)).toEqual(["under_50", "50_75", "75_100", "100_150", "over_150"]);
+  it("gives weddings the model's seven bands (Omar, 11 Dec 2026)", () => {
+    expect(bandsOf("wedding").map(b => b.label[0])).toEqual(["أقل من 50 ألف", "50 – 70 ألف", "70 – 90 ألف", "90 – 110 ألف", "110 – 130 ألف", "130 – 150 ألف", "أكثر من 150 ألف"]);
+    expect(bandsOf("wedding").map(b => b.max)).toEqual([50000, 70000, 90000, 110000, 130000, 150000, null]);
+  });
+  it("offers the model's quick guest ranges under each wedding counter", () => {
+    expect(PROFILES.wedding.ranges.map(r => r.label[0])).toEqual(["حتى 50", "50 – 100", "100 – 150", "150 – 200", "200 – 250", "250 – 300", "300 – 400", "400 – 500", "أكثر من 500"]);
+  });
+  it("sets the counter from a quick range and marks the range a typed count falls in", () => {
+    expect(pickRange("wedding", "g3", 0)).toBe(200); expect(rangeOf("wedding", 200)).toBe("g3"); expect(rangeOf("wedding", 150)).toBe("g2");
+    expect(pickRange("wedding", "gm", 200)).toBe(600); expect(rangeOf("wedding", 900)).toBe("gm");
+    expect(pickRange("wedding", "g3", 200)).toBe(0); expect(rangeOf("wedding", 0)).toBe("");
+  });
+  it("keeps a malka's quick ranges inside its 250 limit", () => {
+    expect(Math.max(...PROFILES.malka.ranges.map(r => r.value))).toBe(250); expect(PROFILES.malka.ranges.some(r => r.open)).toBe(false);
   });
   it("splits men and women only for weddings and malka", () => {
     expect(Object.entries(PROFILES).filter(([, p]) => p.split).map(([k]) => k).sort()).toEqual(["engagement", "malka", "wedding"]);

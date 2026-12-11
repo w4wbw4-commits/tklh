@@ -105,3 +105,21 @@ html.dark .customer-home{--home-muted:42 42% 91% / var(--dark-muted-alpha)}
 html.dark :is(.text-muted-foreground,[class*="text-muted-foreground/"],.text-foreground\/40,.text-foreground\/50,.text-foreground\/60):not(.svy *):not(footer *){color:var(--dark-muted)}
 html.dark .stg-r1 .stg-basis,
 html.dark .stack-table td::before{color:var(--dark-muted)}
+
+/* R8 (Omar): every list, date picker, menu and tooltip. They are drawn at the end of the page, outside every scope,
+   so they are matched by their own wrapper: above the header and the fixed bottom bars in both themes, and in dark
+   the card colour #40462B with ink #F1EBDD, a slightly lighter hover row and the chosen item in gold with dark text. */
+[data-radix-popper-content-wrapper]{z-index:200!important}
+html.dark [data-radix-popper-content-wrapper]>*{background-color:#40462B;color:#F1EBDD;border-color:rgba(241,235,221,.16);color-scheme:dark;--popover:73 24% 22%;--popover-foreground:42 42% 91%;--accent:72 23% 27%;--accent-foreground:42 42% 91%}
+html.dark [data-radix-popper-content-wrapper] :is([role="option"],[role^="menuitem"]){color:#F1EBDD}
+html.dark [data-radix-popper-content-wrapper] :is([role="option"],[role^="menuitem"]):is([data-highlighted],:hover,:focus){background-color:#4D5435;color:#F1EBDD}
+html.dark [data-radix-popper-content-wrapper] :is([role="option"],[role^="menuitem"])[data-disabled]{opacity:.7}
+html.dark [data-radix-popper-content-wrapper] :is([role="option"],[role^="menuitem"])[data-state="checked"],
+html.dark [data-radix-popper-content-wrapper] :is([role="option"],[role^="menuitem"])[data-state="checked"]:is([data-highlighted],:hover,:focus){background-color:#E3D2AF;color:#31361F}
+html.dark [data-radix-popper-content-wrapper] button[name="day"]:not([disabled]):hover{background-color:#4D5435;color:#F1EBDD}
+html.dark [data-radix-popper-content-wrapper] button[name="day"][aria-selected="true"],
+html.dark [data-radix-popper-content-wrapper] button[name="day"][aria-selected="true"]:hover{background-color:#E3D2AF!important;color:#31361F!important}
+/* the browser's own lists and date fields follow the same colours */
+html.dark :is(select,input[type="date"],input[type="time"],input[type="month"]):not(.svy *){color-scheme:dark}
+html.dark select:not(.svy *) option{background-color:#40462B;color:#F1EBDD}
+html.dark select:not(.svy *) option:checked{background-color:#E3D2AF;color:#31361F}

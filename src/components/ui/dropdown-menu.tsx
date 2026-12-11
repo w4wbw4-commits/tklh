@@ -3,8 +3,13 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PopChain, useOnePopover } from "@/lib/onePopover";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+/** Opening one closes any other open list, date picker or menu (R8). */
+const DropdownMenu = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => {
+  const one = useOnePopover(open, defaultOpen, onOpenChange);
+  return <PopChain.Provider value={one.chain}><DropdownMenuPrimitive.Root open={one.open} onOpenChange={one.change} {...props} /></PopChain.Provider>;
+};
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 

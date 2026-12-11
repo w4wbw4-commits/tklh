@@ -23,6 +23,7 @@ import { PlannerTicket, PlannerTicketBar, type TicketData } from "./planner/Plan
 import { PLANNER, PT } from "@/design/planner";
 import { bandsOf, clampGuests, guestCap, profileOf, usesPriceFile, type Details } from "@/lib/planner/occasion";
 import { StepOccasionResult } from "./wizard/StepOccasionResult";
+import { DECOR_KEYS, type DecorMode } from "./planner/DecorAsk";
 import { num } from "@/lib/tklhPackages";
 import "@/styles/planner.css";
 import "@/styles/planner-extra.css";
@@ -114,6 +115,9 @@ export const PlanningWizard = () => {
   const setBlock = (g: VisionBlockGroup, v: string | null) =>
     setBlocks((b) => ({ ...b, [g]: v }));
   const [visionRefs, setVisionRefs] = useState<VisionRef[]>([]);
+  // R8: how the customer wants the decor, asked at step 3 when a decor service is picked
+  const [decorMode, setDecorMode] = useState<DecorMode | "">("");
+  const hasDecor = selected.some((key) => DECOR_KEYS.includes(key));
 
   const formAnchorRef = useRef<HTMLDivElement>(null);
   const scrollFormIntoView = () => {
@@ -251,11 +255,12 @@ export const PlanningWizard = () => {
       ...(band ? { budgetBand: band.key, budgetLabel: band.label[0] } : {}),
       ...(budgetBand === "exact" && budget ? { budget } : {}),
       ...(Object.keys(details).length ? { occasionDetails: details } : {}),
+      ...(hasDecor ? { decorMode: decorMode || "pick" } : {}),
       visionRefs: visionRefs.map((r) => ({ kind: r.kind, url: r.url, name: r.name, tag: r.tag })),
       language: i18n.language,
       preferredVendorId: preferredVendorId || null,
     }),
-    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band, budgetBand, budget, details],
+    [eventType, customEventName, city, date, endDate, flexibleDate, totalGuests, splitGuests, menGuests, womenGuests, selected, visionPath, vision, blocks, visionRefs, i18n.language, preferredVendorId, band, budgetBand, budget, details, hasDecor, decorMode],
   );
 
 
@@ -320,7 +325,7 @@ export const PlanningWizard = () => {
               </div>
               {interestOnly
                 ? <StepOccasionResult ticket={ticket} selected={selected} toggle={toggleService} payload={payload} />
-                : <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} />}
+                : <StepPackage city={cityLabel} manual={visionPath === "self"} onEventChange={setDate} eventType={eventType} budget={budgetCeiling} openDecor={hasDecor && (decorMode || "pick") === "pick"} />}
             </>
           ) : (
             <>
@@ -367,6 +372,7 @@ export const PlanningWizard = () => {
                       setBlock={setBlock}
                       visionRefs={visionRefs}
                       setVisionRefs={setVisionRefs}
+                      hasDecor={hasDecor} decorMode={decorMode} setDecorMode={setDecorMode}
                     />
                   )}
                 </div>

@@ -11,7 +11,7 @@ import { catalogImg } from "@/design/images";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { assetUrl } from "@/data/tklhCatalog";
-import { SERVICE_NAMES, SLOT_NAMES, SVC_SLOTS, DECOR_SLOTS, OPTIONAL_SLOTS, TIER_NAMES, clearLook, optionsFor, slotLine, extras, grand, svcTotal, num, type Service, type Slot, type GalleryImage } from "@/lib/tklhPackages";
+import { SERVICE_NAMES, SLOT_NAMES, SVC_SLOTS, DECOR_SLOTS, OPTIONAL_SLOTS, TIER_NAMES, clearLook, optionsFor, slotLine, extras, grand, svcTotal, num, type Service, type Slot, type GalleryImage, type PackageState } from "@/lib/tklhPackages";
 import { V2 } from "@/data/tklhCatalog.v2";
 import { lookOf } from "@/lib/packageDeals";
 import { L } from "@/i18n/bilingual";
@@ -23,6 +23,8 @@ import { CAR_THUMB_SIZE } from "@/design/carPhotos";
 import { localSummary } from "@/lib/matching/understanding";
 import { DecorChoice } from "@/components/tekillah/decor/DecorChoice";
 
+/** One option picked in a slot: the same rule for the service window and the planner result cards. */
+export const pickSlot = (s: PackageState, slot: Slot, id: string | null): PackageState => ({ ...s, selections: { ...(DECOR_SLOTS.includes(slot) ? clearLook(s.selections) : s.selections), [slot]: id, ...(slot === "kosha" && s.selections.kosha !== id ? { studio: undefined, studioV2: undefined } : {}) }, modified: true });
 export function Stepper({ label, value, step = 1, min = 0, onChange }: { label: string; value: number; step?: number; min?: number; onChange: (n: number) => void }) {
   return <div className="pkg-stepper"><Button size="icon" variant="ghost" aria-label={L(`تقليل ${label}`,`Decrease ${label}`)} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Minus /></Button><output aria-label={label}>{num(value)}</output><Button size="icon" variant="ghost" aria-label={L(`زيادة ${label}`,`Increase ${label}`)} onClick={() => onChange(value + step)}><Plus /></Button></div>;
 }
@@ -36,7 +38,7 @@ export function ServiceSheet({ service, onClose, onDone, openGallery }: { servic
   if (!service) return null;
   const filterTabs = tabRow({ ids: KOSHA_FILTERS.map(f => f.id), value: filter, onChange: setFilter, prefix: "pkg-kosha-filter", label: L("تصفية الكوش", "Kosha filter"), panelId: "pkg-kosha-options" });
   const recommendation = preview(tier).selections;
-  const pick = (slot: Slot, id: string | null) => setState(s => ({ ...s, selections: { ...(DECOR_SLOTS.includes(slot) ? clearLook(s.selections) : s.selections), [slot]: id, ...(slot === "kosha" && s.selections.kosha !== id ? { studio: undefined, studioV2: undefined } : {}) }, modified: true }));
+  const pick = (slot: Slot, id: string | null) => setState(s => pickSlot(s, slot, id));
   const quantity = (key: string, value: number) => setState(s => ({ ...s, quantities: { ...s.quantities, [key]: value }, modified: true }));
   const look = service === "decor" ? lookOf(state.selections.look) : null; const custom = !!state.selections.lookCustom;
   const pendingText = (kind?: "venue" | "car") => kind === "venue" ? L("الصور الحقيقية قريبًا", "Real photos coming soon") : kind === "car" ? L("صور السيارة قريبًا", "Car photos coming soon") : "";

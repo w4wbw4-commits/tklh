@@ -79,7 +79,7 @@ const LABELS = ['تفاصيل المناسبة', 'اختيار الخدمات', 
 const SVC_NOTE = {audio:'نوفر المعدات فقط: شاشات وسماعات ومكسر وفني تشغيل. المطرب أو الـ DJ مو داخل في هذا الخيار.', band:'فرقة شعبية لقسم الرجال.', oud:'ركن عطور وعود وبخور يستقبل الضيوف.', specialty:'ركن قهوة مختصة بباريستا وأدواته.'};
 const SVC_EXTRA = ['oud', 'specialty'];
 const SVC_MAP = {hall:'hall', decor:'decor', dinner:'dinner', hospitality:'hosp', photography:'photo', band:'band', audio:'sound', cars:'cars'};
-const W = {ex:{}, t:0, type:'', custom:'', city:'', date:'', end:'', flex:false, guests:0, men:0, women:0, split:false, services:[], other:'', path:'team', vision:'', blocks:{venue:null, dinner:null, photo:null, mood:null}, refs:[], manual:false, busy:false, grange:'', exact:false, brange:'', budget:0, more:false, gr:{men:'', women:'', guests:''}, gx:{men:false, women:false, guests:false}};
+const W = {ex:{}, t:0, type:'', custom:'', city:'', date:'', end:'', flex:false, guests:0, men:0, women:0, split:false, services:[], decorMode:'', other:'', path:'team', vision:'', blocks:{venue:null, dinner:null, photo:null, mood:null}, refs:[], manual:false, busy:false, grange:'', exact:false, brange:'', budget:0, more:false, gr:{men:'', women:'', guests:''}, gx:{men:false, women:false, guests:false}};
 /* the home composer hands over what the customer wrote (Claude dev v2) */
 try { const hv = sessionStorage.getItem('tklh:vision'); if (hv){ W.vision = hv; W.path = 'team'; sessionStorage.removeItem('tklh:vision'); } } catch (e) {}
 const BTN = P.BTN;
@@ -237,6 +237,21 @@ function step1(){
           : `<div class="wz-chips">${PF().br.map(([k, l]) => `<button type="button" data-brange="${k}" aria-pressed="${W.brange === k}" class="wz-chip">${l}</button>`).join('')}<button type="button" data-brange="exact" class="wz-chip ghost">رقم محدد</button></div>`}
         <p class="wz-note">نرتّب لك باقة على قدها، ونقولك بوضوح إذا شي ما يدخل فيها.</p></div></div>` : ''}</div>`;
 }
+/* decor picked: one light question on how they want it, answered right here (no extra screen) */
+const DECOR_KEYS = ['decor','simple_decor','newborn_decor','grad_decor'];
+const DMODES = [['pick','اختاره من تصاميمنا وصمّمه 3D','هذا شكل التصوّر: تغيّر لون الورد وكميته والإضاءة، وتشوفه من كل زاوية في صفحة باقتك','الأسهل'],
+  ['coord','منسقنا يصممه معك','اترك رقمك ويتصل عليك منسق تِكله، يسمع تصورك ويبنيه معك',''],
+  ['ref','عندي تصوّر جاهز','ارفع صور أو روابط من اللي عجبك تحت، ونبني تنسيقك عليها','']];
+const dcallUrl = (name, phone) => { const c = P.callCtx() || {}; return 'https://wa.me/966564343704?text=' + encodeURIComponent(['السلام عليكم، أبي منسق تكله يصمم معي التنسيق.', name ? `الاسم: ${name}` : '', `رقمي: ${phone}`, c.type ? `المناسبة: ${c.type}${c.date ? ' · ' + c.date : ''}` : '', c.guests ? `الضيوف: ${c.guests}` : '', c.svcs && c.svcs.length ? `الخدمات: ${c.svcs.join('، ')}` : ''].filter(Boolean).join('\n')); };
+function decorAsk(){ if (!W.services.some(k => DECOR_KEYS.includes(k))) return '';
+  const cur = W.decorMode || 'pick';
+  const media = k => k === 'pick' ? `<span class="jx-dm jx-dm3d"><img src="a/d3-preview.jpg" alt="نموذج من التصوّر 3D لكوشة بورد وردي" loading="lazy"><i>${lu('Sparkles', '', 1.6)}3D</i></span>`
+    : k === 'coord' ? `<span class="jx-dm jx-dmco"><span class="jx-dmav">${lu('Users', '', 1.5)}</span><span class="jx-dmb"><b>منسق تِكله</b><small>مكالمة مجانية · خلال 24 ساعة</small></span></span>`
+    : `<span class="jx-dm jx-dmref"><img src="a/decor/d1-1.jpg" alt="" loading="lazy"><img src="a/decor/d2-2.jpg" alt="" loading="lazy"><img src="a/decor/d3-1.jpg" alt="" loading="lazy"><i>${lu('ImagePlus', '', 1.6)}</i></span>`;
+  const coordForm = W.coordSent ? `<div class="jx-dok" role="status">${lu('Check', '', 2.2)}<span><b>تم، وصلنا طلبك</b>منسقنا بيتواصل معك على ${W.coordSent}. لو ما انفتح الواتساب <a href="${W.coordUrl}" target="_blank" rel="noreferrer">اضغط هنا</a>.</span></div>`
+    : `<div class="jx-dform"><input data-dname maxlength="60" autocomplete="name" placeholder="اسمك (اختياري)" aria-label="اسمك" value="${esc(W.coordName || '')}"><input data-dphone inputmode="tel" dir="ltr" maxlength="10" autocomplete="tel-national" placeholder="05XXXXXXXX" aria-label="رقم الجوال" value="${esc(W.coordPhone || '')}"><button type="button" data-dcall>أكّد واتصلوا فيني</button>${W.coordErr ? `<p role="alert">${W.coordErr}</p>` : ''}</div>`;
+  return `<div class="jx-dask" role="radiogroup" aria-label="كيف تبي تنسيقك؟"><div class="jx-dask-h"><b>كيف تبي تنسيقك؟</b><small>تقدر تغيّر رأيك بعدين</small></div><div class="jx-dask-o">${DMODES.map(([k, t, d, tag]) => { const on = cur === k;
+    return `<div class="jx-dopt${on ? ' on' : ''}"><button type="button" role="radio" aria-checked="${on}" data-dmode="${k}" class="jx-dhit">${media(k)}<span class="jx-dtx"><b>${t}${tag ? `<em>${tag}</em>` : ''}</b><small>${d}</small></span><i class="jx-drad" aria-hidden="true"></i></button>${on && k === 'coord' ? coordForm : ''}${on && k === 'pick' ? (S.decorMode === 'studio' && S.decorStyle ? `<div class="jx-dsaved">${lu('Check', '', 2.2)}<span><b>تنسيقك محفوظ</b>${esc((P.decorLook && P.decorLook() || {}).n || '')}</span><button type="button" data-decor="studio">عدّله</button></div>` : `<div class="jx-dsaved try"><button type="button" data-decor="studio">${lu('Sparkles', '', 1.8)}جرّبه الحين</button></div>`) : ''}</div>`; }).join('')}</div></div>`; }
 function step2(){
   const list = SVC_BY_EVENT[W.type] || [];
   return `<div class="wz-step">${stepHead(1, 'وش تحتاج لمناسبتك؟', 'اختر الخدمات اللي تبيها، وحنا نكمل الباقي.')}
@@ -273,6 +288,7 @@ function step3(){
   const files = W.refs.filter(r => r.kind === 'file').length, links = W.refs.filter(r => r.kind === 'link').length;
   return `<div class="wz-step">${stepHead(2, 'اكتب رؤيتك', 'بكلامك العادي، مثل ما تحكيها لأحد قريب منك. محرك تكله يقرأها ويرتّب لك باقة تشبهها.')}
     <div class="mt-6 grid gap-3 sm:grid-cols-2">${card('team', 'Users', 'فريق تكله يختار لي الأنسب', 'اكتب لنا رؤيتك، وحنا نجهزها لك.')}${card('self', 'Hand', 'أبني اختياراتي بنفسي', 'تختار مزودينك بنفسك، ونشتغل معك خطوة بخطوة.', true)}</div>
+    ${decorAsk()}
     ${W.path === 'team' ? `<div class="mt-7 space-y-7"><div class="vz-card">
         <div class="vz-head"><span class="vz-k">رسالتك لنا</span><h4>احكِ لنا ليلتك</h4><p>اكتبها مثل ما تحكيها لأحد قريب منك: الأجواء، الألوان، الضيوف، وأي تفصيل يهمك.</p></div>
         <textarea data-f="vision" rows="6" placeholder="${ph}" class="vz-ta" aria-label="احكِ لنا ليلتك">${esc(W.vision)}</textarea>
@@ -320,9 +336,13 @@ function step4(){
   const svcs = P.ORDER.filter(x => x !== 'hall' && S.svcs.has(x));
   const row = x => { const lines = T.SVC_SLOTS[x].map(sl => P.lineOf(sl)).filter(Boolean), img = (lines.find(o => o.img) || {}).img, open = rzOpen === x;
     const what = x === 'hosp' ? ['قهوجي وقهوجية وصواني', ...lines.map(o => 'طاولات VIP ' + o.name)].join(' · ') : x === 'cars' ? 'يرشحها منسقك بعد التأكيد' : lines.map(o => o.name).join(' · ') || 'بدون';
-    return `<li class="rz-item ${open ? 'open' : ''}"><button type="button" class="rz-row" data-rzopen="${x}" aria-expanded="${open}">
-        <span class="rz-th">${img ? `<img src="${img.replace(/^a\//, 'a/t/')}" alt="">` : lu(RZ_ICON[x], 'h-5 w-5', 1.6)}</span>
-        <span class="rz-tx"><strong>${P.SVCN[x]}</strong><small>${esc(what)}</small></span><span class="rz-pr">${fmt(P.svcAmount(x))} <small>ر.س</small></span><span class="rz-chev">${lu('ChevronDown', 'h-4 w-4')}</span></button>
+    const det = x === 'hosp' ? [['', 'قهوجي وقهوجية وصواني', ''], ...lines.map(o => ['طاولات VIP', o.name, o.d || ''])] : x === 'cars' ? [['', 'يرشحها منسقك بعد التأكيد', '']]
+      : T.SVC_SLOTS[x].map(sl => { const o = P.lineOf(sl); return o ? [T.SVC_SLOTS[x].length > 1 ? (SLOT_T[sl] || '') : '', o.name, o.d || ''] : null; }).filter(Boolean);
+    return `<li class="rz-item rz-arch ${open ? 'open' : ''}"><div class="rz-ac">
+        <button type="button" class="rz-aimg" data-rzopen="${x}" aria-expanded="${open}" aria-label="${esc(P.SVCN[x])}: ${open ? 'إغلاق' : 'غيّر أو شوف التفاصيل'}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<span class="rz-aic">${lu(RZ_ICON[x], '', 1.3)}</span>`}<span class="rz-aname">${P.SVCN[x]}</span></button>
+        <div class="rz-abody"><div class="rz-atop"><strong>${P.SVCN[x]}</strong><span class="rz-pr">${fmt(P.svcAmount(x))} <small>ر.س</small></span></div>
+          <ul class="rz-alines">${(det.length ? det : [['', 'بدون', '']]).slice(0, open ? 99 : 3).map(([l, n, d]) => `<li>${lu('Check', '', 2)}<span>${l ? `<em>${esc(l)}</em>` : ''}<b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></li>`).join('')}${!open && det.length > 3 ? `<li class="rz-amore">+ ${det.length - 3} ${det.length - 3 === 1 ? 'قطعة ثانية' : 'قطع ثانية'}</li>` : ''}</ul>
+          <button type="button" class="rz-aedit" data-rzopen="${x}" aria-expanded="${open}">${open ? 'إغلاق' : 'غيّر أو شوف التفاصيل'}<span class="rz-chev">${lu('ChevronDown', 'h-4 w-4')}</span></button></div></div>
       ${open ? `<div class="rz-panel">${x === 'decor' ? (() => { const L = P.decorLook ? P.decorLook() : null;
           return `<div class="rz-look">${L && L.img ? `<img src="${L.img}" alt="">` : ''}<div><strong>${L ? esc(L.n) : 'تنسيق باقتك'}</strong><small>${L ? esc(L.d) : 'الكوشة ومدخل الاستقبال وطاولة الاستقبال'}</small>${L && L.pal ? `<span class="sx-dots">${L.pal.map(c => `<i class="color-${c}"></i>`).join('')}</span>` : ''}</div>
             <div class="rz-look-act"><button type="button" class="p" data-decor="studio">${L && L.chosen ? 'غيّر الطابع أو الألوان' : 'اختر طابع ليلتك'}</button><button type="button" class="g" data-decor="call">كلّم منسقنا</button></div></div>
@@ -341,7 +361,7 @@ function step4(){
             <span class="rz-vt"><strong>${esc(o.name)}</strong><small>${esc(vv.type)} · ${esc(vv.area)} · حتى ${fmt(vv.cap[0] + vv.cap[1])} ضيف</small>${o.st.ok ? `<span class="rz-vp"><b>${fmt(o.cost)}</b> ر.س ${diffTag(n, on)}</span>` : `<span class="rz-vx">${esc(o.st.why || 'ما تناسب العدد أو التاريخ')}</span>`}</span></button>`; }).join('')}</div>
         ${hint ? `<div class="rz-hint">${lu('CalendarDays', 'h-4 w-4')}<span>لو خليتها <b>${P.shortDate(hint.date)}</b> توفر <b>${fmt(hint.saving)} ر.س</b></span><button type="button" data-move="${hint.date}">انقلها</button></div>` : ''}</section>` : ''}
       <section class="rz-sec"><div class="rz-sh"><h2><span>${S.svcs.has('hall') ? 2 : 1}</span>خدماتك</h2><p>اخترنا لك الأنسب لتصوّرك. افتح أي خدمة وغيّر، وفرق السعر قدامك.</p></div>
-        <ul class="rz-list">${svcs.map(row).join('')}</ul>
+        <ul class="rz-list rz-arches">${svcs.map(row).join('')}</ul>
         ${(() => { const ex = (SVC_BY_EVENT[W.type] || []).filter(([k]) => SVC_EXTRA.includes(k) && W.services.includes(k)); const oth = W.services.includes('other') && W.other.trim() ? ['خدمة أخرى: ' + esc(W.other.trim())] : []; return (ex.length || oth.length) ? `<div class="rz-extra">${lu('Gift', 'h-4 w-4')}<span>طلبات إضافية: <b>${ex.map(x => x[1]).concat(oth).join(' · ')}</b>. يسعّرها لك منسق تكله ويضيفها لباقتك بعد التأكيد.</span></div>` : ''; })()}
         ${P.ORDER.some(x => !S.svcs.has(x)) ? `<div class="rz-add"><span>تبي تضيف؟</span>${P.ORDER.filter(x => !S.svcs.has(x)).map(x => `<button type="button" data-rzadd="${x}">+ ${P.SVCN[x]}</button>`).join('')}</div>` : ''}</section>
     </div>
@@ -413,8 +433,13 @@ function render(){
   $$('[data-rv]', sec).forEach(el => el.classList.add('rv-in')); lastT = t;
 }
 const scrollToBody = () => { const d = $('#wzBody'); if (!d) return; const v = d.getBoundingClientRect(); if (!(v.top >= 80 && v.top < innerHeight * .6)) scrollTo({top:scrollY + v.top - 100, behavior:'smooth'}); };
-const go = t => { W.t = t; render(); requestAnimationFrame(scrollToBody); };
-P.setHook(() => { if (W.t === 3 || W.t === 1) render(); });
+/* after picking the occasion, glide down to the first field (the date) so it doesn't get mixed up with the side card */
+const toFirstField = k => { const tg = k === 'other' ? $('[data-f="custom"]') : $('.wz-rest'); if (!tg) return; const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const r = tg.getBoundingClientRect(); const off = (() => { const n = $('.jx-steps'); if (!n) return 110; const cs = getComputedStyle(n); return cs.position === 'sticky' || cs.position === 'fixed' ? (parseFloat(cs.top) || 0) + n.offsetHeight : ($('.hd') ? $('.hd').offsetHeight : 72); })(); scrollTo({top:Math.max(0, scrollY + r.top - off - 24), behavior:rm ? 'auto' : 'smooth'});
+  if (k === 'other'){ setTimeout(() => tg.focus({preventScroll:true}), rm ? 0 : 450); return; }
+  const db = tg.querySelector('[data-dpick="date"]'); const fb = tg.querySelector('button'); const el = db || fb; if (el && !rm){ el.classList.remove('tk-nudge'); void el.offsetWidth; el.classList.add('tk-nudge'); setTimeout(() => el.classList.remove('tk-nudge'), 1700); } };
+const go = t => { W.t = t; if (t === 3 && (W.decorMode || 'pick') === 'pick' && W.services.some(k => DECOR_KEYS.includes(k)) && !W._dOpened){ rzOpen = 'decor'; W._dOpened = true; } render(); requestAnimationFrame(scrollToBody); };
+P.setHook(() => { if (W.t === 3 || W.t === 1 || W.t === 2) render(); });
 P.callCtx = () => { const e = EV(); if (!e) return null; return {type:W.type === 'other' ? (W.custom.trim() || 'مناسبة أخرى') : e.ar, date:W.date ? longDate(W.date) : '', guests:guestsTotal(), svcs:(SVC_BY_EVENT[W.type] || []).filter(([k]) => W.services.includes(k)).map(x => x[1]).concat(W.services.includes('other') && W.other.trim() ? ['خدمة أخرى: ' + W.other.trim()] : [])}; };
 P.onReceipt = (name, ticket) => { receipt = {name, ticket}; render(); scrollToBody(); };
 
@@ -433,10 +458,12 @@ function engineDialog(hasImage){
 const closeEngine = () => { if (!engineEl) return; clearInterval(engineEl._iv); engineEl.remove(); engineEl = null; document.body.style.overflow = ''; };
 let quickE = null, pendingEv = null, pendingSvcs = null;
 function apply(E, ev, svcs){
+  const keepD = S.decorMode === 'studio' && S.decorStyle ? {kosha:S.sel.kosha, entrance:S.sel.entrance, table:S.sel.table, terrace:S.sel.terrace} : null;
   S.ev.date = ev.date; S.ev.men = ev.men; S.ev.women = ev.women; S.ev.type = ev.type;
   S.svcs = new Set(svcs.length ? svcs : ['hall','hosp','dinner','photo','decor','band','sound']);
   if (E){ E.active = T.hasSignals(E); T.applyEngine(E); } else { S.eng = null; S.engStamp++; }
   const tier = T.suggestTier(E && E.active ? E : null); P.resetTier(tier);
+  if (keepD && S.svcs.has('decor')) Object.assign(S.sel, keepD);
   W.date = S.ev.date; W.men = S.ev.men; W.women = S.ev.women; W.guests = W.men + W.women; W.split = true; W.gx.men = W.gx.women = true;
   const ek = EVENTS.find(b => b.ar === S.ev.type); if (ek) W.type = ek.key;
   T.save();
@@ -474,7 +501,7 @@ async function runEngine(){
 /* ---------- events ---------- */
 sec.addEventListener('click', e => {
   const t = e.target;
-  const ev = t.closest('[data-ev]'); if (ev){ const k = ev.dataset.ev; W.type = k; window.__evJust = k; setTimeout(() => { window.__evJust = null; }, 50); W.services = []; W.end = ''; if (k !== 'other') W.custom = ''; W.split = !!(PROF[k] || {}).split; W.men = W.women = W.guests = 0; W.brange = ''; W.budget = 0; W.ex = {}; render(); return; }
+  const ev = t.closest('[data-ev]'); if (ev){ const k = ev.dataset.ev; W.type = k; window.__evJust = k; setTimeout(() => { window.__evJust = null; }, 50); W.services = []; W.end = ''; if (k !== 'other') W.custom = ''; W.split = !!(PROF[k] || {}).split; W.men = W.women = W.guests = 0; W.brange = ''; W.budget = 0; W.ex = {}; render(); requestAnimationFrame(() => toFirstField(k)); return; }
   const cnt = t.closest('[data-cnt]'); if (cnt){ const [k, d] = cnt.dataset.cnt.split(':'); W[k] = Math.max(0, Math.min(PF().cap, W[k] + +d)); if ($(`[data-g="${k}"]`, sec)) syncG(k); else render(); return; }
   const sp = t.closest('[data-split]'); if (sp){ W.split = sp.dataset.split === '1'; if (W.split && !W.men && !W.women){ W.men = Math.ceil(W.guests / 2); W.women = Math.floor(W.guests / 2); } render(); return; }
   const gq = t.closest('[data-gr]'); if (gq){ const [k, r] = gq.dataset.gr.split(':'); W[k] = grOf(W[k]) === r && W[k] === GVAL(r) ? 0 : GVAL(r); syncG(k); return; }
@@ -486,6 +513,10 @@ sec.addEventListener('click', e => {
   if (t.closest('[data-flex]')){ W.flex = !W.flex; render(); return; }
   if (t.closest('[data-pkclear]')){ W.pk = null; W.services = []; W.vision = ''; try { history.replaceState(null, '', 'planner.html'); } catch (e) {} render(); return; }
   const sv = t.closest('[data-svc]'); if (sv){ const k = sv.dataset.svc; W.services = W.services.includes(k) ? W.services.filter(x => x !== k) : [...W.services, k]; render(); if (k === 'other' && W.services.includes('other')){ const ta = document.getElementById('svc-other'); ta && ta.focus({preventScroll:true}); } return; }
+  if (t.closest('[data-dcall]')){ const ph = (($('[data-dphone]', sec) || {}).value || '').replace(/[٠-٩]/g, n => String(n.charCodeAt(0) - 1632)).replace(/[^0-9]/g, ''), nm = (($('[data-dname]', sec) || {}).value || '').trim(); W.coordPhone = ph; W.coordName = nm;
+    if (!/^05\d{8}$/.test(ph)){ W.coordErr = 'اكتب رقم جوال صحيح بصيغة 05XXXXXXXX'; render(); const i = $('[data-dphone]', sec); i && i.focus(); return; }
+    W.coordErr = ''; W.coordUrl = dcallUrl(nm, ph); W.coordSent = ph.slice(0, 3) + '•••••' + ph.slice(-2); try { window.open(W.coordUrl, '_blank', 'noopener'); } catch (x) {} render(); return; }
+  const dm = t.closest('[data-dmode]'); if (dm){ W.decorMode = dm.dataset.dmode; if (W.decorMode === 'ref') W.more = true; W._dOpened = false; render(); if (W.decorMode === 'pick' && window.PKG && PKG.openStyles) requestAnimationFrame(() => PKG.openStyles()); return; }
   const pa = t.closest('[data-path]'); if (pa){ W.path = pa.dataset.path; render(); return; }
   const bl = t.closest('[data-blk]'); if (bl){ const [g, v] = bl.dataset.blk.split(':'); W.blocks[g] = W.blocks[g] === v ? null : v; render(); return; }
   if (t.closest('[data-pick-file]')){ $('[data-file]', sec).click(); return; }
@@ -553,6 +584,12 @@ try { const q = new URLSearchParams(location.search), v = q.get('v'), occ = q.ge
   if (occ && EVENTS.some(e => e.key === occ)){ W.type = occ; W.split = !!(PROF[occ] || {}).split; }
   if (v){ W.vision = v.slice(0, 600); W.path = 'team'; }
   const pk = q.get('pk'); if (pk){ W.pk = {key:pk, n:(q.get('n') || '').slice(0, 60), look:q.get('look') || '', hall:q.get('hall') || ''}; const sv = (q.get('svc') || '').split(',').filter(k => SVC_BY_EVENT[W.type || 'wedding'] && SVC_BY_EVENT[W.type || 'wedding'].some(x => x[0] === k)); W.services = sv.length ? sv : ['hall', 'hospitality', 'dinner', 'photography', 'decor']; }
+  /* v17.1: "احجز الباقة" from the home page lands on the last step with the package already built */
+  if (pk && q.get('go') === 'result'){ const d = q.get('date') || '', m = +q.get('men') || 0, w = +q.get('women') || 0;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today() && (m || w)){ W.type = W.type || 'wedding'; W.date = d; W.city = 'Riyadh'; W.split = true; W.men = m; W.women = w; W.guests = m + w; W.gx.men = W.gx.women = true;
+      pendingSvcs = [...new Set(W.services.map(k => SVC_MAP[k]).filter(Boolean))]; pendingEv = {date:d, men:m, women:w, type:(EV() || {}).ar || 'زواج'};
+      apply(null, pendingEv, pendingSvcs); applyPk(); W.t = 3; W.fromPk = true; } }
 } catch (e) {}
 render();
+if (W.fromPk) requestAnimationFrame(scrollToBody);
 })();
