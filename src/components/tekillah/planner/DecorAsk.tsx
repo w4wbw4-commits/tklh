@@ -26,7 +26,7 @@ export function DecorAsk({ mode, setMode, onRef }: { mode: DecorMode | ""; setMo
   const choose = (m: DecorMode) => { setMode(m); if (m === "ref") onRef(); if (m === "pick") setDialog("studio"); if (m === "coord" && !decorCall) setDialog("call"); };
 
   const media = (m: DecorMode) => m === "pick"
-    ? <span className="jx-dm jx-dm3d"><img src="/decor/d6-c.webp" alt={tx(PT.dPickAlt)} width={640} height={400} {...IMG} /><i><Sparkles strokeWidth={1.6} aria-hidden="true" />3D</i></span>
+    ? <span className="jx-dm jx-dm3d"><img src="/decor/3d-preview.webp" alt={tx(PT.dPickAlt)} width={900} height={619} {...IMG} /><i><Sparkles strokeWidth={1.6} aria-hidden="true" />3D</i></span>
     : m === "coord"
       ? <span className="jx-dm jx-dmco"><span className="jx-dmav"><Users strokeWidth={1.5} aria-hidden="true" /></span><span className="jx-dmb"><b>{tx(PT.dCoordB)}</b><small>{tx(PT.dCoordS)}</small></span></span>
       : <span className="jx-dm jx-dmref"><img src="/decor/d1-1.webp" alt="" width={320} height={400} {...IMG} /><img src="/decor/d2-2.webp" alt="" width={240} height={200} {...IMG} /><img src="/decor/d3-1.webp" alt="" width={240} height={200} {...IMG} /><i><ImagePlus strokeWidth={1.6} aria-hidden="true" /></i></span>;

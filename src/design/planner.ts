@@ -69,7 +69,7 @@ export const PT = {
   dAsk: ["كيف تبي تنسيقك؟", "How do you want your decor?"] as Pair, dAskHint: ["تقدر تغيّر رأيك بعدين", "You can change your mind later"] as Pair,
   dPick: ["اختاره من تصاميمنا وصمّمه 3D", "Choose from our designs and shape it in 3D"] as Pair, dPickTag: ["الأسهل", "Easiest"] as Pair,
   dPickD: ["هذا شكل التصوّر: تغيّر لون الورد وكميته والإضاءة، وتشوفه من كل زاوية في صفحة باقتك", "This is how the preview looks: change the flower colour, amount and lighting, and see it from every angle on your package page"] as Pair,
-  dPickAlt: ["من تصاميمنا: دوائر الموف", "One of our designs: Mauve Circles"] as Pair,
+  dPickAlt: ["نموذج من التصوّر 3D لكوشة بورد وردي", "A sample 3D preview of a kosha with pink flowers"] as Pair,
   dTry: ["جرّبه الحين", "Try it now"] as Pair, dSaved: ["تنسيقك محفوظ", "Your decor is saved"] as Pair, dEdit: ["عدّله", "Edit it"] as Pair,
   dCoord: ["منسقنا يصممه معك", "Our coordinator designs it with you"] as Pair, dCoordD: ["اترك رقمك ويتصل عليك منسق تِكله، يسمع تصورك ويبنيه معك", "Leave your number and a Tklh coordinator calls you, hears your idea and builds it with you"] as Pair,
   dCoordB: ["منسق تِكله", "Tklh coordinator"] as Pair, dCoordS: ["مكالمة مجانية", "Free call"] as Pair, dCall: ["أكّد واتصلوا فيني", "Confirm and call me"] as Pair,

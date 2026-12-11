@@ -1,1 +1,2 @@
 - Page changes go through `TransitionRouter` (history wrapper + View Transitions, plain switch on reduced motion); lazy pages come from `lazyWithRetry` so `registerRoutes`/`prefetchPath` can load them ahead and the fade never lands on a loading state.
+- Lists, date pickers and menus open one at a time through `useOnePopover` (wired once in `ui/popover`, `ui/select`, `ui/dropdown-menu`); nested ones are kept by the parent chain, and their dark colours are set once on the popper wrapper in `dark.css` because they render outside every scope.

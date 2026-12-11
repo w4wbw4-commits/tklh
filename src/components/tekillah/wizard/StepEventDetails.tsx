@@ -307,8 +307,8 @@ const DateField = ({
     </PopoverTrigger>
     {/* under the field, on the field's own starting edge (the popper mirrors "start" to the right in Arabic) */}
     <PopoverContent className="jx-cal w-auto p-0" side="bottom" align="start" sideOffset={6} avoidCollisions={false}
-      // focus goes to the chosen day (or today) without the browser moving the page under the open calendar
-      onOpenAutoFocus={(e) => { e.preventDefault(); const box = e.currentTarget as HTMLElement; (box.querySelector<HTMLElement>('button[name="day"][aria-selected="true"]') ?? box.querySelector<HTMLElement>('button[name="day"][tabindex="0"]') ?? box).focus({ preventScroll: true }); }} aria-label={days}>
+      // Focus lands on the calendar window itself, not on a day: a day focused while the window is still being placed makes the browser slide the page away from it.
+      onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus({ preventScroll: true }); }} aria-label={days}>
       <Calendar
         mode="single"
         selected={value}

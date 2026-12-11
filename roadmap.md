@@ -323,4 +323,12 @@
 - [x] Date picker, «وضمان»/«ليلتك» wording
 - [x] Loading: no logo loader, preloads, page cross-fade, background loading, loading shapes, timing before/after
 - [x] Walked every occasion at 390/1440, light/dark, Arabic/English (28 runs)
-- [ ] Waiting on Omar: wedding budget bands (site's 5 vs the model's 7), «مضمون» in the Package 1 description, older «أول منصة» / «أفضل المزودين» / long dashes in the about texts.
+- [x] Omar answered in R8: the model's seven wedding bands; «مضمون», «أول منصة», «أفضل المزودين» and the about long dashes removed.
+
+## R8 planner against the latest model + popovers
+- [x] Reference replaced by planner-final.js / journey-final.css and the seven final pictures; planner styles regenerated
+- [x] Step 1 quick guest pills, glide to the first field, seven wedding bands; step 3 «كيف تبي تنسيقك؟» (3D card with Omar's picture); result arch cards that open in place
+- [x] One list/date picker/menu at a time, opens under its field inside the screen, dark colours; native date fields follow
+- [x] Words: «مضمون», «أول منصة», «أفضل المزودين», about long dashes
+- [x] Walked wedding and birthday at 390/1440 light/dark; English and 768/1024/1920 checked for the new parts
+- [ ] Waiting on Omar: per-guest price line, venue capacity label («حتى N ضيف»), «خلّها ضمن ميزانيتي» button, budget shown in the result header, «خلال 24 ساعة» on the coordinator card, home «احجز الباقة» landing straight on the result, other «أفضل المزودين» texts outside the about section
